@@ -93,6 +93,14 @@ test('người mới: đọc truyện, tra từ, trả lời sai vẫn học ti�
   await expect(page.locator('.world-next h2')).toContainText('Học tiếp ở đây')
 })
 
+const savedChapter = (page: Page, id: string) => page.evaluate((key) => new Promise<number>((done) => {
+  const open = indexedDB.open('lgtm', 1)
+  open.onsuccess = () => {
+    const get = open.result.transaction('save').objectStore('save').get('main')
+    get.onsuccess = () => { open.result.close(); done((get.result as { levels?: Record<string, { chapter?: number }> })?.levels?.[key]?.chapter ?? 0) }
+  }
+}), id)
+
 test('bỏ dở giữa chừng thì lần sau học tiếp đúng chương', async ({ page }) => {
   const level = lessonLevel(await entry(1).load(), basics)
   await enter(page, 1, 'Học')
@@ -109,6 +117,8 @@ test('bỏ dở giữa chừng thì lần sau học tiếp đúng chương', asy
     await goOn(page)
   }
   await expect(page.locator('.story-title b')).toHaveText(level.school[2]!.title)
+  // Máy chậm thì chữ hiện ra trước khi bản lưu ghi xong: đợi ghi xong rồi mới tải lại.
+  await expect.poll(() => savedChapter(page, IDS[1])).toBe(1)
   await page.reload()
   await page.locator('.title').click()
   await expect(page.locator(`[data-level="${IDS[1]}"]`)).toContainText('Đang học dở')

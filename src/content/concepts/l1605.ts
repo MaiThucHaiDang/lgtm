@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'mail.transport',
+    title: 'Địa chỉ bưu cục nằm ngoài code',
+    like: 'Bác đưa thư nhìn tấm bảng ở cổng để biết mang thư tới bưu cục nào. Đổi tấm bảng là đổi nơi tới, không phải thay bác.',
+    what: 'Code đọc SMTP_HOST, SMTP_PORT, MAIL_FROM từ env rồi mới tạo transport, tức là người đưa thư.',
+    why: 'Máy nhà gửi vào bưu cục diễn tập, máy thật gửi vào bưu cục thật. Cùng một code, chỉ khác tấm bảng.',
+    smell: 'Tên bưu cục hay mật khẩu gửi thư nằm ngay trong code.',
+    test: 'Đổi SMTP_HOST và SMTP_PORT sang bưu cục diễn tập khác, chạy lại: thư phải hiện ở nơi mới.',
+    art: 'seal',
+    taughtIn: '16-05',
+    needs: ['secret.one-door', 'mail.remind-once'],
+    source: ['S10 §28', 'S10 §29', '§11'],
+  },
+  {
+    id: 'mail.fake-transport',
+    title: 'Test dùng thùng thư tập',
+    like: 'Lúc diễn tập, bác thả thư vào cái thùng trên bàn. Cả lớp mở ra đếm. Không lá nào ra khỏi cổng.',
+    what: 'Hàm nhắc lịch nhận người đưa thư qua tham số. Test đưa vào một người đóng thế, chỉ cất thư vào mảng box.',
+    why: 'Test chạy hàng chục lần mỗi ngày. Gửi thật thì khách bị làm phiền, còn mạng hỏng thì test đỏ oan.',
+    smell: 'Test có địa chỉ e-mail của người thật, hoặc phải có mạng mới xanh.',
+    test: 'Tắt mạng rồi chạy test: vẫn xanh. Đếm box: đúng số thư, đúng người nhận, đúng nội dung.',
+    art: 'capsule',
+    taughtIn: '16-05',
+    needs: ['mail.transport', 'test.can-fail'],
+    source: ['S10 §30', '§11', '§12'],
+  },
+  {
+    id: 'mail.sent-or-failed',
+    title: 'Chưa gửi, đã gửi, gửi lỗi',
+    like: 'Mỗi lá thư có một ô trong sổ: chưa gửi, đã gửi, hay gửi lỗi. Lần đi sau, bác chỉ mang những lá chưa tới nơi.',
+    what: 'sendMail xong thì ghi sent. sendMail ném lỗi thì ghi failed, rồi đi tiếp người sau. Lần chạy sau bỏ qua sent.',
+    why: 'Ghi sau khi gửi: máy tắt giữa chừng thì có thể gửi trùng. Ghi trước: gửi hỏng thì mất thư. Nhắc lịch chọn cách ghi sau.',
+    smell: 'Ghi “đã gửi” trước khi gửi, quên await, hoặc một địa chỉ hỏng làm cả danh sách dừng lại.',
+    test: 'Cho người đưa thư giả hỏng lần đầu, chạy hai lần: box có đúng một thư, sổ ghi sent.',
+    art: 'list',
+    taughtIn: '16-05',
+    needs: ['mail.remind-once', 'mail.fake-transport', 'js.await-pauses'],
+    source: ['§11', 'S10 §28'],
+  },
+])

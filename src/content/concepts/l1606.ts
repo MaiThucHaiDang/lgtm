@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'spec.contradiction',
+    title: 'Hai câu đều rõ mà cãi nhau',
+    like: 'Cổng sân có hai tấm biển: “Mở tới 22 giờ” và “Khoá cổng lúc 21 giờ”. Tấm nào cũng dễ đọc, nhưng không thể cùng đúng.',
+    what: 'Hai câu spec, câu nào cũng có con số, nhưng có một tình huống khiến chúng đòi hai kết quả khác nhau.',
+    why: 'Đọc từng câu thì không thấy gì sai. Người làm theo câu này, người viết test theo câu kia, và không ai biết mình sai.',
+    smell: 'Một việc được nhắc ở hai chỗ trong spec: hai con số, hai vai, hoặc hai mã trạng thái.',
+    test: 'Tìm một tình huống rồi hỏi cả hai câu. Hai câu đáp khác nhau là mâu thuẫn. Chốt một câu, sửa câu kia theo.',
+    art: 'twin-lamps',
+    taughtIn: '16-06',
+    needs: ['spec.vague-word', 'spec.rewrite'],
+    source: ['S11 §38a', 'S02 slide 21'],
+  },
+  {
+    id: 'spec.permission',
+    title: 'Ai được làm, trên đồ của ai',
+    like: 'Biển ghi “Khách được mở tủ”. Hà là khách, nên Hà mở luôn tủ của Minh. Biển quên hai chữ: của mình.',
+    what: 'Câu spec nào cho làm một việc cũng phải trả lời hai ý: vai nào được làm, và làm trên bản ghi của ai.',
+    why: 'Thiếu ý thứ hai thì ai đăng nhập rồi cũng đụng được vào đồ của người khác, mà code vẫn đúng y như spec.',
+    smell: 'Câu chỉ ghi “khách đã đăng nhập thì được…” rồi hết, không có chữ “của mình”.',
+    test: 'Minh làm trên đồ của Minh: được. Hà làm trên đồ của Minh: 404, và đồ của Minh y nguyên.',
+    art: 'key-owner',
+    taughtIn: '16-06',
+    needs: ['spec.missing-piece', 'auth.ownership', 'auth.401-403-404'],
+    source: ['S11 §15', 'S11 §17', 'S11 §38a'],
+  },
+  {
+    id: 'spec.late-and-twice',
+    title: 'Đến muộn, bấm hai lần, cùng lúc',
+    like: 'Quầy phát nước: Hà tới lúc quầy vừa đóng, Tùng bấm chuông hai lần, Minh và Hà cùng chụp chai cuối. Biển phải nói trước cả ba.',
+    what: 'Ba tình huống về thời gian mà spec hay quên: quá hạn, gửi lại y hệt, và hai người làm một việc cùng lúc.',
+    why: 'Mạng chậm thì ai cũng bấm lại. Spec im lặng thì khách mất tiền hai lần, hoặc hai đội chung một sân.',
+    smell: 'Spec có câu trả lời cho lần đầu tiên, đúng giờ, một người. Ngoài ra không nói gì.',
+    test: 'Gửi muộn một phút, gửi y hệt hai lần, gửi hai request cùng lúc. Lần nào cũng phải biết trước con số mong đợi.',
+    art: 'two-questions',
+    taughtIn: '16-06',
+    needs: ['spec.missing-piece', 'booking.clash-409', 'pay.idempotent'],
+    source: ['S11 §34', '§7', '§10'],
+  },
+])

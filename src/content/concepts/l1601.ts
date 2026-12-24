@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'flow.states',
+    title: 'Đi từng bước, không nhảy cóc',
+    like: 'Trò chơi lớn có ba trạm. Thẻ chưa có dấu trạm 2 thì cô trạm 3 không đóng dấu, dù bạn có năn nỉ.',
+    what: 'Booking luôn ở đúng một trạng thái. Chỉ được đi theo mũi tên đã vẽ: pending → held → played, hoặc rẽ sang cancelled.',
+    why: 'Thiếu luật này thì lượt chưa cọc vẫn vào sân, lượt đã huỷ bỗng sống lại.',
+    smell: 'Có route nhận thẳng status từ body, hoặc câu UPDATE đổi status mà không hỏi trạng thái cũ.',
+    test: 'Lượt pending bấm Vào sân: 409, sổ y nguyên. Lượt held bấm Vào sân: 200, sổ ghi played.',
+    art: 'pipeline',
+    taughtIn: '16-01',
+    needs: ['trip.booking-path'],
+    source: ['§3', '§10'],
+  },
+  {
+    id: 'flow.guarded-update',
+    title: 'Vừa nhìn vừa đóng dấu',
+    like: 'Cô trạm 3 nhìn dấu cũ và đóng dấu mới trong cùng một nhịp tay. Nhìn xong bỏ đi uống nước thì thẻ có thể đã đổi.',
+    what: "Để điều kiện trạng thái ngay trong lệnh ghi: UPDATE … WHERE id = $1 AND status = 'held' RETURNING id.",
+    why: 'SELECT rồi mới UPDATE thì giữa hai lệnh có người khác chen vào. Gộp thành một lệnh thì chỉ một người thắng.',
+    smell: "if (b.status !== 'held') ở trên, còn câu UPDATE bên dưới chỉ có WHERE id = $1.",
+    test: 'Hai người bấm cùng lúc trên một lượt held: đúng một người nhận 200, người kia 409.',
+    art: 'gatekeeper',
+    taughtIn: '16-01',
+    needs: ['flow.states', 'sql.placeholder'],
+    source: ['§3', '§7'],
+  },
+  {
+    id: 'flow.wrong-step-409',
+    title: 'Sai lượt là 409, không có là 404',
+    like: 'Thẻ có thật mà chưa tới lượt: “Chưa được đâu cháu”. Số thẻ không có trong sổ: “Cô không có thẻ này”.',
+    what: 'UPDATE đổi 0 dòng thì hỏi sổ thêm một câu: có booking đó thì 409, không có thì 404.',
+    why: 'Báo 200 khi 0 dòng đổi là nói dối. Lẫn 409 với 404 thì khách không biết phải làm gì tiếp.',
+    smell: 'Chạy UPDATE xong trả 200 luôn mà không nhìn rows, hoặc viết if (rows) thay cho if (rows[0]).',
+    test: 'Lượt sai bước: 409. Số id không có thật: 404. Lượt đúng bước: 200.',
+    art: 'three-gates',
+    taughtIn: '16-01',
+    needs: ['flow.guarded-update', 'crud.conflict-409'],
+    source: ['§3', 'S09 §6'],
+  },
+])

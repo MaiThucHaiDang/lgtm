@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'auth.reread-user',
+    title: 'Soi dấu xong, hỏi sổ hôm nay',
+    like: 'Thẻ nhân viên còn hạn, dấu mộc thật. Bác bảo vệ vẫn gọi phòng nhân sự: “Người này còn làm không?”.',
+    what: 'Sau jwt.verify, tìm lại user trong database theo sub. Không còn trong sổ thì trả 401, dù chữ ký đúng và thẻ chưa hết hạn.',
+    why: 'Chữ ký chỉ nói thẻ là thật vào lúc phát. Không tra sổ thì thẻ của người đã nghỉ vẫn dùng được tới giờ exp.',
+    smell: 'requireAuth có dòng req.user = payload ngay sau verify, không có câu nào hỏi database.',
+    test: 'Lấy token, gọi được 200. Xoá user khỏi database. Gọi lại bằng đúng token đó: phải là 401.',
+    art: 'gatekeeper',
+    taughtIn: '16-02',
+    needs: ['auth.jwt-verify', 'auth.token-short-life'],
+    source: ['§8', 'S11 §10'],
+  },
+  {
+    id: 'auth.role-from-db',
+    title: 'Chức vụ đọc từ sổ hôm nay',
+    like: 'Trên thẻ in “trưởng nhóm” từ tháng trước. Phòng nhân sự nói tuần này đã đổi. Bác tin sổ, không tin chữ in cũ.',
+    what: 'req.user.role lấy từ dòng vừa đọc trong bảng users, không lấy từ payload của token.',
+    why: 'Vai in trên thẻ là vai lúc đăng nhập. Hạ quyền một người mà vẫn tin thẻ thì họ còn quyền cũ tới giờ exp.',
+    smell: 'Có tra sổ nhưng vẫn viết role: payload.role.',
+    test: 'Đổi staff thành customer trong sổ, dùng token cũ gọi route của staff: phải là 403.',
+    art: 'crest',
+    taughtIn: '16-02',
+    needs: ['auth.reread-user', 'auth.roles'],
+    source: ['§8', 'S11 §16'],
+  },
+  {
+    id: 'auth.reread-cost',
+    title: 'Giá phải trả: một câu SQL',
+    like: 'Mỗi lần có người qua cổng, bác lại gọi một cuộc điện thoại. Mất vài giây, đổi lại không ai cầm thẻ cũ lọt vào.',
+    what: 'Mỗi request có token thì thêm một câu SELECT theo khoá chính. Đổi lại, xoá hay hạ quyền có hiệu lực ngay request sau.',
+    why: 'Token vốn khỏi cần tra sổ. Chọn tra là chọn “đuổi được ngay”, và phải nói được cái giá đó.',
+    smell: 'Nhớ sẵn user trong Map cho nhanh mà không bao giờ hỏi lại: thẻ của người đã nghỉ sống tiếp.',
+    test: 'Đếm số câu SQL của một request: có token thật thêm đúng một câu, token hỏng thì không câu nào.',
+    art: 'twin-lamps',
+    taughtIn: '16-02',
+    needs: ['auth.reread-user', 'auth.session-vs-token'],
+    source: ['§8', 'S11 §6d'],
+  },
+])
