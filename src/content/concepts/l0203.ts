@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'js.reduce',
+    title: 'reduce: đi một vòng, cộng dồn',
+    like: 'Robot đi dọc dãy hàng, tay bưng khay ghi một con số. Gặp mỗi món thì cộng thêm vào khay, rồi bưng khay đi tiếp.',
+    what: 'reduce gọi hàm một lần cho mỗi món, đưa vào số đang có và món đó. Hàm trả về số mới cho lần sau. Số cuối là kết quả.',
+    why: 'Tính tổng giỏ hàng gọn trong một dòng, không cần biến nằm ngoài để nhớ.',
+    smell: 'Quên số 0 khởi đầu, hoặc dùng ngoặc nhọn mà quên return: tổng thành undefined, NaN hoặc một chuỗi lạ.',
+    test: 'Thử giỏ rỗng, giỏ một món và giỏ hai món. Giỏ rỗng phải ra 0.',
+    art: 'pipeline',
+    taughtIn: '02-03',
+    needs: [],
+    source: ['S02 slide 9'],
+  },
+  {
+    id: 'js.whole-money',
+    title: 'Tiền là số tròn, không phải chữ',
+    like: 'Số trên khay thì cộng tiếp được. Số đã in ra giấy thì chỉ dán hai tờ cạnh nhau thôi.',
+    what: 'Math.round trả về một số đã làm tròn. toFixed trả về một chuỗi. Chuỗi + số là dán chữ, và chuỗi không === số.',
+    why: 'Không có nửa đồng. Tiền phải tròn, và phải còn là số để cộng tiếp, so sánh tiếp.',
+    smell: 'cartTotal kết thúc bằng toFixed(0). Tổng tiền dài bất thường, như 40500030000.',
+    test: 'So kết quả bằng assert.equal của node:assert/strict với một số: chuỗi 467400 phải làm test đỏ.',
+    art: 'seal',
+    taughtIn: '02-03',
+    needs: [],
+    source: ['S02 slide 9', 'S02 slide 30', 'S02 slide 32'],
+  },
+  {
+    id: 'js.throw-range',
+    title: 'Số sai thì dừng băng chuyền',
+    like: 'Thấy món ghi “một cái rưỡi”, robot kéo còi và dừng cả băng chuyền. Nó không tính đại cho xong.',
+    what: 'Number.isInteger hỏi “có phải số nguyên không?”. throw new RangeError dừng hàm ngay và báo cho bên gọi.',
+    why: 'Tính tiếp với số sai thì ra hoá đơn sai mà không ai biết. Dừng sớm thì tìm ra lỗi ngay.',
+    smell: 'Chỉ kiểm qty <= 0 nên 1.5 lọt qua. Hoặc chỉ console.log rồi tính tiếp.',
+    test: 'Thử qty 0, qty 1.5 và price -1: cả ba phải ném RangeError. Kèm một giỏ đúng phải ra tiền.',
+    art: 'gatekeeper',
+    taughtIn: '02-03',
+    needs: [],
+    source: ['S02 slide 9', 'S02 slide 30', 'S02 slide 32'],
+  },
+])

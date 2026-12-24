@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'auth.token-claims',
+    title: 'Bốn ô in trên tấm vé',
+    like: 'Vé bơi in sẵn bốn ô: tên khách, loại khách, giờ bán, giờ hết hạn. Bác gác chỉ cần nhìn vé và nhìn đồng hồ.',
+    what: 'sub: vé của ai. role: vai gì. iat: phát lúc nào. exp: hết hạn lúc nào. iat và exp đếm bằng giây.',
+    why: 'Tới giây exp là jwt.verify báo lỗi. Ghi nhầm mili giây thì hạn dùng dài thêm hàng chục nghìn năm.',
+    smell: 'jwt.sign thiếu expiresIn, hoặc exp cộng thẳng từ Date.now() mà quên chia 1000.',
+    test: 'Lấy exp trừ iat: phải ra đúng số giây bạn muốn, ví dụ 7200 cho 2 giờ.',
+    art: 'list',
+    taughtIn: '13-03',
+    needs: ['auth.jwt-verify'],
+    source: ['S11 §10', '§8'],
+  },
+  {
+    id: 'auth.token-short-life',
+    title: 'Vé đã phát thì không thu lại được',
+    like: 'Vé bơi bay khỏi tay thì ai nhặt được cũng vào bể được. Cô bán vé không giật lại được, chỉ chờ vé hết giờ.',
+    what: 'Token đã ký thì dùng được tới giây exp, trong tay bất kỳ ai. Hạn ngắn làm cho token bị trộm chóng hết tác dụng.',
+    why: 'Đăng xuất hay đổi vai trong sổ không sửa được vé cũ. Vé vẫn ghi như lúc phát cho tới khi hết hạn.',
+    smell: "expiresIn: '365d', không có hạn, hoặc ignoreExpiration: true lúc soi vé.",
+    test: 'Gửi token đã quá hạn vào một route có gác: phải nhận 401.',
+    art: 'tail',
+    taughtIn: '13-03',
+    needs: ['auth.token-claims'],
+    source: ['S11 §10', 'S11 §6d'],
+  },
+  {
+    id: 'auth.secret-master-key',
+    title: 'Lộ secret là lộ mọi tài khoản',
+    like: 'Kẻ trộm lấy một tấm vé thì giả được một người. Lấy con dấu của cô bán vé thì in được vé mang tên bất kỳ ai.',
+    what: 'Ai có JWT_SECRET thì ký được token cho mọi người, mọi vai. Lộ rồi thì phải đổi secret mới.',
+    why: 'Xoá dòng secret khỏi code không đủ, vì lịch sử git vẫn giữ. Đổi secret thì mọi token cũ hỏng, ai cũng đăng nhập lại.',
+    smell: "process.env.JWT_SECRET || 'dev-secret', hoặc secret nằm trong code, trong log, trong commit.",
+    test: 'Chạy server khi thiếu JWT_SECRET: nó phải dừng ngay kèm lời báo.',
+    art: 'key-owner',
+    taughtIn: '13-03',
+    needs: ['auth.jwt-verify'],
+    source: ['S11 §11', '§8'],
+  },
+])

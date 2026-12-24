@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'session.lifetime',
+    title: 'Chỗ cất quyết định sống bao lâu',
+    like: 'Vé cầm trên tay thì ngủ dậy là rơi. Vé trong ngăn bàn của lều thì dọn lều là mất. Vé trong tủ ở nhà thì còn mãi.',
+    what: 'React state mất khi bấm F5. sessionStorage qua được F5, mất khi đóng tab. localStorage còn tới khi có người xoá. Cookie còn tới khi hết hạn.',
+    why: 'Cất nhầm chỗ thì khách bấm F5 là bị đăng xuất, hoặc người dùng máy sau vẫn vào được tài khoản của bạn.',
+    smell: 'Token chỉ nằm trong useState, hoặc diff dùng localStorage mà không ai nói vì sao.',
+    test: 'Đăng nhập, bấm F5. Rồi đóng tab, mở lại. Mỗi lần xem mình còn đăng nhập không.',
+    art: 'capsule',
+    taughtIn: '08-06',
+    needs: ['http.request-response'],
+    source: ['S08 §20', 'S08 §21'],
+  },
+  {
+    id: 'session.who-reads',
+    title: 'Script trên trang đọc được ngăn chứa',
+    like: 'Kẻ lạ lọt được vào lều thì kéo ngăn bàn ra là thấy vé. Chỉ cái két của bác giữ kho là nó không mở nổi.',
+    what: 'Mọi script chạy trong trang đều đọc được sessionStorage và localStorage. Cookie httpOnly thì không script nào đọc được.',
+    why: 'Chỉ cần một chỗ hở cho script lạ chạy (XSS) là token bị đọc rồi gửi đi nơi khác.',
+    smell: 'Có người bảo “đổi sang sessionStorage là chống được hack”, hoặc cookie phiên thiếu httpOnly.',
+    test: 'Mở Console, gõ sessionStorage và document.cookie: thấy token nào thì script lạ cũng thấy token đó.',
+    art: 'leech',
+    taughtIn: '08-06',
+    needs: ['session.lifetime'],
+    source: ['S08 §20', 'S11 §28'],
+  },
+  {
+    id: 'session.no-free-choice',
+    title: 'Chỗ nào cũng có cái giá',
+    like: 'Két thì kẻ lạ không mở được. Nhưng bác giữ kho tự đưa vé cho mọi lá thư gửi tới hội chợ, kể cả lá thư kẻ lạ nhờ gửi.',
+    what: 'Cookie được trình duyệt tự gửi kèm, nên phải chống CSRF. Storage thì code tự gửi, nhưng script đọc được. Chọn chỗ nào cũng phải nói được vì sao.',
+    why: 'Đổi chỗ cất mà không nghĩ tới cái giá mới thì chỉ là đổi lỗ hổng này lấy lỗ hổng khác.',
+    smell: 'Chuyển token sang cookie mà không đặt SameSite, cũng không nói gì tới CSRF.',
+    test: 'Với chỗ đang chọn, trả lời ba câu: F5 thì sao, ai đọc được, ai gửi nó đi.',
+    art: 'twin-lamps',
+    taughtIn: '08-06',
+    needs: ['session.lifetime', 'session.who-reads'],
+    source: ['S08 §20', 'S11 §28'],
+  },
+])

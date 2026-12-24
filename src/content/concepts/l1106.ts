@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'pool.lend',
+    title: 'Pool: quầy cho mượn mười kết nối',
+    like: 'Quầy có mười quả bóng. Đá một cú thì nhờ anh quầy đá hộ, anh tự cất. Đá cả trận thì mượn riêng một quả.',
+    what: 'Pool giữ sẵn mười kết nối tới database. pool.query tự mượn, hỏi một câu, tự trả. pool.connect giao cho bạn một client riêng.',
+    why: 'Một câu thì pool.query không thể quên trả. Nhiều câu đi liền thì cần đúng một client từ đầu tới cuối.',
+    smell: 'Dùng pool.connect chỉ để chạy đúng một câu SELECT.',
+    test: 'Gọi trang danh sách 12 lần liền: lần nào cũng phải có trả lời.',
+    art: 'three-gates',
+    taughtIn: '11-06',
+    needs: ['sql.table'],
+    source: ['S10 §21', '§7'],
+  },
+  {
+    id: 'pool.transaction',
+    title: 'Transaction: tất cả hoặc không gì cả',
+    like: 'Tặng bạn 5 xu là hai việc: trừ của mình, cộng cho bạn. Viết nháp cả hai, đủ thì chép vào sổ, hỏng thì xé nháp.',
+    what: 'BEGIN mở nháp, COMMIT ghi thật tất cả, ROLLBACK bỏ tất cả. Mọi lệnh phải đi cùng một client.',
+    why: 'Tạo booking mà hỏng trước khi ghi mốc lịch thì sổ có một booking dở dang. Transaction không để điều đó xảy ra.',
+    smell: 'Hai lệnh ghi đi liền nhau bằng hai pool.query, hoặc lẫn một pool.query ở giữa BEGIN và COMMIT.',
+    test: 'Cho lệnh ghi thứ hai hỏng, rồi mở sổ: lệnh thứ nhất cũng phải biến mất.',
+    art: 'seal',
+    taughtIn: '11-06',
+    needs: ['pool.lend'],
+    source: ['§7'],
+  },
+  {
+    id: 'pool.release',
+    title: 'client.release() trong finally',
+    like: 'Thắng, thua hay mưa phải nghỉ sớm thì trước khi về cũng trả bóng. Mười người quên trả là quầy trống, ai cũng đứng chờ.',
+    what: 'Mượn client bằng pool.connect thì phải trả bằng client.release(). Đặt trong finally để đường nào cũng trả.',
+    why: 'Mỗi lần return sớm hay gặp lỗi mà quên trả là mất một kết nối. Mất đủ mười thì cả API treo.',
+    smell: 'Có return hoặc lệnh dễ lỗi nằm giữa pool.connect và release, mà không có finally.',
+    test: 'Gửi 12 mã không có thật, rồi mở trang danh sách: nó vẫn phải trả lời.',
+    art: 'key-owner',
+    taughtIn: '11-06',
+    needs: ['pool.lend'],
+    source: ['S10 §21', '§7'],
+  },
+])

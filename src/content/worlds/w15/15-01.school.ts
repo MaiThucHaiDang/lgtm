@@ -1,0 +1,526 @@
+import { at, defineChapter, pic } from '../../define'
+import type { PipeItem, PipeRequest } from '../../schema'
+
+const json: PipeItem = { id: 'json', tag: 'JSON', code: 'app.use(express.json())', say: 'Mở phong bì', acts: { type: 'json' } }
+const login: PipeItem = { id: 'login', tag: 'ĐĂNG NHẬP', code: "app.post('/api/auth/login', login)", say: 'Phòng tra sổ, phát vòng', acts: { type: 'route', method: 'POST', path: '/api/auth/login', needsBody: true, status: 200 } }
+const gone: PipeItem = { id: 'gone', tag: '404', code: 'app.use(notFound)', say: 'Không có phòng này', acts: { type: 'notFound' } }
+const signIn: PipeRequest = { label: 'POST /api/auth/login', say: 'Minh xin vòng tay', method: 'POST', path: '/api/auth/login', body: 'ok', expect: 200 }
+const lost: PipeRequest = { label: 'GET /api/nope', say: 'Lá thư đi lạc', method: 'GET', path: '/api/nope', expect: 404 }
+
+export default [
+  defineChapter({
+    title: 'Ba phòng ở phía Minh',
+    scenes: [
+      {
+        text: 'Có một toà tháp bảy phòng. Đi hết bảy phòng thì vào được sân bóng. Phòng 1 là quầy viết phiếu: Minh ghi email và mật khẩu.',
+        pic: pic('gate', at('minh', 60, 168, { move: 'hop' }), at('paper', 130, 120, { move: 'bob' }), at('sign', 130, 48, { text: 'Phòng 1: viết phiếu' }), at('gate', 264, 168)),
+      },
+      {
+        text: 'Phòng 2 có người đưa thư. Bạn ấy bỏ tờ phiếu vào phong bì, ghi địa chỉ ở ngoài, rồi mang đi.',
+        pic: pic('gate', at('paper', 60, 110), at('arrow', 104, 108), at('envelope', 160, 112, { move: 'bob' }), at('sign', 160, 44, { text: 'Phòng 2: đưa thư' }), at('letter', 210, 110, { to: [300, 110] })),
+      },
+      {
+        text: 'Phòng 3 là cánh cửa thông sang nhà bên. Cô gác cửa thấy thư ghi chữ /api thì mang sang nhà của server. Thư khác thì để lại.',
+        pic: pic('gate', at('letter', 40, 104, { to: [128, 104] }), at('gate', 164, 168), at('sign', 164, 34, { text: 'Phòng 3: cửa /api' }), at('server', 272, 168)),
+      },
+    ],
+    questions: [
+      {
+        id: '15-01-s1a', kind: 'parry', difficulty: 1, intent: 'Đảo số phòng',
+        prompt: 'Minh viết phiếu xong. Ai cầm tờ phiếu tiếp theo?',
+        options: ['Người đưa thư', 'Cô gác cửa', 'Server'], answer: 'Người đưa thư',
+        pic: pic('gate', at('minh', 60, 168), at('paper', 110, 116, { move: 'bob' }), at('arrow', 160, 110), at('big', 220, 96, { text: '?' })),
+        needs: ['trip.login-path'],
+        hint: 'Phiếu phải được bỏ vào phong bì trước đã.',
+        explain: 'Phòng 2 bỏ phiếu vào phong bì rồi mới mang tới cửa.',
+        whyWrong: {
+          'Cô gác cửa': 'Cô chỉ nhận thư đã ở trong phong bì, có ghi địa chỉ.',
+          Server: 'Server ở nhà bên. Thư chưa ra khỏi cửa mà!',
+        },
+        source: ['§14'], verified: 'slide',
+      },
+      {
+        id: '15-01-s1b', kind: 'parry', difficulty: 1, intent: 'Xé chữ trên thư',
+        prompt: 'Lá thư quên ghi chữ /api. Cô gác cửa làm gì?',
+        options: ['Để lại, không mang sang server', 'Vẫn mang sang server', 'Viết thêm chữ /api giúp'], answer: 'Để lại, không mang sang server',
+        pic: pic('gate', at('letter', 70, 100, { move: 'shake' }), at('gate', 170, 168), at('sign', 170, 34, { text: 'Chỉ thư /api' }), at('server', 278, 168)),
+        needs: ['trip.dev-proxy'],
+        hint: 'Cô chỉ nhìn đúng một thứ ở đầu địa chỉ.',
+        explain: 'Không có /api thì cô để thư lại. Server không hề biết có lá thư ấy.',
+        whyWrong: {
+          'Vẫn mang sang server': 'Cô chỉ mang thư /api. Các thư khác là việc của nhà bên này.',
+          'Viết thêm chữ /api giúp': 'Cô không sửa thư của ai cả.',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s1c', kind: 'parry', difficulty: 1, intent: 'Phát vòng sớm',
+        prompt: 'Minh đang đứng ở phòng 1. Minh có vòng tay chưa?',
+        options: ['Chưa, phải qua phòng tra sổ đã', 'Rồi, viết phiếu xong là có', 'Rồi, vì Minh dễ thương'], answer: 'Chưa, phải qua phòng tra sổ đã',
+        needs: ['trip.login-path'],
+        hint: 'Mới viết phiếu thôi. Đã có ai xem phiếu chưa?',
+        explain: 'Chưa ai kiểm tra tờ phiếu, nên chưa ai phát vòng.',
+        whyWrong: {
+          'Rồi, viết phiếu xong là có': 'Thế thì ai viết bừa cũng có vòng.',
+          'Rồi, vì Minh dễ thương': 'Dễ thương thật, nhưng tháp này cần đúng mật khẩu!',
+        },
+        source: ['§14'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Hai phòng trong nhà server',
+    scenes: [
+      {
+        text: 'Phòng 4 mở phong bì, đặt tờ phiếu lên khay. Rồi nhìn địa chỉ để giao thư cho đúng phòng.',
+        pic: pic('factory', at('letter', 40, 100, { to: [110, 100] }), at('station', 160, 140, { text: 'mở thư' }), at('tray', 250, 146), at('paper', 250, 112, { move: 'bob' }), at('sign', 160, 34, { text: 'Phòng 4: mở phong bì' })),
+      },
+      {
+        text: 'Phòng 5 có cuốn sổ và con dấu. Bác thủ thư tìm tên Minh trong sổ, rồi xem mật khẩu có khớp không.',
+        pic: pic('vault', at('book', 90, 150, { size: 1.3 }), at('guard', 180, 168), at('bubble', 200, 44, { text: 'Có tên Minh. Mật khẩu?' }), at('paper', 270, 112, { move: 'bob' })),
+      },
+      {
+        text: 'Khớp thì bác làm một chiếc vòng tay và đóng dấu lên. Không khớp thì bác đưa số 401, và không có vòng nào cả. Tên không có trong sổ cũng vậy.',
+        pic: pic('vault', at('check', 60, 60, { color: 'good' }), at('band', 110, 104, { size: 1.5, move: 'pulse' }), at('cross', 200, 60, { color: 'bad' }), at('reply', 254, 108, { text: '401', move: 'bob' })),
+      },
+    ],
+    questions: [
+      {
+        id: '15-01-s2a', kind: 'parry', difficulty: 1, intent: 'Giấu tờ phiếu',
+        prompt: 'Phòng 5 muốn đọc tờ phiếu. Phòng nào phải làm việc trước?',
+        options: ['Phòng 4, mở phong bì', 'Phòng 6, cất vòng', 'Phòng 7, soi vòng'], answer: 'Phòng 4, mở phong bì',
+        pic: pic('factory', at('envelope', 90, 110, { move: 'shake' }), at('arrow', 160, 108), at('book', 244, 150)),
+        needs: ['trip.login-path', 'express.body-first'],
+        hint: 'Tờ phiếu đang nằm trong cái gì?',
+        explain: 'Phong bì chưa mở thì khay trống, phòng 5 không có gì để đọc.',
+        whyWrong: {
+          'Phòng 6, cất vòng': 'Chưa có vòng nào để cất cả.',
+          'Phòng 7, soi vòng': 'Minh chưa có vòng. Soi lúc này thì soi cái gì?',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s2b', kind: 'parry', difficulty: 1, intent: 'Phát vòng bừa',
+        prompt: 'Bác thủ thư thấy tên Minh trong sổ. Bác phát vòng luôn được chưa?',
+        options: ['Chưa, phải so mật khẩu nữa', 'Được, có tên là đủ rồi', 'Được, nếu Minh đang vội'], answer: 'Chưa, phải so mật khẩu nữa',
+        pic: pic('vault', at('book', 80, 150), at('guard', 170, 168), at('bug', 262, 120, { move: 'bob' }), at('bubble', 236, 48, { text: 'Tớ là Minh đây!' })),
+        needs: ['trip.login-path'],
+        hint: 'Con bọ cũng có thể nói “Tớ là Minh”.',
+        explain: 'Ai cũng nói được tên Minh. Chỉ Minh mới biết mật khẩu của Minh.',
+        whyWrong: {
+          'Được, có tên là đủ rồi': 'Vậy thì con bọ chỉ cần nói tên Minh là có vòng.',
+          'Được, nếu Minh đang vội': 'Càng vội càng dễ phát nhầm cho kẻ giả danh.',
+        },
+        source: ['S11 §12'], verified: 'slide',
+      },
+      {
+        id: '15-01-s2c', kind: 'parry', difficulty: 1, intent: 'Đổi số trên thư',
+        prompt: 'Minh gõ nhầm mật khẩu. Minh nhận được gì?',
+        options: ['Số 401, không có vòng', 'Một chiếc vòng tạm', 'Số 200, không có vòng'], answer: 'Số 401, không có vòng',
+        needs: ['trip.login-path', 'auth.same-answer'],
+        hint: 'Số nào nghĩa là “Bạn là ai?”.',
+        explain: 'Chưa chứng minh được mình là Minh thì nhận 401 và về tay không.',
+        whyWrong: {
+          'Một chiếc vòng tạm': 'Không có vòng tạm. Đúng thì có vòng, sai thì không.',
+          'Số 200, không có vòng': '200 là “được rồi”. Mà chuyện này đâu có được.',
+        },
+        source: ['S11 §12'], verified: 'run',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Vòng về túi, rồi đeo đi',
+    scenes: [
+      {
+        text: 'Vòng tay theo thư trả lời về tới điện thoại. Phòng 6 là chiếc túi: cất vòng vào đó để dùng dần.',
+        pic: pic('pitch', at('reply', 270, 80, { text: '200', to: [130, 90] }), at('band', 100, 96, { size: 1.3, move: 'bob' }), at('phone', 100, 166), at('minh', 50, 166), at('sign', 170, 30, { text: 'Phòng 6: chiếc túi' })),
+      },
+      {
+        text: 'Từ đó, lá thư nào Minh gửi cũng đeo vòng. Phòng 7 là cổng soi vòng: dấu thật và còn hạn thì mời vào.',
+        pic: pic('gate', at('letter', 40, 104, { to: [120, 104] }), at('band', 80, 70, { move: 'bob' }), at('guard', 176, 168), at('bubble', 190, 40, { text: 'Dấu thật! Mời vào!' }), at('gate', 282, 168)),
+      },
+      {
+        text: 'Bác gác không nhớ mặt ai. Hôm nay soi rồi, lá thư sau vẫn soi lại. Quên đeo vòng thì bác lại hỏi: “Bạn là ai?”.',
+        pic: pic('gate', at('minh', 60, 168), at('guard', 180, 168), at('bubble', 184, 42, { text: 'Bạn là ai?' }), at('reply', 270, 104, { text: '401', move: 'bob' })),
+      },
+    ],
+    questions: [
+      {
+        id: '15-01-s3a', kind: 'parry', difficulty: 1, intent: 'Thọc tay vào túi',
+        prompt: 'Vì sao phải cất vòng vào túi?',
+        options: ['Để lá thư sau còn có mà đeo', 'Để server khỏi phải tra sổ', 'Để vòng đổi màu cho đẹp'], answer: 'Để lá thư sau còn có mà đeo',
+        pic: pic('pitch', at('minh', 60, 166), at('phone', 110, 166), at('band', 170, 90, { size: 1.4, move: 'bob' }), at('letter', 240, 90)),
+        needs: ['trip.login-path', 'auth.proof-every-request'],
+        hint: 'Bác gác sẽ hỏi lại ở mỗi lá thư.',
+        explain: 'Mỗi lá thư đều phải đeo vòng, nên vòng cần có chỗ cất.',
+        whyWrong: {
+          'Để server khỏi phải tra sổ': 'Túi nằm ở điện thoại của Minh. Server không thấy nó.',
+          'Để vòng đổi màu cho đẹp': 'Vòng này không đổi màu đâu, tiếc ghê!',
+        },
+        source: ['§14'], verified: 'slide',
+      },
+      {
+        id: '15-01-s3b', kind: 'parry', difficulty: 1, intent: 'Giả vờ quen mặt',
+        prompt: 'Minh vừa vào cổng một phút trước. Giờ gửi thư mới mà quên đeo vòng. Bác gác làm gì?',
+        options: ['Đưa 401, hỏi “Bạn là ai?”', 'Cho vào, vì vừa gặp xong', 'Phát cho Minh chiếc vòng mới'], answer: 'Đưa 401, hỏi “Bạn là ai?”',
+        needs: ['auth.proof-every-request'],
+        hint: 'Bác gác có nhớ mặt ai không?',
+        explain: 'Bác không nhớ ai cả. Không thấy vòng là bác hỏi lại từ đầu.',
+        whyWrong: {
+          'Cho vào, vì vừa gặp xong': 'Lá thư nào với bác cũng là lần đầu gặp mặt.',
+          'Phát cho Minh chiếc vòng mới': 'Phát vòng là việc của phòng 5, sau khi so mật khẩu.',
+        },
+        source: ['S11 §15'], verified: 'run',
+      },
+      {
+        id: '15-01-s3c', kind: 'parry', difficulty: 1, intent: 'Đòi đọc mật khẩu',
+        prompt: 'Lá thư xem lượt đặt có cần ghi mật khẩu nữa không?',
+        options: ['Không, đeo vòng là đủ', 'Có, lần nào cũng ghi', 'Có, nhưng ghi thật nhỏ'], answer: 'Không, đeo vòng là đủ',
+        needs: ['trip.login-path'],
+        hint: 'Vòng tay sinh ra để thay cho cái gì?',
+        explain: 'Mật khẩu dùng đúng một lần lúc xin vòng. Sau đó vòng tay thay nó.',
+        whyWrong: {
+          'Có, lần nào cũng ghi': 'Ghi mãi thì càng nhiều người có dịp nhìn trộm.',
+          'Có, nhưng ghi thật nhỏ': 'Nhỏ mấy thì máy cũng đọc được!',
+        },
+        source: ['S11 §12'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Thư kẹt ở phòng nào?',
+    scenes: [
+      {
+        text: 'Một hôm Minh xin vòng mãi không được. Đừng vội đổ cho mật khẩu. Hãy đi hỏi từng phòng: “Bác có thấy lá thư của Minh không?”.',
+        pic: pic('gate', at('minh', 50, 168), at('bubble', 104, 44, { text: 'Bác thấy thư chưa?' }), at('guard', 170, 168), at('station', 260, 140, { text: 'phòng 4' })),
+      },
+      {
+        text: 'Phòng cuối cùng thấy lá thư chính là chỗ cần soi. Các phòng phía sau chưa gặp thư nên không có lỗi gì.',
+        pic: pic('factory', at('station', 50, 140, { text: '1', color: 'good' }), at('station', 120, 140, { text: '2', color: 'good' }), at('station', 190, 140, { text: '3', color: 'bad' }), at('station', 262, 140, { text: '4' }), at('letter', 190, 70, { move: 'shake' })),
+      },
+      {
+        text: 'Con số cũng mách chuyện. 401 là đã tới phòng tra sổ hoặc cổng soi vòng. 500 là có phòng bị nổ. 404 là đi lạc.',
+        pic: pic('factory', at('reply', 60, 90, { text: '401' }), at('reply', 160, 90, { text: '500', move: 'shake' }), at('reply', 260, 90, { text: '404', move: 'bob' })),
+      },
+    ],
+    questions: [
+      {
+        id: '15-01-s4a', kind: 'parry', difficulty: 1, intent: 'Xoá dấu chân',
+        prompt: 'Phòng 2 đã gửi thư. Phòng 4 bảo: “Tôi không thấy gì”. Soi phòng nào?',
+        options: ['Phòng 3, ở giữa hai phòng đó', 'Phòng 5, nơi tra sổ', 'Phòng 7, nơi soi vòng'], answer: 'Phòng 3, ở giữa hai phòng đó',
+        pic: pic('factory', at('station', 50, 140, { text: '2', color: 'good' }), at('station', 150, 140, { text: '3' }), at('station', 250, 140, { text: '4' }), at('big', 150, 70, { text: '?' })),
+        needs: ['trip.find-hop'],
+        hint: 'Thư mất sau phòng 2 và trước phòng 4.',
+        explain: 'Thư ra khỏi phòng 2 mà không tới phòng 4, vậy nó kẹt ở cánh cửa số 3.',
+        whyWrong: {
+          'Phòng 5, nơi tra sổ': 'Thư chưa tới phòng 4 thì làm sao tới phòng 5.',
+          'Phòng 7, nơi soi vòng': 'Phòng này ở tận cuối. Nó chưa gặp thư nào cả.',
+        },
+        source: ['§14'], verified: 'slide',
+      },
+      {
+        id: '15-01-s4b', kind: 'parry', difficulty: 1, intent: 'Đổ oan mật khẩu',
+        prompt: 'Minh nhận số 404. Có phải do gõ sai mật khẩu không?',
+        options: ['Không, thư đã đi lạc đường', 'Phải, sai mật khẩu là 404', 'Phải, số nào cũng do mật khẩu'], answer: 'Không, thư đã đi lạc đường',
+        needs: ['trip.find-hop', 'http.status-groups'],
+        hint: 'Sai mật khẩu thì nhận số “Bạn là ai?”. Đó là số mấy?',
+        explain: '404 là không có phòng nào nhận địa chỉ này. Hãy xem lại địa chỉ và cánh cửa.',
+        whyWrong: {
+          'Phải, sai mật khẩu là 404': 'Sai mật khẩu là 401. Lúc đó thư đã tới phòng tra sổ rồi.',
+          'Phải, số nào cũng do mật khẩu': 'Mỗi con số kể một chuyện khác nhau.',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s4c', kind: 'parry', difficulty: 1, intent: 'Xúi sửa bừa',
+        prompt: 'Đăng nhập hỏng. Việc đầu tiên nên làm là gì?',
+        options: ['Xem lá thư đã đi tới đâu', 'Sửa ngay chỗ so mật khẩu', 'Tắt máy đi ngủ'], answer: 'Xem lá thư đã đi tới đâu',
+        needs: ['trip.find-hop'],
+        hint: 'Chưa biết hỏng ở đâu thì sửa vào đâu?',
+        explain: 'Tìm chỗ thư dừng lại trước. Biết phòng rồi thì sửa rất nhanh.',
+        whyWrong: {
+          'Sửa ngay chỗ so mật khẩu': 'Lỡ thư chưa tới đó thì bạn vừa làm hỏng một phòng đang tốt.',
+          'Tắt máy đi ngủ': 'Nghe hấp dẫn, nhưng sáng mai lỗi vẫn nằm đó.',
+        },
+        source: ['§0', '§14'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Phòng nào là file nào',
+    bridge: true,
+    ask: 3,
+    scenes: [
+      {
+        text: 'Phòng 1 là trang LoginPage. Phòng 2 là file api/client.js. Bỏ phiếu vào phong bì chính là JSON.stringify, còn mang đi là fetch.',
+        pic: pic('gate', at('paper', 60, 110, { move: 'bob' }), at('sign', 60, 50, { text: 'LoginPage' }), at('arrow', 126, 108), at('envelope', 190, 112), at('sign', 200, 50, { text: 'client.js' }), at('letter', 240, 112, { to: [306, 112] })),
+        code: [
+          { line: 'event.preventDefault();', say: 'Phòng 1: đừng tải lại trang' },
+          { line: 'await signIn(email, password);', say: 'Đưa phiếu cho người đưa thư' },
+          { line: "fetch('/api/auth/login', {", say: 'Phòng 2: mang thư tới địa chỉ này' },
+          { line: "  method: 'POST',", say: 'Kiểu thư có giấy bên trong. Kiểu GET thì không kèm giấy được' },
+          { line: '  headers: JSON_HEADERS,', say: 'Ghi ngoài phong bì: bên trong là JSON' },
+          { line: '  body: JSON.stringify(phieu) });', say: 'Viết phiếu thành chữ, bỏ vào phong bì' },
+        ],
+      },
+      {
+        text: 'Phòng 3 là vài dòng trong vite.config.js, tên là proxy. Phòng 4 là app.js của Express: mở phong bì, rồi giao thư theo địa chỉ.',
+        pic: pic('factory', at('letter', 30, 100, { to: [90, 100] }), at('gate', 120, 168), at('sign', 120, 34, { text: 'proxy' }), at('station', 224, 140, { text: 'json' }), at('tray', 292, 146)),
+        code: [
+          { line: "'/api': 'http://localhost:3001',", say: 'Phòng 3: trang ở cổng 5173, thư /api thì sang cổng 3001' },
+          { line: 'app.use(express.json());', say: 'Phòng 4: mở phong bì, đặt lên req.body' },
+          { line: "app.use('/api/auth', authRouter);", say: 'Thư /api/auth thì giao cho phòng đăng nhập' },
+        ],
+      },
+      {
+        text: 'Phòng 5 là routes/auth.js. Tra sổ là findUser. So mật khẩu là passOk. Làm vòng và đóng dấu là jwt.sign.',
+        pic: pic('vault', at('book', 70, 150), at('sign', 70, 50, { text: 'findUser' }), at('band', 170, 104, { size: 1.4, move: 'pulse' }), at('sign', 170, 50, { text: 'jwt.sign' }), at('reply', 268, 104, { text: '200' })),
+        code: [
+          { line: 'const user = await findUser(email);', say: 'Tìm tên trong sổ. Không có thì là undefined' },
+          { line: 'const ok = passOk(user, password);', say: 'Băm rồi so. Không có tên thì so với hash giả, ra false' },
+          { line: 'if (!ok) return res.sendStatus(401);', say: 'Không khớp: đưa 401 và dừng' },
+          { line: 'const token = jwt.sign(', say: 'Khớp: làm vòng và đóng dấu' },
+          { line: "  { sub: user.id }, SECRET, HAN);", say: 'Ghi tên lên vòng. HAN là hạn 24 giờ' },
+          { line: 'res.json({ token, name: user.name });', say: 'Gửi vòng và tên về, số 200' },
+        ],
+      },
+      {
+        text: 'Phòng 6 là chiếc túi sessionStorage, dùng qua saveToken và getToken. Phòng 7 là requireAuth, bác gác soi vòng bằng jwt.verify.',
+        pic: pic('gate', at('phone', 50, 166), at('band', 50, 90, { move: 'bob' }), at('sign', 60, 40, { text: 'saveToken' }), at('letter', 100, 110, { to: [170, 110] }), at('guard', 220, 168), at('sign', 230, 40, { text: 'jwt.verify' })),
+        code: [
+          { line: 'saveToken(token);', say: 'Phòng 6: cất vòng vào túi' },
+          { line: 'setUser(name);', say: 'Ghi tên Minh lên màn hình' },
+          { line: '`Bearer ${getToken()}`', say: 'client.js lấy vòng ra, đeo vào dòng Authorization' },
+          { line: "const [, token] = header.split(' ');", say: 'Phòng 7: bỏ chữ Bearer, lấy phần sau' },
+          { line: 'jwt.verify(token, SECRET, ALG);', say: 'Soi dấu và hạn. ALG: kiểu dấu được nhận. Hỏng thì ném lỗi' },
+        ],
+      },
+    ],
+    questions: [
+      {
+        id: '15-01-s5a', kind: 'parry', difficulty: 1, intent: 'Bóc nhãn cửa',
+        prompt: 'Dòng này là phòng nào trong tháp?',
+        code: ["'/api': 'http://localhost:3001',"],
+        options: ['Phòng 3: cửa sang nhà server', 'Phòng 2: người đưa thư', 'Phòng 5: tra sổ'], answer: 'Phòng 3: cửa sang nhà server',
+        needs: ['trip.dev-proxy'],
+        hint: 'Bên trái là chữ trên thư, bên phải là số nhà.',
+        explain: 'Thư ghi /api thì mang sang nhà 3001. Đó là việc của cô gác cửa.',
+        whyWrong: {
+          'Phòng 2: người đưa thư': 'Người đưa thư là fetch, nằm trong client.js.',
+          'Phòng 5: tra sổ': 'Ở đây chẳng có cuốn sổ nào, chỉ có địa chỉ.',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s5b', kind: 'parry', difficulty: 1, intent: 'Giấu con dấu',
+        prompt: 'Bác thủ thư làm vòng tay và đóng dấu. Dòng code nào?',
+        options: ['jwt.sign(…, SECRET, …)', 'jwt.verify(token, SECRET, ALG)', 'saveToken(token)'], answer: 'jwt.sign(…, SECRET, …)',
+        pic: pic('vault', at('guard', 90, 168), at('band', 170, 100, { size: 1.6, move: 'pulse' }), at('book', 260, 150)),
+        needs: ['trip.login-path'],
+        hint: 'sign trong tiếng Anh là ký tên.',
+        explain: 'sign là ký, tức là đóng dấu. SECRET là con dấu chỉ server giữ.',
+        whyWrong: {
+          'jwt.verify(token, SECRET, ALG)': 'verify là soi dấu, việc của bác gác ở phòng 7.',
+          'saveToken(token)': 'Đây là cất vòng vào túi ở phía Minh.',
+        },
+        source: ['§14'], verified: 'slide',
+      },
+      {
+        id: '15-01-s5c', kind: 'order', difficulty: 1, intent: 'Xáo nhà server',
+        prompt: 'Xếp ba trạm của server để Minh xin được vòng, còn thư lạc nhận 404.',
+        items: [gone, login, json],
+        validOrders: [['json', 'login', 'gone']],
+        simulate: [signIn, lost],
+        needs: ['trip.login-path', 'express.pipeline'],
+        hint: 'Phòng tra sổ cần phiếu đã nằm trên khay.',
+        explain: 'Mở phong bì, tra sổ, rồi 404 đứng cuối cho thư lạc.',
+        whyWrong: {},
+        source: ['§14', 'S10 §11'], verified: 'run',
+      },
+      {
+        id: '15-01-s5d', kind: 'forge', difficulty: 1, intent: 'Đánh rơi chiếc vòng',
+        prompt: 'Đăng nhập xong: cất vòng vào túi, rồi ghi tên lên màn hình.',
+        template: ['▢(token);', '▢(name);'],
+        tokens: ['saveToken', 'setUser', 'findUser'],
+        accepts: [['saveToken', 'setUser']],
+        needs: ['trip.login-path'],
+        hint: 'save là cất. set là đặt lên.',
+        explain: 'saveToken cất vòng cho các lá thư sau, setUser đổi tên trên màn hình.',
+        whyWrong: {
+          saveToken: 'Hàm này cất vòng, nên đi với token.',
+          setUser: 'Hàm này ghi tên lên màn hình, nên đi với name.',
+          findUser: 'Hàm này tra sổ ở server. Trình duyệt không có sổ.',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s5e', kind: 'trace', difficulty: 1, intent: 'Tráo hai mảnh',
+        prompt: 'Cắt chữ ở dấu cách rồi lấy mảnh sau. Máy in gì?',
+        code: ["const header = 'Bearer vong-minh';", "const [, token] = header.split(' ');", 'console.log(token);'],
+        options: ['vong-minh', 'Bearer', 'Bearer vong-minh'], answer: 'vong-minh',
+        reveal: ["['Bearer', 'vong-minh']", '→ vong-minh'],
+        needs: ['trip.login-path'],
+        hint: 'Dấu phẩy ở đầu là bỏ qua mảnh thứ nhất.',
+        explain: 'Hai mảnh là Bearer và vong-minh. Ta bỏ mảnh đầu, giữ mảnh sau.',
+        whyWrong: {
+          Bearer: 'Mảnh này bị bỏ qua vì dấu phẩy đứng trước.',
+          'Bearer vong-minh': 'split đã cắt đôi chữ này rồi.',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s5f', kind: 'parry', difficulty: 1, intent: 'Lẫn hai người gác',
+        prompt: 'Dòng này là việc của ai?',
+        code: ['const ok = passOk(user, password);'],
+        options: ['Bác thủ thư ở phòng 5', 'Bác gác ở phòng 7', 'Người đưa thư ở phòng 2'], answer: 'Bác thủ thư ở phòng 5',
+        needs: ['trip.login-path'],
+        hint: 'Phòng nào nhận được mật khẩu và có cuốn sổ?',
+        explain: 'Chỉ phòng tra sổ mới so mật khẩu. Bác gác phòng 7 chỉ xem vòng.',
+        whyWrong: {
+          'Bác gác ở phòng 7': 'Bác này soi vòng tay, không hỏi mật khẩu.',
+          'Người đưa thư ở phòng 2': 'Bạn ấy chỉ mang thư, không mở ra xem.',
+        },
+        source: ['S11 §12'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Lần theo thư như lúc đánh thật',
+    bridge: true,
+    ask: 3,
+    scenes: [
+      {
+        text: 'Bước 1: mở tab Network. Không có lá thư nào thì soi form. Có thư thì đọc con số. Bước 2: xem log của Express có thấy thư không.',
+        pic: pic('gate', at('phone', 60, 166), at('sign', 80, 40, { text: 'Network' }), at('arrow', 160, 100), at('server', 250, 168), at('sign', 250, 40, { text: 'log Express' })),
+        code: [
+          { line: 'POST /api/auth/login   404', say: 'Log Express trống: kẹt ở cửa Vite' },
+          { line: 'POST /api/auth/login   500', say: 'Có phòng nổ. Hay gặp: req.body trống' },
+          { line: 'POST /api/auth/login   401', say: 'Đã tới phòng tra sổ: so không khớp' },
+          { line: 'GET /api/bookings   401', say: 'Tới cổng soi vòng, mà vòng thiếu hoặc hỏng' },
+        ],
+      },
+      {
+        text: 'Khay req.body trống vì hai lý do. Hoặc trạm mở thư đứng sau phòng đăng nhập. Hoặc phong bì quên ghi bên trong là JSON.',
+        pic: pic('factory', at('tray', 90, 146), at('big', 90, 90, { text: '?' }), at('station', 210, 140, { text: 'json', color: 'bad' }), at('envelope', 280, 100, { move: 'shake' })),
+        code: [
+          { line: "app.use('/api/auth', authRouter);", say: 'Đứng trên thì đọc khay khi chưa ai mở thư' },
+          { line: 'app.use(express.json());', say: 'Phải nằm phía trên dòng kia mới đúng' },
+          { line: 'req.body.email', say: 'req.body là undefined thì chỗ này nổ: 500' },
+          { line: "{ 'Content-Type': 'application/json' }", say: 'Đây là JSON_HEADERS, dòng ghi loại giấy' },
+        ],
+      },
+      {
+        text: 'Thư 401 vẫn là một lá thư, nên fetch không báo lỗi. Phải tự hỏi res.ok. Quên hỏi thì sẽ cất vào túi một chiếc vòng không có thật.',
+        pic: pic('pitch', at('reply', 80, 90, { text: '401', move: 'bob' }), at('arrow', 150, 90), at('phone', 220, 166), at('band', 220, 90, { color: 'bad', move: 'shake' })),
+        code: [
+          { line: 'if (!res.ok) return showError();', say: 'Số không bắt đầu bằng 2: báo lỗi rồi dừng' },
+          { line: 'const { token } = await res.json();', say: 'Mở thư, lấy ra món tên là token' },
+          { line: 'saveToken(token);', say: 'Không có token thì túi giữ chữ “undefined”' },
+        ],
+      },
+      {
+        text: 'Bác gác cẩn thận còn mở sổ xem người này còn không. Vòng thật mà người đã bị xoá thì vẫn 401. Và phòng phát vòng luôn đứng trước bác gác.',
+        pic: pic('gate', at('guard', 90, 168), at('book', 160, 150), at('bubble', 120, 42, { text: 'Còn tên trong sổ không?' }), at('gate', 270, 168)),
+        code: [
+          { line: 'const p = jwt.verify(token, SECRET);', say: 'Soi dấu, đọc chữ trên vòng' },
+          { line: 'const user = await findById(p.sub);', say: 'Mở sổ tìm người có số này' },
+          { line: 'if (!user) return res.sendStatus(401);', say: 'Không còn trong sổ thì từ chối' },
+          { line: 'try { … } catch { … }', say: 'verify ném lỗi thì nhảy vào catch. Êm xuôi thì gọi next()' },
+        ],
+      },
+    ],
+    questions: [
+      {
+        id: '15-01-s6a', kind: 'trace', difficulty: 1, intent: 'Giấu trạm mở thư',
+        prompt: 'Phòng đăng nhập đọc req.body.email. Thư đăng nhập nhận số mấy?',
+        code: ["app.use('/api/auth', authRouter);", 'app.use(express.json());', 'app.use(onError);'],
+        options: ['500', '401', '200'], answer: '500',
+        reveal: ['req.body → undefined', '→ 500'],
+        needs: ['trip.find-hop', 'express.body-first'],
+        hint: 'Thư tới dòng 1 thì phong bì đã mở chưa?',
+        explain: 'Khay còn trống, lấy email là nổ. Tấm lưới onError hứng lấy và đáp 500.',
+        whyWrong: {
+          '401': 'Chưa kịp so mật khẩu thì đã nổ rồi.',
+          '200': 'Trạm mở thư đứng dưới, thư không xuống tới đó.',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s6b', kind: 'spot', difficulty: 1, intent: 'Cất vòng giấy',
+        prompt: 'Gõ sai mật khẩu mà túi vẫn có “vòng”. Chạm vào dòng cất vòng quá vội.',
+        code: ['const res = await sendLogin(phieu);', 'const data = await res.json();', 'saveToken(data.token);', 'if (!res.ok) return showError();'],
+        answerLines: [3],
+        fix: 'đưa saveToken(…) xuống dưới dòng hỏi res.ok',
+        fixedCode: ['const res = await sendLogin(phieu);', 'const data = await res.json();', 'if (!res.ok) return showError();', 'saveToken(data.token);'],
+        needs: ['trip.find-hop', 'trip.login-path'],
+        hint: 'Phải hỏi “có được không?” trước, rồi mới cất.',
+        explain: 'Thư 401 không có token. Cất trước khi hỏi thì túi giữ chữ “undefined”.',
+        whyWrong: {
+          '1': 'Dòng này gửi phiếu đi, không sai.',
+          '2': 'Mở thư ra đọc thì được. Thư lỗi cũng có chữ bên trong.',
+          '4': 'Câu hỏi đúng, chỉ là hỏi muộn. Dòng cần dời là dòng cất vòng.',
+        },
+        source: ['S08 §16', '§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s6c', kind: 'forge', difficulty: 2, intent: 'Rút chốt cổng',
+        prompt: 'Sai mật khẩu thì dừng. Đúng thì làm vòng tay.',
+        template: ['if (!passOk(user, password))', '  return res.sendStatus(▢);', 'const vong = jwt.▢(', '  data, SECRET, HAN);'],
+        tokens: ['401', '404', 'sign', 'verify'],
+        accepts: [['401', 'sign']],
+        needs: ['trip.login-path', 'auth.same-answer'],
+        hint: 'Số “Bạn là ai?” là số mấy? Làm vòng khác với soi vòng ở chữ nào?',
+        explain: 'Sai thì 401. Đúng thì jwt.sign đóng dấu lên vòng mới.',
+        whyWrong: {
+          '401': 'Số “Bạn là ai?”, dành cho ô đầu.',
+          '404': '404 mách rằng email này không có trong sổ.',
+          sign: 'Đóng dấu vòng mới, dành cho ô sau.',
+          verify: 'Đây là soi vòng cũ. Người này chưa có vòng nào.',
+        },
+        source: ['§14', 'S11 §12'], verified: 'run',
+      },
+      {
+        id: '15-01-s6d', kind: 'parry', difficulty: 2, intent: 'Bày dấu vết giả',
+        prompt: 'Network ghi POST /auth/login, số 404. Log Express trống trơn. Sai ở đâu?',
+        options: ['Địa chỉ thiếu /api nên cửa không mở', 'Mật khẩu của Minh bị sai', 'Con dấu SECRET bị đổi'], answer: 'Địa chỉ thiếu /api nên cửa không mở',
+        needs: ['trip.dev-proxy', 'trip.find-hop'],
+        hint: 'Cô gác cửa nhìn phần đầu của địa chỉ.',
+        explain: 'Không có /api thì Vite giữ thư lại và đáp 404. Express không hề thấy.',
+        whyWrong: {
+          'Mật khẩu của Minh bị sai': 'Muốn biết sai thì thư phải tới phòng tra sổ, mà Express còn chưa thấy thư.',
+          'Con dấu SECRET bị đổi': 'Đổi dấu thì vòng cũ hỏng và nhận 401, không phải 404.',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s6e', kind: 'trace', difficulty: 2, intent: 'Dừng giữa đường',
+        prompt: 'Minh gõ sai mật khẩu. Terminal in ra gì?',
+        code: ['const user = await findUser(email);', "console.log('thấy tên');", 'if (!passOk(user, password))', '  return res.sendStatus(401);', "console.log('phát vòng');"],
+        options: ['thấy tên', 'thấy tên, phát vòng', 'Không in gì'], answer: 'thấy tên',
+        reveal: ['thấy tên', '→ 401'],
+        needs: ['trip.login-path', 'express.return-after-answer'],
+        hint: 'Gặp return thì các dòng dưới còn chạy không?',
+        explain: 'Dòng in đầu đã chạy. So không khớp thì return, nên không có vòng nào.',
+        whyWrong: {
+          'thấy tên, phát vòng': 'return dừng hàm trước dòng cuối.',
+          'Không in gì': 'Dòng in thứ nhất nằm trước chỗ so mật khẩu, nên có chạy.',
+        },
+        source: ['§14'], verified: 'run',
+      },
+      {
+        id: '15-01-s6f', kind: 'parry', difficulty: 2, intent: 'Chắn cửa phát vòng',
+        prompt: 'Ai đăng nhập cũng nhận 401, kể cả gõ đúng. Dòng nào đứng sai chỗ?',
+        code: ['app.use(express.json());', 'app.use(requireAuth);', "app.use('/api/auth', authRouter);"],
+        options: ['Dòng 2, bác gác đứng quá sớm', 'Dòng 1, mở thư quá sớm', 'Dòng 3, phải lên đầu tiên'], answer: 'Dòng 2, bác gác đứng quá sớm',
+        needs: ['trip.find-hop', 'express.pipeline'],
+        hint: 'Người đi xin vòng thì đã có vòng chưa?',
+        explain: 'Bác gác đòi vòng trước phòng phát vòng, nên không ai xin được vòng.',
+        whyWrong: {
+          'Dòng 1, mở thư quá sớm': 'Mở thư sớm là đúng, vì phòng đăng nhập cần đọc phiếu.',
+          'Dòng 3, phải lên đầu tiên': 'Lên đầu thì phong bì chưa mở, lại thành 500.',
+        },
+        source: ['§14', 'S10 §12'], verified: 'run',
+      },
+    ],
+  }),
+]

@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'css.mobile-first',
+    title: 'Viết cho màn hẹp trước',
+    like: 'Dọn tiệc trên bàn nhỏ trước: chỉ bày món chính. Có bàn lớn thì bày thêm. Làm ngược lại thì hay bỏ quên món.',
+    what: 'CSS gốc, không điều kiện, là bản cho điện thoại. Màn rộng hơn thì thêm luật vào bằng @media (min-width).',
+    why: 'Bắt đầu từ màn rộng thì phải gỡ bớt cho điện thoại, và nội dung hay rơi mất lúc gỡ.',
+    smell: 'CSS gốc bốn cột, rồi một đống max-width đi gỡ từng thứ.',
+    test: 'Xoá hết các khối @media: trang vẫn phải dùng tốt trên điện thoại.',
+    art: 'capsule',
+    taughtIn: '03-03',
+    needs: ['css.auto-columns'],
+    source: ['S03 §11', '§13'],
+  },
+  {
+    id: 'css.min-width-query',
+    title: 'min-width: từ mức này trở lên',
+    like: 'Tấm biển ở khu vui chơi: “Cao từ 120 cm trở lên được chơi”. Cao đúng 120 cũng được, cao 180 cũng được.',
+    what: '@media (min-width: 640px) chạy khi trang rộng từ 640px trở lên. Nhiều khối cùng đúng thì luật viết sau thắng.',
+    why: 'Viết từ nhỏ tới lớn thì khối lớn hơn đứng sau, và nó thắng đúng lúc cần.',
+    smell: 'Khối 1024px nằm trên khối 640px: màn rộng mà lại nhận luật của màn vừa.',
+    test: 'Thử ngay hai bên mốc: 639px và 640px phải khác nhau.',
+    art: 'gatekeeper',
+    taughtIn: '03-03',
+    needs: ['css.mobile-first'],
+    source: ['S03 §11'],
+  },
+  {
+    id: 'css.breakpoint-where-ugly',
+    title: 'Mốc là chỗ bắt đầu xấu',
+    like: 'Kéo cái bàn dài ra. Tới lúc đĩa nằm thưa thớt, với tay không tới, thì mới kê lại. Không cần biết bàn hiệu gì.',
+    what: 'breakpoint là bề rộng mà bố cục bắt đầu nhìn xấu hoặc vỡ. Nó không phải tên của một cái máy.',
+    why: 'Máy mới ra liên tục, cỡ nào cũng có. Mốc theo nội dung thì máy nào cũng vừa.',
+    smell: 'Mốc đặt tên iPhone, iPad, hoặc 768px chỉ vì ai cũng viết 768px.',
+    test: 'Kéo cửa sổ từ hẹp tới rộng thật chậm. Không có quãng nào nhìn xấu.',
+    art: 'three-gates',
+    taughtIn: '03-03',
+    needs: ['css.min-width-query'],
+    source: ['S03 §12'],
+  },
+])

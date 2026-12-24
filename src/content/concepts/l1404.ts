@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'pay.deposit-holds',
+    title: 'Cọc thành công mới giữ giờ',
+    like: 'Cô quầy ghi tên Minh bằng bút chì và lật đồng hồ cát 10 phút. Có phiếu đã trả cọc thì mới tô bằng bút mực. Cát cạn thì tẩy tên đi.',
+    what: 'Bấm đặt chỉ là giữ tạm. Cọc xong mới giữ thật. Phiếu về muộn: vẫn ghi tiền, rồi xem sân còn trống thì giữ, mất rồi thì hoàn tiền.',
+    why: 'Giữ trước khi có tiền thì ai cũng chiếm sân được. Bỏ qua phiếu muộn thì khách mất tiền mà chẳng ai hay.',
+    smell: 'Giữ sân ngay lúc tạo thanh toán, hoặc UPDATE giữ sân mà không hỏi sân còn trống không.',
+    test: 'Cọc hỏng thì sân vẫn trống. Phiếu muộn khi sân đã có người: chủ sân không đổi, và có dòng hoàn tiền.',
+    art: 'two-questions',
+    taughtIn: '14-04',
+    needs: ['http.request-response', 'sql.table'],
+    source: ['S11 §38', '§10'],
+  },
+  {
+    id: 'pay.hop-checks',
+    title: 'Bốn chặng, chặng nào cũng kiểm',
+    like: 'Tờ phiếu đi qua bốn trạm: quầy sân, đường sang ngân hàng, đường về, cuốn sổ. Trạm nào cũng soi phần việc của mình.',
+    what: 'Tạo: số tiền từ database, rồi ký. Sang cổng: cổng soi chữ ký. Quay về: chữ ký, trạng thái, số tiền. Ghi nhận: txn mới, sân còn trống.',
+    why: 'Mỗi lần kiểm bắt một kiểu gian khác nhau. Chữ ký đúng vẫn có thể sai số tiền, hoặc là phiếu đã dùng rồi.',
+    smell: 'Vừa kiểm chữ ký xong là giữ sân luôn, không nhìn trạng thái, số tiền hay mã giao dịch.',
+    test: 'Đổi một tham số: 400. Ký cho số tiền khác: 409. Gửi lại hai lần: chỉ áp dụng một lần.',
+    art: 'pipeline',
+    taughtIn: '14-04',
+    needs: ['pay.deposit-holds'],
+    source: ['S11 §35', 'S11 §37', '§10'],
+  },
+  {
+    id: 'pay.secret-in-env',
+    title: 'Khoá của cổng nằm ở env',
+    like: 'Khuôn dấu cất trong ngăn kéo có khoá, không vẽ lên tờ rơi. Ai có khuôn là tự đóng được phiếu “đã trả tiền”.',
+    what: 'GATEWAY_SECRET đọc từ process.env. File .env không vào git. Thiếu khoá thì server dừng ngay và báo rõ.',
+    why: 'Có khoá là ký được kết quả giả, và mọi lần soi chữ ký đều cho qua.',
+    smell: 'Khoá viết thẳng trong code, in ra log, gửi trong URL, hoặc có khoá dự phòng sau dấu ||.',
+    test: 'Chạy server thiếu GATEWAY_SECRET: phải dừng kèm lời báo. Tìm khoá trong lịch sử git: không thấy.',
+    art: 'key-owner',
+    taughtIn: '14-04',
+    needs: ['pay.hop-checks'],
+    source: ['S11 §35', 'S11 §37', '§10'],
+  },
+])

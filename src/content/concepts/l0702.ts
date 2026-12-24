@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'form.prevent-default',
+    title: 'Submit mặc định là tải lại trang',
+    like: 'Phòng đăng ký có chú dọn phòng quen tay: ai nộp phiếu xong là chú thổi sạch, dựng lại phòng mới tinh. Muốn giữ đồ trên bàn thì phải nói “Khoan!” ngay lập tức.',
+    what: 'Bấm nút gửi của form thì trình duyệt tự tải lại trang. e.preventDefault() ở đầu hàm onSubmit chặn việc đó.',
+    why: 'Trang tải lại thì mọi state mất sạch: giỏ hàng, lời cảm ơn, chữ đang gõ. Không có lỗi nào hiện ra.',
+    smell: 'Có onSubmit={handleSubmit} mà trong hàm không có preventDefault(), hoặc nó nằm sau một dòng return hay await.',
+    test: 'Thêm hàng vào giỏ, bấm gửi, rồi xem giỏ còn không và thanh địa chỉ có đổi không.',
+    art: 'shield',
+    taughtIn: '07-02',
+    needs: ['http.request-response'],
+    source: ['S07 §10', 'S07 §9', 'S07 §17'],
+  },
+  {
+    id: 'form.fields-in-url',
+    title: 'Chữ trong ô bay lên thanh địa chỉ',
+    like: 'Nộp phiếu kiểu cũ thì tên và số điện thoại bị viết lên tấm bảng ngoài cổng. Ai đi ngang cũng đọc được.',
+    what: 'Form gửi theo mặc định sẽ gắn mọi ô vào URL, như /?name=An&email=an%40example.com.',
+    why: 'URL nằm lại trong lịch sử, trong nhật ký server, và trong link gửi cho bạn bè. Email không nên ở đó.',
+    smell: 'Bấm gửi xong, thanh địa chỉ có dấu ? và tên các ô.',
+    test: 'Điền form, bấm gửi, nhìn thanh địa chỉ: không được có ?name=.',
+    art: 'mouth',
+    taughtIn: '07-02',
+    needs: ['form.prevent-default'],
+    source: ['S07 §9', 'S07 §10', 'S07 §12'],
+  },
+  {
+    id: 'form.controlled-input',
+    title: 'Ô nhập soi state: value và onChange',
+    like: 'Ô nhập là tấm gương soi cuốn sổ. Khách gõ chữ thì phải có người chép vào sổ, gương mới hiện chữ mới. Không ai chép thì gương đứng yên.',
+    what: 'value={name} bắt ô hiện đúng state. onChange đem chữ vừa gõ cất vào state bằng setName(e.target.value).',
+    why: 'Chỉ có value thì gõ mãi không ra chữ. Có đủ cặp thì state luôn là bản thật, xoá hay sửa đều được.',
+    smell: 'value={x} mà không có onChange bên cạnh.',
+    test: 'Gõ thử vào ô. React cũng báo một dòng cảnh báo trong Console.',
+    art: 'twin-lamps',
+    taughtIn: '07-02',
+    needs: ['form.prevent-default'],
+    source: ['S07 §10', 'S07 §17'],
+  },
+])

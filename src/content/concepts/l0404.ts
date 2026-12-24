@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'dom.null-ghost',
+    title: 'Gọi sai tên thì ra null',
+    like: 'Bạn gọi vào hậu trường: “Mời bạn Hàa!”. Không ai tên Hàa nên không ai bước ra. Vậy mà bạn vẫn đưa mic cho khoảng không.',
+    what: 'querySelector không tìm thấy thẻ nào thì trả null, chưa báo lỗi. Đụng vào null mới nổ: Cannot read properties of null.',
+    why: 'Lỗi nổ ở dòng dưới, còn chỗ sai nằm ở dòng gọi tên phía trên. Không biết điều đó thì sửa nhầm chỗ.',
+    smell: 'Console đỏ chữ properties of null, và selector lệch một ký tự so với HTML.',
+    test: 'Đọc to câu lỗi, rồi so từng chữ của selector với id hoặc class trong HTML.',
+    art: 'mouth',
+    taughtIn: '04-04',
+    needs: [],
+    source: ['S04 §17', 'S04 §23a'],
+  },
+  {
+    id: 'dom.tree-not-file',
+    title: 'Code đổi cây, không đổi file',
+    like: 'Diễn viên đổi lời ngay trên sân khấu. Khán giả nghe lời mới. Nhưng kịch bản in sẵn vẫn y nguyên, diễn lại là lời cũ.',
+    what: 'Trình duyệt đọc file HTML một lần, dựng thành cây DOM. textContent và hidden chỉ đổi cái cây đó.',
+    why: 'Bấm F5 là dựng cây mới từ file, mọi thay đổi biến mất. Muốn còn thì phải lưu ở chỗ khác.',
+    smell: 'Đổi chữ xong tưởng đã lưu, tải lại trang thì đâu lại vào đấy.',
+    test: 'Đổi chữ trên trang, nhìn màn hình, rồi bấm F5 xem chữ cũ quay về.',
+    art: 'pipeline',
+    taughtIn: '04-04',
+    needs: [],
+    source: ['S04 §16', 'S04 §17'],
+  },
+  {
+    id: 'dom.class-not-style',
+    title: 'Thêm class, đừng sơn từng nét',
+    like: 'Tủ có sẵn bộ đồ “buồn”. Mặc vào, cởi ra đều nhanh. Còn lấy sơn vẽ lên người thì muốn đổi phải kỳ cọ từng nét.',
+    what: 'JavaScript chỉ bật tắt tên class bằng classList. Màu sắc ra sao là việc của file CSS.',
+    why: 'Muốn đổi kiểu thì sửa một chỗ trong CSS. Và nhìn DevTools là thấy class bật hay tắt.',
+    smell: 'Trong file .js có style.color, style.display nằm rải rác.',
+    test: 'Mở DevTools, tab Elements: bấm nút phải thấy class hiện ra rồi mất đi.',
+    art: 'capsule',
+    taughtIn: '04-04',
+    needs: ['dom.tree-not-file'],
+    source: ['S04 §17'],
+  },
+])

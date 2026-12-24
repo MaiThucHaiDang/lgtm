@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'auth.mass-assignment',
+    title: 'Chép cả lá đơn là để khách tự phong',
+    like: 'Tùng tự ghi thêm chữ “đội trưởng” vào đơn. Ai chép nguyên lá đơn vào sổ thì Tùng thành đội trưởng thật.',
+    what: 'Chép cả req.body vào bản ghi thì khách đặt được mọi trường, kể cả role, price, status. Lỗi này tên là mass assignment.',
+    why: 'Ai cũng gửi được body tuỳ ý bằng curl. Một chữ role lọt vào sổ là khách thành nhân viên.',
+    smell: 'Có { ...req.body }, Object.assign(x, req.body), hoặc role = \'customer\' đứng trong ngoặc lấy từ req.body.',
+    test: 'Đăng ký kèm role: \'staff\'. Tài khoản trong sổ vẫn phải là customer.',
+    art: 'crest',
+    taughtIn: '13-07',
+    needs: ['auth.roles'],
+    source: ['S11 §18', 'S10 §10'],
+  },
+  {
+    id: 'auth.allow-list',
+    title: 'Chỉ nhận trường có tên trong danh sách',
+    like: 'Cô thư ký cầm danh sách hai ô: tên và số áo. Ô nào không có trong danh sách thì cô không chép.',
+    what: 'Gọi tên từng trường được nhận. Trường server quyết thì server tự ghi: role là customer, chủ là req.user.id, giá lấy từ sổ.',
+    why: 'Cấm từng ô thì luôn sót ô mới. Danh sách được nhận thì ô lạ nào cũng tự bị bỏ.',
+    smell: 'Code xoá role khỏi body rồi chép hết phần còn lại.',
+    test: 'Gửi thêm role, price, status, balance. Không ô nào được đổi, còn tên thì vẫn lưu.',
+    art: 'list',
+    taughtIn: '13-07',
+    needs: ['auth.mass-assignment'],
+    source: ['S11 §18', 'S10 §10'],
+  },
+  {
+    id: 'auth.signature-not-truth',
+    title: 'Dấu thật không làm chữ thành đúng',
+    like: 'Thẻ có dấu mộc thật của đội. Nhưng cô thư ký lỡ ghi sai trong sổ, nên thẻ cũng ghi sai theo.',
+    what: 'Chữ ký chứng minh server đã viết token. Nó không chứng minh điều viết trong token là đúng.',
+    why: 'role sai đã vào sổ thì server tự ký một token sai. jwt.verify vẫn cho qua.',
+    smell: 'Nghe câu “token đã verify rồi nên role chắc chắn đúng”.',
+    test: 'Đăng ký kèm role: \'staff\', rồi dùng token vừa nhận để xoá sân: phải nhận 403.',
+    art: 'seal',
+    taughtIn: '13-07',
+    needs: ['auth.jwt-verify', 'auth.mass-assignment'],
+    source: ['S11 §18'],
+  },
+])

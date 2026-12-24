@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'react.state-home',
+    title: 'State ở tầng thấp nhất đủ dùng',
+    like: 'Điều khiển tivi cả nhà dùng thì để phòng khách. Bàn chải của bé thì để phòng bé. Không ai mang bàn chải ra treo ngoài cổng.',
+    what: 'Đặt state ở component thấp nhất mà mọi nơi cần nó đều nằm bên dưới. Không thấp hơn, không cao hơn.',
+    why: 'Thấp quá thì nơi khác không thấy. Cao quá thì chuyện của một thẻ lây sang mọi thẻ.',
+    smell: 'Giỏ hàng nằm trong ProductCard, hoặc một biến open duy nhất cho cả danh sách.',
+    test: 'Liệt kê ai đọc, ai đổi nó, rồi tìm cha chung gần nhất. React DevTools cho xem state đang nằm ở đâu.',
+    art: 'crest',
+    taughtIn: '06-04',
+    needs: ['react.props-state'],
+    source: ['S06 §19', 'S06 §37'],
+  },
+  {
+    id: 'react.lift-state',
+    title: 'Hai nơi cần thì đưa lên cha chung',
+    like: 'Hai anh em ở hai phòng, cùng cần cái đèn pin. Đưa nó xuống phòng khách, ai cần thì ra lấy, dùng xong báo một tiếng.',
+    what: 'Chuyển useState lên cha chung gần nhất. Cha đưa giá trị xuống bằng props, và đưa hàm để con báo lên khi cần đổi.',
+    why: 'Hai anh em không đọc được state của nhau. Mỗi bên giữ một bản thì sớm muộn hai bản nói khác nhau.',
+    smell: 'Hai component cạnh nhau, mỗi bên một useState cho cùng một thứ.',
+    test: 'Đổi ở chỗ này, nhìn chỗ kia: phải đổi theo ngay.',
+    art: 'pipeline',
+    taughtIn: '06-04',
+    needs: ['react.state-home', 'react.props-state'],
+    source: ['S06 §18', 'S06 §19'],
+  },
+  {
+    id: 'react.compute',
+    title: 'Tính được thì đừng lưu',
+    like: 'Muốn biết hũ còn mấy viên kẹo thì đếm. Ghi số lên nắp hũ thì có ngày ai đó ăn một viên mà quên sửa số.',
+    what: 'Tổng tiền, số món, danh sách đã lọc: tính ngay lúc vẽ từ state đang có. Không useState, không effect.',
+    why: 'Lưu thêm một bản là có hai nơi cùng nói về một chuyện. Quên cập nhật một nơi là sai mà không có lỗi nào.',
+    smell: 'const [total, setTotal] = useState(0) kèm một useEffect chỉ để gọi setTotal.',
+    test: 'Đổi giỏ bằng mọi cách: thêm, bớt, xoá hết. Lần nào tổng cũng phải khớp với các món.',
+    art: 'list',
+    taughtIn: '06-04',
+    needs: ['react.state-home'],
+    source: ['S06 §12', 'S06 §19', 'S06 §30'],
+  },
+])

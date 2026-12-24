@@ -1,0 +1,11 @@
+node_modules
+dist/
+.env
+*.log
+test-results/
+playwright-report/
+
+# Slide của thầy và ghi chú học riêng: chỉ để đọc trên máy, không đưa lên GitHub
+reference/
+
+__pycache__/

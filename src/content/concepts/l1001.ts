@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'test.red-for-reason',
+    title: 'Đỏ đúng lý do',
+    like: 'Chuông báo khói kêu “Có khói ở bếp!” thì có ích. Kêu vì hết pin thì chẳng nói gì về khói. Khói mù mịt mà im re thì chuông đáng ngờ.',
+    what: 'Đỏ có ích: test chạy tới chỗ so, và thông báo nói thứ còn thiếu. Test ngã giữa đường, hoặc xanh khi chưa có code, thì chưa chứng minh gì.',
+    why: 'Test chưa từng đỏ đúng lý do thì đèn xanh sau này có thể là xanh giả.',
+    smell: 'Thông báo là Cannot find module, address already in use. Hoặc chưa viết route mà đã có dấu ✔.',
+    test: 'Chạy test trước khi có code. Với từng đèn xanh, hỏi: sao bài này qua được rồi?',
+    art: 'twin-lamps',
+    taughtIn: '10-01',
+    needs: ['http.status-groups'],
+    source: ['S10 §6', 'S10 §7', '§12'],
+  },
+  {
+    id: 'test.before-code',
+    title: 'Test viết trước, theo contract',
+    like: 'Robot vừa nấu ăn vừa tự chế chuông. Nó tưởng món khét là bình thường, nên chuông của nó cũng im. Chuông phải làm theo luật của nhà.',
+    what: 'Viết test từ contract, trước khi có code. Test hỏi điều contract hẹn, không hỏi điều code đang làm.',
+    why: 'Nhờ AI viết cả code lẫn test một lượt thì hai thứ cùng một cách hiểu. Hiểu sai thì cùng sai, mà đèn vẫn xanh.',
+    smell: 'Con số trong test giống code nhưng khác contract. Hoặc lời nhờ AI ghi: viết code rồi viết luôn test.',
+    test: 'Tạm bỏ code đi rồi chạy test. Test phải đỏ, và nói đúng thứ vừa mất.',
+    art: 'list',
+    taughtIn: '10-01',
+    needs: ['test.red-for-reason'],
+    source: ['S10 §5', '§12'],
+  },
+  {
+    id: 'test.commit-order',
+    title: 'Contract và test, rồi brief, rồi code',
+    like: 'Viết tờ hẹn và lắp chuông. Thử cho chuông kêu. Rồi mới đưa tờ nhờ cho robot vào bếp. Robot làm xong thì thử lại.',
+    what: 'Commit contract cùng test, chạy thấy đỏ. Viết brief nhờ AI. Nhận code, chạy lại thấy xanh.',
+    why: 'Lịch sử commit cho thấy test đã từng đỏ khi chưa có code. Nhờ vậy đèn xanh sau đó mới đáng tin.',
+    smell: 'Trong git log, commit code nằm trước commit test, hoặc cả hai dồn vào một commit.',
+    test: 'Mở đúng commit test, chạy npm run test:api: phải đỏ đúng lý do. Sang commit code: phải xanh.',
+    art: 'pipeline',
+    taughtIn: '10-01',
+    needs: ['test.before-code', 'test.red-for-reason'],
+    source: ['S10 §5', 'S10 §6'],
+  },
+])

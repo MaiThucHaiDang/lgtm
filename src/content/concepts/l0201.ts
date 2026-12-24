@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'git.snapshot',
+    title: 'Commit là một tấm ảnh chụp',
+    like: 'Chụp ảnh cả căn phòng rồi dán vào album. Sau ảnh ghi tên người chụp, và ghi ảnh nào đứng ngay trước nó.',
+    what: 'Commit là ảnh chụp cả repo tại một lúc. Nó có mã riêng, tác giả, lời nhắn, và mã của commit đứng trước, gọi là cha.',
+    why: 'Có ảnh thì quay lại được lúc còn chạy tốt, và so được bây giờ với lúc đó.',
+    smell: 'Nhờ trợ lý sửa mà chưa commit: code của mình và code của nó trộn lẫn, git diff không tách ra được.',
+    test: 'Chạy git log -1: phải thấy đúng tên mình và lời nhắn vừa viết.',
+    art: 'list',
+    taughtIn: '02-01',
+    needs: [],
+    source: ['S02 slide 12', '§2'],
+  },
+  {
+    id: 'git.branch-pointer',
+    title: 'Branch là tờ giấy nhớ',
+    like: 'Tờ giấy nhớ dán lên tấm ảnh mới nhất của một xấp. Chụp thêm ảnh thì bóc giấy, dán sang ảnh mới.',
+    what: 'Branch là một con trỏ tới một commit. Commit thêm thì con trỏ tiến lên. Merge commit nối hai nhánh nên có hai cha.',
+    why: 'Mỗi người làm trên nhánh riêng, không giẫm lên nhau. Merge giữ lại dấu vết của cả hai bên.',
+    smell: 'Tưởng branch là một bản sao cả thư mục, nên sợ tạo nhánh. Tưởng merge là xoá lịch sử của nhánh kia.',
+    test: 'git log --oneline --graph --all: thấy hai đường rẽ ra rồi gặp lại ở merge commit.',
+    art: 'tail',
+    taughtIn: '02-01',
+    needs: ['git.snapshot'],
+    source: ['§2'],
+  },
+  {
+    id: 'git.time-tools',
+    title: 'Chọn đúng lệnh để tua ngược',
+    like: 'Lật album, rút một tấm ảnh, hỏi ai đặt món đồ này, hay để hai ảnh cạnh nhau. Mỗi câu hỏi có một cách xem.',
+    what: 'log liệt kê các commit, --author lọc theo người. show mở một commit. blame hỏi từng dòng của ai. diff so hai mốc.',
+    why: 'Thầy chỉ vào một dòng bất kỳ và hỏi vì sao có nó. Đúng lệnh thì tìm ra trong vài giây.',
+    smell: 'Lướt cả lịch sử bằng mắt để tìm một dòng, hoặc đoán đại ai viết.',
+    test: 'Chọn một dòng code, dùng blame lấy mã commit, rồi show mã đó: phải thấy đúng dòng ấy trong phần thay đổi.',
+    art: 'two-questions',
+    taughtIn: '02-01',
+    needs: ['git.snapshot'],
+    source: ['§2'],
+  },
+])

@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'js.truthy',
+    title: 'Thứ gì bị coi là “không”?',
+    like: 'Người pha nước lười đọc phiếu. Thấy ô ghi số 0 thì tưởng ô bỏ trống, rồi tự bỏ đường vào.',
+    what: "if và || coi các giá trị này là “không”: false, 0, '', null, undefined, NaN. Còn lại đều là “có”, kể cả '0' và [].",
+    why: 'Số 0 và chuỗi rỗng thường là câu trả lời thật của khách. Dùng || thì mất câu trả lời đó.',
+    smell: 'qty || 1, page || 1, if (!price) khi số 0 là giá trị hợp lệ.',
+    test: 'Gửi đúng số 0: kết quả phải giữ số 0, không nhảy sang giá trị mặc định.',
+    art: 'twin-lamps',
+    taughtIn: '02-04',
+    needs: [],
+    source: ['§4'],
+  },
+  {
+    id: 'js.missing',
+    title: 'Chỉ lo khi thật sự thiếu',
+    like: 'Người pha nước kỹ tính. Ô bỏ trống mới dùng công thức quen. Ô ghi 0 thì làm đúng 0. Không có phiếu giao thì khỏi đọc địa chỉ.',
+    what: 'a ?? b lấy b chỉ khi a là null hoặc undefined. a?.b: a là null hoặc undefined thì trả undefined, không nổ lỗi.',
+    why: 'Dữ liệu tới từ người khác hay thiếu ô. Hai dấu này xử lý chỗ thiếu mà không đụng tới số 0.',
+    smell: "Cannot read properties of undefined trong log, hoặc rải ?. khắp nơi để giấu lỗi.",
+    test: 'Thử ba phiếu: có giá trị, ghi 0, và thiếu hẳn ô đó. Cả ba phải ra đúng ý.',
+    art: 'gatekeeper',
+    taughtIn: '02-04',
+    needs: ['js.truthy'],
+    source: ['§4'],
+  },
+  {
+    id: 'js.unpack',
+    title: 'Bóc phiếu và chép phiếu',
+    like: 'Bóc phiếu: đọc đúng ô cần dùng. Chép phiếu: photo ra tờ mới, rồi sửa ô trên tờ mới. Tờ cũ còn nguyên.',
+    what: 'const { a } = obj lấy ô a ra biến. { ...obj, a: 0 } chép các ô sang object mới, ô viết sau đè ô viết trước.',
+    why: 'Sửa bản chép thì chỗ khác đang dùng bản cũ không bị đổi theo.',
+    smell: 'const moi = cu rồi sửa moi. Hoặc { ...khach, ...macDinh } làm mặc định đè mất lựa chọn của khách.',
+    test: 'Sửa bản mới, rồi in lại bản cũ: bản cũ phải y như trước.',
+    art: 'list',
+    taughtIn: '02-04',
+    needs: [],
+    source: ['§4'],
+  },
+])

@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'http.request-parts',
+    title: 'Bốn phần của gói gửi đi',
+    like: 'Gói hàng gửi đi: ghi làm việc gì, đưa tới đâu, dán nhãn bên ngoài, và món đồ bên trong.',
+    what: 'Request gồm method (việc gì), path (thứ nào), header (nhãn), và body (ruột, có thể không có). Giữa header và body là một dòng trống.',
+    why: 'Server chọn route theo method và path, đọc header để biết cách mở body. Sai một phần là gói tới nhầm chỗ.',
+    smell: 'Tạo booking mà dùng GET. Gửi JSON mà quên nhãn Content-Type nên req.body trống.',
+    test: 'Mở tab Network, chọn request: xem Method, URL, Headers và Payload có đúng ý mình không.',
+    art: 'pipeline',
+    taughtIn: '01-01',
+    needs: ['http.request-response'],
+    source: ['§3', 'S01 §15'],
+  },
+  {
+    id: 'http.response-parts',
+    title: 'Ba phần của gói trả về',
+    like: 'Gói trả về có con dấu to ở trên, nhãn dán bên ngoài, và món đồ bên trong.',
+    what: 'Response gồm status (kết quả), header (nhãn) và body (ruột). Content-Type nói ruột là loại gì: trang web, JSON hay ảnh.',
+    why: 'Trình duyệt nhìn status để biết xong hay hỏng, nhìn Content-Type để biết vẽ trang hay đọc dữ liệu.',
+    smell: 'Handler làm xong việc mà không gửi gì về: trang quay mãi.',
+    test: 'curl -i rồi đọc từ trên xuống: dòng status, các header, một dòng trống, rồi tới body.',
+    art: 'mouth',
+    taughtIn: '01-01',
+    needs: ['http.request-response'],
+    source: ['§3', 'S01 §15'],
+  },
+  {
+    id: 'http.one-per-file',
+    title: 'Mỗi file một lượt hỏi đáp',
+    like: 'Mua tủ lắp ráp: mở thùng đầu ra là tờ hướng dẫn. Tờ đó ghi cần thêm ốc, thêm cửa, và mỗi thứ phải gọi một lần.',
+    what: 'Trình duyệt xin file HTML trước. Đọc tới link, script, img thì xin thêm từng file. Mỗi file một request, một response.',
+    why: 'Một file hỏng không kéo theo các file khác. Trang nhiều file thì tốn nhiều lượt đi về.',
+    smell: 'Trang có chữ mà mất màu hoặc mất ảnh: một lượt nào đó nhận 404.',
+    test: 'Mở tab Network rồi tải lại trang: đếm số dòng, tìm dòng màu đỏ.',
+    art: 'list',
+    taughtIn: '01-01',
+    needs: ['http.request-response'],
+    source: ['S01 §15'],
+  },
+])

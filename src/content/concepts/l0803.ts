@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'contract.first',
+    title: 'Hẹn trước trên giấy, rồi mới làm',
+    like: 'Hai làng đổi hàng thì viết hiệp ước trước: quầy nào, đưa gì, nhận gì. Muốn đổi luật thì sửa tờ giấy trước, rồi hai bên mới làm theo.',
+    what: 'Contract ghi từng endpoint: method, đường dẫn, gửi gì, nhận gì, lỗi gì, kèm ví dụ gửi thử được. Viết trước code, sửa cũng bắt đầu từ đó.',
+    why: 'Front end và server làm riêng vẫn khớp nhau. Sửa giấy cho khớp code thì tờ giấy hết tác dụng, sai cũng thành đúng.',
+    smell: 'Commit code đi trước, commit docs/api đi sau với lời nhắn “cập nhật cho khớp”.',
+    test: 'Gửi từng ví dụ trong docs/api vào server thật, so mã số và nội dung trả lời. git log: docs/api phải đổi trước code.',
+    art: 'seal',
+    taughtIn: '08-03',
+    needs: ['http.request-response'],
+    source: ['S08 §12', 'S08 §13', 'S09 §12'],
+  },
+  {
+    id: 'contract.invented',
+    title: 'Endpoint bịa vẫn trả 200',
+    like: 'Sứ thần hỏi một quầy không có thật. Người gác cổng lịch sự gật đầu, đưa tờ giới thiệu làng. Nghe như xong việc, mà chẳng có món hàng nào.',
+    what: 'Gọi một đường chưa ai hẹn thì dev server trả luôn index.html: 200, text/html. res.json() đọc HTML thì báo lỗi.',
+    why: 'Nhìn số 200 thì tưởng ổn, trong khi trang không hiện được gì.',
+    smell: "Lỗi Unexpected token '<', hoặc một đường dẫn, một trường không có trong docs/api.",
+    test: 'Mở tab Network: xem content-type là application/json hay text/html. Rồi dò đường đó trong bảng endpoint.',
+    art: 'mouth',
+    taughtIn: '08-03',
+    needs: ['contract.first', 'http.status-groups'],
+    source: ['S08 §11', 'S08 §16'],
+  },
+  {
+    id: 'contract.error-shape',
+    title: 'Mọi lỗi chung một khuôn',
+    like: 'Quầy nào từ chối cũng dùng đúng một loại giấy đỏ: có mã, có lời nhắn. Người nhận chỉ cần học đọc một lần.',
+    what: 'Mọi endpoint báo lỗi cùng một dạng, ví dụ {"error": {"code", "message"}}, kèm đúng mã số như 404.',
+    why: 'Mỗi chỗ một kiểu thì trang phải đoán, đoán sai là hỏng ngay lúc cần báo lỗi nhất.',
+    smell: 'Chỗ thì {"msg"}, chỗ thì {"error": "…"}, chỗ thì cả một trang HTML.',
+    test: 'Gọi một id không có, gửi body hỏng, gọi đường lạ: cả ba phải ra cùng một dạng.',
+    art: 'shield',
+    taughtIn: '08-03',
+    needs: ['contract.first'],
+    source: ['S08 §13', 'S09 §12'],
+  },
+])

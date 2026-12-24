@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'js.text-glue',
+    title: 'Chữ cộng chữ thì dán',
+    like: 'Hai tấm bìa ghi số 5 và số 3. Dán cạnh nhau thì đọc thành 53. Đếm bằng viên bi thì mới ra 8.',
+    what: 'Mọi thứ đọc từ trang (dataset, value) đều là chữ. Dấu + gặp chữ thì dán. Number(…) đổi chữ thành số.',
+    why: 'Giá 180000 cộng 180000 thành 180000180000 đồng. Đây là lỗi hay gặp nhất trong code đọc ô nhập.',
+    smell: 'Có .value hay dataset.price đứng cạnh dấu + mà không thấy Number.',
+    test: 'Thêm hai món rồi nhìn tổng. Số dài gấp đôi bình thường là đã bị dán.',
+    art: 'quote',
+    taughtIn: '04-03',
+    needs: [],
+    source: ['S04 §13'],
+  },
+  {
+    id: 'js.count-from-zero',
+    title: 'Đếm thì phải có số bắt đầu',
+    like: 'Cô bảo “thêm một viên bi vào số cũ”. Nhưng chưa ai ghi số cũ là mấy, nên không ai tính được.',
+    what: 'Ô chưa ai ghi là undefined. undefined + 1 ra NaN. Viết (cart[id] || 0) + 1 để lần đầu tính từ 0.',
+    why: 'NaN dính luôn: cộng thêm bao nhiêu cũng vẫn là NaN. Huy hiệu giỏ sẽ hiện Cart (NaN).',
+    smell: 'cart[id] + 1 hoặc let dem; mà không thấy số 0 ở đâu.',
+    test: 'Bấm Add đúng một lần trên trang vừa mở. Phải thấy Cart (1).',
+    art: 'tail',
+    taughtIn: '04-03',
+    needs: [],
+    source: ['S04 §13', 'S04 §23a'],
+  },
+  {
+    id: 'js.strict-equal',
+    title: 'So bằng ba dấu ===',
+    like: 'Tấm hình trái bóng và trái bóng thật. Người dễ dãi nói “như nhau”. Người kỹ tính nói “một cái là giấy”.',
+    what: "== lén đổi loại rồi mới so, nên '1' == 1 là true. === so cả loại lẫn giá trị, nên ra false.",
+    why: 'Bài kiểm dùng == sẽ xanh dù kết quả sai loại. Lỗi trốn qua và nổ ở chỗ khác.',
+    smell: 'Hai dấu = nằm trong if hoặc trong một bài kiểm.',
+    test: 'Đưa vào chữ "1" ở chỗ cần số 1. Phép so đúng phải nói không.',
+    art: 'twin-lamps',
+    taughtIn: '04-03',
+    needs: ['js.text-glue'],
+    source: ['S04 §13'],
+  },
+])

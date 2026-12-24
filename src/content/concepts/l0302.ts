@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'css.flex-or-grid',
+    title: 'Flex một chiều, grid hai chiều',
+    like: 'Sợi dây treo bóng chỉ có một hàng. Cái kệ thì có cả hàng lẫn cột, bóng nào cũng nằm ngay ngắn trong ô.',
+    what: 'flex xếp các món theo một hàng hoặc một cột. grid chia chỗ thành hàng và cột cùng lúc.',
+    why: 'Chọn đúng thì vài dòng CSS là xong. Chọn sai thì phải chèn đủ thứ để các ô thẳng hàng nhau.',
+    smell: 'Thanh menu dùng grid nhiều cột. Hoặc trang nhiều thẻ dùng flex rồi chỉnh tay cho thẳng cột.',
+    test: 'Hỏi: có cần thẳng hàng cả ngang lẫn dọc không? Có thì grid, không thì flex.',
+    art: 'capsule',
+    taughtIn: '03-02',
+    needs: [],
+    source: ['S03 §9', 'S03 §10'],
+  },
+  {
+    id: 'css.two-axes',
+    title: 'Trục chính và trục phụ',
+    like: 'Đẩy bóng chạy dọc theo sợi dây là một việc. Kéo bóng lên cao hay xuống thấp là việc khác.',
+    what: 'justify-content xếp dọc theo trục chính, là hướng các món đi. align-items xếp theo trục phụ, là hướng vuông góc với nó.',
+    why: 'Nhầm hai trục thì sửa mãi mà các món không nhúc nhích theo ý mình.',
+    smell: 'Muốn logo và nút nằm giữa thanh theo chiều cao, mà lại sửa justify-content.',
+    test: 'Đổi flex-direction từ row sang column: hai trục đổi chỗ cho nhau.',
+    art: 'crest',
+    taughtIn: '03-02',
+    needs: ['css.flex-or-grid'],
+    source: ['S03 §9'],
+  },
+  {
+    id: 'css.auto-columns',
+    title: 'Kệ tự đếm cột',
+    like: 'Kệ thông minh: ngăn nào cũng rộng ít nhất một quả bóng. Tường rộng thì thêm ngăn, tường hẹp thì bớt ngăn.',
+    what: 'repeat(auto-fill, minmax(240px, 1fr)): mỗi cột ít nhất 240px, chỗ thừa chia đều. gap là khe hở giữa các món.',
+    why: 'Một dòng mà chạy đúng từ điện thoại tới màn hình lớn, không cần viết riêng cho từng cỡ.',
+    smell: 'repeat(4, 240px): điện thoại vẫn bị ép bốn cột, trang tràn ngang.',
+    test: 'Kéo cửa sổ từ rộng tới hẹp: số cột giảm dần, không có thanh cuộn ngang.',
+    art: 'list',
+    taughtIn: '03-02',
+    needs: ['css.flex-or-grid'],
+    source: ['S03 §9', 'S03 §10'],
+  },
+])

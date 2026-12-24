@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'time.moment',
+    title: 'timestamptz là khoảnh khắc, timestamp là đồng hồ treo tường',
+    like: 'Minh gọi cho Hà ở nước Anh. Đồng hồ hai nhà chỉ khác nhau, nhưng hai bạn đang nói chuyện cùng một lúc. “Cùng một lúc” đó là khoảnh khắc.',
+    what: 'timestamptz giữ một khoảnh khắc, theo giờ chung UTC. timestamp chỉ giữ con số trên mặt đồng hồ, không biết đồng hồ của nhà nào.',
+    why: 'Con số không ghi nhà nào thì ai đọc cũng tự đoán. Đoán nhầm giữa UTC và Việt Nam là lệch đúng bảy tiếng, mà không có lỗi nào hiện ra.',
+    smell: 'Cột giờ đá, giờ hẹn có kiểu timestamp hoặc text.',
+    test: 'Chạy lại toàn bộ test với TZ=Asia/Ho_Chi_Minh: kết quả phải giống hệt khi chạy với UTC.',
+    art: 'two-questions',
+    taughtIn: '11-09',
+    needs: ['sql.table'],
+    source: ['S10 §27', 'S10 §28'],
+  },
+  {
+    id: 'time.show-in-zone',
+    title: 'Chỉ đổi sang giờ Việt Nam lúc cho người xem',
+    like: 'Trong sổ chỉ ghi giờ chung. Khi đọc cho Minh nghe thì đọc theo đồng hồ nhà Minh, đọc cho Hà nghe thì theo đồng hồ nhà Hà.',
+    what: 'Lưu khoảnh khắc, rồi đổi bằng Intl.DateTimeFormat với timeZone Asia/Ho_Chi_Minh ở bước hiện ra màn hình hoặc email.',
+    why: 'Không ghi timeZone thì code dùng đồng hồ của server. Server đặt giờ UTC sẽ báo 11:00 cho trận 18:00.',
+    smell: 'toLocaleString() mà không có timeZone.',
+    test: 'Đặt trận 18:00 giờ Việt Nam, chạy server với TZ=UTC, rồi đọc email: phải ghi 18:00.',
+    art: 'twin-lamps',
+    taughtIn: '11-09',
+    needs: ['time.moment'],
+    source: ['S10 §27', 'S10 §30'],
+  },
+  {
+    id: 'mail.remind-once',
+    title: 'Lệnh nhắc lịch: đúng người, đúng một lần',
+    like: 'Bác bảo vệ cầm danh sách đi gõ cửa từng nhà. Nhà nào nhắc rồi thì tích một dấu, nhà nào đã huỷ thì bỏ qua.',
+    what: 'Một lệnh chạy theo lịch: tìm booking sắp tới, còn hiệu lực, chưa có reminded_at. Gửi email xong thì ghi reminded_at.',
+    why: 'Dấu tích nằm trong database nên chạy lại không gửi trùng. setInterval trong server thì mất khi khởi động lại, và hai bản server là gửi hai lần.',
+    smell: 'setInterval trong server, hoặc câu SELECT thiếu reminded_at IS NULL, thiếu status.',
+    test: 'Chạy lệnh nhắc hai lần: lần hai gửi 0 email. Huỷ một booking rồi chạy: người đó không nhận gì.',
+    art: 'list',
+    taughtIn: '11-09',
+    needs: ['sql.table'],
+    source: ['S10 §26', 'S10 §30', '§11'],
+  },
+])

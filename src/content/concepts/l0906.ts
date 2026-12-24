@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'secret.one-door',
+    title: 'Chỉ config.js được lấy chìa khoá',
+    like: 'Chìa khoá kho nằm trong một ngăn kéo. Chỉ một bác quản kho được mở ngăn kéo đó. Ai cần gì thì hỏi bác.',
+    what: 'Bí mật nằm trong .env. Chỉ config.js đọc process.env, kiểm một lần, rồi các file khác nhập config từ đó.',
+    why: 'Đọc rải rác thì một chỗ gõ sai tên sẽ lặng lẽ nhận undefined. Một cửa thì chỉ phải kiểm một chỗ.',
+    smell: 'process.env xuất hiện trong routes, trong db, hoặc in ra log. Khoá viết thẳng trong file code.',
+    test: 'Chạy grep -rl process.env src: chỉ được ra đúng một file là config.js.',
+    art: 'key-owner',
+    taughtIn: '09-06',
+    needs: [],
+    source: ['S11 §11', 'S10 §24', '§6'],
+  },
+  {
+    id: 'secret.no-fallback',
+    title: 'Thiếu bí mật thì dừng hẳn',
+    like: 'Sáng ra không tìm thấy chìa thì đừng mở cửa. Giấu sẵn một chiếc dưới thảm thì kẻ trộm cũng biết lật thảm.',
+    what: 'Lúc khởi động, thiếu bí mật thì ném lỗi, nói rõ thiếu gì và không mở cổng. Không có khoá dự phòng trong code.',
+    why: "Viết || 'secret' thì server vẫn chạy với chiếc khoá ai đọc code cũng biết. Kẻ lạ tự ký được token nhân viên.",
+    smell: "process.env.JWT_SECRET || '…' hoặc ?? '…'. Thiếu khoá mà chỉ console.warn rồi chạy tiếp.",
+    test: 'Khởi động server mà không đưa JWT_SECRET: nó phải dừng kèm lời báo. Đưa đủ thì nó mở cửa.',
+    art: 'gatekeeper',
+    taughtIn: '09-06',
+    needs: ['auth.jwt-verify'],
+    source: ['S11 §11', 'S10 §13', 'S10 §25', '§6'],
+  },
+  {
+    id: 'secret.git-history',
+    title: 'Git nhớ mãi, nên lộ là phải đổi khoá',
+    like: 'Ảnh chiếc chìa đã dán vào nhật ký, ai cũng có bản chép. Xé trang của mình không ích gì. Phải thay ổ khoá.',
+    what: '.env nằm trong .gitignore, không bao giờ commit. Lỡ commit rồi thì tạo khoá mới ngay, xoá file là chưa đủ.',
+    why: 'Commit xoá file không xoá các commit cũ. Ai có bản sao của repo đều lục lại được khoá.',
+    smell: 'Commit tên “xoá khoá” mà khoá trên server vẫn như cũ. .env.example chứa khoá thật.',
+    test: 'Chạy git log --all -p -S với khoá đang dùng: không commit nào được hiện ra.',
+    art: 'list',
+    taughtIn: '09-06',
+    needs: [],
+    source: ['S09 §13', 'S11 §11', 'S10 §24', '§6'],
+  },
+])

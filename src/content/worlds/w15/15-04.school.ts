@@ -1,0 +1,522 @@
+import { at, defineChapter, pic } from '../../define'
+import type { PipeItem, PipeRequest } from '../../schema'
+
+const login: PipeItem = { id: 'login', tag: 'PHÁT THẺ', code: "app.post('/api/login', signIn)", say: 'Bàn đăng ký, phát thẻ', acts: { type: 'route', method: 'POST', path: '/api/login', status: 200 } }
+const guard: PipeItem = { id: 'guard', tag: 'GÁC', code: "app.use('/api', requireAuth)", say: 'Bác bảo vệ xem thẻ', acts: { type: 'guard', path: '/api' } }
+const mine: PipeItem = { id: 'mine', tag: 'CỦA TÔI', code: "app.get('/api/bookings', mine)", say: 'Xem lượt đặt của mình', acts: { type: 'route', method: 'GET', path: '/api/bookings', status: 200 } }
+
+const signIn: PipeRequest = { label: 'POST /api/login, chưa có thẻ', say: 'Người mới tới xin thẻ', method: 'POST', path: '/api/login', expect: 200 }
+const noCard: PipeRequest = { label: 'GET /api/bookings, không thẻ', say: 'Bọ không thẻ đòi xem', method: 'GET', path: '/api/bookings', expect: 401 }
+const withCard: PipeRequest = { ...noCard, label: 'GET /api/bookings, có thẻ', say: 'Minh có thẻ vào xem', token: true, expect: 200 }
+
+export default [
+  defineChapter({
+    title: 'Vẽ trước, đóng đinh sau',
+    scenes: [
+      {
+        text: 'Cả xóm muốn có một căn nhà trên cây. Tùng vác búa chạy ra đóng luôn. Đóng xong mới nhớ: quên chừa cửa vào!',
+        pic: pic('pitch', at('tung', 70, 168, { move: 'shake' }), at('wall', 200, 160, { size: 1.2 }), at('bubble', 90, 44, { text: 'Ơ, vào lối nào?' })),
+      },
+      {
+        text: 'Minh thì lấy giấy ra vẽ trước. Vẽ sai thì tẩy, nhẹ hều. Đóng sai thì phải đập ra, mệt lắm.',
+        pic: pic('pitch', at('minh', 60, 168), at('paper', 180, 100, { size: 1.9 }), at('sign', 180, 34, { text: 'Bản vẽ', color: 'gold' })),
+      },
+      {
+        text: 'Minh ghi ra: mọi người cần làm gì trong nhà? Xem sách, gửi sách, lấy sách về. Mỗi việc một cánh cửa. Cửa nào cũng ghi: ai vào, đưa gì, nhận gì.',
+        pic: pic('pitch', at('gate', 60, 168), at('gate', 160, 168), at('gate', 260, 168), at('sign', 60, 50, { text: 'Xem sách' }), at('sign', 160, 50, { text: 'Gửi sách' }), at('sign', 260, 50, { text: 'Lấy về' })),
+      },
+    ],
+    questions: [
+      {
+        id: '15-04-s1a', kind: 'parry', difficulty: 1, intent: 'Giục cầm búa ngay',
+        prompt: 'Vì sao Minh vẽ bản vẽ trước khi đóng đinh?',
+        options: ['Sai trên giấy thì tẩy, sai trên gỗ thì phải đập', 'Vì Minh thích vẽ tranh', 'Vì búa đang bị mất'], answer: 'Sai trên giấy thì tẩy, sai trên gỗ thì phải đập',
+        pic: pic('pitch', at('minh', 60, 168), at('paper', 170, 100, { size: 1.6 }), at('wall', 270, 160)),
+        needs: ['design.doors'],
+        hint: 'Quên chừa cửa: phát hiện lúc nào thì đỡ khổ hơn?',
+        explain: 'Bản vẽ giúp thấy chỗ sai khi sửa còn rẻ.',
+        whyWrong: {
+          'Vì Minh thích vẽ tranh': 'Minh cũng thích thật, nhưng bản vẽ này là để khỏi đập nhà.',
+          'Vì búa đang bị mất': 'Búa ở trong tay Tùng, đóng ầm ầm kia kìa!',
+        },
+        source: ['S08 §12'], verified: 'slide',
+      },
+      {
+        id: '15-04-s1b', kind: 'parry', difficulty: 1, intent: 'Quên một cánh cửa',
+        prompt: 'Việc đầu tiên khi vẽ là gì?',
+        options: ['Ghi ra mọi người cần làm việc gì', 'Chọn màu sơn', 'Đếm xem có mấy cây đinh'], answer: 'Ghi ra mọi người cần làm việc gì',
+        pic: pic('pitch', at('minh', 60, 168), at('paper', 180, 100, { size: 1.7 }), at('big', 270, 80, { text: '?' })),
+        needs: ['design.doors'],
+        hint: 'Muốn biết cần mấy cánh cửa thì phải biết điều gì trước?',
+        explain: 'Biết việc rồi mới biết cần cửa nào. Mỗi việc một cửa.',
+        whyWrong: {
+          'Chọn màu sơn': 'Sơn đẹp mà không có cửa vào thì đứng ngoài ngắm thôi.',
+          'Đếm xem có mấy cây đinh': 'Chưa biết xây gì thì đếm đinh làm chi.',
+        },
+        source: ['S11 §38a'], verified: 'slide',
+      },
+      {
+        id: '15-04-s1c', kind: 'parry', difficulty: 1, intent: 'Xoá nhãn trên cửa',
+        prompt: 'Trên bản vẽ, cửa “Lấy sách về” cần ghi thêm gì?',
+        options: ['Ai được lấy, đưa gì, nhận gì', 'Tên người đóng cửa', 'Cửa làm hết mấy ngày'], answer: 'Ai được lấy, đưa gì, nhận gì',
+        pic: pic('pitch', at('gate', 160, 168), at('sign', 160, 50, { text: 'Lấy về: ???' }), at('bug', 60, 124, { move: 'hop' })),
+        needs: ['design.doors'],
+        hint: 'Con bọ cũng muốn lấy sách. Bản vẽ phải nói gì với nó?',
+        explain: 'Ba điều đó đủ để ai cầm bản vẽ cũng xây ra cùng một cánh cửa.',
+        whyWrong: {
+          'Tên người đóng cửa': 'Ai đóng cũng được, miễn cửa mở đúng người.',
+          'Cửa làm hết mấy ngày': 'Chuyện đó ghi vào lịch, không ghi trên cửa.',
+        },
+        source: ['S08 §13'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Tấm thẻ của nhà cây',
+    scenes: [
+      {
+        text: 'Nhà cây có câu mật khẩu. Nếu cửa nào cũng bắt hô mật khẩu thì cả rừng nghe hết! Con bọ núp sau lá chỉ chờ có vậy.',
+        pic: pic('gate', at('minh', 60, 168), at('bubble', 80, 40, { text: 'VỪNG ƠI MỞ RA!' }), at('gate', 180, 168), at('bug', 280, 110, { move: 'bob' })),
+      },
+      {
+        text: 'Minh vẽ cách khác. Nói mật khẩu một lần thôi, ở bàn đăng ký. Đúng thì nhận tấm thẻ có dấu mộc. Từ đó cửa nào cũng chỉ giơ thẻ.',
+        pic: pic('gate', at('station', 80, 140, { text: 'đăng ký' }), at('arrow', 140, 100), at('band', 180, 110, { size: 1.3, move: 'bob' }), at('arrow', 224, 100), at('gate', 280, 168)),
+      },
+      {
+        text: 'Thẻ có ghi ngày hết hạn. Hết hạn thì bác bảo vệ nói: “Bạn là ai? Ra bàn đăng ký lại nhé”. Thẻ rơi mất cũng chỉ dùng được một lúc.',
+        pic: pic('gate', at('minh', 60, 168), at('band', 100, 110), at('guard', 190, 168), at('bubble', 200, 40, { text: 'Thẻ hết hạn rồi nha!' }), at('reply', 285, 100, { text: '401' })),
+      },
+    ],
+    questions: [
+      {
+        id: '15-04-s2a', kind: 'parry', difficulty: 1, intent: 'Rình nghe mật khẩu',
+        prompt: 'Vì sao không hô mật khẩu ở mọi cánh cửa?',
+        options: ['Hô càng nhiều lần càng dễ bị nghe lén', 'Hô nhiều bị khan tiếng', 'Cửa không có tai'], answer: 'Hô càng nhiều lần càng dễ bị nghe lén',
+        pic: pic('gate', at('minh', 60, 168), at('gate', 170, 168), at('bug', 270, 110, { size: 1.2, move: 'bob' })),
+        needs: ['design.signin-flow'],
+        hint: 'Ai đang núp sau lá cây?',
+        explain: 'Mật khẩu nói một lần rồi cất. Sau đó tấm thẻ nói thay.',
+        whyWrong: {
+          'Hô nhiều bị khan tiếng': 'Uống nước là hết. Lộ mật khẩu thì khó chữa hơn.',
+          'Cửa không có tai': 'Có bác bảo vệ nghe hộ mà. Và cả con bọ nữa!',
+        },
+        source: ['S11 §6a'], verified: 'slide',
+      },
+      {
+        id: '15-04-s2b', kind: 'parry', difficulty: 1, intent: 'Khoá luôn bàn đăng ký',
+        prompt: 'Bác bảo vệ đòi xem thẻ ngay cả ở bàn đăng ký. Chuyện gì xảy ra?',
+        options: ['Người mới không bao giờ có thẻ', 'Nhà cây an toàn hơn', 'Thẻ được phát nhanh hơn'], answer: 'Người mới không bao giờ có thẻ',
+        pic: pic('gate', at('ha', 50, 168), at('guard', 140, 168), at('bubble', 150, 40, { text: 'Đưa thẻ đây!' }), at('station', 260, 140, { text: 'đăng ký' })),
+        needs: ['design.signin-flow'],
+        hint: 'Muốn có thẻ phải tới bàn. Muốn tới bàn phải có…?',
+        explain: 'Bàn đăng ký phải mở cho người chưa có thẻ. Các cửa khác mới cần xem thẻ.',
+        whyWrong: {
+          'Nhà cây an toàn hơn': 'An toàn vì chẳng có ai vào được, kể cả chủ nhà!',
+          'Thẻ được phát nhanh hơn': 'Không ai tới được bàn thì phát cho ai.',
+        },
+        source: ['S11 §6a', 'S10 §11'], verified: 'slide',
+      },
+      {
+        id: '15-04-s2c', kind: 'parry', difficulty: 1, intent: 'Xé góc ghi hạn',
+        prompt: 'Bản vẽ quên ghi hạn dùng của thẻ. Lo nhất điều gì?',
+        options: ['Thẻ rơi mất là kẻ nhặt dùng mãi', 'Thẻ sẽ bị phai màu', 'Bác bảo vệ buồn ngủ'], answer: 'Thẻ rơi mất là kẻ nhặt dùng mãi',
+        pic: pic('gate', at('band', 160, 120, { size: 1.5 }), at('bug', 240, 124, { move: 'hop' }), at('sign', 160, 40, { text: 'Hạn: ???' })),
+        needs: ['design.signin-flow', 'auth.token-short-life'],
+        hint: 'Con bọ nhặt được thẻ. Nó dùng được tới bao giờ?',
+        explain: 'Có hạn thì thẻ rơi chỉ nguy hiểm một lúc. Không có hạn thì nguy hiểm mãi.',
+        whyWrong: {
+          'Thẻ sẽ bị phai màu': 'Phai màu vẫn mở được cửa. Đó mới đáng lo.',
+          'Bác bảo vệ buồn ngủ': 'Bác uống trà rồi, tỉnh lắm.',
+        },
+        source: ['S11 §6d', 'S11 §37'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Mái tôn hay mái lá?',
+    scenes: [
+      {
+        text: 'Chọn mái cho nhà cây. Tùng nói: “Tôn! Vì tôn là kim loại dát mỏng”. Cả xóm nhìn nhau. Câu đó đâu có nói vì sao chọn.',
+        pic: pic('pitch', at('tung', 70, 168), at('bubble', 96, 44, { text: 'Tôn là kim loại dát mỏng!' }), at('big', 240, 90, { text: '?' })),
+      },
+      {
+        text: 'Hà nói: “Chọn tôn, vì xóm mình hay mưa to. Đổi lại, mưa rơi nghe ồn, mình chịu được”. Cả xóm gật gù.',
+        pic: pic('pitch', at('ha', 70, 168), at('sign', 200, 40, { text: '1. Chọn tôn' }), at('sign', 200, 84, { text: '2. Vì hay mưa' }), at('sign', 200, 128, { text: '3. Đổi lại: ồn' })),
+      },
+      {
+        text: 'Thứ nào cũng có cái giá. Ai nói “cái này tốt nhất, không dở chỗ nào” là chưa so kỹ. Và chỗ khác, xóm khác, có khi phải chọn khác.',
+        pic: pic('pitch', at('minh', 60, 168), at('check', 160, 80, { size: 1.4 }), at('cross', 230, 80, { size: 1.4 }), at('sign', 195, 34, { text: 'Được gì, mất gì?' })),
+      },
+    ],
+    questions: [
+      {
+        id: '15-04-s3a', kind: 'parry', difficulty: 1, intent: 'Đọc từ điển to lên',
+        prompt: 'Câu của Tùng thiếu điều gì?',
+        options: ['Lý do chọn, gắn với xóm mình', 'Tên của mái', 'Giọng nói to hơn'], answer: 'Lý do chọn, gắn với xóm mình',
+        pic: pic('pitch', at('tung', 70, 168), at('bubble', 100, 44, { text: 'Tôn là kim loại dát mỏng!' }), at('dino', 250, 172)),
+        needs: ['design.choice-reason'],
+        hint: 'Tùng nói tôn LÀ gì. Cả xóm lại muốn nghe chuyện khác.',
+        explain: 'Giải nghĩa từ không phải là lý do. Lý do phải nói vì sao hợp với mình.',
+        whyWrong: {
+          'Tên của mái': 'Tên thì có rồi: tôn.',
+          'Giọng nói to hơn': 'To nữa là chim trên cây bay hết!',
+        },
+        source: ['S11 §38a'], verified: 'slide',
+      },
+      {
+        id: '15-04-s3b', kind: 'parry', difficulty: 1, intent: 'Giấu mặt dở',
+        prompt: 'Vì sao Hà kể luôn chuyện mưa rơi nghe ồn?',
+        options: ['Để thấy Hà đã nghĩ tới cái giá', 'Để cả xóm đổi ý', 'Để chê ông bán tôn'], answer: 'Để thấy Hà đã nghĩ tới cái giá',
+        pic: pic('pitch', at('ha', 70, 168), at('sign', 200, 70, { text: 'Đổi lại: ồn', color: 'gold' })),
+        needs: ['design.choice-reason'],
+        hint: 'Người mới nghe tên thì chỉ biết khen. Người đã so kỹ thì biết thêm gì?',
+        explain: 'Biết mặt dở mà vẫn chọn thì lựa chọn đó mới chắc.',
+        whyWrong: {
+          'Để cả xóm đổi ý': 'Hà vẫn chọn tôn đó chứ. Hà nói để mọi người khỏi bất ngờ.',
+          'Để chê ông bán tôn': 'Ông bán tôn dễ thương lắm, không ai chê ông.',
+        },
+        source: ['S11 §38a', 'S11 §6d'], verified: 'slide',
+      },
+      {
+        id: '15-04-s3c', kind: 'parry', difficulty: 1, intent: 'Khen thứ đang hot',
+        prompt: 'Lý do nào là lý do thật?',
+        options: ['Vì xóm mình hay mưa to', 'Vì ai cũng đang dùng', 'Vì nghe tên hay'], answer: 'Vì xóm mình hay mưa to',
+        pic: pic('pitch', at('minh', 60, 168), at('wall', 220, 160), at('big', 140, 80, { text: 'Vì…?' })),
+        needs: ['design.choice-reason'],
+        hint: 'Lý do nào mà sang xóm không có mưa thì hết đúng?',
+        explain: 'Lý do thật gắn với chuyện của mình. Đổi chỗ là phải nghĩ lại.',
+        whyWrong: {
+          'Vì ai cũng đang dùng': 'Người ta ở xứ tuyết, mình ở xứ mưa.',
+          'Vì nghe tên hay': 'Tên hay không che được mưa.',
+        },
+        source: ['S11 §38a'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Con bọ gõ thử bản vẽ',
+    scenes: [
+      {
+        text: 'Vẽ xong, Hà đội mũ có hai cái râu, giả làm con bọ. Hà gõ từng cửa trên giấy: “Tôi không có thẻ, tôi vào nha?”.',
+        pic: pic('gate', at('ha', 70, 168), at('bubble', 90, 40, { text: 'Tôi là bọ đây!' }), at('paper', 210, 100, { size: 1.9 })),
+      },
+      {
+        text: 'Cửa “Lấy sách” có chỗ tự ghi tên. Bọ ghi luôn: “Tôi là Minh”. Thế là lấy được sách của Minh! Chỗ yếu lộ ra ngay trên giấy.',
+        pic: pic('gate', at('bug', 70, 124, { move: 'hop' }), at('sign', 180, 50, { text: 'Tên: Minh', color: 'bad' }), at('gate', 180, 168), at('book', 275, 140)),
+      },
+      {
+        text: 'Minh sửa: tên thì đọc từ thẻ có dấu mộc, không cho tự ghi. Hà gõ lại, bọ hết đường vào. Giờ mới cầm búa lên.',
+        pic: pic('gate', at('minh', 60, 168), at('band', 110, 110, { size: 1.2 }), at('guard', 200, 168), at('check', 280, 90, { size: 1.5, move: 'pulse' })),
+      },
+    ],
+    questions: [
+      {
+        id: '15-04-s4a', kind: 'parry', difficulty: 1, intent: 'Tự ghi tên người khác',
+        prompt: 'Bọ tự ghi “Tôi là Minh” và lấy được sách. Sửa bản vẽ thế nào?',
+        options: ['Đọc tên từ tấm thẻ có dấu mộc', 'Ô ghi tên to hơn', 'Bắt bọ ghi hai lần'], answer: 'Đọc tên từ tấm thẻ có dấu mộc',
+        pic: pic('gate', at('bug', 70, 124, { move: 'hop' }), at('sign', 180, 50, { text: 'Tên: Minh', color: 'bad' }), at('gate', 180, 168)),
+        needs: ['design.signin-flow', 'design.doors'],
+        hint: 'Thứ nào thì bọ không tự viết được?',
+        explain: 'Dấu mộc do nhà cây đóng. Bọ không làm giả được nên không mạo tên ai được.',
+        whyWrong: {
+          'Ô ghi tên to hơn': 'Ô to thì bọ viết chữ Minh to hơn thôi.',
+          'Bắt bọ ghi hai lần': 'Nó ghi Minh hai lần, có mất gì đâu.',
+        },
+        source: ['S11 §37'], verified: 'slide',
+      },
+      {
+        id: '15-04-s4b', kind: 'parry', difficulty: 1, intent: 'Đợi xây xong mới phá',
+        prompt: 'Vì sao Hà giả làm bọ lúc mới có bản vẽ?',
+        options: ['Lộ chỗ yếu sớm thì sửa bằng cục tẩy', 'Vì cái mũ có râu dễ thương', 'Để bọ thật thấy mà sợ'], answer: 'Lộ chỗ yếu sớm thì sửa bằng cục tẩy',
+        pic: pic('gate', at('ha', 70, 168), at('paper', 200, 100, { size: 1.8 })),
+        needs: ['design.doors'],
+        hint: 'Xây xong rồi mới thấy cửa hở thì phải làm gì?',
+        explain: 'Tự tấn công bản vẽ của mình là cách rẻ nhất để tìm lỗ.',
+        whyWrong: {
+          'Vì cái mũ có râu dễ thương': 'Dễ thương thật! Nhưng việc chính là tìm lỗ.',
+          'Để bọ thật thấy mà sợ': 'Bọ thật thấy có đồng bọn thì mừng ấy chứ.',
+        },
+        source: ['S11 §5'], verified: 'slide',
+      },
+      {
+        id: '15-04-s4c', kind: 'parry', difficulty: 1, intent: 'Gõ cửa lúc nửa đêm',
+        prompt: 'Đóng vai bọ thì nên gõ cửa kiểu nào?',
+        options: ['Không thẻ, thẻ giả, thẻ người khác', 'Thẻ thật, đúng giờ, cười tươi', 'Gõ thật nhẹ cho lịch sự'], answer: 'Không thẻ, thẻ giả, thẻ người khác',
+        pic: pic('gate', at('bug', 60, 124), at('band', 120, 110), at('gate', 200, 168), at('guard', 280, 168)),
+        needs: ['design.signin-flow'],
+        hint: 'Người ngoan thì cửa nào cũng mở. Bọ có ngoan không?',
+        explain: 'Chỗ yếu chỉ lộ ra khi có người làm những việc người ngoan không làm.',
+        whyWrong: {
+          'Thẻ thật, đúng giờ, cười tươi': 'Đó là khách quen. Gõ kiểu này không tìm ra lỗ nào.',
+          'Gõ thật nhẹ cho lịch sự': 'Con bọ lịch sự quá thì ai trả lương cho nó!',
+        },
+        source: ['S11 §5', 'S11 §37'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Bản vẽ nhà cây thành API',
+    bridge: true,
+    ask: 3,
+    scenes: [
+      {
+        text: 'Mỗi cánh cửa là một endpoint: một loại thư và một địa chỉ. Địa chỉ gọi tên món đồ. Còn việc làm gì thì loại thư nói.',
+        pic: pic('factory', at('gate', 80, 168), at('sign', 80, 50, { text: 'GET /api/pitches' }), at('gate', 230, 168), at('sign', 230, 50, { text: 'POST /api/bookings' })),
+        code: [
+          { line: 'GET /api/pitches → 200, danh sách', say: 'Xem các sân. Ai cũng được' },
+          { line: 'POST /api/bookings → 201', say: 'Tạo một lượt đặt. Phải có thẻ' },
+          { line: 'DELETE /api/bookings/:id → 204', say: 'Huỷ một lượt, :id là số của lượt đó. Chỉ chủ của nó' },
+          { line: 'POST /api/login → 200, token', say: 'Bàn đăng ký: đổi mật khẩu lấy thẻ' },
+          { line: 'GET /api/bookings/mine → 200', say: 'Lượt đặt của tôi. “Tôi” đọc từ thẻ' },
+        ],
+      },
+      {
+        text: 'Tấm thẻ là token. Bản vẽ luồng đăng nhập chỉ có bốn nét. Trong server, thứ tự các trạm chính là thứ tự gặp bác bảo vệ.',
+        pic: pic('gate', at('station', 60, 140, { text: 'login' }), at('band', 130, 110, { move: 'bob' }), at('guard', 200, 168), at('gate', 285, 168)),
+        code: [
+          { line: '1. gửi email, mật khẩu, một lần', say: 'Nói mật khẩu ở bàn đăng ký' },
+          { line: '2. so với passwordHash, phát token', say: 'Sổ chỉ giữ bản băm, không giữ mật khẩu' },
+          { line: '3. Authorization: Bearer <token>', say: 'Từ đó mỗi lá thư đều giơ thẻ' },
+          { line: '4. hết hạn: 401, đăng nhập lại', say: 'Đừng quên vẽ nét này' },
+          { line: "app.use('/api', requireAuth)", say: 'Bác bảo vệ canh mọi thư /api ở phía dưới bác' },
+        ],
+      },
+      {
+        text: 'Chọn vật liệu là chọn công nghệ. Viết đủ ba câu của Hà: chọn gì, vì sao hợp với mình, và đổi lại mất gì.',
+        pic: pic('factory', at('ha', 60, 168), at('sign', 190, 44, { text: 'Chọn: PostgreSQL' }), at('sign', 190, 88, { text: 'Vì: tắt server vẫn còn' }), at('sign', 190, 132, { text: 'Đổi lại: thêm một máy' })),
+        code: [
+          { line: 'Chọn: token, không session', say: 'Quyết định' },
+          { line: 'Vì: web và app cùng gọi API', say: 'Lý do, gắn với KickOff, app đặt sân của mình' },
+          { line: 'Đổi lại: khó thu hồi trước hạn', say: 'Cái giá phải chịu' },
+        ],
+      },
+    ],
+    questions: [
+      {
+        id: '15-04-s5a', kind: 'parry', difficulty: 1, intent: 'Đặt nhầm tên cửa',
+        prompt: 'Khách muốn đặt một sân. Cánh cửa nào vẽ đúng?',
+        options: ['POST /api/bookings', 'GET /api/datSanNgay', 'DELETE /api/bookings'], answer: 'POST /api/bookings',
+        needs: ['design.doors', 'rest.method'],
+        hint: 'Tạo ra một thứ mới thì dùng loại thư nào?',
+        explain: 'POST là tạo mới, bookings là món đồ được tạo.',
+        whyWrong: {
+          'GET /api/datSanNgay': 'GET chỉ để xem. Và địa chỉ nên gọi tên món đồ, không gọi việc làm.',
+          'DELETE /api/bookings': 'DELETE là xoá. Khách muốn đặt mà!',
+        },
+        source: ['S09 §6'], verified: 'slide',
+      },
+      {
+        id: '15-04-s5b', kind: 'order', difficulty: 1, intent: 'Dời bác ra trước bàn',
+        prompt: 'Xếp để người mới xin được thẻ, còn bọ không thẻ thì không xem được gì.',
+        items: [guard, mine, login], validOrders: [['login', 'guard', 'mine']], simulate: [signIn, noCard, withCard],
+        pic: pic('gate', at('station', 80, 140, { text: '1' }), at('station', 170, 140, { text: '2' }), at('station', 260, 140, { text: '3' })),
+        needs: ['design.signin-flow', 'express.guard-on-route'],
+        hint: 'Người chưa có thẻ phải tới được bàn nào trước khi gặp bác?',
+        explain: 'Bàn đăng ký đứng trên bác bảo vệ. Mọi cửa khác đứng dưới bác.',
+        whyWrong: {},
+        source: ['S11 §6a', 'S10 §11'], verified: 'run',
+      },
+      {
+        id: '15-04-s5c', kind: 'forge', difficulty: 1, intent: 'Bôi mất hai nét',
+        prompt: 'Vẽ nốt luồng đăng nhập.',
+        template: ['POST /api/login: gửi email, ▢', 'được: 200 và ▢'],
+        tokens: ['mật khẩu', 'token', 'passwordHash', 'số tuổi'],
+        accepts: [['mật khẩu', 'token']],
+        needs: ['design.signin-flow'],
+        hint: 'Ở bàn đăng ký: đưa gì, nhận gì?',
+        explain: 'Đưa mật khẩu một lần, nhận tấm thẻ. Từ đó dùng thẻ.',
+        whyWrong: {
+          'mật khẩu': 'Thứ khách đưa. Nó nằm ở dòng đầu.',
+          token: 'Tấm thẻ khách nhận về. Nó nằm ở dòng sau.',
+          passwordHash: 'Bản băm nằm trong sổ của server, không gửi cho ai.',
+          'số tuổi': 'Bao nhiêu tuổi thì cũng đăng nhập bằng mật khẩu thôi.',
+        },
+        source: ['S11 §6a'], verified: 'slide',
+      },
+      {
+        id: '15-04-s5d', kind: 'parry', difficulty: 1, intent: 'Bỏ mất câu thứ ba',
+        prompt: '“Chọn PostgreSQL, vì server tắt đi bật lại vẫn còn lượt đặt”. Còn thiếu câu nào?',
+        options: ['Đổi lại phải chịu điều gì', 'PostgreSQL ra đời năm nào', 'Ai là người cài nó'], answer: 'Đổi lại phải chịu điều gì',
+        needs: ['design.choice-reason'],
+        hint: 'Mái tôn thì đổi lại là tiếng ồn. Còn đây?',
+        explain: 'Có thêm một máy phải nuôi và canh. Nói ra được thì lựa chọn mới chắc.',
+        whyWrong: {
+          'PostgreSQL ra đời năm nào': 'Biết năm sinh cũng vui, nhưng không giúp chọn.',
+          'Ai là người cài nó': 'Ai cài cũng được. Cái giá mới đáng nói.',
+        },
+        source: ['S11 §38a', 'S10 §19'], verified: 'slide',
+      },
+      {
+        id: '15-04-s5e', kind: 'trace', difficulty: 1, intent: 'Rút phích rồi cắm lại',
+        prompt: 'Lượt đặt cất trong một mảng. start là lúc server bật lên. In ra mấy?',
+        code: ['let bookings;', 'const start = () => { bookings = [] };', 'start();', "bookings.push('Minh 19:00');", 'start(); // bật lại', 'console.log(bookings.length);'],
+        options: ['0', '1', '2'], answer: '0',
+        reveal: ['0', '(lượt của Minh bay mất)'],
+        needs: ['design.choice-reason'],
+        hint: 'Mỗi lần bật lên, cái mảng trở thành gì?',
+        explain: 'Mảng nằm trong bộ nhớ nên bật lại là trống. Đó là lý do chọn database.',
+        whyWrong: {
+          '1': 'Trước khi bật lại thì là 1. Bật lại rồi thì mảng mới, trống trơn.',
+          '2': 'Chỉ có một lượt được thêm vào thôi.',
+        },
+        source: ['S10 §19'], verified: 'run',
+      },
+      {
+        id: '15-04-s5f', kind: 'parry', difficulty: 2, intent: 'Khoe ô tự ghi tên',
+        prompt: 'Bản vẽ: POST /api/bookings gửi pitchId, start, userId. Bọ sẽ đánh vào chỗ nào?',
+        options: ['userId: ghi tên người khác vào', 'pitchId: gọi sai tên sân', 'start: đặt sân lúc sáng sớm'], answer: 'userId: ghi tên người khác vào',
+        needs: ['design.signin-flow', 'auth.owner-from-token'],
+        hint: 'Ô nào giống chỗ bọ tự ghi “Tôi là Minh”?',
+        explain: 'Chủ lượt đặt phải đọc từ token. Bỏ userId ra khỏi bản vẽ.',
+        whyWrong: {
+          'pitchId: gọi sai tên sân': 'Sai sân thì server tìm không thấy, đáp lỗi thôi. Không hại ai.',
+          'start: đặt sân lúc sáng sớm': 'Dậy sớm đá bóng thì tốt chứ sao!',
+        },
+        source: ['S11 §37', 'S09 §10'], verified: 'slide',
+      },
+    ],
+  }),
+  defineChapter({
+    title: 'Chịu đòn như lúc đánh thật',
+    bridge: true,
+    ask: 3,
+    scenes: [
+      {
+        text: 'Câu phác cửa. Bước 1: việc này là xem, tạo, sửa hay xoá? Bước 2: ai được làm? Bước 3: được thì số mấy, hỏng thì số mấy?',
+        pic: pic('factory', at('minh', 60, 168), at('sign', 190, 44, { text: '1. Việc gì?' }), at('sign', 190, 88, { text: '2. Ai?' }), at('sign', 190, 132, { text: '3. Đáp số mấy?' })),
+        code: [
+          { line: 'GET /api/pitches?q=cỏ&page=2', say: 'q là chữ cần tìm, page là trang thứ mấy' },
+          { line: 'PATCH /api/me → 200', say: 'PATCH là sửa vài ô. Ở đây là sửa tên của mình' },
+          { line: 'Hai lượt cùng giờ: 409 SLOT_TAKEN', say: 'Đụng với thứ đã có. Database canh chốt cuối' },
+          { line: 'bookings: id, pitch_id, customer_id', say: 'Bảng lượt đặt: của sân nào, của khách nào' },
+          { line: 'status: held, paid, cancelled', say: 'Tình trạng: đang giữ, đã trả, đã huỷ' },
+        ],
+      },
+      {
+        text: 'Câu ghép dây chuyền. Đánh dấu cửa nào mở cho mọi người, đặt chúng trên bác bảo vệ. Rồi cho từng lá thư của boss đi từ trên xuống.',
+        pic: pic('gate', at('letter', 40, 100, { to: [110, 100] }), at('station', 140, 140, { text: 'mở' }), at('guard', 210, 168), at('station', 285, 140, { text: 'kín' })),
+        code: [
+          { line: "app.get('/api/health', ok)", say: 'Cửa “còn sống không?”. Mở cho mọi người' },
+          { line: "app.get('/api/pay/return', back)", say: 'Khách quay về từ cổng tiền: thư này không mang thẻ' },
+          { line: 'app.use(express.json())', say: 'Trạm mở phong bì, phải đứng trước cửa cần đọc body' },
+          { line: 'app.use(notFound)', say: 'Bức tường 404 ở cuối' },
+          { line: 'app.use(onError)', say: 'Lưới hứng lỗi, đứng dưới chỗ có thể ngã' },
+        ],
+      },
+      {
+        text: 'Câu bảo vệ lựa chọn có ba ô. Ô “Làm gì”: mình chọn gì. Ô “Vì sao”: lý do gắn với KickOff. Ô “Test nào bắt”: đòn nào thử được nó.',
+        pic: pic('factory', at('dino', 60, 172), at('sign', 190, 44, { text: 'Chọn gì?' }), at('sign', 190, 88, { text: 'Vì sao hợp?' }), at('sign', 190, 132, { text: 'Thử bằng đòn nào?' })),
+      },
+      {
+        text: 'Vài vật liệu hay phải chọn. Mỗi thứ đều có mặt hay và cái giá. Nhớ cái giá thì cãi với boss mới thắng.',
+        pic: pic('vault', at('capsule', 80, 110), at('book', 160, 140), at('band', 240, 110)),
+        code: [
+          { line: 'bucket: ảnh sống qua mỗi lần deploy', say: 'Giá: thêm một dịch vụ, một chìa khoá phải giữ' },
+          { line: 'scrypt + salt: băm mật khẩu', say: 'Giá: đăng nhập tốn thêm chút thời gian' },
+          { line: 'token: máy nào cũng tự soi được', say: 'Giá: khó thu hồi trước khi hết hạn' },
+          { line: 'npm run reminders: lệnh nhắc lịch', say: 'Giá: cần thêm một máy hẹn giờ để gọi lệnh này' },
+          { line: '?q= trên URL: gửi link được', say: 'Giá: ai nhìn thanh địa chỉ cũng thấy chữ tìm' },
+        ],
+      },
+    ],
+    questions: [
+      {
+        id: '15-04-s6a', kind: 'oral', difficulty: 2, intent: 'Chê bản vẽ nhà cây',
+        prompt: 'Boss hỏi về lựa chọn này. Bảo vệ nó đủ ba ô.',
+        line: 'Chọn: cất lượt đặt trong PostgreSQL',
+        parts: {
+          what: { ok: 'Lượt đặt nằm trong database', no: ['Lượt đặt nằm trong bộ nhớ server', 'Lượt đặt nằm trên trình duyệt của khách'] },
+          why: { ok: 'Server bật lại thì lượt đặt vẫn còn', no: ['PostgreSQL là một hệ quản trị dữ liệu', 'Vì nó là thứ tốt nhất thế giới'] },
+          test: { ok: 'Đặt một lượt, bật lại server, xem lại', no: ['Đặt một lượt rồi tắt máy đi ngủ', 'Mở trang chủ xem có đẹp không'] },
+        },
+        needs: ['design.choice-reason'],
+        hint: 'Lý do phải nói chuyện của KickOff, không phải giải nghĩa từ.',
+        explain: 'Mất điện mà lượt đặt vẫn còn. Và đòn thử chính là tắt đi bật lại.',
+        whyWrong: {
+          'Lượt đặt nằm trong bộ nhớ server': 'Bộ nhớ thì tắt là mất. Đó là cách ta đang bỏ.',
+          'Lượt đặt nằm trên trình duyệt của khách': 'Vậy thì chủ sân không thấy được lượt nào.',
+          'PostgreSQL là một hệ quản trị dữ liệu': 'Đây là giải nghĩa. Giống câu “tôn là kim loại dát mỏng”.',
+          'Vì nó là thứ tốt nhất thế giới': 'Tốt nhất cho việc gì? Chưa có lý do nào cả.',
+          'Đặt một lượt rồi tắt máy đi ngủ': 'Phải bật lại và xem thì mới biết còn hay mất.',
+          'Mở trang chủ xem có đẹp không': 'Đẹp hay xấu không nói gì về dữ liệu.',
+        },
+        source: ['S10 §19', 'S11 §38a'], verified: 'slide',
+      },
+      {
+        id: '15-04-s6b', kind: 'forge', difficulty: 2, intent: 'Gỡ biển hai cửa',
+        prompt: 'Phác hai cửa: xem một sân, và sửa thông tin sân đó.',
+        template: ['▢ /api/pitches/:id → 200', '▢ /api/pitches/:id → 200, chỉ staff'],
+        tokens: ['GET', 'PATCH', 'DELETE', 'POST'],
+        accepts: [['GET', 'PATCH']],
+        needs: ['design.doors', 'rest.method'],
+        hint: 'Cùng một địa chỉ. Khác nhau ở loại thư: xem, và sửa một phần.',
+        explain: 'Địa chỉ gọi tên món đồ, loại thư nói việc. Sửa thì phải có người gác.',
+        whyWrong: {
+          GET: 'GET là xem. Nó nằm ở dòng đầu.',
+          PATCH: 'PATCH là sửa vài ô. Nó nằm ở dòng sau.',
+          DELETE: 'DELETE là xoá, và thường đáp 204.',
+          POST: 'POST là tạo cái mới, thường đáp 201.',
+        },
+        source: ['S09 §6'], verified: 'slide',
+      },
+      {
+        id: '15-04-s6c', kind: 'forge', difficulty: 2, intent: 'Quên vẽ nét thứ tư',
+        prompt: 'Vẽ hai nét hay bị quên: mỗi lần hỏi thì mang gì, thẻ hết hạn thì sao.',
+        template: ['mỗi request: Authorization: Bearer ▢', 'token hết hạn: ▢, về trang đăng nhập'],
+        tokens: ['<token>', '401', '<mật khẩu>', '404', '200'],
+        accepts: [['<token>', '401']],
+        needs: ['design.signin-flow'],
+        hint: 'Mật khẩu chỉ nói một lần. Sau đó giơ thứ gì ra?',
+        explain: 'Thẻ đi cùng mỗi lá thư. Hết hạn thì server hỏi lại: bạn là ai?',
+        whyWrong: {
+          '<token>': 'Tấm thẻ. Nó nằm sau chữ Bearer.',
+          '401': '401 là “bạn là ai?”. Nó nằm ở dòng hết hạn.',
+          '<mật khẩu>': 'Mật khẩu mà đi theo mọi lá thư thì sớm muộn cũng lộ.',
+          '404': '404 là không có thứ này. Ở đây thẻ mới là chuyện.',
+          '200': 'Thẻ hết hạn mà vẫn 200 thì ghi hạn làm gì.',
+        },
+        source: ['S11 §6a', 'S11 §37'], verified: 'slide',
+      },
+      {
+        id: '15-04-s6d', kind: 'order', difficulty: 2, intent: 'Lùa hết vào sau gác',
+        prompt: 'Lần này không có cửa đăng nhập. Bọ không thẻ phải nhận 401, Minh có thẻ nhận 200, gõ sai nhận 404.',
+        items: [{ id: 'gone', tag: '404', code: 'app.use(notFound)', say: 'Bức tường 404', acts: { type: 'notFound' } }, mine, guard],
+        validOrders: [['guard', 'mine', 'gone']],
+        simulate: [noCard, withCard, { label: 'GET /nope', say: 'Gõ sai địa chỉ', method: 'GET', path: '/nope', expect: 404 }],
+        needs: ['design.doors', 'express.last-two'],
+        hint: 'Bức tường trả lời mọi thứ. Vậy nó phải đứng ở đâu?',
+        explain: 'Gác, rồi cửa, rồi tường. Tường đứng trước thì chẳng lá thư nào qua nổi.',
+        whyWrong: {},
+        source: ['S10 §11', 'S10 §13'], verified: 'run',
+      },
+      {
+        id: '15-04-s6e', kind: 'trace', difficulty: 2, intent: 'Bấm đặt cùng lúc',
+        prompt: 'Bản vẽ này xem trước rồi mới ghi. Hai người cùng xem, rồi cùng ghi. Sổ có mấy lượt?',
+        code: ['const book = [];', 'const minh = book.length === 0;', 'const ha = book.length === 0;', "if (minh) book.push('Minh');", "if (ha) book.push('Hà');", 'console.log(book.length);'],
+        options: ['2', '1', '0'], answer: '2',
+        reveal: ['Minh thấy trống → true', 'Hà cũng thấy trống → true', '2'],
+        needs: ['design.doors', 'booking.clash-409'],
+        hint: 'Lúc Hà nhìn thì Minh đã kịp ghi chưa?',
+        explain: 'Cả hai đều thấy trống nên cả hai cùng ghi. Vì vậy chốt cuối phải là luật trong database.',
+        whyWrong: {
+          '1': 'Hà đã nhìn từ trước khi Minh ghi, nên Hà vẫn tưởng còn trống.',
+          '0': 'Cả hai đều được phép ghi mà.',
+        },
+        source: ['§7'], verified: 'run',
+      },
+      {
+        id: '15-04-s6f', kind: 'parry', difficulty: 2, intent: 'Hỏi mẹo cái giá',
+        prompt: 'KickOff chọn token. Boss hỏi: “Cái giá là gì?”. Câu nào đúng?',
+        options: ['Khó thu hồi trước khi hết hạn', 'Không có, token tốt hơn mọi mặt', 'Mỗi lần hỏi phải tra database'], answer: 'Khó thu hồi trước khi hết hạn',
+        needs: ['design.choice-reason', 'auth.session-vs-token'],
+        hint: 'Thẻ đã phát ra, giờ muốn huỷ ngay thì làm sao?',
+        explain: 'Vì vậy bản vẽ cho token sống ngắn. Session thì xoá một dòng là xong.',
+        whyWrong: {
+          'Không có, token tốt hơn mọi mặt': 'Thứ nào cũng có giá. Nói vậy là chưa so kỹ.',
+          'Mỗi lần hỏi phải tra database': 'Đó là cái giá của session. Token thì tự soi dấu mộc.',
+        },
+        source: ['S11 §6d'], verified: 'slide',
+      },
+    ],
+  }),
+]

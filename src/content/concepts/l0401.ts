@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'html.landmarks',
+    title: 'Vùng lớn phải có tên',
+    like: 'Toà nhà treo biển: Lối vào, Chỉ đường, Phòng chính, Quầy cuối nhà. Người không nhìn thấy nghe đọc biển là đi thẳng tới nơi.',
+    what: 'header là đầu trang, nav là các lối đi, main là phần chính, footer là cuối trang. Tên nằm ở thẻ, không nằm ở class.',
+    why: 'Phần mềm đọc màn hình liệt kê các vùng để khách nhảy tới. Toàn div thì không có vùng nào để nhảy.',
+    smell: 'div class="nav", div class="main": tên hay nằm trong class, còn thẻ thì vô danh.',
+    test: 'Mở DevTools, tab Elements, khung Accessibility: phải thấy banner, navigation, main, contentinfo.',
+    art: 'three-gates',
+    taughtIn: '04-01',
+    needs: [],
+    source: ['S04 §5', 'S04 §6', 'S04 §7'],
+  },
+  {
+    id: 'html.heading-outline',
+    title: 'Tiêu đề là mục lục',
+    like: 'Mục lục sách: tên sách, rồi chương, rồi mục nhỏ. Có mục nhỏ mà không có chương thì người đọc tưởng rách mất một trang.',
+    what: 'Mỗi trang một h1, nói trang này là gì. h2 nằm trong h1, h3 nằm trong h2. Đi xuống thì không nhảy cóc.',
+    why: 'Nhiều người nghe trang web bằng cách nhảy từ tiêu đề này sang tiêu đề khác. Mục lục hỏng thì họ lạc.',
+    smell: 'Chọn h4 vì chữ nhỏ vừa ý. Hoặc logo là h1, tên trang cũng là h1.',
+    test: 'Chép riêng các tiêu đề ra giấy, thụt lề theo số. Đọc lên phải hiểu trang có gì.',
+    art: 'list',
+    taughtIn: '04-01',
+    needs: [],
+    source: ['S04 §8'],
+  },
+  {
+    id: 'html.valid-not-meaning',
+    title: 'Hợp lệ khác có nghĩa',
+    like: 'Bác thanh tra xem cửa có đóng được, số phòng có trùng không. Nhà không treo tấm biển nào thì bác vẫn cho qua.',
+    what: 'validator soi ngữ pháp: thẻ chưa đóng, id trùng, thuộc tính không có thật. Nó không biết thẻ có đúng nghĩa hay không.',
+    why: 'Trang toàn div vẫn được 0 lỗi, mà người nghe trang web thì không tìm được gì.',
+    smell: '“validator 0 lỗi rồi, trang ổn”, mà chưa ai mở khung Accessibility.',
+    test: 'Kiểm hai lần: validator xem ngữ pháp, khung Accessibility xem ý nghĩa.',
+    art: 'seal',
+    taughtIn: '04-01',
+    needs: ['html.landmarks'],
+    source: ['S04 §11'],
+  },
+])

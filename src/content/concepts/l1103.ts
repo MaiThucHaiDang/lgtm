@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'sql.order-by',
+    title: 'Không ORDER BY thì không có thứ tự',
+    like: 'Cả đội ra chụp ảnh mà thầy không dặn ai đứng đâu. Bạn nào chạy đi thay áo rồi quay lại thì đứng đại vào cuối hàng.',
+    what: 'Bảng không có thứ tự riêng. Muốn danh sách ra theo thứ tự nào thì phải ghi ORDER BY trong câu SELECT.',
+    why: 'UPDATE chép dòng đó sang chỗ mới trên đĩa. Không có ORDER BY, danh sách đi theo chỗ nằm nên bị đảo.',
+    smell: 'Vừa sửa giá một món thì món đó nhảy xuống cuối danh sách.',
+    test: 'Sửa một dòng ở giữa rồi gọi lại danh sách: thứ tự phải y như cũ.',
+    art: 'list',
+    taughtIn: '11-03',
+    needs: ['sql.table'],
+    source: ['S10 §20', 'S10 §25'],
+  },
+  {
+    id: 'sql.unique-last',
+    title: 'Kết thúc bằng cột duy nhất',
+    like: 'Xếp hàng theo chiều cao, nhưng hai bạn cao bằng nhau thì ai đứng trước? Thầy dặn thêm: bằng nhau thì xem số áo, vì không ai trùng số.',
+    what: 'ORDER BY luôn kết thúc bằng một cột mà mỗi dòng một khác, thường là id. Ví dụ: ORDER BY price, id.',
+    why: 'Các dòng bằng nhau thì database xếp sao cũng được. Lúc chia trang, có dòng hiện hai lần, có dòng mất tích.',
+    smell: 'Một sân hiện ở cả trang 1 lẫn trang 2. ORDER BY chỉ có price hay ngày tháng.',
+    test: 'Tạo ba dòng cùng giá, lấy từng trang một: gộp lại phải đủ ba dòng, không trùng.',
+    art: 'crest',
+    taughtIn: '11-03',
+    needs: ['sql.order-by'],
+    source: ['S10 §20', 'S10 §22'],
+  },
+  {
+    id: 'sql.like-escape',
+    title: 'Escape % và _ trong ILIKE',
+    like: 'Trong bộ bài có lá joker, thay được lá nào cũng được. Muốn nó chỉ là chữ thường thì dán lên nó một miếng băng dính.',
+    what: 'Trong ILIKE, % là mấy chữ gì cũng được, _ là đúng một chữ bất kỳ. Thêm \\ đằng trước thì chúng chỉ còn là chữ.',
+    why: '$1 chặn được injection, nhưng không tắt được joker. Khách gõ % vẫn thấy cả bảng.',
+    smell: "ILIKE '%' || $1 || '%' mà q đi thẳng từ req.query vào hộp.",
+    test: 'Tìm bằng dấu %: chỉ được ra những dòng có dấu % trong tên.',
+    art: 'quote',
+    taughtIn: '11-03',
+    needs: ['sql.placeholder'],
+    source: ['S10 §20', 'S10 §25'],
+  },
+])

@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'upload.size-limit',
+    title: 'Quá nặng thì trả 413',
+    like: 'Kho gửi đồ có cái cân ở cửa. Túi nặng quá mức thì trả lại ngay, không khiêng vào nhà rồi mới than chật.',
+    what: 'limits.fileSize đặt mức nặng nhất của một file. Vượt mức thì Multer báo lỗi LIMIT_FILE_SIZE, và error handler đổi thành 413.',
+    why: 'Không có mức nào thì một file khổng lồ cũng đủ làm đầy bộ nhớ hoặc ổ đĩa, cả server đứng theo.',
+    smell: 'multer() không có limits, hoặc file quá lớn mà khách lại nhận 500.',
+    test: 'Gửi một file lớn hơn mức đúng 1 byte: phải nhận 413, và kho không có thêm gì.',
+    art: 'gatekeeper',
+    taughtIn: '12-02',
+    needs: ['http.status-groups'],
+    source: ['S10 §14', 'S10 §15', 'S10 §18', '§9'],
+  },
+  {
+    id: 'upload.check-then-write',
+    title: 'Kiểm xong rồi mới ghi',
+    like: 'Đặt túi lên bàn, mở ra xem, rồi mới cất lên kệ. Cất trước xem sau thì đồ hỏng đã nằm chung với đồ của người khác.',
+    what: 'Giữ file trong bộ nhớ (memoryStorage), kiểm các byte, đạt rồi mới ghi vào kho. Không đạt thì trả 400 và dừng.',
+    why: 'Ghi trước thì khách nhận 400 mà file xấu vẫn nằm lại trong kho.',
+    smell: 'Lệnh ghi file nằm phía trên lệnh kiểm, hoặc trả 400 mà thiếu return.',
+    test: 'Gửi file giả: phải nhận 400. Rồi mở kho ra đếm: số file không được tăng.',
+    art: 'pipeline',
+    taughtIn: '12-02',
+    needs: ['upload.size-limit'],
+    source: ['S10 §14', 'S10 §18', '§9'],
+  },
+  {
+    id: 'upload.server-name',
+    title: 'Tên file do server đặt',
+    like: 'Khách dán nhãn gì mặc khách. Vào kho thì bác thủ kho dán nhãn mới, có số không ai trùng ai.',
+    what: 'Tên trong kho là một chuỗi ngẫu nhiên do server sinh ra, cộng với đuôi của loại file mà server tự soi được.',
+    why: 'Tên khách viết có thể là ../../index.js để leo ra ngoài kho, có thể trùng tên người khác, có thể mang đuôi .html. Multer mặc định chỉ cắt giúp phần ../.',
+    smell: 'originalname, hoặc path.extname(originalname), nằm trong tên được đem đi ghi.',
+    test: 'Gửi ảnh thật mang tên shop.html: file trong kho phải mang tên lạ, đuôi .png.',
+    art: 'seal',
+    taughtIn: '12-02',
+    needs: ['upload.check-then-write'],
+    source: ['S10 §14', 'S10 §16', 'S10 §18', '§9'],
+  },
+])

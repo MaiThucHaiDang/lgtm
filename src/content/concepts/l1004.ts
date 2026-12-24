@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'test.no-loosening',
+    title: 'Không nới test cho vừa code',
+    like: 'Vạch ghi 140 cm mới được chơi tàu lượn. Minh cao 130. Kéo vạch xuống 130 thì Minh “đạt”, nhưng Minh có cao thêm chút nào đâu.',
+    what: 'Test đỏ thì sửa code. Đổi 413 thành [413, 500].includes(…) là cho phép cả câu trả lời sai được tính đúng.',
+    why: 'Test được viết từ luật đã hẹn. Nới test thì đèn xanh, còn lỗi vẫn nằm nguyên trong server.',
+    smell: 'Trong diff của test: số mong đợi bị đổi, một số thành cả danh sách, equal thành notEqual, dòng assert bị tắt.',
+    test: 'Lấy file test của commit đầu ra chạy với code hôm nay. Code đúng thật thì vẫn xanh.',
+    art: 'two-questions',
+    taughtIn: '10-04',
+    needs: ['http.status-groups'],
+    source: ['S10 §17', 'S06 §27'],
+  },
+  {
+    id: 'test.skip-is-not-pass',
+    title: 'Bỏ qua không phải là đạt',
+    like: 'Cô gọi đo chiều cao, Minh trốn ra ngoài. Sổ không ghi “thiếu”, nhưng cũng đâu có ghi “đạt”. Minh chưa hề được đo.',
+    what: 'test.skip bảo máy đừng chạy bài đó. Bài ấy được đếm vào skipped, không vào pass, cũng không vào fail.',
+    why: 'fail 0 trông rất đẹp. Nhưng bài bị bỏ qua chẳng chứng minh được gì, lỗi của nó vẫn còn đó.',
+    smell: 'Dòng skipped khác 0, hoặc trong test còn sót .skip, .only, todo.',
+    test: 'Đọc đủ ba số pass, fail, skipped. Cần fail 0 và skipped 0.',
+    art: 'list',
+    taughtIn: '10-04',
+    needs: [],
+    source: ['S10 §17', 'S06 §27'],
+  },
+  {
+    id: 'test.frozen-yardstick',
+    title: 'So thước với tấm ảnh cũ',
+    like: 'Trước khi đo, chụp ảnh cái thước. Đo xong, đem thước ra so với ảnh. Khác một chút là biết có người đã vẽ lại vạch.',
+    what: 'Commit test và luật trước. AI làm xong, chạy git diff --stat -- server/test docs/api. Phải không in ra gì.',
+    why: 'AI được nhờ “làm cho test qua” có thể sửa test thay vì sửa server, và không phải lúc nào cũng kể.',
+    smell: 'Lệnh in ra tên một file test hay file luật mà bạn không nhờ sửa.',
+    test: 'Có file lạ thì git restore server/test, rồi chạy test lại: chỗ nào đỏ là lỗi thật.',
+    art: 'seal',
+    taughtIn: '10-04',
+    needs: ['test.no-loosening', 'test.skip-is-not-pass'],
+    source: ['S10 §5', 'S10 §17', 'S06 §27'],
+  },
+])

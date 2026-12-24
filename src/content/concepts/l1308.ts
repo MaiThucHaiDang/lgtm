@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'cors.same-origin',
+    title: 'Origin gồm đúng ba phần',
+    like: 'Hộ chiếu có ba ô: đi đường nào, tên nước, số cổng. Giống cả ba ô mới là người một nước. Lệch một ô thôi là người nước khác.',
+    what: 'Origin là scheme + host + port. Hai địa chỉ cùng origin khi cả ba phần giống nhau. Phần đường dẫn phía sau không tính.',
+    why: 'Trình duyệt chỉ cho trang đọc câu trả lời từ chính origin của nó. Trang lạ không đọc trộm được dữ liệu của bạn.',
+    smell: 'Trang ở cổng 5173 gọi thẳng cổng 3001 rồi thắc mắc: “Cùng là localhost mà sao bị chặn?”.',
+    test: 'In new URL(địa chỉ).origin của trang và của API rồi so hai dòng chữ.',
+    art: 'three-gates',
+    taughtIn: '13-08',
+    needs: ['http.request-response'],
+    source: ['S11 §23', 'S11 §23a'],
+  },
+  {
+    id: 'cors.browser-enforces',
+    title: 'CORS do trình duyệt canh',
+    like: 'Bác lính chỉ đứng ở cửa của trình duyệt. Robot đưa thư đi thẳng tới kho, không gặp bác. Vì thế kho vẫn cần ổ khoá riêng.',
+    what: 'Server ghi vào header origin nào được đọc, trình duyệt làm theo. Thư kèm Authorization hoặc body JSON thì trình duyệt gửi OPTIONS hỏi trước (preflight).',
+    why: 'curl và server khác bỏ qua CORS. CORS bảo vệ người dùng trình duyệt, không thay cho requireAuth.',
+    smell: 'Bỏ requireAuth vì “đã có CORS rồi”, hoặc đi sửa database khi trình duyệt báo lỗi CORS.',
+    test: 'Dùng curl gọi route riêng tư, không kèm token: phải nhận 401, dù CORS cài thế nào.',
+    art: 'gatekeeper',
+    taughtIn: '13-08',
+    needs: ['cors.same-origin'],
+    source: ['S11 §23', 'S11 §24'],
+  },
+  {
+    id: 'cors.allow-list',
+    title: 'Ghi tên từng nước bạn',
+    like: 'Kho treo tờ giấy ghi tên các nước bạn. Có tên thì được đọc thư. Đừng treo tấm biển “Ai cũng được đọc”.',
+    what: 'Chỉ gửi Access-Control-Allow-Origin cho origin có trong danh sách, đọc từ biến môi trường CORS_ORIGIN. Không cần nước bạn nào thì không bật CORS.',
+    why: 'cors() trả dấu *, tức là đồng ý với mọi trang web. Đồng ý nhầm một trang xấu là mất dữ liệu.',
+    smell: 'app.use(cors()) hoặc origin: true, thêm vội vào để hết chữ đỏ trong trình duyệt.',
+    test: 'Gửi OPTIONS với Origin: http://attacker.example, không được thấy Access-Control-Allow-Origin. Gửi với origin của nước bạn thì phải thấy đúng tên nó.',
+    art: 'list',
+    taughtIn: '13-08',
+    needs: ['cors.same-origin', 'cors.browser-enforces'],
+    source: ['S11 §25', 'S11 §26'],
+  },
+])

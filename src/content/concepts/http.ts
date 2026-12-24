@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'http.request-response',
+    title: 'Thư hỏi và thư trả lời',
+    like: 'Điện thoại gửi thư hỏi cho server, gọi là request. Server gửi thư trả lời, gọi là response. Hỏi một lần, trả lời một lần.',
+    what: 'Request là lời hỏi trình duyệt gửi đi. Response là câu trả lời server gửi về. Mỗi thứ trên trang là một lượt như vậy.',
+    why: 'Điện thoại không giữ dữ liệu chung. Muốn biết sân nào trống thì phải hỏi server.',
+    smell: 'Bấm nút mà không có gì xảy ra: mở tab Network xem request có được gửi đi không.',
+    test: 'Gửi một request, rồi xem response có đúng mã trạng thái và đúng dữ liệu không.',
+    art: 'two-questions',
+    taughtIn: '13-05',
+    needs: [],
+    source: ['S01 §15', '§3'],
+  },
+  {
+    id: 'http.status-groups',
+    title: 'Bốn nhóm mã trạng thái',
+    like: 'Con số đóng trên thư trả lời. Bắt đầu bằng 2: xong rồi. Bằng 4: bạn hỏi sai gì đó. Bằng 5: server bị hỏng, không phải lỗi của bạn.',
+    what: '2xx: xong. 3xx: sang chỗ khác. 4xx: request sai, bên gọi phải sửa. 5xx: server hỏng, bên gọi không có lỗi.',
+    why: 'Client chỉ cần nhìn chữ số đầu là biết nên làm gì: hiện dữ liệu, sửa form, hay báo thử lại sau.',
+    smell: 'Lỗi mà trả 200 kèm ok: false, hoặc body gửi sai mà nhận 500.',
+    test: 'Gửi một body sai: phải nhận 4xx, không phải 200 và cũng không phải 500.',
+    art: 'shield',
+    taughtIn: '01-03',
+    needs: [],
+    source: ['S09 §6', '§3'],
+  },
+  {
+    id: 'test.refusal-with-success',
+    title: 'Test từ chối phải kèm một lần thành công',
+    like: 'Muốn biết ổ khoá có tốt không, phải thử cả hai: chìa sai thì không mở, chìa đúng thì mở. Cửa bị kẹt cứng cũng “không mở” với chìa sai đấy!',
+    what: 'Trong cùng một test: gửi request phải bị từ chối, và gửi cả request phải thành công.',
+    why: 'Server từ chối mọi thứ, hoặc route chưa hề tồn tại, vẫn làm một test chỉ hỏi 404 xanh lè.',
+    smell: 'Test chỉ mong 401, 403 hoặc 404 mà đã xanh từ khi chưa viết route.',
+    test: 'Token của Hà hỏi booking của Minh nhận 404, và chính Minh hỏi thì nhận 200.',
+    art: 'twin-lamps',
+    taughtIn: '10-02',
+    needs: ['http.status-groups'],
+    source: ['S10 §8', 'S10 §10', '§12'],
+  },
+])

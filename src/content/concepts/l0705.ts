@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'form.lock-while-sending',
+    title: 'Khoá nút trong lúc gửi',
+    like: 'Khách bấm chuông gọi trà. Chuông tối đèn, bấm thêm không kêu. Trà ra thì đèn sáng lại. Nhưng quán có hai cửa thì cửa kia vẫn bấm được.',
+    what: 'Bật sending trước khi gửi, để disabled={sending} trên nút, và tắt nó trong finally dù êm hay hỏng.',
+    why: 'Không khoá thì bấm đúp thành hai đơn. Mà khoá chỉ giữ được một trình duyệt: hai tab hay gửi lại vẫn cần server nhận ra mã đơn trùng.',
+    smell: 'Hàm gửi có await mà nút không có disabled, hoặc sending chỉ được tắt trong nhánh êm đẹp.',
+    test: 'Bấm đúp mọi nút gửi, rồi đếm request trong tab Network.',
+    art: 'shield',
+    taughtIn: '07-05',
+    needs: ['form.prevent-default', 'js.await-pauses'],
+    source: ['S07 §20', 'S07 §21', 'S07 §23'],
+  },
+  {
+    id: 'form.check-rows',
+    title: 'Bảng tự kiểm của một cái form',
+    like: 'Trước khi mở cửa toà nhà, bác quản lý cầm tờ giấy đi một vòng: bấm chuông hai lần, để trống một ô, nhìn bảng ngoài cổng, đếm sổ giỏ hàng.',
+    what: 'Mỗi lỗi quen có một cách thử riêng: bấm đúp, để ô trống, nhìn thanh địa chỉ, đếm Provider, mở Details rồi thêm hàng.',
+    why: 'Các lỗi của form đều im lặng. Test cũ vẫn xanh, vì chưa bài nào mở form ra.',
+    smell: 'Bạn nói “chạy được rồi” khi mới thử đúng một lần, với đơn điền đủ.',
+    test: 'Viết các dòng cần thử trước khi nhờ trợ lý làm, rồi tự bấm từng dòng.',
+    art: 'list',
+    taughtIn: '07-05',
+    needs: ['form.lock-while-sending', 'form.controlled-input'],
+    source: ['S07 §12', 'S07 §17', 'S07 §23'],
+  },
+  {
+    id: 'dep.one-button-cost',
+    title: 'Thư viện cho một cái nút tốn bao nhiêu',
+    like: 'Cần một cái chuông đẹp mà rước về cả xe tải đồ. Chuông đẹp thật, nhưng khách nào tới cũng phải khiêng cả xe.',
+    what: 'Thêm MUI cho một nút: từ 4 gói thành 86 gói, JavaScript từ 264 KB lên 375 KB. Đo trước rồi mới giữ.',
+    why: 'Mỗi khách phải tải thêm 111 KB. Mỗi gói cũng là code mà bạn phải trông coi.',
+    smell: 'package.json có dòng mới mà bạn không hề xin.',
+    test: 'Xem git diff --stat package-lock.json, và so kết quả vite build trước với sau.',
+    art: 'leech',
+    taughtIn: '07-05',
+    needs: ['form.check-rows'],
+    source: ['S07 §22', 'S07 §16', 'S07 §23'],
+  },
+])

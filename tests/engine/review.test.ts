@@ -1,0 +1,41 @@
+import { describe, expect, test } from 'vitest'
+import { catalog } from '../../src/content'
+import { conceptById } from '../../src/content/concepts'
+import { ambushLevel } from '../../src/engine/ambush'
+import { Rng } from '../../src/engine/rng'
+import { gradeOf, pickViva, vivaCards } from '../../src/engine/viva'
+
+const levels = await Promise.all(catalog.slice(0, 5).map((l) => l.load()))
+const DAY = 86_400_000
+
+describe('phòng vấn đáp', () => {
+  const all = levels.flatMap((l) => vivaCards(l, conceptById, new Rng(1)))
+  test('câu nào cũng có đủ ba phần đáp án và câu hỏi nối tiếp', () => {
+    expect(all.length).toBeGreaterThan(20)
+    for (const v of all) for (const part of [v.ask, v.what, v.why, v.test, v.follow]) expect(part.length).toBeGreaterThan(5)
+  })
+  test('khái niệm đến hạn và hay sai được hỏi trước, không trùng khái niệm', () => {
+    const weak = all.at(-1)!.concept
+    const cards = Object.fromEntries([...new Set(all.map((v) => v.concept))].map((id) => [id, id === weak ? { box: 1, due: 0, seen: 5, wrong: 4 } : { box: 5, due: 99 * DAY, seen: 5, wrong: 0 }]))
+    const picked = pickViva(all, cards, DAY, 5, new Rng(3))
+    expect(picked[0]!.concept).toBe(weak)
+    expect(new Set(picked.map((v) => v.concept)).size).toBe(5)
+  })
+  test('thang điểm', () => {
+    const g = (what: boolean, why: boolean, t: boolean) => gradeOf({ what, why, test: t })
+    expect([g(true, true, true), g(true, true, false), g(false, true, true), g(true, false, false), g(false, false, false)]).toEqual(['A', 'B', 'C', 'C', 'D'])
+  })
+})
+
+describe('phục kích đêm', () => {
+  test('chưa học gì thì không có trận; học rồi thì đủ câu, không trùng', () => {
+    expect(ambushLevel([], {}, 0, new Rng(1))).toBeNull()
+    for (const some of [levels.slice(0, 1), levels]) {
+      const l = ambushLevel(some, {}, 0, new Rng(2))!
+      expect(l.minions.length).toBeGreaterThanOrEqual(7)
+      for (const p of l.phases) expect(p.pool.length).toBeGreaterThanOrEqual(p.hp + 3)
+      const ids = l.phases.flatMap((p) => p.pool.map((q) => q.id))
+      expect(new Set(ids).size).toBe(ids.length)
+    }
+  })
+})

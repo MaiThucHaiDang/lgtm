@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'story.three-questions',
+    title: 'Đổi gì, vì sao, kiểm bằng gì',
+    like: 'Mỗi trang nhật ký làm bánh kể ba chuyện: hôm nay đổi gì trong công thức, vì sao phải đổi, và ai đã nếm thử.',
+    what: 'Kể một commit là trả lời ba câu: nó đổi file nào, vì sao cần, và lệnh hay test nào cho thấy nó đúng.',
+    why: 'Đọc code thành tiếng thì ai biết chữ cũng làm được. Nói được vì sao và kiểm bằng gì mới là hiểu.',
+    smell: 'Lời nhắn chỉ có “sửa”, “update”, “xong hết”, hoặc một commit ôm mười bốn file.',
+    test: 'Chọn bừa một commit của mình, kể trong 30 giây đủ ba ý. Bí ý nào thì mở git show ra xem.',
+    art: 'mouth',
+    taughtIn: '15-05',
+    needs: ['test.commit-order'],
+    source: ['§15', 'S02 slide 12'],
+  },
+  {
+    id: 'story.read-log',
+    title: 'Đọc nhật ký để dựng lại chuyện',
+    like: 'Trang mới chồng lên trang cũ, nên muốn nghe chuyện từ đầu thì lật từ trang dưới cùng lên.',
+    what: 'git log in mới trước, cũ sau. Đọc từ dưới lên phải thấy: contract, test đỏ, rồi code. git show mở từng trang ra xem.',
+    why: 'Thứ tự đó là bằng chứng: test đã có và từng đỏ trước khi có code, nên đèn xanh sau này đáng tin.',
+    smell: 'Commit code nằm dưới commit test, hoặc commit code lại sửa cả file test.',
+    test: 'Chạy git log --oneline, rồi về đúng commit test chạy thử: phải đỏ đúng lý do.',
+    art: 'list',
+    taughtIn: '15-05',
+    needs: ['story.three-questions', 'test.commit-order'],
+    source: ['S10 §5', 'S10 §31', '§2'],
+  },
+  {
+    id: 'story.rejected',
+    title: 'Ghi lại thứ mình đã từ chối',
+    like: 'Robot đòi cho ớt vào bánh. Hà gạt ra và ghi vào sổ: “Không cho ớt, vì em bé ăn cùng”. Lần sau khỏi cãi lại.',
+    what: 'AI-LOG có mục Changed: thứ mình sửa của AI, và Rejected: thứ mình không nhận. Mỗi dòng kèm một lý do.',
+    why: 'Dòng Rejected cho thấy bạn đã đọc và tự quyết, không phải AI đưa gì cũng nhận.',
+    smell: 'AI-LOG toàn “AI làm tốt”, hoặc Rejected chỉ ghi “không thích”.',
+    test: 'Với mỗi dòng Rejected, chỉ ra được cách kiểm: tìm trong code, thứ đó không còn ở đâu nữa.',
+    art: 'crest',
+    taughtIn: '15-05',
+    needs: ['story.three-questions'],
+    source: ['S02 slide 28', '§15'],
+  },
+])

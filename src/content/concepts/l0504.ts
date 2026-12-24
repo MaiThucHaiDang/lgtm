@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'render.who-builds',
+    title: 'Ai lắp HTML: server hay trình duyệt?',
+    like: 'Tiệm này gửi khủng long lắp sẵn, mở thùng là chơi. Tiệm kia gửi cái đế trống kèm tờ hướng dẫn, robot ở nhà bạn phải lắp.',
+    what: 'SSR: server ghép dữ liệu thành HTML rồi mới gửi. CSR: server gửi khung rỗng và script, trình duyệt lấy dữ liệu rồi tự dựng.',
+    why: 'CSR thì lúc đầu khách thấy khung trống, máy đọc link cũng vậy. SSR có nội dung ngay, nhưng đổi trang phải hỏi lại server.',
+    smell: 'Trang mở ra trắng một lúc, hoặc gửi link vào nhóm chat mà khung xem trước chẳng có gì.',
+    test: 'Ctrl+U tìm tên một món, hoặc tắt JavaScript rồi tải lại. Còn thấy món là server dựng, mất là trình duyệt dựng.',
+    art: 'twin-lamps',
+    taughtIn: '05-04',
+    needs: ['http.request-response'],
+    source: ['S05 §9', 'S05 §10', 'S05 §11'],
+  },
+  {
+    id: 'render.hydration',
+    title: 'Hydration: lắp sẵn, rồi cắm pin',
+    like: 'Khủng long tới nơi đã lắp xong, nhưng bấm nút chưa gầm. Robot ở nhà tới cắm pin vào từng nút, không tháo ra lắp lại.',
+    what: 'Server gửi HTML đủ nội dung. Script tải xong thì hydrateRoot chạy lại component và gắn onClick vào đúng những thẻ đang có.',
+    why: 'Khách đọc được ngay, sau đó trang vẫn bấm được. Nhưng trước lúc cắm pin thì nút chỉ là hình.',
+    smell: 'Vừa mở trang, thấy đủ món mà bấm nút không ăn. Hoặc Console báo HTML của server không khớp.',
+    test: 'Cho mạng chậm rồi mở trang: món hiện trước, nút sống sau. Console không được báo lệch.',
+    art: 'pipeline',
+    taughtIn: '05-04',
+    needs: ['render.who-builds', 'react.component'],
+    source: ['S05 §10', 'S06 §28'],
+  },
+  {
+    id: 'render.escape-where',
+    title: 'Ai lắp thì người đó chép chữ',
+    like: 'Ai dán nhãn tên lên khủng long thì người đó phải chép y từng ký tự. Tiệm lắp thì tiệm chép, robot lắp thì robot chép.',
+    what: 'Chỗ nào biến dữ liệu thành HTML thì chỗ đó phải escape. SSR: ở server, trước khi gửi. CSR: ở trình duyệt, bằng textContent.',
+    why: 'Quên thì tên món có thẻ lạ sẽ thành thẻ thật, thành XSS. Làm hai lần thì khách thấy chữ &lt; lạ hoắc.',
+    smell: 'Server ghép ${p.name} thẳng vào chuỗi HTML, hoặc trình duyệt dùng innerHTML.',
+    test: 'Đặt tên món là Scarf <i>limited</i>. Phải thấy đủ dấu < >, và không chữ nào bị nghiêng.',
+    art: 'quote',
+    taughtIn: '05-04',
+    needs: ['render.who-builds', 'xss.text-only'],
+    source: ['S05 §10', 'S05 §12'],
+  },
+])

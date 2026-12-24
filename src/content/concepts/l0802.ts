@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'url.four-places',
+    title: 'Bốn chỗ để một thông tin',
+    like: 'Tên quán viết trên bản đồ. Đang xem tầng mấy thì ghi thêm bên lề. Ngón tay đang chỉ đâu thì khỏi ghi. Sổ kho thì cất ở nhà kho.',
+    what: 'Path nói đang xem cái gì. Query nói xem theo kiểu nào. Component state giữ thứ chỉ cần lúc này. Server giữ thứ mai vẫn phải đúng.',
+    why: 'Để nhầm chỗ thì bấm Back mất chữ đang tìm, hoặc đơn hàng chỉ nằm trên đúng một cái máy.',
+    smell: 'Ô tìm kiếm, bộ lọc, số trang chỉ nằm trong useState.',
+    test: 'Với mỗi thứ, hỏi: nó là gì, có ai muốn gửi link không, ngày mai ở máy khác có cần đúng không?',
+    art: 'three-gates',
+    taughtIn: '08-02',
+    needs: ['http.request-response'],
+    source: ['S08 §8', 'S11 §27'],
+  },
+  {
+    id: 'url.three-tests',
+    title: 'Ba phép thử: Back, F5, gửi link',
+    like: 'Đưa bản đồ cho bạn, bạn có tới đúng chỗ mình đang đứng không? Gấp lại mở ra, dấu còn không? Lùi một bước, có về đúng chỗ cũ không?',
+    what: 'Thử ba việc: bấm Back có về đúng thứ người dùng mong, F5 có còn, gửi link thì người nhận có thấy giống mình.',
+    why: 'Ba việc này người dùng làm mỗi ngày. Test tự động không bấm Back thì vẫn xanh dù cả ba đều hỏng.',
+    smell: 'Tìm xong mà thanh địa chỉ không đổi chữ nào.',
+    test: 'Tìm cap, mở một món, bấm Back: còn chữ cap không? Bấm F5? Chép link sang cửa sổ khác?',
+    art: 'list',
+    taughtIn: '08-02',
+    needs: ['url.four-places'],
+    source: ['S08 §7', 'S08 §8', 'S08 §9'],
+  },
+  {
+    id: 'url.replace-typing',
+    title: 'Đang gõ thì viết đè lên lịch sử',
+    like: 'Vẽ thử đường trên bản đồ thì tẩy đi vẽ lại một nét. Đừng mỗi lần nhích bút lại chép sang một tờ mới.',
+    what: 'Mỗi phím gõ đều đổi URL. Dùng replace để viết đè lên mục hiện tại, đừng thêm một mục cho mỗi chữ.',
+    why: 'Thêm mục thì Back đi lùi qua cap, ca, c, bấm mãi mới ra khỏi ô tìm.',
+    smell: 'setParams({ q }) trong onChange mà không có { replace: true }.',
+    test: 'Từ trang chủ gõ cap rồi bấm Back một lần: phải ra khỏi trang tìm, không phải về chữ ca.',
+    art: 'tail',
+    taughtIn: '08-02',
+    needs: ['url.four-places'],
+    source: ['S08 §8', 'S08 §9'],
+  },
+])

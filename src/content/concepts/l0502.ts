@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'fetch.res-ok',
+    title: '404 và 500 vẫn là có thư về',
+    like: 'Chú đưa thư giao cái hộp dán nhãn HỎNG mà mặt tỉnh bơ. Với chú, giao tới nơi là xong. Bạn phải tự nhìn cái nhãn.',
+    what: 'fetch chỉ báo lỗi khi không có thư trả lời nào về. Server đáp 404 hay 500 thì vẫn có res, chỉ là res.ok bằng false.',
+    why: 'Không kiểm res.ok thì tờ báo lỗi bị đọc như dữ liệu, và trang hiện undefined.',
+    smell: 'Có fetch, có res.json(), mà tìm cả file không thấy chữ res.ok.',
+    test: 'Cho server đáp 500 rồi nhìn trang: phải thấy câu báo lỗi, không phải undefined.',
+    art: 'twin-lamps',
+    taughtIn: '05-02',
+    needs: ['http.status-groups', 'js.await-pauses'],
+    source: ['S05 §6', 'S05 §5'],
+  },
+  {
+    id: 'fetch.give-up',
+    title: 'Tự đặt giờ bỏ cuộc',
+    like: 'Chú đưa thư đứng trước nhà vắng chủ mà chờ hoài, trời tối cũng không về. Bạn phải dặn trước: năm phút không ai mở cửa thì quay về.',
+    what: 'signal: AbortSignal.timeout(5000) bảo fetch chờ tối đa 5 giây rồi ném lỗi. Không dặn thì nó cứ chờ.',
+    why: 'Server treo mà không có giờ hẹn thì khách nhìn chữ Đang tải… rất lâu.',
+    smell: 'Không thấy signal đâu, hoặc thấy { timeout: 5000 }: fetch không có mục đó và lẳng lặng bỏ qua.',
+    test: 'Cho server im lặng, đếm tới 7: câu báo lỗi phải hiện sau khoảng 5 giây.',
+    art: 'gatekeeper',
+    taughtIn: '05-02',
+    needs: ['fetch.res-ok'],
+    source: ['S05 §6', 'S05 §8', 'S05 §5'],
+  },
+  {
+    id: 'fetch.open-and-tell',
+    title: 'Tự mở hộp, tự báo khách',
+    like: 'Chú đưa thư giao cái hộp còn dán kín rồi đi. Mở hộp là việc của bạn. Nói với khách “sắp có rồi” hay “hỏng rồi” cũng là việc của bạn.',
+    what: 'fetch đưa về Response, phải await res.json() mới ra dữ liệu. Chữ Đang tải… và câu báo lỗi đều do code của bạn viết.',
+    why: 'Thiếu dòng mở hộp thì không có danh sách. Thiếu lời báo thì khách nhìn trang trắng.',
+    smell: 'Dùng luôn res như một danh sách, hoặc catch chỉ có console.log.',
+    test: 'Cho server chậm 3 giây rồi cho hỏng: lần nào khách cũng phải đọc được một câu.',
+    art: 'mouth',
+    taughtIn: '05-02',
+    needs: ['fetch.res-ok', 'js.await-pauses'],
+    source: ['S05 §6', 'S05 §5'],
+  },
+])

@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'html.real-button',
+    title: 'Nút thật và nút vẽ',
+    like: 'Vẽ một cái nút lên thùng giấy thì nhìn y như thật. Nhưng bịt mắt lại rồi sờ thì phẳng lì, ấn mãi chẳng có gì.',
+    what: 'button nhận Tab, Enter, Space và disabled. div thì không. Việc làm tại trang dùng button, sang trang khác dùng a href.',
+    why: 'Nhiều người dùng bàn phím hoặc phần mềm đọc màn hình. Với họ, nút vẽ bằng div coi như không có.',
+    smell: 'div class="button" kèm onclick, hoặc a href="#" để làm việc ngay tại trang.',
+    test: 'Bỏ chuột ra. Tab phải tới được mọi nút, Enter phải bấm được.',
+    art: 'seal',
+    taughtIn: '04-02',
+    needs: [],
+    source: ['S04 §7', 'S04 §9'],
+  },
+  {
+    id: 'html.label-and-type',
+    title: 'Ô nào cũng có nhãn, đúng loại',
+    like: 'Hũ gia vị phải có nhãn dán ngoài. Viết chữ mờ dưới đáy hũ thì đổ muối vào là mất chữ, chẳng ai biết hũ gì.',
+    what: 'label gắn với ô qua for và id. placeholder chỉ là chữ mờ, gõ vào là biến mất. type chọn bàn phím và cách kiểm.',
+    why: 'Không có nhãn thì khách quên ô này để làm gì, và phần mềm đọc màn hình chẳng biết đọc gì.',
+    smell: 'Ô chỉ có placeholder. Hoặc ô email mà type="text".',
+    test: 'Bấm vào chữ của nhãn: con trỏ phải nhảy vào ô.',
+    art: 'list',
+    taughtIn: '04-02',
+    needs: [],
+    source: ['S04 §10'],
+  },
+  {
+    id: 'html.button-in-form',
+    title: 'Nút trong form tự thành nút gửi',
+    like: 'Tờ phiếu có hai con dấu. Không ghi gì thì con dấu nào đóng xuống cũng nghĩa là “gửi đi”.',
+    what: 'button nằm trong form mặc định là type="submit". Nút làm việc khác phải ghi rõ type="button".',
+    why: 'Bấm “Xoá chữ” hay “+1” mà cả phiếu bị gửi đi, trang tải lại.',
+    smell: 'Trong form có button không ghi type, mà chữ trên nút không phải là gửi.',
+    test: 'Bấm từng nút trong form. Chỉ nút gửi mới được gửi.',
+    art: 'mouth',
+    taughtIn: '04-02',
+    needs: ['html.real-button'],
+    source: ['S04 §9'],
+  },
+])

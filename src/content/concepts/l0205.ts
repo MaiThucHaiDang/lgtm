@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'brief.five-parts',
+    title: 'Bản giao việc đủ năm phần',
+    like: 'Nhờ bạn đi chợ: mua món gì, vào tiệm nào, mua loại nào, đủ thì về, và đừng tự đổi sang món khác. Thiếu một ý là bạn phải đoán.',
+    what: 'Brief có năm phần: việc trong một câu, file được chạm, contract, cách biết là xong, và thứ không được bịa.',
+    why: 'Chỗ nào không ghi thì trợ lý tự đoán, và nó đoán với giọng rất chắc.',
+    smell: '“Thêm tìm kiếm cho trang sản phẩm.” Kết quả là 300 dòng, một gói mới, một cột mới.',
+    test: 'Đọc brief như người lạ: có câu nào phải hỏi lại mới làm được không?',
+    art: 'list',
+    taughtIn: '02-05',
+    needs: [],
+    source: ['S02 slide 20', 'S02 slide 21'],
+  },
+  {
+    id: 'brief.contract',
+    title: 'Nói cả lúc đưa vào sai',
+    like: '“Mua một ký cam. Hết cam thì gọi về, đừng mua đại.” Dặn cả lúc trục trặc thì bạn đi chợ không phải đoán.',
+    what: 'Contract nói: nhận gì, trả gì, và khi nhận thứ sai thì làm gì. Kèm một ví dụ có số thật.',
+    why: 'Trợ lý hay làm ngon đường đẹp rồi bỏ quên qty 0, giỏ rỗng, giá âm.',
+    smell: 'Brief chỉ kể lúc mọi thứ êm đẹp. Không có chữ “nếu… thì báo lỗi”.',
+    test: 'Lấy từng ca khó tính ra hỏi: brief đã nói phải làm gì chưa?',
+    art: 'capsule',
+    taughtIn: '02-05',
+    needs: ['brief.five-parts'],
+    source: ['S02 slide 20', 'S02 slide 30', 'S02 slide 32'],
+  },
+  {
+    id: 'brief.done',
+    title: 'Biết chắc lúc nào là xong',
+    like: '“Mua cho đủ” thì đủ là mấy? “Đủ 6 quả cam trong giỏ” thì đếm là biết xong hay chưa.',
+    what: '“Xong” phải là thứ chạy được hay nhìn được: npm test xanh, kể cả ca tìm không thấy gì.',
+    why: 'Không có vạch đích thì trợ lý tự vẽ vạch, ngay dưới chân nó.',
+    smell: '“Làm cho chạy là được.” “Xong thì báo mình.”',
+    test: 'Đưa câu “xong” cho một người lạ: họ tự kiểm được mà không cần hỏi bạn.',
+    art: 'seal',
+    taughtIn: '02-05',
+    needs: ['brief.five-parts'],
+    source: ['S02 slide 20', 'S02 slide 21'],
+  },
+])

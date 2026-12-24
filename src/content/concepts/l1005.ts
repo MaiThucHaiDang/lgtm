@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'test.can-fail',
+    title: 'Test phải có lúc biết đỏ',
+    like: 'Bóng đèn sơn xanh thì lúc nào cũng xanh, kể cả khi mất điện. Muốn biết đèn thật hay sơn, cứ rút dây thử: đèn thật sẽ đổi màu.',
+    what: 'Một test chỉ có ích nếu code hỏng thì nó đỏ. Test nuốt lỗi, không so gì, hoặc so với chính nó thì không bao giờ đỏ.',
+    why: 'Test không thể sai còn hại hơn không có test: ai cũng tưởng chỗ đó đã có người canh.',
+    smell: 'catch trống, assert.ok nhận hai món, vòng lặp trên danh sách có thể rỗng, câu so nằm trong if.',
+    test: 'Cố ý làm hỏng một dòng code rồi chạy lại. Đèn vẫn xanh thì chính bài test đang nói dối.',
+    art: 'twin-lamps',
+    taughtIn: '10-05',
+    needs: ['test.red-for-reason', 'test.no-loosening'],
+    source: ['S10 §6', 'S10 §8', '§12'],
+  },
+  {
+    id: 'test.real-request',
+    title: 'Test đi bằng cửa của khách',
+    like: 'Muốn biết quán có mở cửa không thì ra cửa mà vào như khách. Đứng sẵn trong bếp hỏi đầu bếp thì cửa khoá cũng chẳng biết.',
+    what: 'Test tự bật một server riêng ở cổng trống, rồi gửi HTTP thật tới nó. Nhờ vậy nó thấy đúng những gì khách thấy.',
+    why: 'Gọi thẳng một hàm thì bỏ qua route, lính gác và chỗ mở phong bì. Quên lắp lính gác mà test vẫn xanh.',
+    smell: 'Tắt hẳn server rồi mà test vẫn xanh, hoặc trong test có một fetch tự chế.',
+    test: 'Tắt server rồi chạy test: phải đỏ. Tháo lính gác khỏi route: bài không vòng tay phải đỏ.',
+    art: 'mouth',
+    taughtIn: '10-05',
+    needs: ['test.can-fail', 'http.request-response'],
+    source: ['S10 §5', '§12'],
+  },
+  {
+    id: 'test.done-means',
+    title: 'Xong nghĩa là đủ bảy ô',
+    like: 'Trước giờ mở cửa công viên, chú quản lý cầm tờ giấy bảy ô. Làm xong ô nào mới tích ô đó. Thiếu một ô thì chưa mở cửa.',
+    what: 'D1 test commit trước. D2 từng đỏ đúng. D3 xanh hết, không bỏ qua. D4 thước còn nguyên. D5 món độc bị từ chối. D6 seed hai lần. D7 giờ Việt Nam.',
+    why: 'Chữ “xong rồi” thì ai cũng nói được. Bảy ô thì ô nào cũng có một lệnh để người khác chạy lại.',
+    smell: 'AI báo đã xong mà không kèm kết quả của lệnh nào.',
+    test: 'Chạy lần lượt bảy lệnh, chép kết quả cạnh từng ô. Ô nào không chép được thì chưa xong.',
+    art: 'list',
+    taughtIn: '10-05',
+    needs: ['test.commit-order', 'test.frozen-yardstick', 'test.curl-beyond-form'],
+    source: ['S10 §31', '§15'],
+  },
+])

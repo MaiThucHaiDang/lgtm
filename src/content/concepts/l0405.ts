@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'dom.one-net',
+    title: 'Một cái bẫy ở danh sách',
+    like: 'Bong bóng dưới hồ luôn nổi lên mặt nước. Căng một tấm lưới trên mặt hồ là dính hết, kể cả con cá mới thả sáng nay.',
+    what: 'Cú bấm nổi từ nút lên thẻ, lên danh sách, lên trang. Nghe ở danh sách, rồi dùng closest tìm cái nút vừa bấm.',
+    why: 'Gắn việc nghe vào từng nút thì nút thêm sau không ai nghe. Bấm Load more xong là các nút mới im re.',
+    smell: "querySelectorAll('.add') rồi lặp để addEventListener từng nút.",
+    test: 'Bấm Load more, rồi bấm Add ở món vừa hiện ra: số trong giỏ phải tăng.',
+    art: 'tail',
+    taughtIn: '04-05',
+    needs: ['dom.null-ghost'],
+    source: ['S04 §21', 'S04 §22'],
+  },
+  {
+    id: 'dom.hand-function',
+    title: 'Đưa hàm, đừng gọi hàm',
+    like: 'Đưa số điện thoại cho chú bảo vệ để chú gọi khi có khách. Khác hẳn với việc bạn bấm gọi ngay bây giờ.',
+    what: "addEventListener('input', loc) đưa hàm loc để gọi sau. Viết loc() là chạy ngay một lần, rồi chẳng đưa gì.",
+    why: 'Hàm chạy lúc mở trang rồi im luôn. Khách gõ bao nhiêu cũng không lọc được món nào.',
+    smell: "Dấu ngoặc tròn sau tên hàm trong addEventListener: ('input', loc()).",
+    test: 'Gõ hai chữ vào ô tìm: danh sách phải đổi theo từng chữ.',
+    art: 'key-owner',
+    taughtIn: '04-05',
+    needs: [],
+    source: ['S04 §20'],
+  },
+  {
+    id: 'dom.stop-reload',
+    title: 'Dặn form đừng tải lại trang',
+    like: 'Đưa phiếu xong, quán có thói quen dọn sạch bàn rồi bày lại từ đầu. Muốn giữ đồ trên bàn thì phải nói: “Khoan, đừng dọn!”.',
+    what: 'Form được gửi thì trình duyệt tự mở trang mới. Gọi event.preventDefault() trong lúc nghe submit để chặn việc đó.',
+    why: 'Trang mới là cây DOM mới: giỏ hàng về 0, chữ đang gõ mất hết.',
+    smell: 'Nhấn Enter xong thanh địa chỉ thành ?q=cap và số trong giỏ về 0.',
+    test: 'Thêm vài món, gõ cap rồi Enter: địa chỉ và số trong giỏ phải y nguyên.',
+    art: 'shield',
+    taughtIn: '04-05',
+    needs: ['dom.tree-not-file'],
+    source: ['S04 §23', 'S04 §23a'],
+  },
+])

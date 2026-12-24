@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'design.doors',
+    title: 'Mỗi việc một cánh cửa',
+    like: 'Trước khi đóng nhà trên cây, vẽ bản vẽ: việc nào đi cửa nào, ai được vào, đưa gì, nhận gì. Vẽ sai thì tẩy, đóng sai thì phải đập.',
+    what: 'Phác endpoint: kể việc của khách, rồi với mỗi việc ghi method, đường dẫn, ai được gọi, gửi gì, đáp gì khi được và khi hỏng.',
+    why: 'Phác trước thì thấy ngay việc nào thiếu cửa, cửa nào thiếu người gác, lúc sửa còn rẻ.',
+    smell: 'Đường dẫn chứa động từ như /getPitches, hoặc bản phác chỉ có câu trả lời khi thành công.',
+    test: 'Cầm từng việc của khách đi dò bản phác. Rồi đóng vai con bọ, gõ từng cửa mà không có thẻ.',
+    art: 'three-gates',
+    taughtIn: '15-04',
+    needs: ['rest.method', 'contract.first', 'http.status-groups'],
+    source: ['S11 §38a', 'S08 §13', 'S09 §6'],
+  },
+  {
+    id: 'design.signin-flow',
+    title: 'Phác luồng đăng nhập',
+    like: 'Nói mật khẩu một lần ở bàn đăng ký, nhận tấm thẻ có dấu mộc. Từ đó cửa nào cũng chỉ giơ thẻ. Thẻ có ngày hết hạn.',
+    what: 'Bốn nét: gửi email và mật khẩu một lần, server so hash rồi phát token, mỗi request mang token, hết hạn thì 401 và đăng nhập lại.',
+    why: 'HTTP không nhớ ai, nên lượt nào cũng phải mang bằng chứng. Mật khẩu đi càng ít lần càng tốt.',
+    smell: 'Bản phác gửi userId trong body, hoặc quên vẽ chuyện gì xảy ra khi thẻ hết hạn.',
+    test: 'Thử năm lá thư: không thẻ, thẻ sửa một chữ, thẻ hết hạn, thẻ người khác, thẻ đúng.',
+    art: 'seal',
+    taughtIn: '15-04',
+    needs: ['auth.proof-every-request', 'auth.jwt-verify', 'design.doors'],
+    source: ['S11 §6a', 'S11 §37', 'S11 §38a'],
+  },
+  {
+    id: 'design.choice-reason',
+    title: 'Chọn gì, vì sao, trả giá gì',
+    like: 'Làm mái bằng tôn vì xóm hay mưa. Đổi lại, trời mưa thì ồn. Nói đủ ba câu đó, cả xóm mới gật đầu.',
+    what: 'Một câu chọn công nghệ có ba phần: chọn thứ gì, lý do gắn với tình huống của mình, và cái giá phải chịu.',
+    why: 'Thứ nào cũng có mặt dở. Không nói được cái giá nghĩa là mới nghe tên chứ chưa so sánh.',
+    smell: 'Lý do là “đang nổi”, “AI bảo”, “tốt nhất”, hoặc chỉ đọc định nghĩa.',
+    test: 'Đổi tình huống đi: một máy thành ba máy, web thành app. Lý do còn đứng được không?',
+    art: 'two-questions',
+    taughtIn: '15-04',
+    needs: ['auth.session-vs-token', 'design.doors'],
+    source: ['S11 §38a', 'S11 §6d', 'S10 §13c'],
+  },
+])

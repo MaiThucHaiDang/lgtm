@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'auth.password-hash',
+    title: 'Sổ chỉ ghi hash, kèm salt riêng',
+    like: 'Mật khẩu là quả chuối. Server xay nó thành sinh tố, thêm một thìa gia vị riêng của từng người, rồi chỉ cất cốc sinh tố. Không ai ghép cốc sinh tố lại thành quả chuối được.',
+    what: 'Khi đăng ký: tạo salt ngẫu nhiên, băm mật khẩu bằng scrypt cùng salt đó, rồi lưu salt và hash. Mật khẩu thật không bao giờ được ghi lại.',
+    why: 'Database bị chép trộm thì kẻ trộm vẫn chưa có mật khẩu. Salt riêng khiến nó phải dò lại từ đầu cho từng người, và scrypt làm mỗi lần dò đều chậm.',
+    smell: 'Cột mật khẩu đọc được bằng mắt, log có in mật khẩu, hoặc mọi người dùng chung một salt.',
+    test: 'Tạo hai người cùng mật khẩu: hai hash phải khác nhau, và không ô nào trong bảng chứa mật khẩu thật.',
+    art: 'capsule',
+    taughtIn: '13-04',
+    needs: [],
+    source: ['S11 §12', 'S11 §12a', '§8'],
+  },
+  {
+    id: 'auth.safe-compare',
+    title: 'Băm lại rồi so tới byte cuối',
+    like: 'Minh đọc mật khẩu, bác bảo vệ xay lại với đúng thìa gia vị cũ rồi so hai cốc. Bác so hết từ đầu tới cuối rồi mới nói, nên không ai đoán được gì qua đồng hồ.',
+    what: 'Đăng nhập: lấy salt cũ trong sổ, băm chữ vừa gõ, rồi so hai hash bằng timingSafeEqual. Không có bước nào đọc ngược hash.',
+    why: 'So kiểu thường có thể dừng ở chỗ khác đầu tiên, nên thời gian trả lời để lộ hai chuỗi giống nhau tới đâu.',
+    smell: 'Tạo salt mới lúc đăng nhập, so hai Buffer bằng ===, hoặc so thẳng chữ người dùng gõ với hash.',
+    test: 'Đúng mật khẩu thì vào được, sai một chữ thì bị từ chối. Phải thử đủ cả hai.',
+    art: 'twin-lamps',
+    taughtIn: '13-04',
+    needs: ['auth.password-hash'],
+    source: ['S11 §12', 'S11 §12a', '§8'],
+  },
+  {
+    id: 'auth.same-answer',
+    title: 'Sai kiểu nào cũng một câu trả lời',
+    like: 'Người lạ đọc bừa một cái tên. Bác bảo vệ chỉ nói “Sai tên hoặc mật khẩu”, không nói sai cái nào. Người lạ không biết ai có mặt trong câu lạc bộ.',
+    what: 'Email lạ và mật khẩu sai đều nhận đúng một câu 401. Email lạ vẫn băm với một hash giả, để thời gian trả lời gần như nhau.',
+    why: 'Hai câu khác nhau biến cửa đăng nhập thành máy dò xem email nào có tài khoản.',
+    smell: 'Có câu “Email này không tồn tại”, có số 404 ở cửa đăng nhập, hoặc trả lời ngay khi không tìm thấy email.',
+    test: 'Gửi email lạ, rồi gửi email thật kèm mật khẩu sai: mã và nội dung hai câu trả lời phải giống hệt.',
+    art: 'two-questions',
+    taughtIn: '13-04',
+    needs: ['auth.401-403-404'],
+    source: ['S11 §12', '§8'],
+  },
+])

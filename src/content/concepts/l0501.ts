@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'js.await-pauses',
+    title: 'await dừng một hàm, không dừng cả trang',
+    like: 'Tờ công thức ghi “chờ nước sôi”. Minh kẹp tờ đó lên dây rồi đi bán hàng tiếp. Nước sôi, Minh gỡ tờ xuống, làm nốt từ đúng dòng ấy.',
+    what: 'await cho hàm async đứng chờ một Promise. Các dòng dưới nó trong hàm chưa chạy, còn trang vẫn bấm và cuộn được.',
+    why: 'Quên await thì cầm phải Promise, tức là lời hẹn, chứ chưa phải dữ liệu. Màn hình hiện [object Promise] hoặc undefined.',
+    smell: 'Gọi một hàm async mà phía trước không có await, rồi dùng luôn kết quả ở dòng dưới.',
+    test: 'In một dòng trước khi gọi, một dòng sau khi gọi, một dòng cuối trong hàm, rồi xem thứ tự.',
+    art: 'gatekeeper',
+    taughtIn: '05-01',
+    needs: ['http.request-response'],
+    source: ['S05 §4', '§4'],
+  },
+  {
+    id: 'js.foreach-no-wait',
+    title: 'forEach không biết chờ',
+    like: 'Tùng phát tiền cho ba bạn đi chợ rồi chốt sổ ngay. Chưa ai về, nên sổ ghi tổng là 0 đồng.',
+    what: 'forEach(async …) khởi động mọi việc rồi đi tiếp luôn. Dòng viết ngay sau nó chạy trước khi có câu trả lời nào.',
+    why: 'Tổng tính ra bằng 0, danh sách trống trơn, mà không có lỗi nào hiện lên cả.',
+    smell: 'Có forEach(async …), và ngay dưới đó dùng tổng hoặc danh sách vừa gom.',
+    test: 'Nhìn con số hiện trên màn hình, rồi so với tổng tự cộng bằng tay.',
+    art: 'leech',
+    taughtIn: '05-01',
+    needs: ['js.await-pauses'],
+    source: ['S05 §8'],
+  },
+  {
+    id: 'js.await-together',
+    title: 'Chờ lần lượt hay chờ cùng lúc',
+    like: 'Ba nồi mì, mỗi nồi ba phút. Nấu xong nồi này mới bật nồi kia thì mất chín phút. Bật cả ba bếp cùng lúc thì chỉ ba phút.',
+    what: 'await trong vòng lặp chờ từng việc một. Promise.all cho mọi việc chạy cùng lúc, rồi chờ đủ cả nhóm.',
+    why: 'Tám request chờ lần lượt vẫn ra kết quả đúng, nhưng lâu gấp tám lần.',
+    smell: 'await nằm trong vòng for, trong khi các request không cần kết quả của nhau.',
+    test: 'Mở tab Network: các vạch xếp bậc thang là chờ lần lượt, bắt đầu cùng nhau là chờ cùng lúc.',
+    art: 'twin-lamps',
+    taughtIn: '05-01',
+    needs: ['js.await-pauses'],
+    source: ['S05 §8', '§4'],
+  },
+])

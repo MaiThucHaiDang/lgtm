@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'seed.same-result',
+    title: 'Seed chạy mấy lần cũng như nhau',
+    like: 'Phiếu gieo cỏ ghi: “Nhổ sạch, rồi gieo ba luống”. Làm phiếu một lần hay mười lần, sân vẫn đúng ba luống.',
+    what: 'Seed đặt dữ liệu ban đầu vào database. Chạy trên database trống hay đã có dữ liệu đều phải ra cùng một kết quả.',
+    why: 'Ai cũng sẽ chạy seed nhiều lần. Seed chỉ biết INSERT thì lần hai báo trùng khoá, hoặc mọi thứ mọc gấp đôi.',
+    smell: 'File seed chỉ có INSERT, không có DROP TABLE IF EXISTS, DELETE hay ON CONFLICT.',
+    test: 'Chạy npm run seed hai lần liền, rồi đếm: số dòng phải đúng bằng số ghi trong file seed.',
+    art: 'list',
+    taughtIn: '11-08',
+    needs: ['sql.table'],
+    source: ['S10 §19', 'S10 §24', 'S10 §25', '§7'],
+  },
+  {
+    id: 'seed.database-url',
+    title: 'Chỉ một địa chỉ: DATABASE_URL',
+    like: 'Bảng địa chỉ mảnh đất treo trước cửa. Không thấy bảng thì đứng lại hỏi, đừng ra gieo đại vào đất nhà khác.',
+    what: 'Server chỉ tìm database qua biến môi trường DATABASE_URL. Không có biến đó thì dừng ngay và nói rõ thiếu gì.',
+    why: 'Địa chỉ dự phòng trong code làm lộ mật khẩu, và làm server lặng lẽ ghi vào nhầm database.',
+    smell: "process.env.DATABASE_URL || 'postgres://…' ở bất kỳ file nào.",
+    test: 'Bỏ DATABASE_URL rồi bật server: nó phải dừng ngay và báo thiếu DATABASE_URL.',
+    art: 'key-owner',
+    taughtIn: '11-08',
+    needs: ['sql.table'],
+    source: ['S10 §19', 'S10 §24', 'S10 §25'],
+  },
+  {
+    id: 'seed.migration',
+    title: 'Có dữ liệu thật thì dùng migration',
+    like: 'Sân đang có người đá mà muốn thêm vòi nước: viết phiếu việc mới “lắp vòi”. Đừng xới cả sân lên làm lại từ đầu.',
+    what: 'Migration là một file mới, sửa bảng đang có bằng ALTER TABLE. Nó khác với sửa schema.sql, file xoá hết rồi dựng lại.',
+    why: 'schema.sql có DROP TABLE. Chạy lại nó trên database thật là mất sạch booking của khách.',
+    smell: 'Muốn thêm một cột mà lại sửa schema.sql rồi chạy lại trên database đang có khách.',
+    test: 'Thêm vài booking, chạy migration, rồi đếm: booking cũ còn đủ và bảng có thêm cột mới.',
+    art: 'pipeline',
+    taughtIn: '11-08',
+    needs: ['seed.same-result'],
+    source: ['S10 §24'],
+  },
+])

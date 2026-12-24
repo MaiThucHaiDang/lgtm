@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'auth.proof-every-request',
+    title: 'HTTP không nhớ ai',
+    like: 'Bác bảo vệ rất hay quên. Bạn vừa ra khỏi cổng một phút, quay lại là bác hỏi: “Cháu là ai?”. Lần nào qua cổng cũng phải đưa lại bằng chứng.',
+    what: 'Mỗi request đứng một mình. Server không tự biết ai gửi. Request nào cần biết danh tính thì phải mang theo bằng chứng.',
+    why: 'Nhớ “người vừa đăng nhập” trong một biến chung thì người sau ghi đè người trước, hoặc người lạ được nhận nhầm thành bạn.',
+    smell: 'Một biến nằm ngoài hàm, như let current, dùng để giữ người đang đăng nhập.',
+    test: 'Cho hai người cùng đăng nhập rồi hỏi xen kẽ. Sau đó gửi một request không có bằng chứng: phải nhận 401.',
+    art: 'gatekeeper',
+    taughtIn: '13-01',
+    needs: ['http.request-response'],
+    source: ['S11 §6', 'S11 §6a'],
+  },
+  {
+    id: 'auth.session-lookup',
+    title: 'Session: khách cầm số, server giữ sổ',
+    like: 'Gửi đồ ở siêu thị: bạn cầm thẻ số 27, còn cuốn sổ ghi “27 là của Minh” nằm ở quầy. Thẻ rời khỏi sổ thì chẳng nói lên điều gì.',
+    what: 'Đăng nhập xong, server ghi một dòng vào sổ và đưa trình duyệt một số ngẫu nhiên trong cookie. Mỗi request, server tra sổ theo số đó.',
+    why: 'Xoá dòng trong sổ là số đó chết ngay. Đổi lại, mất sổ là mọi người phải đăng nhập lại.',
+    smell: 'Số đếm 1, 2, 3 dùng làm session id, hoặc đăng xuất mà chỉ xoá cookie ở máy khách.',
+    test: 'Chép cookie, đăng xuất, rồi gửi lại cookie cũ: phải nhận 401.',
+    art: 'list',
+    taughtIn: '13-01',
+    needs: ['auth.proof-every-request'],
+    source: ['S11 §6b', 'S11 §6c', 'S11 §6d'],
+  },
+  {
+    id: 'auth.session-vs-token',
+    title: 'Session hay token: rủi ro nằm ở đâu?',
+    like: 'Thẻ số thì phải lo giữ cuốn sổ. Vòng tay ghi sẵn tên thì khỏi cần sổ, nhưng đã phát ra là không đòi lại được.',
+    what: 'Session để câu trả lời ở server, mỗi lượt tra sổ. Token mang sẵn câu trả lời có chữ ký, mỗi lượt soi chữ ký.',
+    why: 'Không cách nào tự an toàn hơn. Session lo cái kho dùng chung. Token lo vòng tay bị chép, vì nó sống tới khi hết hạn.',
+    smell: 'Câu “dùng token cho an toàn hơn” mà không nói an toàn trước chuyện gì.',
+    test: 'Đăng xuất rồi gửi lại bằng chứng cũ. Khởi động lại server rồi gửi lại. So kết quả của hai cách.',
+    art: 'twin-lamps',
+    taughtIn: '13-01',
+    needs: ['auth.session-lookup'],
+    source: ['S11 §6c', 'S11 §6d', 'S11 §10'],
+  },
+])

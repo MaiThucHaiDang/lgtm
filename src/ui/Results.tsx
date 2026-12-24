@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react'
+import { play } from '../audio'
+import { conceptById } from '../content/concepts'
+import type { Level } from '../content/schema'
+import type { BattleState, LogEntry } from '../engine/battle'
+import { accuracy, type Tally } from '../engine/economy'
+import { Coin, Star } from './art'
+import { ConceptCard } from './ConceptCard'
+import { useStore } from './store'
+
+export interface Reward {
+  tally: Tally
+  stars: number
+  coins: number
+  seconds: number
+  log: LogEntry[]
+  first: boolean
+  /** Vừa xong phần học, chưa phải trận thật. */
+  lesson: boolean
+}
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
+
+/** Chỉ ra điều còn thiếu để có sao tiếp theo. */
+function nextStar(t: Tally): string | null {
+  if (t.hearts < 3) return 'Giữ từ 3 tim để được 2 sao.'
+  if (t.solutionsSeen > 0) return 'Không xem lời giải để được 3 sao.'
+  return accuracy(t) < 0.9 ? 'Đúng từ 90% số câu để được 3 sao.' : null
+}
+
+export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: Level; reward: Reward; onAgain: () => void; onFight: () => void; onLeave: () => void }) {
+  const [shown, setShown] = useState(0)
+  const { tally } = reward
+  useEffect(() => {
+    if (shown >= reward.stars) return
+    const timer = window.setTimeout(() => {
+      play('star', shown)
+      setShown(shown + 1)
+    }, shown === 0 ? 350 : 380)
+    return () => window.clearTimeout(timer)
+  }, [shown, reward.stars])
+  const tip = reward.lesson ? 'Đánh thật để lấy thêm 2 sao.' : nextStar(tally)
+  return (
+    <>
+      <h1>{reward.lesson ? 'Bạn hiểu bài rồi!' : `Đã hạ ${level.title}`}</h1>
+      <div className="stars" role="img" aria-label={`${reward.stars} sao`}>{[0, 1, 2].map((i) => <Star key={i} on={i < shown} />)}</div>
+      <p className="moral">{level.victory}</p>
+      <dl className="stats">
+        <div><dt>Chính xác</dt><dd>{Math.round(accuracy(tally) * 100)}%</dd></div>
+        <div><dt>Combo</dt><dd>{tally.maxCombo}</dd></div>
+        <div><dt>{reward.lesson ? 'Số câu' : 'Chí mạng'}</dt><dd>{reward.lesson ? tally.answered : tally.crits}</dd></div>
+        <div><dt>Thời gian</dt><dd>{clock(reward.seconds)}</dd></div>
+      </dl>
+      <p className="loot"><Coin /><b>+{reward.coins}</b>{tip && <span>{tip}</span>}</p>
+      {reward.first && (
+        <section className="new-cards">
+          <h2>Thẻ mới trong Codex</h2>
+          {level.teaches.map((id) => <Learned key={id} id={id} />)}
+        </section>
+      )}
+      <div className="row row-end">
+        {reward.lesson ? <button type="button" className="ghost" onClick={onFight}>Đánh thật luôn</button> : <button type="button" className="ghost" onClick={onAgain}>Đánh lại</button>}
+        <button type="button" className="go" onClick={onLeave}>Về tháp</button>
+      </div>
+    </>
+  )
+}
+
+function Learned({ id }: { id: string }) {
+  const [open, setOpen] = useState(false)
+  const { save } = useStore()
+  return <ConceptCard concept={conceptById.get(id)!} card={save.cards[id]} open={open} onToggle={() => setOpen(!open)} />
+}
+
+export function Defeat({ level, reward, state, learned, onAgain, onLearn, onLeave }: { level: Level; reward: Reward; state: BattleState; learned: boolean; onAgain: () => void; onLearn: () => void; onLeave: () => void }) {
+  const { save } = useStore()
+  // Khái niệm vấp nhiều nhất trong trận: xem lại đúng một thẻ này là đáng nhất.
+  const misses = new Map<string, number>()
+  for (const e of reward.log) if (!e.correct) misses.set(e.concept, (misses.get(e.concept) ?? 0) + 1)
+  const weakest = [...misses].sort((a, b) => b[1] - a[1])[0]?.[0]
+  return (
+    <>
+      <h1>{state.stage === 'boss' ? `${level.title} thoát được rồi` : 'Lính chặn đường'}</h1>
+      <p className="moral">{state.stage === 'boss' ? `Bạn đã tới pha ${state.index + 1}. Vào lại là gặp boss ngay, với câu hỏi khác.` : 'Vào lại, bạn sẽ gặp thẳng boss.'}</p>
+      {weakest && <section className="new-cards"><h2>Chỗ vấp nhiều nhất</h2><ConceptCard concept={conceptById.get(weakest)!} card={save.cards[weakest]} /></section>}
+      <div className="row row-end">
+        <button type="button" className="ghost" onClick={onLearn}>{learned ? 'Ôn phần nối với code' : 'Học bằng truyện tranh'}</button>
+        <button type="button" className="go" onClick={onAgain}>Đánh lại boss</button>
+      </div>
+      <button type="button" className="link" onClick={onLeave}>Về tháp</button>
+    </>
+  )
+}

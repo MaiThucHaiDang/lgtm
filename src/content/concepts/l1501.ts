@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'trip.login-path',
+    title: 'Đăng nhập đi qua bảy phòng',
+    like: 'Xin một chiếc vòng tay: viết phiếu, đưa thư, qua cửa, mở phong bì, tra sổ rồi đóng dấu, cất vòng vào túi, lần sau đeo vòng qua cổng.',
+    what: 'Form, api client, Vite proxy, express.json và router, tra sổ rồi ký token, cất token, và request sau mang Bearer tới requireAuth.',
+    why: 'Thuộc đường đi thì chỉ vào dòng nào cũng nói được: trước nó là ai, sau nó là ai, và nó lo việc gì.',
+    smell: 'Kể được từng file nhưng không nói được file nào gọi file nào, hoặc tưởng trình duyệt tự nói chuyện với database.',
+    test: 'Đăng nhập đúng: 200 và có token. Dùng token đó gọi /api/bookings: 200. Không mang token: 401.',
+    art: 'pipeline',
+    taughtIn: '15-01',
+    needs: ['express.pipeline', 'auth.proof-every-request'],
+    source: ['§14', 'S11 §12'],
+  },
+  {
+    id: 'trip.dev-proxy',
+    title: 'Vite proxy: cánh cửa chuyển thư',
+    like: 'Trang web ở nhà 5173, server ở nhà 3001. Cô gác cửa nhà 5173 thấy thư ghi /api thì mang sang nhà 3001, rồi mang thư trả lời về.',
+    what: 'Lúc phát triển, Vite nhận mọi request /api và chuyển nguyên đường dẫn sang Express ở cổng 3001.',
+    why: 'Trình duyệt chỉ nói chuyện với một origin, nên không cần mở CORS.',
+    smell: 'Gọi /api mà nhận 404, trong khi log của Express trống trơn: thư chưa hề qua cửa.',
+    test: 'Gửi cùng một request tới cổng 5173 và cổng 3001: hai câu trả lời phải giống nhau.',
+    art: 'three-gates',
+    taughtIn: '15-01',
+    needs: ['cors.same-origin'],
+    source: ['§14', 'S11 §23'],
+  },
+  {
+    id: 'trip.find-hop',
+    title: 'Hỏng thì tìm xem thư kẹt ở phòng nào',
+    like: 'Lá thư mất tích thì đi hỏi từng phòng: “Bác có thấy nó không?”. Phòng cuối cùng thấy nó là nơi cần soi.',
+    what: 'Đi theo request từng chặng: tab Network xem thư đi và mã trả về, log server xem thư đã tới đâu.',
+    why: 'Mỗi phòng hỏng một kiểu, nên con số và chỗ mất dấu chỉ ra phòng hỏng. Khỏi sửa mò.',
+    smell: 'Thấy đăng nhập không được là sửa ngay chỗ so mật khẩu, trong khi thư chưa tới server.',
+    test: 'Mỗi phòng gửi một request làm hỏng đúng phòng đó, và mong đúng con số của nó.',
+    art: 'gatekeeper',
+    taughtIn: '15-01',
+    needs: ['trip.login-path', 'http.status-groups'],
+    source: ['§14', '§0'],
+  },
+])

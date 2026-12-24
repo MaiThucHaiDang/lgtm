@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'pay.price-from-db',
+    title: 'Đầu gửi: giá lấy từ sổ gốc',
+    like: 'Minh nói “sân này một nghìn thôi chị ơi”. Chị thủ quỹ không cãi, chỉ mở sổ gốc ra xem giá rồi viết phiếu thu theo sổ.',
+    what: 'Lúc tạo thanh toán, server đọc giá trong database rồi mới ký. Số tiền do client gửi lên thì bỏ qua.',
+    why: 'Server ký số nào thì cổng thu đúng số đó. Ký nhầm số khách tự viết là tự tay bán rẻ, chẳng cần ai giả mạo.',
+    smell: 'Có chữ req.body.amount, req.body.total hay req.body.percent ở route tạo thanh toán.',
+    test: 'Gửi {"amount": 1000} cho booking 190.000đ: phiếu gửi sang cổng vẫn phải ghi 190.000đ.',
+    art: 'list',
+    taughtIn: '14-02',
+    needs: ['http.request-response', 'sql.table'],
+    source: ['S11 §32', 'S11 §33', 'S11 §35', '§10'],
+  },
+  {
+    id: 'pay.amount-mismatch',
+    title: 'Đầu nhận: dấu thật mà lệch tiền là 409',
+    like: 'Tờ biên nhận có dấu thật, nhưng ghi 1.000 đồng. Chị thủ quỹ so với sổ gốc, thấy thiếu, nên chưa đóng chữ “đã trả”.',
+    what: 'Kết quả về thì mở sổ lần nữa, so số đã thu với số phải thu. Lệch thì trả 409 và không đổi booking.',
+    why: 'Chữ ký chỉ cho biết ai viết và chưa ai sửa. Nó không cho biết số tiền trong đó có đủ hay không.',
+    smell: 'Route nhận kết quả kiểm chữ ký xong là đổi sang paid luôn, không có dòng nào so số tiền.',
+    test: 'Ký thật một kết quả 1.000đ cho booking 190.000đ: nhận 409, booking vẫn placed. Kết quả đủ tiền thì paid.',
+    art: 'gatekeeper',
+    taughtIn: '14-02',
+    needs: ['pay.price-from-db', 'test.refusal-with-success'],
+    source: ['S11 §32', 'S11 §33', 'S11 §37', '§10'],
+  },
+  {
+    id: 'pay.deposit-integer',
+    title: 'Cọc 30% là số nguyên đồng',
+    like: 'Không ai có nửa đồng để trả. Chị thủ quỹ làm tròn tiền cọc một lần, phần còn lại thì lấy tổng trừ đi.',
+    what: 'Server tính cọc từ giá trong database: Math.round(total * 30 / 100). Phần còn lại là total trừ cọc.',
+    why: 'Làm tròn riêng cả 30% lẫn 70% thì cộng lại có khi thừa một đồng. Lệch một đồng cũng đủ thành 409.',
+    smell: 'Có total * 0.7, hoặc tiền cọc được tính theo hai công thức ở hai chỗ khác nhau.',
+    test: 'Với giá lẻ như 185.005đ: cọc và phần còn lại đều là số nguyên, cộng lại đúng bằng giá.',
+    art: 'twin-lamps',
+    taughtIn: '14-02',
+    needs: ['pay.price-from-db'],
+    source: ['S11 §38', 'S11 §33', '§10'],
+  },
+])

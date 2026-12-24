@@ -1,0 +1,138 @@
+import { useCallback, useEffect, useState } from 'react'
+import { play } from '../audio'
+import { catalog, worldById } from '../content'
+import { conceptById } from '../content/concepts'
+import { Rng } from '../engine/rng'
+import { review } from '../engine/srs'
+import { gradeOf, pickViva, vivaCards, type Grade, type Said, type VivaCard } from '../engine/viva'
+import { TuTin } from './art'
+import { Code } from './Code'
+import { useStore } from './store'
+import { Say } from './Words'
+
+const COUNT = 6
+const SECONDS = 45
+const NOTES: Record<Grade, string> = {
+  A: 'Đủ cả ba phần. Thầy gật đầu.',
+  B: 'Đúng nó làm gì, còn thiếu một phần. Thêm nốt là lên A.',
+  C: 'Mới được một góc. Đọc đáp án thành tiếng một lần đi.',
+  D: 'Chưa nói được thì cũng đừng đoán bừa. Đọc đáp án rồi nói lại bằng lời của mình.',
+}
+
+/** Phòng vấn đáp: hiện code, người chơi tự nói to, rồi mới xem đáp án mẫu và tự chấm. */
+export function Viva({ onBack, onStudy }: { onBack: () => void; onStudy: (level: string) => void }) {
+  const { save, update } = useStore()
+  const learned = catalog.filter((l) => save.levels[l.id]?.learned || save.levels[l.id]?.wins)
+  const [wide, setWide] = useState(learned.length === 0)
+  const [list, setList] = useState<VivaCard[] | null>(null)
+  const [at, setAt] = useState(0)
+  const [phase, setPhase] = useState<'ready' | 'speak' | 'grade' | 'end'>('ready')
+  const [left, setLeft] = useState(SECONDS)
+  const [said, setSaid] = useState<Said>({ what: false, why: false, test: false })
+  const [follow, setFollow] = useState(false)
+  const [marks, setMarks] = useState<{ card: VivaCard; grade: Grade }[]>([])
+
+  const [crash, setCrash] = useState<Error | null>(null)
+  if (crash) throw crash
+  const start = () => void open().catch(setCrash)
+  const open = async () => {
+    play('swing')
+    setList(null)
+    setPhase('speak')
+    const from = wide ? catalog : learned
+    const levels = await Promise.all(from.map((l) => l.load()))
+    const rng = new Rng(Math.floor(Math.random() * 2 ** 31))
+    setList(pickViva(levels.flatMap((l) => vivaCards(l, conceptById, rng)), save.cards, Date.now(), COUNT, rng))
+    setAt(0)
+    setMarks([])
+    setLeft(SECONDS)
+  }
+  const card = list?.[at]
+  const reveal = useCallback(() => {
+    play('hint')
+    setSaid({ what: false, why: false, test: false })
+    setFollow(false)
+    setPhase('grade')
+  }, [])
+
+  useEffect(() => {
+    if (phase !== 'speak' || !card) return
+    const timer = window.setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000)
+    return () => window.clearInterval(timer)
+  }, [phase, card])
+
+  const next = () => {
+    if (!card) return
+    const grade = gradeOf(said)
+    play(grade === 'A' || grade === 'B' ? 'parry' : 'drop')
+    update((v) => ({ ...v, seen: [...new Set([...v.seen, card.concept])], cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], grade === 'A' || grade === 'B', Date.now()) } }))
+    setMarks([...marks, { card, grade }])
+    setLeft(SECONDS)
+    if (at + 1 < list!.length) { setAt(at + 1); setPhase('speak') } else setPhase('end')
+  }
+
+  return (
+    <main className="codex viva">
+      <header className="top">
+        <button type="button" className="icon" aria-label="Quay lại" onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
+        <h1>Phòng vấn đáp</h1>
+        {list && phase !== 'end' && <span className="count">Câu {at + 1}/{list.length}</span>}
+      </header>
+
+      {phase === 'ready' && (
+        <section className="viva-card">
+          <TuTin mood="think" size={84} />
+          <h2>Tự nói to, rồi tự chấm</h2>
+          <p>Thầy chỉ vào một đoạn code. Bạn <b>nói thành tiếng</b> ba điều: nó <b>làm gì</b>, <b>vì sao</b> cần, <b>test nào bắt</b> nếu nó sai. Nói xong mới xem đáp án.</p>
+          <p className="viva-dim">Đủ ba phần là mức A. Chưa biết thì nói “để em kiểm tra”, đừng đoán bừa.</p>
+          <div className="viva-from">
+            <button type="button" className="token" aria-pressed={!wide} disabled={learned.length === 0} onClick={() => setWide(false)}>Các màn đã học ({learned.length})</button>
+            <button type="button" className="token" aria-pressed={wide} onClick={() => setWide(true)}>Tất cả ({catalog.length})</button>
+          </div>
+          <button type="button" className="go" onClick={start}>Vào phòng</button>
+        </section>
+      )}
+
+      {(phase === 'speak' || phase === 'grade') && !card && <p className="loading">Thầy đang mở repo…</p>}
+      {(phase === 'speak' || phase === 'grade') && card && (
+        <section className="viva-card viva-ask" key={card.id}>
+          <small className="where">{worldById(catalog.find((l) => l.id === card.level)!.world).title}</small>
+          <h2>{card.ask}</h2>
+          {card.code.length > 0 && <Code lines={card.code} marks={card.point ? { [card.point]: 'right' } : {}} />}
+          {phase === 'speak' ? (
+            <>
+              <p className={`viva-clock ${left <= 10 ? 'viva-late' : ''}`}><b>{left}</b><span>{left === 0 ? 'Hết giờ, nhưng cứ nói nốt cho xong.' : 'Nói to lên! Làm gì, vì sao, test nào bắt.'}</span></p>
+              <button type="button" className="go" onClick={reveal}>Nói xong, xem đáp án</button>
+              <button type="button" className="link" onClick={reveal}>“Để em kiểm tra ạ”</button>
+            </>
+          ) : (
+            <>
+              <p className="viva-dim">Phần nào bạn đã nói được, dù khác chữ, thì chạm vào:</p>
+              <div className="viva-parts">
+                {([['what', 'Làm gì', card.what], ['why', 'Vì sao', card.why], ['test', 'Test nào bắt', card.test]] as const).map(([k, name, text]) => (
+                  <button key={k} type="button" aria-pressed={said[k]} onClick={() => { play(said[k] ? 'drop' : 'pick', 4); setSaid({ ...said, [k]: !said[k] }) }}><i aria-hidden>{said[k] ? '✓' : ''}</i><span><b>{name}</b>{text}</span></button>
+                ))}
+              </div>
+              {follow ? <p className="viva-follow"><b>Dấu hiệu khi sai:</b> <Say>{card.follow}</Say></p> : <button type="button" className="link" onClick={() => { play('tap'); setFollow(true) }}>Thầy hỏi tiếp: sai thì nhìn ra bằng dấu hiệu nào?</button>}
+              <p className={`viva-grade viva-${gradeOf(said)}`}><b>{gradeOf(said)}</b><span>{NOTES[gradeOf(said)]}</span></p>
+              <button type="button" className="go" onClick={next}>{at + 1 < list!.length ? 'Câu tiếp' : 'Xem kết quả'}</button>
+            </>
+          )}
+        </section>
+      )}
+
+      {phase === 'end' && (
+        <section className="viva-card">
+          <h2>Buổi vấn đáp xong rồi</h2>
+          <p className="viva-marks">{marks.map((m, i) => <b key={i} className={`viva-${m.grade}`}>{m.grade}</b>)}</p>
+          <p>{marks.filter((m) => m.grade === 'A').length} câu mức A trên {marks.length}. {marks.every((m) => m.grade === 'A') ? 'Đi vấn đáp được luôn!' : 'Câu chưa tới A sẽ được hỏi lại trước.'}</p>
+          {marks.filter((m) => m.grade !== 'A').map((m) => {
+            const level = catalog.find((l) => l.id === m.card.level)!
+            return <button key={m.card.id} type="button" className="pair" onClick={() => onStudy(level.id)}><b className={`viva-${m.grade}`}>{m.grade}</b><span>{conceptById.get(m.card.concept)!.title}</span><small>Học lại: {level.title}</small></button>
+          })}
+          <div className="row row-end"><button type="button" className="ghost" onClick={onBack}>Về tháp</button><button type="button" className="go" onClick={start}>Hỏi tiếp</button></div>
+        </section>
+      )}
+    </main>
+  )
+}

@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'upload.disk-or-service',
+    title: 'Ảnh ở đĩa server hay ở dịch vụ lưu file',
+    like: 'Để đồ trong lều trại thì dỡ lều là mất đồ. Gửi đồ vào tủ ở nhà ga thì dỡ lều bao nhiêu lần, đồ vẫn nằm trong tủ.',
+    what: 'Đĩa của server gắn với đúng một máy. Bucket của dịch vụ lưu file nằm riêng, bản server nào cũng đọc chung.',
+    why: 'Deploy bản mới có thể bắt đầu với thư mục trống. Chạy hai server thì ảnh nằm máy này, máy kia đáp 404.',
+    smell: 'Code ghi ảnh bằng writeFile vào thư mục uploads, mà app thì deploy thường xuyên.',
+    test: 'Tải một ảnh lên, deploy lại, rồi mở ảnh đó. Phải vẫn thấy ảnh.',
+    art: 'crest',
+    taughtIn: '12-03',
+    needs: [],
+    source: ['S10 §13b', 'S10 §13c'],
+  },
+  {
+    id: 'upload.key-in-db',
+    title: 'Database giữ khoá, không giữ ảnh',
+    like: 'Cuốn sổ chỉ ghi mã phiếu “tủ 27”. Chẳng ai nhét cả chiếc ba lô vào sổ. Cần đồ thì đọc mã rồi ra tủ lấy.',
+    what: 'Ảnh nằm trong bucket. Cột photo trong database chỉ giữ khoá, như pitches/9f3c.png, do server tự đặt.',
+    why: 'Khoá thì ngắn và không hết hạn. Lưu signed URL thì vài phút sau thành link chết.',
+    smell: 'Cột photo chứa một link dài có hạn dùng, hoặc khoá ghép từ tên file khách gửi.',
+    test: 'Đọc dòng vừa ghi trong database: phải thấy khoá ngắn, không thấy link và không thấy byte ảnh.',
+    art: 'list',
+    taughtIn: '12-03',
+    needs: ['sql.table'],
+    source: ['S10 §13a', 'S10 §18a'],
+  },
+  {
+    id: 'upload.signed-url',
+    title: 'Bucket riêng tư, signed URL ngắn hạn',
+    like: 'Tủ nhà ga khoá kín. Bác bảo vệ hỏi bạn là ai, rồi mới phát một tấm vé mở đúng một tủ, dùng trong năm phút.',
+    what: 'Bucket để riêng tư. Server kiểm người hỏi trước, rồi ký một link mở đúng một file và mau hết hạn.',
+    why: 'Bucket công khai thì ai có địa chỉ cũng xem được. Link còn hạn thì ai cầm cũng mở được, nên hạn phải ngắn.',
+    smell: 'Bucket để public, route phát link không có guard, hoặc link sống cả tuần.',
+    test: 'Mở file không có chữ ký: bị từ chối. Mở bằng link đã quá hạn: cũng bị từ chối.',
+    art: 'key-owner',
+    taughtIn: '12-03',
+    needs: ['auth.authn-vs-authz'],
+    source: ['S10 §13d', 'S10 §18a'],
+  },
+])

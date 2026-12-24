@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'sql.paging',
+    title: 'Lật trang: LIMIT và OFFSET',
+    like: 'Cuốn sổ dày quá thì đọc từng trang. Muốn xem trang 3, mỗi trang 10 dòng, thì lật bỏ 20 dòng đầu rồi đọc 10 dòng.',
+    what: 'LIMIT là lấy mấy dòng. OFFSET là bỏ qua mấy dòng đầu, bằng (page - 1) * limit. Luôn đi cùng ORDER BY.',
+    why: 'Gửi cả nghìn dòng một lúc thì chậm và tốn mạng. Tính sai OFFSET thì trang này lặp hoặc sót dòng.',
+    smell: 'OFFSET bằng page * limit: trang 1 mất luôn các dòng đầu tiên.',
+    test: 'Lật từ trang 1 tới trang cuối rồi ghép lại: phải đủ mọi dòng, không dòng nào hai lần.',
+    art: 'pipeline',
+    taughtIn: '11-05',
+    needs: ['sql.table', 'sql.placeholder'],
+    source: ['S10 §22'],
+  },
+  {
+    id: 'sql.page-contract',
+    title: 'Khoảng cho phép, trang rỗng, tổng số',
+    like: 'Mỗi lần chỉ được xin từ 1 tới 50 dòng. Lật quá trang cuối thì thấy trang trắng. Bìa sổ ghi rõ có tất cả bao nhiêu dòng.',
+    what: 'limit là số nguyên trong khoảng cho phép, sai thì 400. Trang quá cuối là 200 với []. Tổng đếm mọi dòng khớp điều kiện tìm.',
+    why: 'Không chặn limit thì một người xin cả triệu dòng là server mệt lả. Không có tổng số thì app không biết có mấy trang.',
+    smell: 'Tổng số lấy từ rows.length, nên lúc nào cũng chỉ bằng số dòng của một trang.',
+    test: 'Gửi limit=0, limit=51, limit=abc: đều nhận 400. Gửi page=999: nhận 200 với [].',
+    art: 'three-gates',
+    taughtIn: '11-05',
+    needs: ['sql.paging'],
+    source: ['S10 §22'],
+  },
+  {
+    id: 'csv.cells',
+    title: 'Xuất CSV: gói từng ô',
+    like: 'Chép sổ ra tờ giấy, các ô ngăn nhau bằng dấu phẩy. Tên có dấu phẩy thì phải bỏ vào túi, kẻo bị cắt làm đôi.',
+    what: 'Bọc ô trong ngoặc kép, ngoặc kép bên trong viết hai lần. Ô bắt đầu bằng = + - @ thì thêm dấu nháy đơn. Đầu file có BOM.',
+    why: 'Thiếu ngoặc kép thì lệch cột. Thiếu BOM thì Excel đọc sai chữ Việt. Ô bắt đầu bằng = thì Excel tưởng là công thức và tính luôn.',
+    smell: "Ghép ô bằng join(',') mà không gói từng ô trước.",
+    test: 'Xuất khách tên có dấu phẩy, có ngoặc kép, và tên bắt đầu bằng =: mở ra phải y như trong sổ.',
+    art: 'quote',
+    taughtIn: '11-05',
+    needs: ['sql.table'],
+    source: ['S10 §22'],
+  },
+])

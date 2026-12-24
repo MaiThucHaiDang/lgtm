@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'node.one-thread',
+    title: 'Một luồng phục vụ mọi người',
+    like: 'Quán nước chỉ có một người phục vụ. Nếu người ấy đứng nhìn ấm nước tới lúc sôi thì cả hàng phải đợi. Đặt ấm rồi đi tiếp khách khác thì ai cũng vui.',
+    what: 'Node chạy mọi đoạn JavaScript của bạn bằng một luồng. Hàm …Sync hay vòng lặp dài giữ luồng đó, nên request khác phải đợi.',
+    why: 'Một khách gọi việc chậm là cả web đứng theo. Dùng bản có await thì trong lúc chờ, luồng đi phục vụ người khác.',
+    smell: 'readFileSync, scryptSync, pbkdf2Sync, execSync hoặc vòng while dài nằm trong một route.',
+    test: 'Cho request chậm chạy, cùng lúc đó gọi một request nhẹ rồi đo giờ. Request nhẹ phải trả lời ngay.',
+    art: 'pipeline',
+    taughtIn: '09-07',
+    needs: ['http.request-response'],
+    source: ['S09 §18', 'S09 §20'],
+  },
+  {
+    id: 'node.random-secret',
+    title: 'Mã bí mật thì dùng randomBytes',
+    like: 'Mã nhận nước mà ghép từ tên và giờ mua thì bạn đứng cạnh cũng ghép lại được. Hãy bốc mã từ chiếc máy mà không ai đoán nổi.',
+    what: 'randomBytes(16) của crypto cho 16 byte không đoán được. Mã bí mật không ghép từ id, email hay giờ.',
+    why: 'Math.random chạy theo công thức, không làm ra để giữ bí mật. Ai thấy vài số trước có thể tính ra số sau.',
+    smell: 'Math.random(), Date.now() hoặc email nằm trong dòng tạo mã, token, link bí mật.',
+    test: 'Đọc dòng tạo mã và hỏi: người khác biết đủ nguyên liệu để làm lại không?',
+    art: 'seal',
+    taughtIn: '09-07',
+    needs: ['http.request-response'],
+    source: ['S09 §19', 'S09 §20'],
+  },
+  {
+    id: 'node.counting-id',
+    title: 'Số đếm lên thì ai cũng đoán được',
+    like: 'Phiếu của bạn là số 7. Vậy phiếu số 6 và số 8 chắc chắn là của người khác. Đọc to số 8 lên là lấy được ly nước của họ.',
+    what: 'id tăng 1, 2, 3 nằm trên một đường dẫn ai cũng gọi được thì người lạ đếm lên là đọc hết.',
+    why: 'Mã khó đoán chặn được người đoán mò. Nhưng nó không thay việc kiểm người hỏi là ai.',
+    smell: 'Đường dẫn /orders/41 mở được mà không cần đăng nhập.',
+    test: 'Dùng curl gọi /orders/1, /orders/2, /orders/3. Cả ba phải nhận 404.',
+    art: 'list',
+    taughtIn: '09-07',
+    needs: ['http.request-response'],
+    source: ['S09 §20', 'S09 §21'],
+  },
+])

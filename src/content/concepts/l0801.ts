@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'route.reload-loses',
+    title: '<a> dựng lại cả app',
+    like: 'Muốn sang phòng bên mà đi vòng ra cổng: lâu đài bị dỡ xuống, xây lại từ đầu. Túi kẹo để bên trong cũng mất.',
+    what: 'Bấm <a href> tới trang của chính app thì trình duyệt tải lại index.html và mọi script. App mới bắt đầu, state cũ mất hết.',
+    why: 'Khách bỏ hàng vào giỏ, bấm xem một món, quay ra thì giỏ về 0.',
+    smell: '<a href="/…"> hoặc window.location.href = "/…" nằm trong code của app.',
+    test: 'Mở tab Network, bấm link: thấy một dòng document mới là trang vừa tải lại.',
+    art: 'three-gates',
+    taughtIn: '08-01',
+    needs: ['http.request-response'],
+    source: ['S08 §5', 'S08 §6'],
+  },
+  {
+    id: 'route.link-keeps',
+    title: '<Link> đổi trang, giữ đồ',
+    like: 'Cửa trong lâu đài: bước qua là sang phòng khác, túi kẹo vẫn đeo trên vai. Không ai phải xây lại viên gạch nào.',
+    what: '<Link to> để router đổi URL và đổi phần trang, app vẫn chạy tiếp. State nằm phía trên Routes còn nguyên.',
+    why: 'Đi khắp shop mà giỏ hàng vẫn còn, và trang đổi ngay, không phải tải lại script.',
+    smell: 'Link trong app viết bằng <a>, hoặc link sang trang web khác viết bằng <Link>.',
+    test: 'Bỏ một món vào giỏ, bấm link trong app: số trên giỏ giữ nguyên, tab Network không có document mới.',
+    art: 'key-owner',
+    taughtIn: '08-01',
+    needs: ['route.reload-loses'],
+    source: ['S08 §6', 'S08 §7'],
+  },
+  {
+    id: 'route.use-params',
+    title: 'Một phòng khuôn, đọc biển số',
+    like: 'Khách sạn xây một kiểu phòng cho trăm số phòng. Bước vào thì nhìn biển số để biết đang ở phòng nào.',
+    what: 'Route /products/:id khớp với mọi món. Trong trang, useParams() đưa ra { id: "cap" }, luôn là chữ.',
+    why: 'Một trang dùng cho mọi món, thêm món mới không phải thêm route.',
+    smell: 'Mỗi món một route riêng, hoặc tên trong :… khác với tên lấy ra từ useParams.',
+    test: 'Gõ thẳng /products/cap và /products/hoodie: ra đúng hai món. Gõ một mã không có: báo không tìm thấy.',
+    art: 'seal',
+    taughtIn: '08-01',
+    needs: ['route.link-keeps'],
+    source: ['S08 §5', 'S08 §6', 'S08 §15'],
+  },
+])

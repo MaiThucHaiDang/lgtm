@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'crud.copy-listed',
+    title: 'Chỉ chép ô có trong mẫu',
+    like: 'Tờ đơn chỉ có hai ô: tên và số áo. Ai viết thêm “tôi là đội trưởng” bên lề thì bạn thư ký bỏ qua, không chép vào sổ.',
+    what: 'PATCH chỉ chép những trường được liệt kê sẵn, như name và shirt. id và role không bao giờ lấy từ body.',
+    why: 'Chép cả body thì người gửi tự chọn được mình sửa gì, kể cả id và role.',
+    smell: 'Object.assign(m, req.body), { ...m, ...req.body } hoặc update(req.body).',
+    test: 'PATCH kèm id và role lạ: name đổi, còn id và role phải y như cũ.',
+    art: 'list',
+    taughtIn: '09-04',
+    needs: ['http.request-response'],
+    source: ['S10 §8', 'S10 §9', 'S10 §10'],
+  },
+  {
+    id: 'crud.check-then-save',
+    title: 'Kiểm hết rồi mới lưu',
+    like: 'Bạn thư ký đọc hết tờ đơn, soi từng ô. Ô nào cũng ổn mới đặt bút viết vào sổ. Viết nửa chừng mới thấy sai là sổ lem nhem.',
+    what: 'Kiểm mọi trường trước, sai thì trả 400 và báo đủ các ô sai. Qua hết mới chạm vào dữ liệu.',
+    why: 'Một lần từ chối không được để lại gì trong kho, kể cả một nửa số trường.',
+    smell: 'Dòng gán m.name nằm phía trên một câu if trả 400. Hoặc POST có kiểm mà PATCH thì không.',
+    test: 'Gửi một ô đúng, một ô sai: phải nhận 400, rồi GET lại thấy bản ghi y như cũ.',
+    art: 'three-gates',
+    taughtIn: '09-04',
+    needs: ['http.status-groups'],
+    source: ['S10 §9', 'S10 §10'],
+  },
+  {
+    id: 'crud.conflict-409',
+    title: 'Trùng thì trả 409',
+    like: 'Đơn viết đúng hết, nhưng áo số 10 đã có người mặc. Bạn thư ký trả đơn: “Số này có người rồi, chọn số khác nhé!”.',
+    what: '409: request viết đúng, nhưng đụng với thứ đã có. Khác 400 là viết sai, khác 404 là không tìm thấy.',
+    why: 'Nhìn 409, người gửi biết chỉ cần chọn giá trị khác, không phải đi tìm ô viết sai.',
+    smell: 'Tạo trùng mà vẫn nhận 201, hoặc nhận 500 như thể server hỏng.',
+    test: 'POST cùng một số áo hai lần: lần đầu 201, lần sau 409, và sổ chỉ thêm một dòng.',
+    art: 'twin-lamps',
+    taughtIn: '09-04',
+    needs: ['http.status-groups'],
+    source: ['S10 §9', 'S09 §6', '§3'],
+  },
+])

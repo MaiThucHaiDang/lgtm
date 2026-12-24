@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'pay.return-url',
+    title: 'Kết quả đi về qua tay khách',
+    like: 'Minh trả tiền ở ngân hàng, rồi tự cầm phong bì kết quả về quầy sân. Trên đường đi, Minh sửa được chữ trên phong bì.',
+    what: 'Cổng thanh toán gửi kết quả về server qua trình duyệt của khách. Mọi chữ trên địa chỉ đó, khách đều sửa được.',
+    why: 'Tin ngay chữ status=ok thì ai cũng tự báo “đã trả tiền” được, chẳng mất đồng nào.',
+    smell: 'Route nhận kết quả đọc req.query.status rồi đổi booking luôn, không kiểm chữ ký.',
+    test: 'Mở thẳng địa chỉ kết quả với status=ok, không có chữ ký: phải nhận 400, booking vẫn chưa trả.',
+    art: 'pipeline',
+    taughtIn: '14-01',
+    needs: ['http.request-response'],
+    source: ['S11 §30', 'S11 §31', '§10'],
+  },
+  {
+    id: 'pay.signature',
+    title: 'Niêm phong bằng HMAC',
+    like: 'Phong bì có con dấu sáp. Chỉ ngân hàng và quầy sân có khuôn dấu. Sửa một chữ là dấu không khớp nữa.',
+    what: 'Server tính lại HMAC-SHA512 trên mọi tham số trừ sig, bằng khoá bí mật chung, rồi so bằng timingSafeEqual. Sai thì 400 và dừng.',
+    why: 'Khách sửa được chữ nhưng không có khoá, nên không làm ra được chữ ký mới cho khớp.',
+    smell: 'Trả 400 mà quên return, đổi booking trước khi kiểm, hoặc khoá bí mật nằm trong git.',
+    test: 'Đổi một tham số và giữ chữ ký cũ: nhận 400, booking không đổi. Kết quả nguyên vẹn thì được nhận.',
+    art: 'seal',
+    taughtIn: '14-01',
+    needs: ['pay.return-url'],
+    source: ['S11 §31', 'S11 §35', 'S11 §37', '§10'],
+  },
+  {
+    id: 'pay.amount-from-db',
+    title: 'Server quyết định số tiền',
+    like: 'Dấu sáp thật, nhưng trong thư ghi mới trả 1.000 đồng. Cô ở quầy mở sổ xem giá sân, thấy lệch thì không nhận.',
+    what: 'Số tiền lấy từ database ở cả hai đầu: lúc ký yêu cầu trả tiền, và lúc nhận kết quả. Lệch thì 409.',
+    why: 'Chữ ký đúng chỉ cho biết ai viết thư. Nó không cho biết số tiền trong thư có đủ hay không.',
+    smell: 'Số tiền lấy từ req.body.amount, hoặc route nhận kết quả không so amount với giá trong database.',
+    test: 'Gửi kết quả ký đúng cho 1.000đ với booking 190.000đ: nhận 409, booking vẫn chưa trả.',
+    art: 'gatekeeper',
+    taughtIn: '14-01',
+    needs: ['pay.signature'],
+    source: ['S11 §32', 'S11 §33', 'S11 §37', '§10'],
+  },
+])

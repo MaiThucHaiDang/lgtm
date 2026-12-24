@@ -1,0 +1,104 @@
+import { useState } from 'react'
+import { catalog, worldById, worlds, type LevelEntry } from '../content'
+import { play } from '../audio'
+import type { Level } from '../content/schema'
+import { ambushLevel } from '../engine/ambush'
+import { Rng } from '../engine/rng'
+import { ENGLISH, listenLevels } from '../content/english'
+import { Coin, Star, poster } from './art'
+import logo from './art/logo-word.webp'
+import { useStore } from './store'
+
+/** Mở đầu bằng ba màn dễ hình dung nhất, rồi đi lần lượt từng thế giới. */
+const FIRST = ['13-05', '09-02', '11-02']
+const sorted = catalog.toSorted((a, b) => a.id.localeCompare(b.id))
+const PATH = [...FIRST, ...sorted.map((l) => l.id).filter((id) => !FIRST.includes(id))]
+
+interface Props {
+  onEnter: (id: string) => void
+  onCodex: () => void
+  onSettings: () => void
+  onViva: () => void
+  onExam: () => void
+  onProgress: () => void
+  onAmbush: (level: Level) => void
+  onFail: (e: Error) => void
+}
+
+export function Tower({ onEnter, onCodex, onSettings, onViva, onExam, onProgress, onAmbush, onFail }: Props) {
+  const { save } = useStore()
+  const [now] = useState(() => Date.now())
+  const next = PATH.find((id) => !save.levels[id]?.learned)
+  const upcoming = catalog.find((l) => l.id === next)
+  const learned = catalog.filter((l) => save.levels[l.id]?.learned).length
+  const known = catalog.filter((l) => save.levels[l.id]?.learned || save.levels[l.id]?.wins)
+  const due = Object.values(save.cards).filter((c) => c.due <= now).length
+  const ambush = async () => {
+    play('swing')
+    const level = ambushLevel(await Promise.all(known.map((l) => l.load())), save.cards, Date.now(), new Rng(Math.floor(Math.random() * 2 ** 31)))
+    if (level) onAmbush(level)
+  }
+  const card = (entry: LevelEntry, big = false) => {
+    const world = worldById(entry.world)
+    const record = save.levels[entry.id]
+    return (
+      <button type="button" className={`floor ${big ? 'floor-big' : ''}`} data-level={big ? undefined : entry.id} style={{ '--a1': world.accent[0], '--a2': world.accent[1] } as React.CSSProperties} onClick={() => { play('swing'); onEnter(entry.id) }}>
+        <img src={poster(entry.rig, world.scene)} alt="" loading="lazy" />
+        <span className="floor-text">
+          <small>{big && `${world.title} · `}{Number(entry.id.slice(0, 2))}.{Number(entry.id.slice(3))}</small>
+          <b>{entry.title}</b>
+          <span className="floor-foot">
+            <span className="mini-stars" role="img" aria-label={`${record?.stars ?? 0} sao`}>{[0, 1, 2].map((i) => <Star key={i} on={i < (record?.stars ?? 0)} />)}</span>
+            {record?.chapter ? <em>Đang học dở</em> : record?.learned ? <em>Đã học</em> : null}
+          </span>
+        </span>
+      </button>
+    )
+  }
+  return (
+    <main className="tower">
+      <header className="top">
+        <h1 className="logo"><img src={logo} alt="LGTM" /></h1>
+        <span className="purse"><Coin />{save.coins}</span>
+        <button type="button" className="icon" aria-label="Codex" onClick={onCodex}><svg viewBox="0 0 24 24"><path d="M5 4H16A3 3 0 0 1 19 7V20H8A3 3 0 0 1 5 17ZM5 17A3 3 0 0 1 8 14H19M9 8H15" /></svg></button>
+        <button type="button" className="icon" aria-label="Thiết lập" onClick={onSettings}><svg viewBox="0 0 24 24"><path d="M4 7H14M18 7H20M4 17H6M10 17H20M16 4.5V9.5M8 14.5V19.5" /></svg></button>
+      </header>
+      {upcoming && (
+        <section className="world world-next">
+          <h2><span>{next === PATH[0] ? 'Bắt đầu ở đây' : 'Học tiếp ở đây'}</span><small>Đã học {learned}/{catalog.length} màn</small></h2>
+          {card(upcoming, true)}
+        </section>
+      )}
+      <section className="world tower-extra">
+        <button type="button" onClick={onViva}><svg viewBox="0 0 24 24" aria-hidden><path d="M12 3A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11V6A3 3 0 0 1 12 3ZM5 11A7 7 0 0 0 19 11M12 18V21" /></svg><span><b>Phòng vấn đáp</b><small>Tự nói to, xem đáp án mẫu, tự chấm A tới D</small></span></button>
+        <button type="button" disabled={known.length === 0} onClick={() => void ambush().catch(onFail)}><svg viewBox="0 0 24 24" aria-hidden><path d="M4 12A8 8 0 1 1 7 18M4 19V14H9M12 8V12L15 14" /></svg><span><b>Phục kích đêm</b><small>{known.length === 0 ? 'Học xong một màn là mở' : due > 0 ? `${due} khái niệm sắp quên, ôn 5 phút` : 'Trộn câu các màn đã học'}</small></span></button>
+        <button type="button" onClick={onExam}><svg viewBox="0 0 24 24" aria-hidden><path d="M6 3H15L19 7V21H6ZM9 11H16M9 15H16M9 7H12" /></svg><span><b>Đề thi thử</b><small>{save.exams?.length ? `Lần gần nhất ${save.exams.at(-1)!.score.toFixed(1).replace('.', ',')} điểm` : '20 câu, 30 phút, nộp xong mới chấm'}</small></span></button>
+        <button type="button" onClick={onProgress}><svg viewBox="0 0 24 24" aria-hidden><path d="M4 20H20M7 20V13M12 20V5M17 20V9" /></svg><span><b>Tiến độ</b><small>Thuộc bao nhiêu, yếu chỗ nào, ôn gì tiếp</small></span></button>
+      </section>
+      {worlds.map((w) => {
+        const levels = sorted.filter((l) => l.world === w.id)
+        return levels.length === 0 ? null : (
+          <section className="world" key={w.id} style={{ '--a1': w.accent[0], '--a2': w.accent[1] } as React.CSSProperties}>
+            <h2><span>{w.title}</span><small>{w.subtitle}</small></h2>
+            <ol className="floors">{levels.map((l) => <li key={l.id}>{card(l)}</li>)}</ol>
+          </section>
+        )
+      })}
+      <section className="world" style={{ '--a1': ENGLISH.accent[0], '--a2': ENGLISH.accent[1] } as React.CSSProperties}>
+        <h2><span>{ENGLISH.title}</span><small>{ENGLISH.subtitle}</small></h2>
+        <ol className="floors">
+          {listenLevels.map((l) => (
+            <li key={l.id}>
+              <button type="button" className="floor" data-listen={l.id} onClick={() => { play('swing'); onEnter(l.id) }}>
+                <img src={poster(l.rig, ENGLISH.scene)} alt="" loading="lazy" />
+                <span className="floor-text"><small>Nghe và gõ · {Number(l.id.slice(3))}</small><b>{l.title}</b>
+                  <span className="floor-foot"><span className="mini-stars" role="img" aria-label={`${save.levels[l.id]?.stars ?? 0} sao`}>{[0, 1, 2].map((i) => <Star key={i} on={i < (save.levels[l.id]?.stars ?? 0)} />)}</span></span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </main>
+  )
+}

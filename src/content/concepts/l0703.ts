@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'form.required-and-pattern',
+    title: 'Có vé, và vé đúng mẫu',
+    like: 'Thần soi vé chỉ biết xem vé thật hay giả. Khách không có vé thì thần chẳng có gì để soi, thế là vẫy tay cho qua.',
+    what: 'pattern và minLength bỏ qua ô trống. Muốn “phải điền” thì thêm luật required. Đó là hai luật riêng.',
+    why: 'Chỉ có pattern thì khách để trống email vẫn đặt được hàng, và không ai liên lạc lại được.',
+    smell: 'register("email", { pattern: … }) mà không thấy chữ required nào.',
+    test: 'Để trống ô đó rồi bấm gửi. Rồi gõ an@ và bấm gửi. Cả hai lần đều phải bị chặn.',
+    art: 'gatekeeper',
+    taughtIn: '07-03',
+    needs: ['form.prevent-default'],
+    source: ['S07 §13', 'S07 §14', 'S07 §17'],
+  },
+  {
+    id: 'form.errors-computed',
+    title: 'Lỗi thì tính ra, không cất',
+    like: 'Nhìn tờ phiếu là biết còn thiếu gì. Chép lỗi ra giấy rồi dán lên áo khách thì khách sửa xong, giấy vẫn còn dính.',
+    what: 'const errors = check(name, email) chạy trong mỗi lần vẽ. Chữ trong ô đổi thì danh sách lỗi tự đổi theo.',
+    why: 'Cất lỗi vào useState là có thêm một bản phải giữ cho khớp. Quên cập nhật là báo oan hoặc bỏ sót.',
+    smell: 'const [errors, setErrors] = useState({}), kèm một effect để cập nhật nó.',
+    test: 'Bấm gửi khi trống, rồi điền tên. Dòng nhắc dưới ô tên phải biến mất ngay.',
+    art: 'list',
+    taughtIn: '07-03',
+    needs: ['react.compute', 'form.controlled-input'],
+    source: ['S07 §11', 'S07 §17'],
+  },
+  {
+    id: 'form.show-after-try',
+    title: 'Nộp thử rồi mới nhắc',
+    like: 'Khách vừa bước vào, chưa kịp cầm bút, mà đã bị mắng “thiếu tên, thiếu email!” thì ai cũng muốn quay về.',
+    what: 'Biến tried bắt đầu là false, bấm gửi lần đầu thì thành true. Chỉ hiện lời nhắc khi tried đã là true.',
+    why: 'Lỗi vẫn được tính từ đầu, chỉ là chưa nói ra. Sau lần gửi đầu, khách sửa tới đâu lời nhắc biến mất tới đó.',
+    smell: 'Mở trang ra đã thấy ba dòng chữ đỏ, hoặc bấm gửi mà không có lời nhắc nào.',
+    test: 'Mở trang: không có dòng nhắc. Bấm gửi khi trống: mỗi ô một dòng.',
+    art: 'three-gates',
+    taughtIn: '07-03',
+    needs: ['form.errors-computed'],
+    source: ['S07 §11', 'S07 §12'],
+  },
+])

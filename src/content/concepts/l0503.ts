@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'ui.four-states',
+    title: 'Danh sách nào cũng có bốn mặt',
+    like: 'Tiệm kem có tấm bảng xoay bốn mặt: “Đang mở kho”, “Chưa có vị nào”, “Kho kẹt cửa, thử lại nhé” và “Kem đây!”. Lúc nào cũng phải quay đúng một mặt ra ngoài.',
+    what: 'Mỗi danh sách lấy từ server có bốn trạng thái: đang tải, trống, lỗi, và có dữ liệu. Mỗi lúc chỉ hiện đúng một.',
+    why: 'Ai cũng nhớ mặt có dữ liệu. Ba mặt kia bị quên thì khách nhìn thấy trang trắng.',
+    smell: 'Code chỉ có dòng vẽ danh sách. Tìm không thấy chữ Đang tải…, không có câu nào cho lúc trống.',
+    test: 'Cho server lần lượt chậm, đáp [], đáp 500, đáp bình thường: bốn lần phải thấy bốn mặt khác nhau.',
+    art: 'three-gates',
+    taughtIn: '05-03',
+    needs: ['fetch.open-and-tell'],
+    source: ['S05 §7', 'S08 §15'],
+  },
+  {
+    id: 'ui.empty-not-error',
+    title: 'Trống không phải là hỏng',
+    like: 'Mở được kho mà kệ trống thì bảng ghi “Chưa có vị nào”. Cửa kho kẹt thì bảng ghi “Hỏng rồi”. Hai chuyện khác nhau, khách làm hai việc khác nhau.',
+    what: 'Trống là server đáp 200 với []. Lỗi là request hỏng: số 4xx, 5xx, hết giờ, hay mất mạng.',
+    why: 'Báo lỗi thành trống thì khách tin là không có gì và bỏ đi. Báo trống thành lỗi thì khách bấm Thử lại mãi.',
+    smell: 'Trong catch có dòng gán danh sách bằng [], và không ghi lại là đã có lỗi.',
+    test: 'Cho server đáp 500 rồi đáp []: hai lần phải ra hai câu khác nhau.',
+    art: 'two-questions',
+    taughtIn: '05-03',
+    needs: ['ui.four-states', 'rest.empty-list'],
+    source: ['S05 §7', 'S05 §17', 'S08 §15'],
+  },
+  {
+    id: 'ui.retry',
+    title: 'Thử lại: hỏi lần nữa, giữ nguyên trang',
+    like: 'Kho kẹt cửa thì chạy ra đẩy cửa lần nữa. Không ai đập cả tiệm đi xây lại chỉ để mở một cánh cửa.',
+    what: 'Nút Thử lại gọi lại đúng hàm tải. Hàm đó bật Đang tải…, xoá lỗi cũ, rồi mới hỏi server.',
+    why: 'Tải lại cả trang thì mất giỏ hàng và chữ đang gõ. Quên xoá lỗi cũ thì tải được rồi mà vẫn hiện câu báo hỏng.',
+    smell: 'Nút Thử lại gọi location.reload(), hoặc hàm tải không có dòng xoá lỗi cũ.',
+    test: 'Cho server lỗi, chuyển về bình thường, bấm Thử lại: danh sách hiện ra và trang không tải lại.',
+    art: 'seal',
+    taughtIn: '05-03',
+    needs: ['ui.four-states'],
+    source: ['S05 §7', 'S08 §15', 'S05 §18'],
+  },
+])

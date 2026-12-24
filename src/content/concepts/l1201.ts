@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'upload.claims',
+    title: 'Tên file và mimetype là lời khai',
+    like: 'Hộp quà dán nhãn “kẹo”. Nhãn do người gửi tự viết, nên trong hộp có thể là đá. Đọc nhãn chỉ biết người ta nói gì.',
+    what: 'file.originalname và file.mimetype đều do người gửi điền. Server chỉ chép lại, chưa hề kiểm.',
+    why: 'Một trang web khai là ảnh mà được cất rồi mở ra như trang web, thì script trong đó chạy ngay trên trang của mình.',
+    smell: 'Code quyết định nhận hay không bằng file.mimetype hoặc đuôi của originalname.',
+    test: 'Gửi một trang web đặt tên photo.png, khai image/png: phải nhận 400.',
+    art: 'mouth',
+    taughtIn: '12-01',
+    needs: [],
+    source: ['S10 §14', 'S10 §16', '§9'],
+  },
+  {
+    id: 'upload.magic-bytes',
+    title: 'Vài byte đầu mới là bằng chứng',
+    like: 'Mở nắp hộp ra là thấy lớp trên cùng. Kẹo thật có lớp giấy của xưởng kẹo. Đổi nhãn bên ngoài thì lớp ấy vẫn y nguyên.',
+    what: 'Mỗi loại file mở đầu bằng dãy byte riêng: PNG 89 50 4E 47, JPEG FF D8 FF, PDF %PDF-.',
+    why: 'Đổi tên hay đổi lời khai không đụng tới byte bên trong. Nhìn byte đầu là biết file thuộc loại nào.',
+    smell: 'Có kiểm loại file mà không dòng nào đọc file.buffer.',
+    test: 'Gửi ảnh PNG thật đặt tên shop.html, khai text/html: vẫn được nhận là image/png.',
+    art: 'seal',
+    taughtIn: '12-01',
+    needs: ['upload.claims'],
+    source: ['S10 §14', 'S10 §15', '§9'],
+  },
+  {
+    id: 'upload.compare-bytes',
+    title: 'So từ byte đầu, so đủ dãy',
+    like: 'Lớp kẹo thật là đỏ, vàng, xanh, tím. Thấy mỗi viên đỏ mà gật đầu thì hộp đá có một viên đỏ cũng lọt.',
+    what: 'Đọc file.buffer từ vị trí 0, lấy đủ số byte của dãy mẫu, rồi so khớp cả dãy. Không khớp thì trả 400.',
+    why: 'So thiếu thì đồ giả lọt. So lệch chỗ, hoặc hex viết hoa, thì ảnh thật bị từ chối.',
+    smell: 'Chỉ so buf[0], hoặc so hex với chuỗi viết hoa như 89504E47.',
+    test: 'Thử một ảnh thật, một trang web, và một file chỉ giống đúng byte đầu tiên.',
+    art: 'gatekeeper',
+    taughtIn: '12-01',
+    needs: ['upload.magic-bytes'],
+    source: ['S10 §14', 'S10 §18', '§9'],
+  },
+])

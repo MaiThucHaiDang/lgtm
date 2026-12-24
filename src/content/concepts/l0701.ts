@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'react.provider-owns',
+    title: 'Mỗi Provider giữ một bản riêng',
+    like: 'Hai vị vua, mỗi vua một cuốn sổ kho. Dân bên đông nộp táo cho vua Đông. Dân bên tây hỏi vua Tây thì nghe: “Không có trái nào”.',
+    what: 'Provider là component có useState bên trong. Đặt hai Provider là có hai bản state, không bản nào biết bản nào.',
+    why: 'Context không tự tạo ra kho chung. Nó chỉ đưa state của một component xuống cho những ai nằm dưới.',
+    smell: 'Cùng một thẻ CartProvider xuất hiện ở hai chỗ, hoặc nằm trong map.',
+    test: 'Thêm một món, so số trên header với số trong giỏ. React DevTools: đếm xem có mấy Provider.',
+    art: 'twin-lamps',
+    taughtIn: '07-01',
+    needs: ['react.state-home', 'react.props-state'],
+    source: ['S07 §5', 'S07 §6', 'S07 §17'],
+  },
+  {
+    id: 'react.one-provider',
+    title: 'Một Provider bao trùm mọi nơi đọc',
+    like: 'Cả xứ chỉ một vua, lâu đài đặt sao cho mọi làng đều nằm trong bờ cõi. Ai hỏi cũng nghe cùng một con số.',
+    what: 'Đặt một Provider bao quanh tất cả component cần đọc. useCart() đọc Provider gần nhất ở phía trên nó.',
+    why: 'Chỗ đặt Provider chính là chỗ state sống. Người đọc đứng ngoài thì chẳng có gì để đọc.',
+    smell: 'Header nằm ngoài CartProvider, hoặc Provider nằm trong một trang hay bị đóng mở.',
+    test: 'Mở React DevTools, tab Components: một CartProvider, và mọi nơi dùng useCart() đều ở dưới nó.',
+    art: 'crest',
+    taughtIn: '07-01',
+    needs: ['react.provider-owns'],
+    source: ['S07 §6', 'S07 §7'],
+  },
+  {
+    id: 'react.context-or-props',
+    title: 'Dùng context hay props',
+    like: 'Đưa cho bạn ngồi cạnh thì đưa tận tay. Báo cho cả trường thì dùng loa. Bật loa để mượn cục tẩy thì buồn cười lắm.',
+    what: 'Nhiều nơi xa nhau cùng đọc thì dùng context. Cha đưa cho con ngay dưới thì dùng props.',
+    why: 'Props nhìn là biết dữ liệu từ đâu tới. Context đỡ phải chuyền qua nhiều tầng, đổi lại khó lần ra hơn.',
+    smell: 'Mỗi state một Provider mới, hoặc chuyền một prop qua năm tầng không ai dùng.',
+    test: 'Đếm: bao nhiêu nơi đọc, cách nhau mấy tầng? Một nơi, một tầng thì props.',
+    art: 'two-questions',
+    taughtIn: '07-01',
+    needs: ['react.one-provider', 'react.lift-state'],
+    source: ['S07 §8'],
+  },
+])

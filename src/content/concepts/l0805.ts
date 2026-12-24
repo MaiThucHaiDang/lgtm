@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'route.hidden-link',
+    title: 'Giấu link không khoá được cửa',
+    like: 'Gỡ tấm biển “Phòng riêng” xuống thì căn phòng vẫn ở đó. Ai nhớ đường cứ đi thẳng tới, đẩy cửa là vào.',
+    what: 'Ẩn link chỉ làm menu gọn hơn. Trang vẫn mở được bằng cách gõ địa chỉ. Muốn chặn thì trang phải có guard, và server phải kiểm token.',
+    why: 'Người lạ gõ /account là mở được trang riêng, dù trên menu không có chữ nào.',
+    smell: 'Diff chỉ có {user && <Link to="/account">} mà bảng route không có guard nào.',
+    test: 'Đăng xuất, gõ thẳng /account lên thanh địa chỉ: phải bị đưa sang trang đăng nhập.',
+    art: 'mouth',
+    taughtIn: '08-05',
+    needs: ['trust.server-decides'],
+    source: ['S08 §17', 'S08 §22'],
+  },
+  {
+    id: 'route.guard-next',
+    title: 'Guard hỏi trước khi vẽ trang',
+    like: 'Chú gác đứng trước phòng. Ai chưa có thẻ thì chú chỉ ra quầy, đưa thêm tờ giấy hẹn: “Xong thì quay lại phòng này”.',
+    what: 'Guard bọc quanh trang riêng. Chưa đăng nhập thì chuyển tới /login?next=<trang này>, và trang bên trong không được vẽ.',
+    why: 'Vẽ trang rồi mới đuổi thì trang nháy lên, và các request của nó đã gửi đi mất rồi.',
+    smell: 'Trang tự gọi navigate trong useEffect, hoặc guard đưa tới /login mà quên next.',
+    test: 'Đăng xuất, mở tab Network, gõ /account: không có request /api/me nào. Đăng nhập xong thì về đúng /account.',
+    art: 'gatekeeper',
+    taughtIn: '08-05',
+    needs: ['route.hidden-link'],
+    source: ['S08 §18', 'S08 §19', 'S08 §22'],
+  },
+  {
+    id: 'route.replace',
+    title: 'Chuyển hộ thì viết đè, đừng thêm dòng',
+    like: 'Sổ đường đi ghi: “tới phòng riêng, bị đuổi”. Lật lại trang đó là bị đuổi lần nữa. Viết đè lên dòng ấy thì hết kẹt.',
+    what: 'Trình duyệt ghi lại các trang đã qua cho nút Back. push thêm một dòng mới. replace viết đè lên dòng hiện tại.',
+    why: 'Guard mà push thì bấm Back ở trang đăng nhập sẽ về /account, rồi lại bị đẩy sang đăng nhập. Kẹt vòng tròn.',
+    smell: 'Có <Navigate> trong guard mà không có chữ replace.',
+    test: 'Đăng xuất, từ trang chủ mở /account, bị đưa sang /login. Bấm Back một lần: phải về trang chủ.',
+    art: 'tail',
+    taughtIn: '08-05',
+    needs: ['route.guard-next'],
+    source: ['S08 §18', 'S08 §8'],
+  },
+])

@@ -1,0 +1,138 @@
+# 04. Đồ hoạ và âm thanh
+
+## Hướng chính: dark fantasy dựng 3D
+
+Boss, cảnh nền, người chơi và lính lác dựng bằng **Blender**, chụp ra ảnh nền trong suốt rồi ghép thành rig trong Phaser. Đá, thịt, sắt gỉ, vải trông như thật; ánh sáng có hướng, có bóng đổ; chỗ phát sáng có quầng.
+
+Vì sao đổi (24/12/2026): bản neon vector vẽ bằng SVG bị người dùng chê "nhựa". Vẫn giữ web, Phaser và React, vì hình xấu không phải do engine, còn chữ nét, code DOM thật và PWA là nhờ web. Đừng quay lại vẽ boss bằng SVG.
+
+Vẫn vẽ bằng SVG: đốm sáng đổi màu lúc chạy (mắt, lõi, khiên, đòn đánh, con dấu), icon, tranh truyện, thị trấn, sinh vật nhỏ.
+
+### Dựng hình
+
+Mã dựng ở `tools/art/`, ảnh ra ở `src/arena/art/` (có vào git, cả bộ khoảng 2 MB). Chỉ cần Blender khi sửa hình.
+
+1. Tải Blender 5.2 LTS bản Linux từ blender.org, giải nén vào thư mục nháp. Kiểm sha256.
+2. `python3 tools/art/fetch.py <nháp>/assets` tải mô hình và chất liệu CC0 của Poly Haven.
+3. Xem thử: `ART_ASSETS=<nháp>/assets ART_DRAFT=<nháp>/draft blender -b --factory-startup -P tools/art/sphinx.py`. Bỏ `ART_DRAFT` là xuất thật. Thêm `-- tên-mảnh …` để chỉ xuất vài mảnh; `places.py` thì `-- castle 0 1`.
+4. `npx tsx tools/art/poster.ts <nháp>/draft` ghép lại tranh ở tháp, sau khi đã chụp nháp cả ba boss.
+5. Soi trong game: `npx tsx tools/preview/boss.ts 13-05 1280x800 <nháp>`.
+
+| File | Dựng gì |
+|---|---|
+| `lib.py` | Đồ nghề: toạ độ rig → 3D, chất liệu, khối, chụp, quầng sáng |
+| `sphinx.py`, `centipede.py`, `leech.py` | Mỗi boss một file, xuất từng mảnh theo tên mảnh trong rig |
+| `cast.py` | Người chơi, ba loại lính |
+| `places.py` | Ba cảnh, mỗi cảnh năm lớp thị sai |
+| `humans.py` | Boss dáng người, mỗi con một khối `elif WHO == …` |
+| `logo.py`, `icons.ts` | Logo: chữ ngọc viền vàng, dấu sáp xanh có dấu tích đè bẹp con bọ. `icons.ts` ghép biểu tượng cài ứng dụng |
+
+Toạ độ trong mã dựng là toạ độ của rig, nên mảnh mới ghép vào là khớp. Mảnh khác vẫn đổ bóng lên mảnh đang chụp. Khối nặn lâu được nhớ lại trong `assets/cache`.
+
+## Học gì từ game hay
+
+Lấy cảm hứng về **cách làm**, tự vẽ hình của mình:
+
+| Game | Học điều gì |
+|---|---|
+| Slay the Spire | Địch báo trước ý định; bản đồ leo tháp |
+| Hades | Chết không bực mình, vào lại ngay; thoại ngắn có duyên |
+| Balatro | Con số nảy, rung, cháy khi combo cao |
+| Papers, Please | Căng thẳng khi soi giấy tờ dưới áp lực thời gian |
+| Undertale | Mỗi boss một cách chơi, có cá tính |
+| Hollow Knight | Bóng đen tiền cảnh, nhiều lớp nền, không khí |
+| Just Shapes & Beats, Geometry Dash | Hình khối phát sáng, nhịp theo nhạc |
+
+## Asset và bản quyền
+
+Không dùng hình, nhạc hay nhân vật rút ra từ game thương mại, kể cả khi chỉ một người chơi: bản deploy nằm trên một URL công khai, và asset như vậy sẽ khiến repo không bao giờ đưa vào CV được. Phong cách và cơ chế thì học thoải mái.
+
+Mỗi asset lấy về ghi một dòng vào `CREDITS.md`: tên, tác giả, link, giấy phép. Kiểm giấy phép tại trang của asset lúc tải, không tin danh sách dưới đây.
+
+| Cần | Nguồn |
+|---|---|
+| Hiệu ứng, giao diện, âm thanh | kenney.nl |
+| Tượng, đá, ống thép, chất liệu cho Blender | polyhaven.com (toàn bộ CC0) |
+| Icon | game-icons.net, lucide.dev |
+| Tiếng động | freesound.org lọc CC0, hoặc tự sinh kiểu jsfxr |
+| Nhạc | opengameart.org lọc CC0, incompetech.com (cần ghi công) |
+| Font | Google Fonts: **Be Vietnam Pro** cho chữ, **JetBrains Mono** cho code. Tự host, cắt lấy bộ ký tự tiếng Việt |
+
+Một số trang bắt bấm tải bằng tay. Khi đó đưa người dùng đúng link và tên file cần đặt, đừng dừng cả công việc: dùng hình tạm và làm tiếp.
+
+## Bảng màu gốc
+
+| Vai trò | Màu |
+|---|---|
+| Nền sâu | `#070A14` → `#11172B` |
+| Bảng code | `#0D1322`, viền `#26304F` |
+| Chữ | `#E8ECF8`, phụ `#9AA5C4` |
+| Người chơi, đúng | `#3CF2B0` |
+| Nguy hiểm, sai | `#FF4D6D` |
+| Chí mạng, tiền | `#FFC857` |
+| Gợi ý | `#6FA8FF` |
+
+Mỗi thế giới thêm 2 màu nhấn riêng. Đúng và sai luôn khác nhau cả ở **hình và tiếng**, không chỉ ở màu.
+
+## Boss
+
+- Mỗi boss là một **rig**: 6–17 mảnh ảnh dựng 3D xếp lớp, mỗi mảnh có điểm xoay riêng, chuyển động bằng tween và hàm sin chồng nhau.
+- Đủ trạng thái: `idle`, `intro`, `telegraph`, `attack`, `hurt`, `phase-change`, `death`. Lúc đứng yên vẫn thở, mắt vẫn nhìn theo.
+- **Dáng phải kể được khái niệm.** Rết Ống Dẫn có đốt là các hộp middleware, xếp sai thì đốt lệch thấy rõ. Bạch Tuộc Mười Kết Nối có đúng mười xúc tu, mỗi xúc tu siết lại là một kết nối bị quên trả.
+- Bóng dáng phải nhận ra được khi tô đen hoàn toàn. Trùm thế giới to gấp rưỡi, có màn ra mắt riêng.
+- Dùng chung khung xương cho lính lác, nhưng mỗi thế giới có bộ hình riêng.
+
+## Cảnh
+
+4–6 lớp thị sai, sương hoặc hạt bụi trôi, một nguồn sáng động. Cảnh phản ứng với trận đấu: boss đổi pha thì đổi màu trời; `…Sync` làm mọi thứ, kể cả hạt bụi, đứng yên.
+
+## Không để màn hình trống
+
+Người chơi chê nền trống sau lần chơi đầu (23/12/2026). Chỗ nào không có chữ để đọc thì phải có thứ sống động để nhìn:
+
+- **Thị trấn KickOff** (`src/ui/Town.tsx`): nền động của màn mở đầu, tháp và Codex.
+- **Sinh vật nhỏ** (`src/arena/life.ts`): thư, bọ và một loài riêng của mỗi thế giới bay sau lưng boss; Tự Tin bay cạnh người chơi, mừng khi trúng đòn, hoảng khi dính đòn.
+- **Đám bạn** (`src/ui/Friends.tsx`): lấp khoảng trống của bảng câu hỏi, chật dưới 108 px thì tự ẩn để nhường chữ.
+- **Tranh truyện** (`src/ui/Scene.tsx`): hoạt hình phẳng, viền đậm, màu tươi, đối lập có chủ ý với boss neon. Truyện là thế giới vui của người dùng, đấu trường là nơi bug sống.
+
+Thứ trang trí không bao giờ che chữ, không mang thông tin của trận đấu, và đứng yên khi bật Giảm chuyển động.
+
+## Cảm giác đánh
+
+| Sự kiện | Phản hồi |
+|---|---|
+| Đúng | Dừng hình 60 ms, tia lửa, số sát thương nảy, tiếng cao dần theo combo |
+| Chí mạng | Thêm rung nhẹ, loé sáng, chậm 150 ms |
+| Sai | Màn hình rung, lệch màu RGB, tiếng trầm; rồi **yên lặng** để đọc giải thích |
+| Combo 5 / 10 / 20 | Hào quang tăng cấp, nhạc thêm lớp |
+| Boss sắp ra đòn | Vùng sáng cảnh báo, tiếng báo riêng |
+| Đổi pha | Chậm lại, vỡ một mảnh giáp, nhạc đổi |
+| Hạ boss | Boss vỡ thành ký tự code, ký tự xếp lại thành dòng code đúng |
+| Đóng dấu LGTM | Con dấu đập xuống, bụi bay, rung điện thoại |
+
+Hai giới hạn: hiệu ứng không bao giờ che chữ đang phải đọc, và người chơi luôn bấm bỏ qua được.
+
+## Giao diện
+
+- Điện thoại dọc là chính: 40% trên là đấu trường, 60% dưới là bảng tương tác, nút bấm trong tầm ngón cái. Máy tính: đấu trường trái, bảng phải.
+- Chữ và code là **DOM thật**, không vẽ trong canvas: nét, dễ đọc, đúng dấu tiếng Việt.
+- Code tối thiểu 14px, chữ thường tối thiểu 16px, vùng chạm tối thiểu 48px. Tương phản từ 4.5:1.
+- Thiết lập: âm lượng nhạc và tiếng riêng, giảm chuyển động, tắt rung màn hình, chữ to. Tôn trọng `prefers-reduced-motion`.
+
+## Âm thanh
+
+- Mỗi thế giới một bản nhạc nền; trùm có bản riêng hoặc thêm lớp trống, bass theo pha.
+- Khoảng 25 tiếng động dùng chung, mỗi tiếng 2–3 biến thể để đỡ nhàm.
+- Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên, nên màn hình mở đầu là "Chạm để bắt đầu".
+
+## Kiểm trước khi coi một màn là xong
+
+- [ ] Chụp ở 360×800 và 1280×800, tự nhìn ảnh: có muốn khoe ảnh này không?
+- [ ] Không cần đọc chữ vẫn thấy ai là boss, ai sắp ra đòn, mình còn bao nhiêu máu
+- [ ] Boss có dáng riêng và dáng đó liên quan tới khái niệm
+- [ ] Đủ bảy trạng thái chuyển động, đủ phản hồi cho đúng, sai, đổi pha, hạ gục
+- [ ] Không có mảng trống lớn nào ở cả hai cỡ màn hình
+- [ ] Đọc trọn phần học bằng con mắt của người chưa biết gì: có từ nào phải hỏi lại không?
+- [ ] Không chữ nào bị cắt, tràn hay bị che; dấu tiếng Việt hiển thị đúng
+- [ ] Giữ được 60 fps trên máy tính, và chơi mượt trên điện thoại thật
+- [ ] Giảm chuyển động thì vẫn chơi được đầy đủ

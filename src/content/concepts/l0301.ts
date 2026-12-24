@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'css.hierarchy',
+    title: 'Một thứ quan trọng nhất',
+    like: 'Ba bạn cùng hét một lúc thì chẳng nghe được ai. Một bạn nói to, hai bạn nói nhỏ thì nghe rõ ngay.',
+    what: 'Mỗi màn hình trả lời một câu hỏi, và chỉ một thứ được nổi nhất. Cỡ chữ nói to nhất, rồi độ đậm, rồi vị trí.',
+    why: 'Khách nhìn vào là biết ngay phải làm gì. Cái gì cũng to thì không cái gì nổi.',
+    smell: 'Tiêu đề, giá, quảng cáo và nút đều to, đậm, tô màu gắt.',
+    test: 'Nheo mắt nhìn trang. Thứ thấy đầu tiên có đúng là thứ mình muốn không?',
+    art: 'crest',
+    taughtIn: '03-01',
+    needs: [],
+    source: ['S03 §4'],
+  },
+  {
+    id: 'css.spacing-and-edges',
+    title: 'Thang khoảng cách và mép thẳng',
+    like: 'Lát gạch bằng sáu cỡ gạch có sẵn thì tường đều. Mỗi chỗ cắt một viên lẻ thì tường nhìn lộn xộn.',
+    what: 'Chọn sáu khoảng cách rồi chỉ dùng sáu số đó. Thứ liên quan đứng gần nhau. Mọi thứ thẳng theo ít mép nhất.',
+    why: 'Trang “nhìn sai sai” thường chỉ vì một khoảng lệch thang, hoặc một mép lệch vài chấm.',
+    smell: 'margin-top: 13px giữa một đống 8, 16, 24. Hoặc mép trái 16, 17, 19.',
+    test: 'Bật lưới trong DevTools rồi nhìn các mép. Tìm số nào không có trong thang.',
+    art: 'list',
+    taughtIn: '03-01',
+    needs: [],
+    source: ['S03 §5', 'S03 §6', 'S03 §8'],
+  },
+  {
+    id: 'css.readable-text',
+    title: 'Chữ phải đọc được',
+    like: 'Viết phấn trắng lên bảng đen thì ngồi cuối lớp vẫn đọc được. Viết phấn xám lên bảng xám thì chịu.',
+    what: 'Chữ thường từ 16px, tương phản với nền ít nhất 4.5:1, mỗi dòng dài 45 tới 75 ký tự.',
+    why: 'Chữ xám nhạt nhìn sang trên máy mình, nhưng ra nắng hay lên máy chiếu thì mất tiêu.',
+    smell: 'color: #aaa trên nền trắng. Đoạn văn chạy hết bề ngang màn hình lớn.',
+    test: 'Đo bằng DevTools, đừng đoán bằng mắt. 4.48 vẫn là chưa đạt.',
+    art: 'twin-lamps',
+    taughtIn: '03-01',
+    needs: [],
+    source: ['S03 §7'],
+  },
+])

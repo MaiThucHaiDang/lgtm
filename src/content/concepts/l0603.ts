@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'react.replace-state',
+    title: 'State được thay, không được sửa',
+    like: 'Muốn đổi tờ báo tường thì chép sang tờ mới, thêm chữ, rồi nộp tờ mới. Không viết lén lên tờ đang treo.',
+    what: 'Làm ra object hoặc mảng mới rồi đưa cho hàm set. Cái đang nằm trong state thì để nguyên.',
+    why: 'Mỗi lần vẽ là một tấm ảnh chụp dữ liệu lúc đó. Sửa lén vào ảnh cũ thì trang và dữ liệu nói hai điều khác nhau.',
+    smell: 'cart.x = …, cart.push(…), cart.sort() đứng ngay trước setCart(cart).',
+    test: 'Bấm Add to cart một lần rồi nhìn ngay phần tổng: số phải đổi liền, không cần gõ gì thêm.',
+    art: 'seal',
+    taughtIn: '06-03',
+    needs: ['react.props-state'],
+    source: ['S06 §17', 'S06 §18'],
+  },
+  {
+    id: 'react.same-object',
+    title: 'Vẫn tờ cũ thì React bỏ qua',
+    like: 'Cô chỉ nhìn xem có phải tờ khác không. Vẫn đúng tờ cũ thì cô nói “tờ này có rồi”, dù bạn vừa viết thêm.',
+    what: 'Hàm set nhận đúng object đang có thì không làm gì: không vẽ lại, không báo lỗi, không cảnh báo.',
+    why: 'Đây là lỗi im lặng. Bấm nút không thấy gì, Console sạch trơn, rồi lần vẽ sau món lại tự hiện ra.',
+    smell: 'Bấm không ăn, nhưng gõ một chữ vào ô tìm kiếm thì giỏ hàng đột nhiên có món.',
+    test: 'So bằng ===: object cũ và object mới phải ra false.',
+    art: 'twin-lamps',
+    taughtIn: '06-03',
+    needs: ['react.replace-state'],
+    source: ['S06 §16', 'S06 §17', 'S06 §30'],
+  },
+  {
+    id: 'react.copy-ways',
+    title: 'Ba cách làm ra tờ mới',
+    like: 'Thêm: chép hết sang tờ mới rồi viết thêm. Bớt: chép sang tờ mới, chừa món bỏ đi. Sửa: chép lại, riêng món đó viết khác.',
+    what: '[...cart, item] để thêm, filter để bớt, map với { ...x, qty: 2 } để sửa. Cả ba đều trả về cái mới.',
+    why: 'push, splice và sort sửa ngay trên mảng cũ. Còn const b = a chỉ đặt thêm một cái tên cho cùng một mảng.',
+    smell: 'const moi = cart; rồi moi.push(…). Trông như đã chép mà chưa chép gì.',
+    test: 'In ra moi === cart ngay trước khi gọi hàm set: phải là false.',
+    art: 'list',
+    taughtIn: '06-03',
+    needs: ['react.replace-state'],
+    source: ['S06 §17', 'S06 §18', '§4'],
+  },
+])

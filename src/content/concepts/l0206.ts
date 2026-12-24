@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'harness.five-gates',
+    title: 'Năm cửa, mỗi cửa một con mắt',
+    like: 'Bánh đi qua năm cửa: xếp hộp cho thẳng, nhặt đồ bỏ quên, đo khuôn, cắn thử, rồi làm lại ở bếp lạ. Mỗi cửa chỉ thấy một loại hỏng.',
+    what: 'Formatter lo cách trình bày. Linter thấy đồ thừa và mẫu nguy hiểm. Type checker thấy sai tên, sai kiểu. Test thấy hành vi sai. CI chạy lại hết ở máy sạch.',
+    why: 'Trợ lý viết 200 dòng trong một phút. Cửa tự chạy thì bắt bớt lỗi trước khi tới mắt bạn.',
+    smell: 'Tưởng linter xanh là tính đúng. Hoặc bắt người đọc cãi nhau về dấu cách.',
+    test: 'Cố tình cài một con bug mỗi loại, rồi chạy từng cửa: đúng cửa của nó phải đỏ.',
+    art: 'gatekeeper',
+    taughtIn: '02-06',
+    needs: [],
+    source: ['S02 slide 14', 'S02 slide 17'],
+  },
+  {
+    id: 'harness.clean-machine',
+    title: 'CI: làm lại ở một bếp lạ',
+    like: 'Bánh ngon ở bếp nhà, vì trong tủ có sẵn hũ mật không ai ghi vào công thức. Đưa công thức sang bếp lạ là lộ ngay.',
+    what: 'Mỗi lần push, một máy sạch tải code về, cài đúng gói đã ghi, rồi chạy lại mọi cửa.',
+    why: '“Máy em chạy được” có thể nhờ một file quên commit, hay một gói chỉ có trên máy em.',
+    smell: 'Máy mình xanh mà CI đỏ, rồi bấm chạy lại CI cho tới khi nó xanh.',
+    test: 'Tải repo về một thư mục mới, cài lại, chạy mọi cửa: phải xanh y như máy mình.',
+    art: 'twin-lamps',
+    taughtIn: '02-06',
+    needs: ['harness.five-gates'],
+    source: ['S02 slide 17', 'S02 slide 14'],
+  },
+  {
+    id: 'harness.rules-file',
+    title: 'Tờ nội quy ngắn và cụ thể',
+    like: 'Thợ mới tới, đọc tờ giấy dán ở cửa. “Làm bánh cho ngon” thì chịu. “Mỗi hộp 6 cái, không cho đậu phộng” thì làm đúng ngay.',
+    what: 'Một file ở gốc repo, trợ lý đọc mỗi lần làm việc: dùng gì, viết kiểu nào, lệnh kiểm là gì, và cấm những gì.',
+    why: 'Trợ lý không nhớ chuyện hôm qua. Lỗi nào lặp lại thì thêm một dòng nội quy.',
+    smell: 'Bốn mươi dòng chung chung như “viết code sạch”, không dòng nào kiểm được.',
+    test: 'Đọc từng dòng và hỏi: người lạ có biết phải làm gì không, có thấy được lúc bị phạm không?',
+    art: 'list',
+    taughtIn: '02-06',
+    needs: ['harness.five-gates'],
+    source: ['S02 slide 15', 'S02 slide 16', 'S02 slide 23'],
+  },
+])

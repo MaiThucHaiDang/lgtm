@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'trip.booking-path',
+    title: 'Đặt sân đi qua bốn trạm',
+    like: 'Xem có đụng giờ ai không, ghi tên bằng bút chì, trả tiền cọc, rồi mới được tô tên bằng bút mực.',
+    what: 'Kiểm trùng giờ, tạo booking pending, trả cọc 30% qua cổng, kết quả hợp lệ thì booking thành held.',
+    why: 'Giữ giờ trước khi có cọc thì ai cũng khoá sân được miễn phí. Kiểm ở client thôi thì curl đi vòng qua.',
+    smell: 'Booking vừa tạo đã là held, hoặc trang web tự báo “đã giữ sân” mà không hỏi server.',
+    test: 'Đặt chưa cọc: người khác vẫn đặt được giờ đó. Cọc xong: người đặt chồng nhận 409.',
+    art: 'pipeline',
+    taughtIn: '15-02',
+    needs: ['booking.overlap', 'pay.deposit-holds'],
+    source: ['§14', '§10'],
+  },
+  {
+    id: 'trip.six-questions',
+    title: 'Mỗi trạm một tấm thẻ sáu ô',
+    like: 'Tới trạm nào cũng điền sáu ô: đang ở trang nào, gõ cửa nào, ai gác, sổ nào đổi, luật nào, thử bằng cách nào.',
+    what: 'Sáu câu cho mỗi bước: trang, endpoint, guard, bảng đổi, quy tắc, test.',
+    why: 'Trả lời đủ sáu câu là hiểu bước đó từ nút bấm tới database. Ô nào trống là chỗ mình chưa hiểu.',
+    smell: 'Kể được màn hình rất trôi chảy, nhưng hỏi “bảng nào vừa đổi” thì im.',
+    test: 'Che thẻ, tự nói sáu ô cho một bước, rồi mở code và tab Network ra đối chiếu.',
+    art: 'list',
+    taughtIn: '15-02',
+    needs: ['trip.booking-path'],
+    source: ['§14'],
+  },
+  {
+    id: 'trip.refusal-branch',
+    title: 'Ngả từ chối: báo số, sổ đứng yên',
+    like: 'Bác giữ sổ nói “không được” thì cây bút phải nằm yên. Vừa lắc đầu vừa ghi tên vào sổ là hỏng.',
+    what: 'Ngả lỗi nào cũng phải trả mã rồi return, trước khi bất cứ bảng nào bị đổi.',
+    why: 'Từ chối mà vẫn ghi thì khách thấy 409, còn sổ thì có hai đội chung một giờ.',
+    smell: 'Lệnh ghi đứng trên bước kiểm, hoặc if có mã lỗi mà thiếu return.',
+    test: 'Gửi request bị từ chối, rồi đếm lại số dòng trong bảng: phải y như cũ. Gửi request đúng: thêm một dòng.',
+    art: 'gatekeeper',
+    taughtIn: '15-02',
+    needs: ['express.return-after-answer', 'test.refusal-with-success'],
+    source: ['§14', '§12'],
+  },
+])

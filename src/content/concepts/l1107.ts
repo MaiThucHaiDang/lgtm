@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'booking.overlap',
+    title: 'Trùng giờ: hai câu hỏi, cùng “có”',
+    like: 'Hai đội tranh một sân. Đội A vào trước khi B về? Đội B vào trước khi A về? Cả hai câu đều “có” thì hai đội chạm mặt trên sân.',
+    what: 'Khoảng a1–a2 và khoảng b1–b2 trùng nhau khi a1 < b2 AND b1 < a2. Phải đúng cả hai vế.',
+    why: 'Chỉ so giờ vào thì sót lượt đến muộn hơn, lượt về sớm hơn và lượt ôm trọn. Hai vế này bắt được hết.',
+    smell: 'Code chỉ hỏi giờ vào mới có nằm trong lượt cũ không, hoặc so start = start.',
+    test: 'Đã có 18–20. Xin 17–19, 19–21, 17–21 và 18–20: cả bốn phải bị từ chối.',
+    art: 'twin-lamps',
+    taughtIn: '11-07',
+    needs: [],
+    source: ['§7'],
+  },
+  {
+    id: 'booking.touch-edge',
+    title: 'Chạm mép thì không trùng',
+    like: 'Đội A về lúc 19 giờ, đội B vào lúc 19 giờ. Hai đội đập tay ở cổng rồi đổi chỗ. Không ai tranh sân của ai.',
+    what: 'Giờ về không thuộc về lượt đó nữa. So bằng dấu <, không dùng <=, thì 18–19 và 19–20 đều được nhận.',
+    why: 'Dùng <= thì hai lượt nối nhau bị báo trùng, và sân bỏ trống oan một giờ.',
+    smell: 'Dấu <= trong câu kiểm trùng giờ. Khách kêu “giờ đó trống mà không đặt được”.',
+    test: 'Đã có 18–19. Đặt 19–20 cùng sân phải nhận 201, không phải 409.',
+    art: 'three-gates',
+    taughtIn: '11-07',
+    needs: ['booking.overlap'],
+    source: ['§7'],
+  },
+  {
+    id: 'booking.clash-409',
+    title: '409, và cuốn sổ tự canh',
+    like: 'Bảng ở cổng chỉ để xem cho tiện. Người giữ sổ mới là người quyết, và mỗi giờ chỉ ghi cho một đội.',
+    what: 'Trùng giờ thì server trả 409 và không lưu gì. Database giữ luật cuối cùng, vì hai người có thể bấm cùng lúc.',
+    why: 'Nút xám trên màn hình không chặn được ai gửi thẳng request. Và kiểm trước, lưu sau thì vẫn hở một kẽ thời gian.',
+    smell: 'Chỉ giao diện kiểm trùng giờ, hoặc server có SELECT rồi INSERT mà bảng không có luật nào.',
+    test: 'Gửi hai request đặt cùng sân, cùng giờ, cùng lúc: đúng một cái 201, cái kia 409, và sổ có một dòng.',
+    art: 'gatekeeper',
+    taughtIn: '11-07',
+    needs: ['booking.overlap', 'http.status-groups'],
+    source: ['§7', 'S09 §6', 'S10 §9'],
+  },
+])

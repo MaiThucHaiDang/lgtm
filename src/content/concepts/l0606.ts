@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'react.effect-cleanup',
+    title: 'Cleanup: gọi người cũ về',
+    like: 'Khách đổi món, Hà bấm bộ đàm gọi Tùng quay về rồi mới cử người đi hỏi món mới. Nhờ vậy không ai về muộn mà dán đè giá cũ.',
+    what: 'Hàm mà effect trả về là cleanup. React gọi nó trước lần effect kế tiếp, và khi component rời màn hình.',
+    why: 'Câu trả lời không về theo thứ tự hỏi. Không bỏ câu cũ thì nó tới sau và đè lên câu mới, không có lỗi nào hiện ra.',
+    smell: 'Effect có fetch theo query mà không có dòng return () => … ở cuối.',
+    test: 'Cho chữ ngắn trả lời chậm, gõ nhanh sc, đợi 3 giây: danh sách vẫn phải là của sc.',
+    art: 'pipeline',
+    taughtIn: '06-06',
+    needs: ['react.deps-list'],
+    source: ['S06 §22', 'S06 §23', 'S06 §25'],
+  },
+  {
+    id: 'react.cancel-not-fail',
+    title: 'Huỷ không phải là lỗi',
+    like: 'Tùng bị gọi về giữa đường. Đó là vì khách đổi món, không phải vì chợ đóng cửa. Đừng treo biển “Hết hàng”.',
+    what: 'fetch bị huỷ thì nhảy vào catch với lỗi tên AbortError. Gặp tên đó thì return, còn lại mới báo lỗi.',
+    why: 'Chính mình huỷ, và đã có request mới thay thế. Báo lỗi lúc này là doạ khách bằng một chuyện không có thật.',
+    smell: '.catch((e) => setError(e)) đứng cùng effect với một AbortController.',
+    test: 'Gõ thật nhanh vài chữ: không được hiện dòng báo lỗi. Rồi tắt mạng: phải hiện.',
+    art: 'mouth',
+    taughtIn: '06-06',
+    needs: ['react.effect-cleanup'],
+    source: ['S06 §24', 'S06 §25', 'S06 §30'],
+  },
+  {
+    id: 'react.strict-twice',
+    title: 'StrictMode diễn tập hai lần',
+    like: 'Sáng nào trước giờ mở quán, Hà cũng cử Tùng đi, gọi về, rồi cử đi lại. Gọi về được thì bộ đàm còn tốt.',
+    what: 'Trên máy người viết code, StrictMode cho effect chạy, dọn, rồi chạy lại ngay khi component hiện ra.',
+    why: 'Quên cleanup thì chạy hai lần sẽ lộ ra ngay ở máy mình. Bản đưa cho khách chỉ chạy một lần.',
+    smell: 'Có người xoá thẻ StrictMode với lý do “cho hết hai request”.',
+    test: 'Tải lại trang, mở tab Network: hai request giống nhau, cái đầu ghi (canceled).',
+    art: 'twin-lamps',
+    taughtIn: '06-06',
+    needs: ['react.effect-cleanup'],
+    source: ['S06 §28'],
+  },
+])

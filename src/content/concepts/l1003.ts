@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'test.green-proves-asked',
+    title: 'Xanh chỉ trả lời điều nó hỏi',
+    like: 'Kiểm tra xe đạp mà chỉ bấm chuông. Chuông kêu “kính coong”, dán tem xanh. Tem đó chỉ nói chuông kêu, chưa nói gì về cái phanh.',
+    what: 'Test xanh nghĩa là: với đúng request đã gửi, server trả lời đúng như mong. Mọi request khác thì test không biết.',
+    why: 'Năm test xanh hết mà server vẫn nhận giá âm, chỉ vì không test nào gửi thử giá âm.',
+    smell: 'Có người nói “xanh hết rồi, chắc chắn không còn lỗi”.',
+    test: 'Đọc từng test: nó gửi gì, mong gì? Thứ chưa ai gửi là thứ chưa ai biết.',
+    art: 'twin-lamps',
+    taughtIn: '10-03',
+    needs: ['http.status-groups'],
+    source: ['S10 §8', '§12'],
+  },
+  {
+    id: 'test.curl-beyond-form',
+    title: 'Dùng curl gửi thứ form không gửi',
+    like: 'Phiếu in sẵn chỉ cho khoanh 1, 2 hoặc 3 xe. Nhưng ai cũng có thể lấy tờ giấy trắng, tự viết “âm hai xe” rồi đưa vào quầy.',
+    what: 'curl gửi thẳng tới server, không qua form. Hãy thử bốn món độc: thiếu trường, sai kiểu, số âm, chuỗi quá dài.',
+    why: 'Form chỉ giúp người thật thà. Server phải tự kiểm mọi trường, vì ai cũng gửi được request viết tay.',
+    smell: 'Chỉ form chặn số âm, còn trong route không có dòng kiểm nào.',
+    test: 'Gửi từng món độc bằng curl: phải nhận 400, và không có gì được lưu.',
+    art: 'mouth',
+    taughtIn: '10-03',
+    needs: ['test.green-proves-asked', 'http.request-response'],
+    source: ['S10 §8', 'S10 §31'],
+  },
+  {
+    id: 'test.hole-becomes-test',
+    title: 'Thấy lỗ thì viết test trước, vá sau',
+    like: 'Phát hiện phanh hỏng thì ghi “thử phanh” vào phiếu kiểm trước, rồi mới sửa. Lần sau xe nào cũng được thử phanh.',
+    what: 'Mỗi lỗ tìm bằng curl thành một test. Chạy thấy đỏ, rồi mới sửa code cho nó xanh.',
+    why: 'Test đỏ chứng minh nó bắt được lỗi. Nó còn ở lại canh, để lỗ cũ không quay về.',
+    smell: 'Sửa xong một lỗi mà số test vẫn y nguyên như cũ.',
+    test: 'Chạy test mới trên code chưa sửa: phải đỏ. Sửa xong chạy lại: xanh hết.',
+    art: 'list',
+    taughtIn: '10-03',
+    needs: ['test.green-proves-asked'],
+    source: ['S10 §8', '§12'],
+  },
+])

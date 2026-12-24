@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'rest.method',
+    title: 'Bốn loại phiếu: GET, POST, PATCH, DELETE',
+    like: 'Quầy bóng có bốn màu phiếu. Phiếu xanh dương để xem, xanh lá để thêm, vàng để sửa, đỏ để bỏ. Nhìn màu là biết khách muốn làm gì.',
+    what: 'Method nói việc cần làm: GET xem, POST tạo mới, PATCH sửa vài phần, DELETE xoá. Địa chỉ nói làm với cái gì: /balls là cả kệ, /balls/7 là một quả.',
+    why: 'Cùng một địa chỉ mà khác method là khác việc. Ai đọc request cũng hiểu ngay, khỏi phải đoán.',
+    smell: 'Đường dẫn kiểu GET /balls/7/delete: phiếu xem mà lại xoá đồ.',
+    test: 'Gửi GET hai lần rồi xem dữ liệu: GET không được làm thay đổi gì.',
+    art: 'three-gates',
+    taughtIn: '09-01',
+    needs: ['http.request-response'],
+    source: ['S09 §6', '§3'],
+  },
+  {
+    id: 'rest.success-code',
+    title: 'Ba con dấu xong việc: 200, 201, 204',
+    like: 'Quầy có ba con dấu. 200: xong, đồ đây. 201: vừa có thêm món mới, nó đây. 204: xong rồi, không có gì để đưa lại.',
+    what: 'GET và PATCH trả 200 kèm dữ liệu. POST tạo mới trả 201 kèm món vừa tạo. DELETE trả 204, không có body.',
+    why: 'App nhìn số là biết phải làm gì tiếp: đọc body, hiện món mới, hay gỡ món cũ khỏi màn hình.',
+    smell: 'Thấy res.json(ball) trong route POST: quên ghi số nên thành 200 thay vì 201.',
+    test: 'POST phải ra 201 và GET tìm thấy món mới. DELETE phải ra 204, rồi GET món đó ra 404.',
+    art: 'seal',
+    taughtIn: '09-01',
+    needs: ['http.status-groups', 'rest.method'],
+    source: ['S09 §6', 'S10 §9', '§3'],
+  },
+  {
+    id: 'rest.empty-list',
+    title: 'Danh sách rỗng là [], không phải 404',
+    like: 'Hỏi “trên kệ có bóng nào?”, kệ trống thì quầy đưa cái rổ không. Kệ vẫn còn đó. Hỏi đúng quả số 99 mà không có thì mới là không tìm thấy.',
+    what: 'GET cả danh sách luôn trả 200, không có gì thì body là []. GET một món theo số, không có món đó thì trả 404.',
+    why: 'Rỗng là một câu trả lời đúng. Trả 404 thì app tưởng địa chỉ hỏng và hiện màn hình lỗi.',
+    smell: 'Thấy balls.length === 0 rồi trả 404 trong route xem danh sách.',
+    test: 'Dọn sạch dữ liệu, gửi GET danh sách: phải nhận 200 và [].',
+    art: 'list',
+    taughtIn: '09-01',
+    needs: ['http.status-groups', 'rest.method'],
+    source: ['S09 §6', '§3'],
+  },
+])

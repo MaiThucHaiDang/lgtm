@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'npm.esm',
+    title: 'Hai lời dặn để import chạy được',
+    like: 'Gọi khách vào tiệc thì phải nói rõ tiệc kiểu mới, và đọc đủ cả họ lẫn tên. Thiếu họ là không ai thưa.',
+    what: 'Muốn dùng import, export trong file .js thì package.json ghi "type": "module". Đường dẫn tới file của mình phải có đuôi: ./cart.js.',
+    why: 'Node chạy đúng những gì viết ra, không đoán giúp đuôi file như một số công cụ khác.',
+    smell: 'Log báo ERR_MODULE_NOT_FOUND dù file nằm ngay đó. Hoặc require is not defined.',
+    test: 'Chạy node với file đó một lần: chạy được là đủ hai lời dặn.',
+    art: 'two-questions',
+    taughtIn: '02-02',
+    needs: [],
+    source: ['S02 slide 8', 'S02 slide 10'],
+  },
+  {
+    id: 'npm.lockfile',
+    title: 'Sổ khách đã tới, và npm ci',
+    like: 'Thiệp mời ghi “bạn Lan”. Sổ khách ghi đúng bạn Lan nào, mặc áo số mấy, dắt theo ai. Lần sau mời y như sổ.',
+    what: 'package-lock.json ghi chính xác bản của mọi gói, cả gói đi theo gói. npm ci cài y như sổ, lệch thì báo lỗi.',
+    why: 'Máy bạn, máy CI và máy nhóm có cùng một bộ gói. --ignore-scripts còn chặn code tự chạy lúc cài.',
+    smell: 'Không commit lockfile. Hoặc CI dùng npm install rồi mỗi hôm ra một kết quả.',
+    test: 'Xoá node_modules, chạy npm ci --ignore-scripts, rồi npm test: phải xanh như cũ.',
+    art: 'seal',
+    taughtIn: '02-02',
+    needs: [],
+    source: ['§6', 'S02 slide 10'],
+  },
+  {
+    id: 'npm.own-package',
+    title: 'Mỗi gói là code bạn chịu trách nhiệm',
+    like: 'Mời một người, người đó dắt theo ba người, mỗi người lại dắt thêm. Ai làm vỡ bình hoa thì chủ nhà dọn.',
+    what: 'Mỗi dòng trong dependencies là code người khác chạy trong app của bạn, kéo theo cả gói của nó.',
+    why: 'Gói hỏng, gói bị cài mã xấu, gói bỏ hoang: đều thành chuyện của bạn. Thêm ít thôi.',
+    smell: 'Trợ lý thêm gói để làm một việc mà JavaScript đã làm được. package.json có dòng không ai xin.',
+    test: 'Xem git diff package.json: dòng mới nào không ai xin thì hỏi hoặc bỏ. Gói thật sự cần thì giải thích được.',
+    art: 'tail',
+    taughtIn: '02-02',
+    needs: [],
+    source: ['S02 slide 10', 'S02 slide 24'],
+  },
+])

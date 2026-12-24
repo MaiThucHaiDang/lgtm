@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'pay.idempotent',
+    title: 'Idempotent: lặp lại cũng như một lần',
+    like: 'Hô “mở cổng!” mười lần thì cổng vẫn chỉ mở. Hô “cho thêm 50 xu!” mười lần thì ra 500 xu. Câu đầu là idempotent.',
+    what: 'Một việc là idempotent khi làm một lần hay mười lần thì kết quả vẫn như nhau.',
+    why: 'Mạng chậm, bấm tải lại hay cổng gửi lại đều làm một thông báo thanh toán tới nhiều lần. Không ai chặn được việc đó.',
+    smell: 'Tải lại trang “đã thanh toán” là ví lại tăng thêm tiền.',
+    test: 'Gửi cùng một thông báo hai lần: hai câu trả lời giống nhau, và tiền chỉ được cộng một lần.',
+    art: 'mouth',
+    taughtIn: '14-03',
+    needs: ['http.request-response'],
+    source: ['S11 §34', '§10'],
+  },
+  {
+    id: 'pay.txn-unique',
+    title: 'Mã giao dịch là khoá UNIQUE',
+    like: 'Mỗi phiếu nạp xu có một số riêng. Cuốn sổ không nhận hai dòng cùng số, nên phiếu cũ đưa lại chẳng được gì.',
+    what: 'Cột txn là UNIQUE. INSERT … ON CONFLICT DO NOTHING: số mới thì ghi, số cũ thì bỏ qua. rowCount cho biết vừa ghi được mấy dòng.',
+    why: 'rowCount là 1 thì đây là lần đầu, được cộng tiền. Là 0 thì đây là tiếng vang, chỉ trả lời như cũ.',
+    smell: 'Có ON CONFLICT DO NOTHING nhưng cột txn không UNIQUE, hoặc không ai nhìn rowCount.',
+    test: 'Gửi cùng một txn hai lần rồi đếm bảng payments: phải là một dòng.',
+    art: 'seal',
+    taughtIn: '14-03',
+    needs: ['pay.idempotent', 'sql.table'],
+    source: ['S11 §34', 'S11 §34a', '§10'],
+  },
+  {
+    id: 'pay.check-then-insert',
+    title: 'Xem trước rồi mới ghi: vẫn lọt',
+    like: 'Hai robot cùng nhìn sổ, cùng thấy chưa có phiếu T1, rồi cùng cộng xu. Lúc nhìn thì đúng, lúc ghi thì đã muộn.',
+    what: 'SELECT rồi mới INSERT là hai bước rời nhau. Hai request tới cùng lúc có thể cùng qua bước SELECT.',
+    why: 'Để database vừa kiểm vừa ghi trong một lệnh INSERT thì chỉ đúng một request ghi được.',
+    smell: 'if (chưa có trong bảng) đứng trước INSERT, và cột đó không UNIQUE.',
+    test: 'Gửi hai request cùng một txn cùng lúc bằng Promise.all: tiền chỉ được cộng một lần.',
+    art: 'twin-lamps',
+    taughtIn: '14-03',
+    needs: ['pay.txn-unique'],
+    source: ['S11 §34a', '§10'],
+  },
+])

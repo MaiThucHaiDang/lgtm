@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'url.six-parts',
+    title: 'URL có sáu đốt',
+    like: 'Địa chỉ gửi hàng: đi đường nào, tới toà nhà nào, vào cổng số mấy, kệ nào, dặn thêm gì, và mở sách trang mấy.',
+    what: 'scheme://host:port/path?query#fragment. Giao thức, máy, cổng, thứ cần lấy, tham số, chỗ nhảy tới trong trang.',
+    why: 'Đọc đúng đốt thì biết lỗi nằm đâu: sai máy, sai cổng, sai đường dẫn, hay sai tham số.',
+    smell: 'Gọi nhầm cổng 5173 thay vì 3001. Quên dấu ? trước tham số, nên cả cụm bị coi là path.',
+    test: 'Gõ new URL(…) trong Console rồi xem từng phần: hostname, port, pathname, search, hash.',
+    art: 'tail',
+    taughtIn: '01-02',
+    needs: [],
+    source: ['§3', 'S01 §15'],
+  },
+  {
+    id: 'url.origin',
+    title: 'Origin là ba đốt đầu',
+    like: 'Cùng kiểu đường đi, cùng toà nhà, cùng cổng thì là người một nhà. Khác một thứ là nhà hàng xóm.',
+    what: 'Origin = scheme + host + port. Path, query và fragment không tính vào.',
+    why: 'Trình duyệt dùng origin để phân nhà mình với nhà người, và để quyết định trang nào được đọc câu trả lời.',
+    smell: 'Tưởng localhost:5173 và localhost:3001 là một nhà vì cùng chữ localhost.',
+    test: 'So new URL(a).origin với new URL(b).origin.',
+    art: 'crest',
+    taughtIn: '01-02',
+    needs: ['url.six-parts'],
+    source: ['S11 §23', 'S11 §23a'],
+  },
+  {
+    id: 'url.fragment-stays',
+    title: 'Đốt cuối ở lại nhà',
+    like: 'Bạn nhờ người lấy quyển sách, còn “mở trang 12” là lời dặn cho chính mình. Người đi lấy không cần biết.',
+    what: 'Phần từ dấu # trở đi trình duyệt giữ lại, không gửi trong request. Server chỉ nhận path và query.',
+    why: 'Muốn server biết thì để trong query. Để sau dấu # thì server không bao giờ thấy.',
+    smell: 'Server đọc tham số nằm sau dấu # rồi cứ thắc mắc sao luôn trống.',
+    test: 'In req.url ở server, rồi mở địa chỉ có #: trong log không có phần đó.',
+    art: 'mouth',
+    taughtIn: '01-02',
+    needs: ['url.six-parts'],
+    source: ['S01 §15', '§3'],
+  },
+])

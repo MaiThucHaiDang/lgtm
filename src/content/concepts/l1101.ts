@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'sql.keys',
+    title: 'Khoá chính, khoá ngoại, và RETURNING',
+    like: 'Mỗi sân có một số hiệu riêng trong sổ sân. Sổ đặt sân chỉ chép lại số hiệu đó, nên nhìn số là biết sân nào.',
+    what: 'PRIMARY KEY là số riêng của mỗi dòng. REFERENCES bắt số chép sang phải có thật ở bảng kia. RETURNING id đọc lại số vừa được cấp.',
+    why: 'Không có khoá ngoại thì đặt được cả sân số 99 không tồn tại. Lượt đặt đó chẳng trỏ về đâu.',
+    smell: 'Cột pitch_id chỉ ghi INT, không có REFERENCES. Hoặc dùng tên làm khoá chính.',
+    test: 'Ghi một lượt đặt với số sân không có thật: database phải từ chối.',
+    art: 'key-owner',
+    taughtIn: '11-01',
+    needs: ['sql.table'],
+    source: ['§7'],
+  },
+  {
+    id: 'sql.constraints',
+    title: 'Luật của bảng: NOT NULL, UNIQUE, CHECK',
+    like: 'Bìa sổ ghi ba luật: không bỏ trống ô này, không trùng tên, giá phải lớn hơn 0. Ai ghi sai luật thì robot không nhận.',
+    what: 'NOT NULL cấm để trống. UNIQUE cấm hai dòng trùng nhau. CHECK bắt giá trị phải đúng một điều kiện.',
+    why: 'Code trong app có thể quên kiểm, hoặc hai người ghi cùng lúc. Luật nằm trong database thì ai ghi cũng bị soi.',
+    smell: 'Có hai sân cùng tên, hoặc giá âm, dù app “đã kiểm rồi”.',
+    test: 'Gửi thẳng một lệnh INSERT phạm luật: phải bị từ chối, bảng không thêm dòng nào.',
+    art: 'gatekeeper',
+    taughtIn: '11-01',
+    needs: ['sql.table'],
+    source: ['§7'],
+  },
+  {
+    id: 'sql.join',
+    title: 'JOIN: nối hai bảng bằng số hiệu',
+    like: 'Đặt hai cuốn sổ cạnh nhau. Lượt đặt ghi “sân số 2”, bạn kéo một sợi dây sang dòng số 2 bên sổ sân để đọc tên.',
+    what: 'JOIN ghép dòng của hai bảng. Sau ON là điều kiện để hai dòng thành cặp: thường là khoá ngoại bằng khoá chính.',
+    why: 'Tên sân chỉ ghi một chỗ. Đổi tên một lần là mọi lịch đặt hiện tên mới.',
+    smell: 'ON p.id = b.id: so hai số hiệu của hai thứ khác nhau, dây nối nhầm sân.',
+    test: 'Lượt đặt số 1 cho sân số 2: kết quả phải hiện tên sân số 2.',
+    art: 'pipeline',
+    taughtIn: '11-01',
+    needs: ['sql.keys'],
+    source: ['§7'],
+  },
+])

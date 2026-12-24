@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'react.key-identity',
+    title: 'Key nói cho React biết ai là ai',
+    like: 'Mặt nạ dán tên. Hàng có dồn lên hay đổi chỗ thì mặt nạ vẫn theo đúng người có tên đó.',
+    what: 'Khi danh sách đổi, React ghép thẻ cũ với thẻ mới theo key. State của thẻ đi theo key, không đi theo món hàng.',
+    why: 'Trong thẻ có thứ đang nhớ: đang mở, đang gõ dở. Ghép nhầm thì thứ đó nhảy sang món khác.',
+    smell: 'Console nhắc: Each child in a list should have a unique "key" prop.',
+    test: 'Mở một thẻ, rồi gõ tìm kiếm: đúng thẻ đó phải còn mở, dù nó đã đổi chỗ.',
+    art: 'seal',
+    taughtIn: '06-05',
+    needs: ['react.props-state'],
+    source: ['S06 §20', 'S06 §21'],
+  },
+  {
+    id: 'react.key-not-index',
+    title: 'Index là số ghế, không phải tên',
+    like: 'Mặt nạ để theo số ghế. Bạn ngồi đầu ra về, cả hàng dồn lên một ghế, thế là ai cũng đeo nhầm mặt nạ của bạn bên cạnh.',
+    what: 'key={index} chỉ nói món đang đứng thứ mấy. Lọc, xếp lại hay xoá thì số đó thuộc về món khác. Hãy dùng id của món.',
+    why: 'Tìm kiếm chính là lọc. Khách mở mô tả của Cap, gõ một chữ, và mô tả mở ra ở thẻ khác. Không có lỗi nào.',
+    smell: 'map((x, i) => <Row key={i} …>) ở một danh sách có tìm kiếm, sắp xếp hoặc xoá.',
+    test: 'Mở Details của Cap, gõ một chữ vào ô tìm: Cap dời chỗ mà vẫn mở, không thẻ nào khác mở.',
+    art: 'twin-lamps',
+    taughtIn: '06-05',
+    needs: ['react.key-identity'],
+    source: ['S06 §20', 'S06 §21', 'S06 §30'],
+  },
+  {
+    id: 'react.key-stable',
+    title: 'Key phải giữ nguyên, không trùng',
+    like: 'Ngày nào bạn cũng đổi tên thì cô tưởng là học sinh mới, mặt nạ cũ bị vứt đi. Hai bạn trùng tên thì cô phát lộn.',
+    what: 'Key phải giống nhau qua mọi lần vẽ, và khác nhau trong cùng danh sách. id lấy từ dữ liệu có đủ cả hai.',
+    why: 'Math.random() trong lúc vẽ thì lần nào cũng là thẻ mới: đang gõ dở thì chữ mất sạch.',
+    smell: 'key={Math.random()}, hoặc id được tạo ngay trong thân component.',
+    test: 'Gõ dở vào một ô trong danh sách, rồi bấm nút khác trên trang: chữ phải còn nguyên.',
+    art: 'key-owner',
+    taughtIn: '06-05',
+    needs: ['react.key-identity'],
+    source: ['S06 §21'],
+  },
+])

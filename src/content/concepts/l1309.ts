@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'auth.session-ends',
+    title: 'Thẻ trong túi có thể đã chết',
+    like: 'Thẻ thư viện vẫn nằm trong túi Minh, vẫn in tên Minh. Nhưng nó đã hết hạn. Chỉ cô thủ thư quét thẻ mới biết.',
+    what: 'Token là một thứ trình duyệt đang giữ, và nó có lúc hết. Còn giữ token không có nghĩa là token còn dùng được.',
+    why: 'Token hết hạn, hoặc server đổi JWT_SECRET, thì mọi request nhận 401. Trong khi đó màn hình vẫn chào tên bạn.',
+    smell: 'Đầu trang ghi “Chào Minh”, mà bấm gì cũng báo “Thử lại nhé”, thử mãi không được.',
+    test: 'Đăng nhập, chạy lại server với JWT_SECRET khác, rồi bấm đặt hàng.',
+    art: 'gatekeeper',
+    taughtIn: '13-09',
+    needs: ['http.status-groups'],
+    source: ['S11 §27', 'S11 §29'],
+  },
+  {
+    id: 'auth.clear-on-401',
+    title: '401 thì bỏ thẻ, giữ giỏ',
+    like: 'Thẻ hết hạn thì bỏ thẻ cũ, ra quầy làm thẻ mới. Chồng sách đang chọn cứ để nguyên trên bàn.',
+    what: 'Nhận 401 từ một request có kèm token: xoá token, xoá tên người dùng, đưa về trang đăng nhập. Không đụng tới giỏ hàng.',
+    why: 'Giữ token chết thì lần nào gửi cũng 401. Xoá cả giỏ thì người dùng mất công chọn lại từ đầu.',
+    smell: 'Chỗ xử lý 401 chỉ hiện “Thử lại”, hoặc thấy lỗi nào cũng đăng xuất, hoặc xoá luôn giỏ.',
+    test: 'Bỏ một món vào giỏ, làm token hỏng, bấm đặt: phải về trang đăng nhập, và giỏ còn nguyên món đó.',
+    art: 'list',
+    taughtIn: '13-09',
+    needs: ['auth.session-ends'],
+    source: ['S11 §27', 'S11 §29'],
+  },
+  {
+    id: 'auth.safe-next',
+    title: 'next: về chỗ cũ, nhưng chỉ trong nhà',
+    like: 'Trước khi ra quầy, Minh ghi giấy: “Quay lại kệ số 3”. Giấy ghi “Ra bãi đất hoang” thì không đi theo.',
+    what: 'Địa chỉ /sign-in?next=… nhớ trang đang đứng. Đăng nhập xong thì về đó, nhưng chỉ nhận đường dẫn nằm trong app.',
+    why: 'Ai cũng sửa được chữ sau next=. Không kiểm thì trang đăng nhập thật lại đưa người dùng sang trang của kẻ xấu.',
+    smell: "Dòng navigate(params.get('next')) mà không có bước kiểm nào.",
+    test: 'Mở /sign-in?next=https://evil.example rồi đăng nhập: phải ở lại trong app.',
+    art: 'three-gates',
+    taughtIn: '13-09',
+    needs: ['auth.clear-on-401'],
+    source: ['S08 §19', 'S08 §22', 'S11 §29'],
+  },
+])

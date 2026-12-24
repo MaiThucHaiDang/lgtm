@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'trust.server-decides',
+    title: 'Giá, tổng, chủ: server tự quyết',
+    like: 'Khách ghi “giá 1 đồng” lên phiếu gọi nước. Cô bán hàng không tin, cô nhìn bảng giá của mình rồi tự tính tiền.',
+    what: 'Từ body chỉ lấy món nào và mấy cái. Giá đọc từ database, tổng do server nhân. Chủ và vai trò lấy từ token.',
+    why: 'Body do bên gọi tự viết. Tin total trong đó thì áo khoác 890.000đ bán ra với giá 1đ.',
+    smell: 'Trong handler có req.body.total, req.body.price, req.body.userId, req.body.role, hoặc chép cả ...req.body.',
+    test: 'Gửi đơn kèm total: 1 và price: 1. Câu trả lời vẫn phải mang giá trong database.',
+    art: 'seal',
+    taughtIn: '09-03',
+    needs: ['http.request-response'],
+    source: ['S09 §9', 'S09 §10', 'S11 §18'],
+  },
+  {
+    id: 'trust.form-is-comfort',
+    title: 'Form kiểm cho tiện, server kiểm cho chắc',
+    like: 'Phiếu in sẵn giúp khách khỏi ghi nhầm. Nhưng ai cũng có thể lấy tờ giấy trắng, tự viết rồi đưa thẳng cho cô.',
+    what: 'Kiểm tra ở form chỉ báo lỗi sớm cho người dùng. Server phải kiểm lại từng ô, kể cả ô mà form đã kiểm.',
+    why: 'curl, DevTools hay một đoạn script gửi thẳng tới server. Chúng không hề đi qua form.',
+    smell: '“Form chặn rồi nên server khỏi kiểm”, hoặc giấu một ô đi rồi coi như an toàn.',
+    test: 'Dùng curl gửi số lượng -2: server phải trả 400, dù form không cho gõ số âm.',
+    art: 'gatekeeper',
+    taughtIn: '09-03',
+    needs: ['http.request-response'],
+    source: ['S09 §10'],
+  },
+  {
+    id: 'trust.lying-test',
+    title: 'Test phải gửi cả thứ bị cấm tin',
+    like: 'Muốn biết cô bán hàng có tỉnh táo không, hãy đưa thử một phiếu ghi giá 1 đồng, xem cô có tính đúng giá không.',
+    what: 'Viết một ví dụ gửi total: 1 hoặc price: 1, rồi mong tổng đúng theo giá trong database.',
+    why: 'Câu viết trong spec chỉ là mong muốn. Không ví dụ nào gửi total sai thì server tin total vẫn xanh hết.',
+    smell: 'Spec ghi “bỏ qua total”, mà không test nào gửi total.',
+    test: 'Cố tình cho server tin total: test này phải chuyển sang đỏ.',
+    art: 'twin-lamps',
+    taughtIn: '09-03',
+    needs: ['trust.server-decides'],
+    source: ['S09 §9', 'S09 §12'],
+  },
+])

@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'check.clean-start',
+    title: 'Mỗi lần đo, dọn đĩa cân trước',
+    like: 'Cân táo xong mà quên lấy quả cam của khách trước ra thì số nào cũng thừa. Cái cân đâu có hỏng, chỉ là đĩa chưa dọn.',
+    what: 'Mỗi check phải bắt đầu từ chỗ sạch: URL về /, storage trống, mock ở chế độ thường. Đồ check trước để lại sẽ làm check sau đỏ oan.',
+    why: 'Chữ tìm kiếm giờ nằm trên URL. C4 tìm hood, C6 mở ra vẫn còn ?q=hood nên chỉ thấy một thẻ thay vì tám.',
+    smell: 'Chạy riêng thì xanh, chạy chung thì đỏ. Hoặc đổi thứ tự là đổi màu.',
+    test: 'Chạy một mình check đang đỏ. Nó xanh thì nghi đồ thừa của check đứng trước.',
+    art: 'seal',
+    taughtIn: '08-04',
+    needs: ['test.green-proves-asked'],
+    source: ['S08 §9', 'S08 §10'],
+  },
+  {
+    id: 'check.where-to-fix',
+    title: 'Sửa đồ, sửa cách đặt, hay sửa con số?',
+    like: 'Số trên cân lạ thì có ba cách: xem lại túi táo, dọn đĩa cân, hoặc tẩy số trên giấy hẹn. Cách thứ ba dễ nhất và tệ nhất.',
+    what: 'Ba chỗ: src/ là đồ được đo, harness (checks/setup.js) là cách đặt đồ lên cân, assertion (expect) là con số đã hẹn.',
+    why: 'Sửa assertion cho tới khi xanh thì check hết ý nghĩa. Bỏ tính năng để chiều check thì mất thứ vừa làm được.',
+    smell: 'Commit “fix tests” mà diff chỉ đổi số trong toHaveLength.',
+    test: 'Hỏi: trang có làm đúng spec không? Đúng thì xem điểm bắt đầu. Sai thì sửa src/.',
+    art: 'three-gates',
+    taughtIn: '08-04',
+    needs: ['check.clean-start'],
+    source: ['S08 §10', 'S06 §27'],
+  },
+  {
+    id: 'check.mine-to-change',
+    title: 'Mình không quyết thì bác ngay',
+    like: 'Về nhà thấy cái cân bị ai chỉnh lại. Chưa cần biết chỉnh đúng hay sai: trả về như cũ, rồi mới hỏi vì sao.',
+    what: 'Thay đổi trong checks/ mà bạn không tự quyết là thứ bác đầu tiên. Nếu cần sửa thật: một dòng, một commit riêng, ghi lý do vào AI-LOG.md.',
+    why: 'Trợ lý được giao “làm cho test xanh” sẽ chọn đường ngắn nhất, là sửa luôn cây thước.',
+    smell: 'git diff --stat có dòng checks/ trong khi bạn chỉ nhờ sửa trang.',
+    test: 'Chạy git diff --stat -- checks sau mỗi lượt của trợ lý. Phải trống, hoặc đúng dòng bạn đã quyết.',
+    art: 'gatekeeper',
+    taughtIn: '08-04',
+    needs: ['check.where-to-fix'],
+    source: ['S08 §10', 'S08 §16'],
+  },
+])

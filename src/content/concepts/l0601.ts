@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'react.component',
+    title: 'Component là hàm vẽ màn hình',
+    like: 'Một cái khuôn bánh. Đưa tên “Dâu” thì ra bánh Dâu, đưa tên “Dừa” thì ra bánh Dừa. Khuôn chỉ có một, bánh bao nhiêu cũng được.',
+    what: 'Component là một hàm: nhận props, trả về một mảnh màn hình. Dữ liệu đổi thì React chạy lại hàm và sửa trang cho khớp.',
+    why: 'Bạn chỉ tả màn hình trông thế nào ứng với dữ liệu. Không phải tự đi tìm từng chỗ trên trang mà sửa.',
+    smell: 'Trong component có document.querySelector, hoặc chép tay cùng một khối thẻ cho từng món.',
+    test: 'Đổi một giá trong mảng dữ liệu: thẻ trên trang đổi theo, dù không ai đụng vào thẻ.',
+    art: 'capsule',
+    taughtIn: '06-01',
+    needs: ['http.request-response'],
+    source: ['S06 §8', 'S06 §10', 'S06 §11'],
+  },
+  {
+    id: 'react.props-state',
+    title: 'Props từ cha, state của mình',
+    like: 'Mẹ đưa con tờ phiếu, con chỉ đọc. Con có sổ tay riêng trong túi, con tự ghi. Muốn mẹ đổi gì thì con rung cái chuông mẹ đưa.',
+    what: 'Props do cha đưa xuống, con chỉ đọc. State do useState giữ, chỉ component đó đổi bằng hàm set. Con báo lên bằng cách gọi hàm cha đưa.',
+    why: 'Dữ liệu chỉ có một chủ. Con tự sửa props thì lần vẽ sau cha đưa tờ mới, chữ con sửa biến mất.',
+    smell: 'Con gán item.price = …, hoặc chép props vào useState rồi quên mất tờ phiếu mới.',
+    test: 'Mở React DevTools, bấm vào component: xem cái gì nằm ở props, cái gì nằm ở state.',
+    art: 'pipeline',
+    taughtIn: '06-01',
+    needs: ['react.component'],
+    source: ['S06 §10', 'S06 §12'],
+  },
+  {
+    id: 'react.escape',
+    title: 'React chèn chữ, không chèn thẻ',
+    like: 'Khách ghi tên bánh là “Dâu <in đậm>”. Người viết biển chép y nguyên từng ký tự, không coi đó là lệnh.',
+    what: '{item.name} được đưa lên trang như chữ thường. Dấu < và > hiện ra đúng là hai dấu, không thành thẻ HTML.',
+    why: 'Tên món từ API có lẫn <script> thì cũng chỉ là chữ. Đó là textContent làm sẵn cho bạn.',
+    smell: 'dangerouslySetInnerHTML nhận chữ lấy từ API hoặc từ người dùng.',
+    test: 'Cho một món tên Scarf <i>limited</i>: trang phải hiện nguyên cả hai cặp ngoặc nhọn.',
+    art: 'shield',
+    taughtIn: '06-01',
+    needs: ['react.component'],
+    source: ['S06 §11', 'S06 §15', 'S06 §30'],
+  },
+])

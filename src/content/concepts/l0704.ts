@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'react.new-type',
+    title: 'Hàm mới là vai mới',
+    like: 'Mỗi lần kéo màn, đạo diễn viết lại tờ vai. Tờ mới thì đoàn mời người mới vào diễn, người cũ về. Người mới chẳng nhớ câu nào.',
+    what: 'React so component bằng chính cái hàm. Hàm khác thì React bỏ cái cũ và dựng cái mới từ đầu, state bắt đầu lại.',
+    why: 'Khai báo trong component khác thì mỗi lần vẽ là một hàm mới. Chữ y hệt nhưng với React là hai kiểu khác nhau.',
+    smell: 'Thẻ đang mở tự đóng, ô đang gõ mất con trỏ, mỗi khi một chỗ khác trên trang thay đổi.',
+    test: 'Mở một thẻ, rồi làm cho component cha đổi dữ liệu. Thẻ phải vẫn mở.',
+    art: 'twin-lamps',
+    taughtIn: '07-04',
+    needs: ['react.component', 'react.props-state', 'react.same-object'],
+    source: ['S07 §18', 'S07 §19'],
+  },
+  {
+    id: 'react.top-level',
+    title: 'Component nằm ngoài cùng của file',
+    like: 'Tờ vai viết một lần, treo ở sảnh. Kéo màn bao nhiêu lần cũng là tờ đó, nên diễn viên vẫn là người cũ.',
+    what: 'Khai báo mọi component ở tầng ngoài cùng của module. Bên trong component chỉ dùng thẻ, không khai báo component khác.',
+    why: 'Code ngoài cùng chỉ chạy một lần lúc nạp file, nên hàm luôn là một. State của nó được giữ.',
+    smell: 'function Card() hoặc const Row = () => … thụt vào bên trong một component khác.',
+    test: 'Đọc diff: có chữ function hay => viết hoa nào nằm trong thân component không?',
+    art: 'three-gates',
+    taughtIn: '07-04',
+    needs: ['react.new-type'],
+    source: ['S07 §19', 'S07 §23'],
+  },
+  {
+    id: 'react.hand-over',
+    title: 'Dọn ra ngoài thì xin qua props',
+    like: 'Ở chung phòng thì nghe lỏm được đạo diễn. Dọn ra sảnh rồi thì phải có người đưa phiếu mới biết việc.',
+    what: 'Component ở ngoài không thấy biến của cha nữa. Thứ gì nó cần thì cha đưa xuống qua props, hoặc nó tự đọc từ context.',
+    why: 'Đây là lý do trợ lý hay để component ở trong: khỏi phải đưa props. Tiện một chút mà mất state.',
+    smell: 'Vừa dọn ra thì trang báo add is not defined.',
+    test: 'Nhìn ngoặc của component: mọi tên lạ dùng bên trong đều phải có ở đó.',
+    art: 'key-owner',
+    taughtIn: '07-04',
+    needs: ['react.top-level', 'react.props-state'],
+    source: ['S07 §18', 'S07 §19'],
+  },
+])

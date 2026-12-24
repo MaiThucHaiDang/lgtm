@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'react.effect-after-render',
+    title: 'Effect chạy sau khi vẽ',
+    like: 'Tùng dán bảng giá lên trước, rồi mới chạy ra chợ hỏi giá mới. Khách có bảng để xem ngay, không phải đợi Tùng về.',
+    what: 'useEffect nhận một việc để làm sau khi React vẽ xong. Gọi API là việc hợp với chỗ này.',
+    why: 'Hàm component phải vẽ xong thật nhanh. Gọi mạng ngay trong thân hàm thì lần vẽ nào cũng gọi, không ai cản được.',
+    smell: 'fetch nằm trần trong thân component, không ở trong effect hay trong hàm bấm nút.',
+    test: 'Đặt console.log ở thân hàm và trong effect: dòng trong effect luôn in sau.',
+    art: 'tail',
+    taughtIn: '06-02',
+    needs: ['react.component', 'react.props-state'],
+    source: ['S06 §14', 'S06 §23'],
+  },
+  {
+    id: 'react.deps-list',
+    title: 'Danh sách dặn: khi nào chạy lại',
+    like: 'Tờ giấy dặn Tùng. Không có tờ nào: dán bảng lần nào cũng chạy. Tờ để trống: chạy một lần. Tờ ghi “tên món”: tên món đổi mới chạy.',
+    what: 'Không ghi gì: chạy sau mọi lần vẽ. Ghi []: chạy một lần lúc mở trang. Ghi [query]: chạy lúc đầu và khi query đổi.',
+    why: 'Danh sách là lời hứa: “tôi chỉ đọc những thứ này, và chúng có thể đổi”. Ghi thiếu thì trang dùng giá trị cũ.',
+    smell: 'Effect đọc query mà cuối ghi [], hoặc có dòng eslint-disable ngay phía trên.',
+    test: 'Gõ vào ô tìm kiếm, nhìn tab Network: mỗi lần chữ đổi có đúng một request.',
+    art: 'list',
+    taughtIn: '06-02',
+    needs: ['react.effect-after-render'],
+    source: ['S06 §14', 'S06 §15', '§5'],
+  },
+  {
+    id: 'react.request-loop',
+    title: 'Vòng xoáy request im lặng',
+    like: 'Hỏi được giá thì dán bảng mới. Dán bảng xong lại chạy đi hỏi. Tùng chạy cả ngày mà khách chẳng thấy gì lạ.',
+    what: 'Effect gọi API, câu trả lời đổi state, state làm trang vẽ lại, vẽ xong effect lại chạy. Không có danh sách thì không bao giờ dừng.',
+    why: 'Trang vẫn đẹp, không có lỗi đỏ, lint cũng hay im. Nhưng server bị hỏi hàng trăm lần mỗi phút.',
+    smell: 'useEffect có fetch bên trong mà không có gì đứng sau dấu ngoặc nhọn đóng.',
+    test: 'Mở tab Network, ngồi yên 10 giây: không được có request mới nào.',
+    art: 'leech',
+    taughtIn: '06-02',
+    needs: ['react.deps-list'],
+    source: ['S06 §13', 'S06 §14', 'S06 §30'],
+  },
+])

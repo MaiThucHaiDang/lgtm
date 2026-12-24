@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'spec.vague-word',
+    title: 'Chữ mơ hồ: mỗi người hiểu một kiểu',
+    like: 'Mẹ dặn “mua ít quả”. Tùng mua bốn mươi quả ớt. Tùng không cãi lời, chỉ là tờ giấy không nói quả gì, mấy quả.',
+    what: 'Những chữ như nhanh, hợp lý, rõ ràng, không quá lâu đều không đo được. Hai người đọc sẽ làm ra hai thứ khác nhau.',
+    why: 'Người viết code, hay AI, sẽ tự đoán. Đoán sai mà không ai biết, vì spec đâu có nói thế nào là sai.',
+    smell: 'Câu spec không có con số, không có tên cụ thể, và không thể viết thành một bài test.',
+    test: 'Đưa câu đó cho hai người, hỏi một ca sát ranh giới. Họ trả lời khác nhau thì câu đó mơ hồ.',
+    art: 'two-questions',
+    taughtIn: '15-03',
+    needs: ['contract.first'],
+    source: ['S02 slide 21', 'S11 §38a'],
+  },
+  {
+    id: 'spec.missing-piece',
+    title: 'Chỗ thiếu: năm câu hỏi đi tìm',
+    like: 'Tờ giấy ghi “mua 2 quả cam”. Nhưng hết cam thì sao? Được tiêu bao nhiêu tiền? Ai trong nhà được đi? Giấy im lặng.',
+    what: 'Với mỗi câu spec, hỏi: ai được làm, giới hạn tới đâu, sai thì đáp gì, trống thì sao, trùng hay muộn thì sao.',
+    why: 'Spec hay kể ngày đẹp trời. Lỗi thật nằm ở những ngày nó quên kể, và lỗ bảo mật cũng vậy.',
+    smell: 'Có câu trả lời khi thành công, mà không có mã lỗi nào. Hoặc không nói ai được gọi.',
+    test: 'Viết thử request của năm câu hỏi. Câu nào không biết phải mong số mấy là chỗ spec còn thiếu.',
+    art: 'list',
+    taughtIn: '15-03',
+    needs: ['spec.vague-word', 'http.status-groups'],
+    source: ['S08 §13', 'S02 slide 20', 'S11 §38a'],
+  },
+  {
+    id: 'spec.rewrite',
+    title: 'Viết lại: quyết định, lý do, ví dụ',
+    like: '“Mua 2 quả cam, hết thì mua táo, vì bé Na cần trái cây ăn chiều.” Ai cầm tờ giấy này cũng về với cùng một túi.',
+    what: 'Câu viết lại phải chọn hẳn một luật đo được, nói lý do ngắn, và kèm một ví dụ gửi gì nhận gì.',
+    why: 'Một câu trong spec mới là điều ước. Ví dụ chạy được mới thành bài test.',
+    smell: 'Bản viết lại vẫn còn chữ “hợp lệ”, hoặc chỉ chê mà không quyết.',
+    test: 'Đọc bản mới, viết được ngay một request và con số mong đợi mà không phải hỏi thêm ai.',
+    art: 'seal',
+    taughtIn: '15-03',
+    needs: ['spec.vague-word', 'spec.missing-piece'],
+    source: ['S09 §9', 'S11 §38a', 'S08 §13'],
+  },
+])
