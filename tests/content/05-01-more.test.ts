@@ -27,7 +27,13 @@ function scope(speed = 10) {
   const printed: string[] = []
   const box = { textContent: '' }
   const bookings: string[] = []
-  const wait = (ms: number) => real(ms / speed)
+  // Đồng hồ của câu chuyện, cộng theo số ms ghi trong code: máy chậm tới đâu thì vẫn ra đúng số giây.
+  const clock = { now: 0 }
+  const wait = async (ms: number) => {
+    const due = clock.now + ms
+    await real(ms / speed)
+    clock.now = Math.max(clock.now, due)
+  }
   const slow = <T,>(ms: number, x: T) => wait(ms).then(() => x)
   const vars: Record<string, unknown> = {
     console: { log: (x: unknown) => void printed.push(String(x)) },
@@ -44,15 +50,14 @@ function scope(speed = 10) {
     getBookings: async () => { await wait(100); return [...bookings] },
     show: (x: unknown) => { box.textContent = String((x as unknown[]).length) },
   }
-  return { printed, box, vars }
+  return { printed, box, vars, clock }
 }
 async function go(code: string[], more: Record<string, unknown> = {}, returns?: string, speed = 10) {
   const w = scope(speed)
   const own = new Set(code.flatMap((l) => l.match(/^(?:async )?(?:function|const|let) (\w+)/)?.[1] ?? []))
   const vars = Object.fromEntries(Object.entries({ ...w.vars, ...more }).filter(([k]) => !own.has(k)))
-  const t = performance.now()
   const got = await runCode(code, vars, returns)
-  const seconds = Math.round((performance.now() - t) * speed / 1000)
+  const seconds = Math.round(w.clock.now / 1000)
   await real(120)
   return { ...w, got, seconds }
 }
@@ -109,9 +114,7 @@ describe('5.1 tìm dòng sai', () => {
     const q = question('05-01-p2d', 'spot')
     const ids = [1, 2, 3, 4, 5, 6, 7, 8]
     const [slow, fast] = [await go(q.code, { ids }, 'await loadAll(ids)'), await go(q.fixedCode, { ids }, 'await loadAll(ids)')]
-    // Máy bận thì hẹn giờ nào cũng trễ thêm, nên chỉ chốt khoảng cách: tám lượt nối nhau so với chừng một lượt.
-    expect(slow.seconds).toBeGreaterThanOrEqual(8)
-    expect(fast.seconds).toBeLessThan(4)
+    expect([slow.seconds, fast.seconds]).toEqual([8, 1])
     expect(slow.got).toEqual(fast.got)
   })
   test('p2f, m7: await ngoài hàm async', async () => {
