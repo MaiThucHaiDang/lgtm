@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
 import { play } from '../audio'
 import { catalog, worldById } from '../content'
 import { conceptById } from '../content/concepts'
 import { complete } from '../engine/daily'
 import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
+import { coverage, isReadable, repoCards, type SourceFile } from '../engine/repo'
 import { gradeOf, pickViva, vivaCards, type Grade, type Said, type VivaCard } from '../engine/viva'
 import { TuTin } from './art'
 import { dayOf } from './calendar'
@@ -34,11 +35,33 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
   const [left, setLeft] = useState(SECONDS)
   const [said, setSaid] = useState<Said>({ what: false, why: false, test: false })
   const [follow, setFollow] = useState(false)
+  /** Code người chơi vừa chọn, chỉ nằm trong bộ nhớ trang này: không lưu, không gửi đi đâu. */
+  const [repo, setRepo] = useState<{ cards: VivaCard[]; files: number } | null>(null)
+  const [oops, setOops] = useState('')
   const [marks, setMarks] = useState<{ card: VivaCard; grade: Grade }[]>([])
 
   const [crash, setCrash] = useState<Error | null>(null)
   if (crash) throw crash
-  const start = () => void open().catch(setCrash)
+  const start = () => void (repo ? Promise.resolve(ask(repo.cards)) : open()).catch(setCrash)
+  const ask = (cards: VivaCard[]) => {
+    const rng = new Rng(Math.floor(Math.random() * 2 ** 31))
+    setList(pickViva(cards, save.cards, Date.now(), short ? SHORT : COUNT, rng))
+    setAt(0)
+    setMarks([])
+    setLeft(SECONDS)
+    setPhase('speak')
+  }
+  const readRepo = async (e: ChangeEvent<HTMLInputElement>) => {
+    const all = [...(e.target.files ?? [])].map((f) => ({ f, name: f.webkitRelativePath || f.name })).filter(({ f, name }) => isReadable(name) && f.size < 300_000).slice(0, 400)
+    e.target.value = ''
+    const files: SourceFile[] = await Promise.all(all.map(async ({ f, name }) => ({ name: name.split('/').slice(-2).join('/'), text: await f.text() })))
+    const levels = await Promise.all(catalog.map((l) => l.load()))
+    const cards = repoCards(files, conceptById, new Map(levels.flatMap((l) => l.teaches.map((t) => [t, l.id] as const))), new Rng(Math.floor(Math.random() * 2 ** 31)))
+    if (cards.length === 0) { play('miss'); setRepo(null); return setOops(files.length === 0 ? 'Không thấy file .js, .jsx, .ts hay .sql nào.' : 'Đọc rồi mà chưa thấy dòng nào thầy hay hỏi. Thử chọn thư mục server hoặc src nha.') }
+    play('meter')
+    setOops('')
+    setRepo({ cards, files: files.length })
+  }
   const open = async () => {
     play('swing')
     setList(null)
@@ -97,16 +120,27 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
             <button type="button" className="token" aria-pressed={!wide} disabled={learned.length === 0} onClick={() => setWide(false)}>Các màn đã học ({learned.length})</button>
             <button type="button" className="token" aria-pressed={wide} onClick={() => setWide(true)}>Tất cả ({catalog.length})</button>
           </div>
-          <button type="button" className="go" onClick={start}>Vào phòng</button>
+          <button type="button" className="go" onClick={start}>{repo ? 'Hỏi trên code của tôi' : 'Vào phòng'}</button>
+          <div className="viva-repo">
+            <h3>Thầy mở repo của bạn</h3>
+            <p>Chọn code thật của nhóm. Game chỉ vào một dòng rồi hỏi y như thầy. <b>Code được đọc ngay trên máy này</b>, không gửi đi đâu và không lưu lại.</p>
+            {repo && <p className="viva-found">Đọc {repo.files} file, thấy <b>{repo.cards.length}</b> dòng đáng hỏi về {coverage(repo.cards, save.cards).total} khái niệm. Bạn đang nhớ {coverage(repo.cards, save.cards).known}.</p>}
+            {oops && <p className="viva-oops" role="alert">{oops}</p>}
+            <div className="viva-from">
+              <label className="token">Chọn thư mục<input type="file" multiple ref={(el) => el?.setAttribute('webkitdirectory', '')} onChange={(e) => void readRepo(e).catch(setCrash)} /></label>
+              <label className="token">Chọn từng file<input type="file" multiple accept=".js,.jsx,.mjs,.ts,.tsx,.sql" onChange={(e) => void readRepo(e).catch(setCrash)} /></label>
+              {repo && <button type="button" className="token" onClick={() => { play('drop'); setRepo(null) }}>Thôi, hỏi câu của game</button>}
+            </div>
+          </div>
         </section>
       )}
 
       {(phase === 'speak' || phase === 'grade') && !card && <p className="loading">Thầy đang mở repo…</p>}
       {(phase === 'speak' || phase === 'grade') && card && (
         <section className="viva-card viva-ask" key={card.id}>
-          <small className="where">{worldById(catalog.find((l) => l.id === card.level)!.world).title}</small>
+          <small className="where">{card.where ?? worldById(catalog.find((l) => l.id === card.level)!.world).title}</small>
           <h2>{card.ask}</h2>
-          {card.code.length > 0 && <Code lines={card.code} marks={card.point ? { [card.point]: 'right' } : {}} />}
+          {card.code.length > 0 && <Code lines={card.code} first={card.first} marks={card.point ? { [card.point]: 'right' } : {}} />}
           {phase === 'speak' ? (
             <>
               <p className={`viva-clock ${left <= 10 ? 'viva-late' : ''}`}><b>{left}</b><span>{left === 0 ? 'Hết giờ, nhưng cứ nói nốt cho xong.' : 'Nói to lên! Làm gì, vì sao, test nào bắt.'}</span></p>
@@ -115,6 +149,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
             </>
           ) : (
             <>
+              {card.where && <p className="viva-dim">Đây là ý chung của «{conceptById.get(card.concept)!.title}». Nhớ đối chiếu với code của bạn.</p>}
               <p className="viva-dim">Phần nào bạn đã nói được, dù khác chữ, thì chạm vào:</p>
               <div className="viva-parts">
                 {([['what', 'Làm gì', card.what], ['why', 'Vì sao', card.why], ['test', 'Test nào bắt', card.test]] as const).map(([k, name, text]) => (
@@ -135,7 +170,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
           <p className="viva-marks">{marks.map((m, i) => <b key={i} className={`viva-${m.grade}`}>{m.grade}</b>)}</p>
           <p>{marks.filter((m) => m.grade === 'A').length} câu mức A trên {marks.length}. {marks.every((m) => m.grade === 'A') ? 'Đi vấn đáp được luôn!' : 'Câu chưa tới A sẽ được hỏi lại trước.'}</p>
           {marks.filter((m) => m.grade !== 'A').map((m) => {
-            const level = catalog.find((l) => l.id === m.card.level)!
+            const level = catalog.find((l) => l.id === m.card.level) ?? catalog[0]!
             return <button key={m.card.id} type="button" className="pair" onClick={() => onStudy(level.id)}><b className={`viva-${m.grade}`}>{m.grade}</b><span>{conceptById.get(m.card.concept)!.title}</span><small>Học lại: {level.title}</small></button>
           })}
           <div className="row row-end"><button type="button" className="ghost" onClick={onBack}>Về tháp</button><button type="button" className="go" onClick={start}>Hỏi tiếp</button></div>

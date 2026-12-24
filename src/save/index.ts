@@ -27,6 +27,8 @@ export interface LevelRecord {
   chapter?: number
   /** Câu đã gặp ở trận gần nhất, để trận sau bốc câu khác. */
   recent?: string[]
+  /** Khái niệm của màn, để Thị trấn biết toà nào sắp quên mà không phải tải nội dung. */
+  teaches?: string[]
   /** Đã hạ ở chế độ Khó. */
   hard?: boolean
   /** Giây chơi thật, để chỉnh độ dài màn theo số liệu. */
@@ -58,7 +60,7 @@ export interface Save {
   bag?: ItemId[]
   relics?: RelicId[]
   /** Kỷ lục Leo Tháp Đêm. */
-  climb?: { best: number; day?: number }
+  climb?: { best: number; day: number }
 }
 
 export const emptySave = (): Save => ({

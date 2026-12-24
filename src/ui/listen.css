@@ -1,0 +1,27 @@
+/* Đài Nghe Đêm: câu có chỗ trống, nghĩa sau khi gõ xong, và tên dài. */
+.slot-word { --w: clamp(18px, calc((100vw - 48px) / var(--n, 8) - 5px), clamp(25px, 7.4vw, 44px)); }
+.slots .slot-word b { width: var(--w); height: clamp(32px, calc(var(--w) * 1.4), 56px); font-size: clamp(1.05rem, calc(var(--w) * 0.72), 2rem); }
+.slot-word i { flex: none; }
+.ask { position: relative; margin: 0 var(--pad); padding: 14px 16px 13px; border-radius: 16px 16px 16px 5px; background: linear-gradient(150deg, #1c2a50, #151d3a 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--a1) 38%, transparent), 0 5px 0 #0a1022; font-size: 1.1875rem; line-height: 1.5; font-weight: 600; text-align: center; text-wrap: balance; animation: ask-in 0.32s var(--out); }
+.ask mark { display: inline-block; min-width: 3.2em; padding: 0 8px; border-radius: 7px; color: transparent; background: color-mix(in srgb, var(--a1) 14%, transparent); box-shadow: inset 0 -3px 0 var(--a1); animation: ask-blink 1s infinite alternate ease-in-out; }
+.ask-full mark { min-width: 0; color: #d9fff1; background: #12463c; box-shadow: inset 0 -3px 0 var(--good); animation: pop 0.25s var(--out); }
+.listen-keys { display: grid; } .listen-keys > * { grid-area: 1 / 1; min-width: 0; } .keys-rest { opacity: 0.13; pointer-events: none; }
+.listen-gloss { position: relative; z-index: 1; display: grid; align-content: center; justify-items: center; gap: 14px; margin: 0 var(--pad); animation: ask-in 0.3s var(--out); } .listen-gloss > div { display: flex; align-items: center; gap: 12px; } .listen-gloss > div > :first-child { flex: none; }
+.listen-gloss p { display: grid; gap: 4px; margin: 0; padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: #e8ecf8; max-width: 30em; } .listen-gloss b { color: #0c5b45; font-weight: 800; line-height: 1.35; } .listen-gloss span { color: #38426b; line-height: 1.4; }
+.listen-next { min-width: 190px; }
+.hear-long b { font-size: clamp(1rem, 5.4vw, 1.5rem); }
+.hear-line { margin: 0; padding: 12px 14px; border-radius: 14px; background: #17213d; border-left: 4px solid var(--a1); animation: ask-in 0.3s var(--out); } .hear-line b { display: block; } .hear-line span { color: var(--soft); font-size: 0.9375rem; }
+.slip { align-items: center; text-align: left; } .slip svg { width: 24px; flex: none; fill: none; stroke: var(--a1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .slip span { min-width: 0; font-weight: 600; } .slip small { display: block; margin: 2px 0 0; font-weight: 400; }
+.listen-panel, .listen-lesson { position: relative; isolation: isolate; }
+.waves { position: absolute; inset: auto 0 34%; z-index: -1; height: 38%; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; opacity: 0.2; pointer-events: none; transition: opacity 0.4s; mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent); }
+.listen-lesson .waves-on { opacity: 0.28; } .listen-lesson .waves { inset: auto 0 27%; height: 24%; }
+.waves i { width: 5px; height: calc(var(--h) * 100%); border-radius: 5px; background: linear-gradient(var(--a1), var(--a2)); transform: scaleY(0.14); transition: transform 0.4s var(--out); }
+.waves-on { opacity: 0.42; } .waves-on i { animation: wave 0.36s infinite alternate ease-in-out; }
+@keyframes wave { from { transform: scaleY(0.18); } to { transform: scaleY(1); } }
+@keyframes ask-in { from { opacity: 0; translate: 0 10px; } }
+@keyframes ask-blink { to { background: color-mix(in srgb, var(--a1) 30%, transparent); } }
+@media (min-width: 900px) { .listen-gloss { font-size: 1.125rem; gap: 18px; } .ask { align-self: center; padding: 18px 28px; font-size: 1.5rem; } }
+@media (max-height: 700px) { .ask { padding: 9px 14px; font-size: 1.0625rem; } }
+@media (max-width: 600px) { .ask { padding: 9px 14px 10px; font-size: 1.0625rem; } .listen .replay { margin-top: 8px; } }
+@media (prefers-reduced-motion: reduce) { .ask, .ask mark, .listen-gloss, .hear-line, .waves-on i { animation: none; } }
+@media (max-width: 859px) and (min-height: 701px) and (orientation: portrait) { .listen.battle-fight { grid-template-rows: 34dvh minmax(0, 1fr); } }

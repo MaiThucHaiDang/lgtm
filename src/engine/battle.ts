@@ -41,6 +41,8 @@ export interface BattleOptions {
   /** Câu từng làm sai đã đủ lâu: chen lên đầu, mỗi đợt một câu. */
   first?: readonly string[]
   hearts?: number
+  /** Leo tháp: mang tim và Overdrive của tầng trước sang. */
+  carry?: { hearts: number; meter: number }
   relics?: readonly RelicId[]
   items?: readonly ItemId[]
   /** Cứ mấy câu chọn đúng thì boss cãi một lần. */
@@ -170,10 +172,10 @@ export function createBattle(level: Level, options: BattleOptions): Step {
     stage: 'minions',
     index: 0,
     bannerLeft: 0,
-    hearts: options.hearts ?? MAX_HEARTS,
+    hearts: options.carry?.hearts ?? options.hearts ?? MAX_HEARTS,
     combo: 0,
     maxCombo: 0,
-    meter: 0,
+    meter: options.carry?.meter ?? 0,
     hp: 0,
     maxHp: 0,
     deck: { ids: [] },

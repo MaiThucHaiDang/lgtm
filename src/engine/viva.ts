@@ -17,6 +17,10 @@ export interface VivaCard {
   /** Câu hỏi nối tiếp. */
   follow: string
   level: string
+  /** Code thật của người chơi: nằm ở file nào, dòng mấy. */
+  where?: string
+  /** Số dòng thật của dòng đầu tiên đang hiện. */
+  first?: number
 }
 
 const ASKS = ['Em giải thích cho thầy phần này: nó làm gì, vì sao cần, test nào bắt nếu sai?', 'Bỏ phần này đi thì cái gì hỏng?', 'Vì sao phải làm như vậy? Làm cách khác được không?', 'Phần này sai thì em phát hiện bằng cách nào?']

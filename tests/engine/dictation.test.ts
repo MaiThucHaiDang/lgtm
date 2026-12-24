@@ -65,6 +65,14 @@ describe('nghe rồi gõ', () => {
     expect(spellClips('BH8 8JA')).toEqual(['b', 'h', 'double', '8', 'j', 'a'])
     expect(spelled.every((x) => keysOf(x).length >= 4)).toBe(true)
   })
+  test('câu có chỗ trống: đủ nghĩa và mẹo, gõ sai thì nhớ lại để nghe sau trận', () => {
+    for (const l of lines.filter((x) => x.ask)) expect([l.id, l.ask!.split('…').length, Boolean(l.vi && l.note), l.ask!.includes('[[')]).toEqual([l.id, 2, true, false])
+    let s = start(10)
+    expect(s.prompt.ask).toContain('…')
+    const bad = s.prompt.keys[0] === 'Z' ? 'X' : 'Z'
+    s = type(s, bad + bad).s
+    expect(s.slips).toEqual(s.prompt.clips)
+  })
   test('nội dung: id không trùng, có chữ để gõ', () => {
     expect(new Set(lines.map((l) => l.id)).size).toBe(lines.length)
     for (const l of lines) expect(keysOf(l.show).length).toBeGreaterThan(0)

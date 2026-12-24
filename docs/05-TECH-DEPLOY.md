@@ -66,6 +66,7 @@ Soi giao diện bằng mắt, khi `npm run dev -- --port 5199` đang chạy:
 - `npx tsx tools/preview/stories.ts 360x800 <thư mục>`: chụp mọi trang truyện, báo trang nào phải cuộn
 - `npx tsx tools/preview/scroll.ts 360x800`: đo nhanh mọi trang truyện, trang nào dài quá màn hình
 - `npx tsx tools/preview/exam.ts 360x800 <thư mục>`: làm hết một đề thi thử, chụp cả trang Tiến độ
+- `npx tsx tools/preview/extras2.ts`, `climb.ts`, `repo.ts` (cùng cách gọi): tiệm và phản đòn, leo tháp, thầy mở repo
 - `npx tsx tools/preview/extras.ts 360x800 <thư mục>`: gợi ý, tạm dừng, thua, Codex, thiết lập
 - `npx tsx tools/preview/layout.ts`: mọi câu ở mọi trạng thái và ba cỡ màn hình, báo chỗ tràn chữ
 - `http://localhost:5199/#lab/13-05/13-05-p1a/wrong`: vẽ riêng một câu (`ask`, `right`, `wrong`)

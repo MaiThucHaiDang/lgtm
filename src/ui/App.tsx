@@ -22,9 +22,10 @@ import { WordProvider } from './Words'
 // Phaser nặng nhất game: tải ngầm khi người chơi còn đang nhìn tháp.
 const loadBattle = () => import('./BattleScreen').then((m) => ({ default: m.BattleScreen }))
 const BattleScreen = lazy(loadBattle)
+const Climb = lazy(() => import('./Climb').then((m) => ({ default: m.Climb })))
 const Listen = lazy(() => import('./Listen').then((m) => ({ default: m.Listen })))
 
-type Screen = { name: 'title' } | { name: 'tower' } | { name: 'codex' } | { name: 'viva'; short?: boolean } | { name: 'shop' } | { name: 'exam' } | { name: 'progress' } | { name: 'battle'; level: Level; start: Start; attempt: number } | { name: 'listen'; level: ListenLevel; attempt: number }
+type Screen = { name: 'title' } | { name: 'tower' } | { name: 'codex' } | { name: 'viva'; short?: boolean } | { name: 'shop' } | { name: 'climb' } | { name: 'exam' } | { name: 'progress' } | { name: 'battle'; level: Level; start: Start; attempt: number } | { name: 'listen'; level: ListenLevel; attempt: number }
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'title' })
@@ -65,8 +66,8 @@ export function App() {
           <span className="title-tap">Chạm để bắt đầu</span>
         </button>
       )}
-      {['tower', 'codex', 'viva', 'exam', 'progress', 'shop'].includes(screen.name) && <Town quiet />}
-      {screen.name === 'tower' && <Tower onFail={setCrash} onEnter={go} onCodex={() => { play('tap'); setScreen({ name: 'codex' }) }} onSettings={() => { play('tap'); setSettings(true) }} onViva={(short) => { play('tap'); setScreen({ name: 'viva', short }) }} onShop={() => { play('coin'); setScreen({ name: 'shop' }) }} onExam={() => { play('tap'); setScreen({ name: 'exam' }) }} onProgress={() => { play('tap'); setScreen({ name: 'progress' }) }}
+      {['tower', 'codex', 'viva', 'exam', 'progress', 'shop', 'climb'].includes(screen.name) && <Town quiet />}
+      {screen.name === 'tower' && <Tower onFail={setCrash} onEnter={go} onCodex={() => { play('tap'); setScreen({ name: 'codex' }) }} onSettings={() => { play('tap'); setSettings(true) }} onViva={(short) => { play('tap'); setScreen({ name: 'viva', short }) }} onShop={() => { play('coin'); setScreen({ name: 'shop' }) }} onClimb={() => { play('swing'); setScreen({ name: 'climb' }) }} onExam={() => { play('tap'); setScreen({ name: 'exam' }) }} onProgress={() => { play('tap'); setScreen({ name: 'progress' }) }}
         onAmbush={(level) => setScreen({ name: 'battle', level, start: { mode: 'fight', at: 'minions' }, attempt: 0 })} />}
       {screen.name === 'viva' && <Viva short={screen.short} onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
       {screen.name === 'exam' && <Exam onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
@@ -77,10 +78,11 @@ export function App() {
         <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={screen.attempt} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={toTower}
           onRetry={(start) => setScreen({ ...screen, start, attempt: screen.attempt + 1 })} /></Suspense>
       )}
+      {screen.name === 'climb' && <Suspense fallback={<main className="battle battle-cinema" />}><Climb onLeave={toTower} /></Suspense>}
       {screen.name === 'listen' && (
         <Suspense fallback={<main className="battle battle-cinema" />}><Listen key={screen.attempt} level={screen.level} onLeave={toTower} onRetry={() => setScreen({ ...screen, attempt: screen.attempt + 1 })} /></Suspense>
       )}
-      <Update quiet={screen.name === 'exam' || screen.name === 'battle' || screen.name === 'listen'} />
+      <Update quiet={screen.name === 'exam' || screen.name === 'climb' || screen.name === 'battle' || screen.name === 'listen'} />
       {settings && (
         <div className="sheet-back" onClick={() => setSettings(false)}>
           <div className="sheet" role="dialog" aria-label="Thiết lập" onClick={(e) => e.stopPropagation()}>

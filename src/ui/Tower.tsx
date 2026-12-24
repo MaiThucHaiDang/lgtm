@@ -3,12 +3,14 @@ import { catalog, worldById, worlds, type LevelEntry } from '../content'
 import { play } from '../audio'
 import type { Level } from '../content/schema'
 import { ambushLevel } from '../engine/ambush'
+import { CLIMB_MIN } from '../engine/climb'
 import { Rng } from '../engine/rng'
 import { ENGLISH, listenLevels } from '../content/english'
 import { Coin, Star, poster } from './art'
 import logo from './art/logo-word.webp'
 import { useStore } from './store'
 import { Today, WantedBoard } from './Today'
+import { TownMap } from './TownMap'
 
 /** Mở đầu bằng ba màn dễ hình dung nhất, rồi đi lần lượt từng thế giới. */
 const FIRST = ['13-05', '09-02', '11-02']
@@ -25,13 +27,14 @@ interface Props {
   onSettings: () => void
   onViva: (short: boolean) => void
   onShop: () => void
+  onClimb: () => void
   onExam: () => void
   onProgress: () => void
   onAmbush: (level: Level) => void
   onFail: (e: Error) => void
 }
 
-export function Tower({ onEnter, onCodex, onSettings, onViva, onShop, onExam, onProgress, onAmbush, onFail }: Props) {
+export function Tower({ onEnter, onCodex, onSettings, onViva, onShop, onClimb, onExam, onProgress, onAmbush, onFail }: Props) {
   const { save, update } = useStore()
   const [now] = useState(() => Date.now())
   const path = save.path === 'exam' ? EXAM_PATH : PATH
@@ -40,9 +43,10 @@ export function Tower({ onEnter, onCodex, onSettings, onViva, onShop, onExam, on
   const learned = catalog.filter((l) => save.levels[l.id]?.learned).length
   const known = catalog.filter((l) => save.levels[l.id]?.learned || save.levels[l.id]?.wins)
   const due = Object.values(save.cards).filter((c) => c.due <= now).length
-  const ambush = async () => {
+  const ambush = async (only?: string[]) => {
     play('swing')
-    const level = ambushLevel(await Promise.all(known.map((l) => l.load())), save.cards, Date.now(), new Rng(Math.floor(Math.random() * 2 ** 31)))
+    const from = only ? known.filter((l) => only.includes(l.id)) : known
+    const level = ambushLevel(await Promise.all(from.map((l) => l.load())), save.cards, Date.now(), new Rng(Math.floor(Math.random() * 2 ** 31)))
     if (level) onAmbush(level)
   }
   const card = (entry: LevelEntry, big = false) => {
@@ -71,6 +75,7 @@ export function Tower({ onEnter, onCodex, onSettings, onViva, onShop, onExam, on
         <button type="button" className="icon" aria-label="Thiết lập" onClick={onSettings}><svg viewBox="0 0 24 24"><path d="M4 7H14M18 7H20M4 17H6M10 17H20M16 4.5V9.5M8 14.5V19.5" /></svg></button>
       </header>
       <Today next={next} canAmbush={known.length > 0} onTask={(t) => (t === 'viva' ? onViva(true) : t === 'learn' ? (play('swing'), onEnter(next ?? '13-05')) : void ambush().catch(onFail))} />
+      <TownMap now={now} onReview={(ids) => void ambush(ids).catch(onFail)} />
       {upcoming && (
         <section className="world world-next">
           <h2><span>{next === path[0] ? 'Bắt đầu ở đây' : 'Học tiếp ở đây'}</span><small>Đã học {learned}/{catalog.length} màn</small></h2>
@@ -81,6 +86,7 @@ export function Tower({ onEnter, onCodex, onSettings, onViva, onShop, onExam, on
       <section className="world tower-extra">
         <button type="button" onClick={() => onViva(false)}><svg viewBox="0 0 24 24" aria-hidden><path d="M12 3A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11V6A3 3 0 0 1 12 3ZM5 11A7 7 0 0 0 19 11M12 18V21" /></svg><span><b>Phòng vấn đáp</b><small>Tự nói to, xem đáp án mẫu, tự chấm A tới D</small></span></button>
         <button type="button" disabled={known.length === 0} onClick={() => void ambush().catch(onFail)}><svg viewBox="0 0 24 24" aria-hidden><path d="M4 12A8 8 0 1 1 7 18M4 19V14H9M12 8V12L15 14" /></svg><span><b>Phục kích đêm</b><small>{known.length === 0 ? 'Học xong một màn là mở' : due > 0 ? `${due} khái niệm sắp quên, ôn 5 phút` : 'Trộn câu các màn đã học'}</small></span></button>
+        <button type="button" disabled={known.length < CLIMB_MIN} onClick={onClimb}><svg viewBox="0 0 24 24" aria-hidden><path d="M7 21V9L12 3L17 9V21M4 21H20M10 21V17H14V21M10 11H14M10 14H14" /></svg><span><b>Leo Tháp Đêm</b><small>{known.length < CLIMB_MIN ? `Học đủ ${CLIMB_MIN} màn thì mở (${known.length}/${CLIMB_MIN})` : save.climb?.best ? `Kỷ lục ${save.climb.best} tầng` : 'Boss nối boss, tim mang theo'}</small></span></button>
         <button type="button" onClick={onExam}><svg viewBox="0 0 24 24" aria-hidden><path d="M6 3H15L19 7V21H6ZM9 11H16M9 15H16M9 7H12" /></svg><span><b>Đề thi thử</b><small>{save.exams?.length ? `Lần gần nhất ${save.exams.at(-1)!.score.toFixed(1).replace('.', ',')} điểm` : '20 câu, 30 phút, nộp xong mới chấm'}</small></span></button>
         <button type="button" onClick={onProgress}><svg viewBox="0 0 24 24" aria-hidden><path d="M4 20H20M7 20V13M12 20V5M17 20V9" /></svg><span><b>Tiến độ</b><small>Thuộc bao nhiêu, yếu chỗ nào, ôn gì tiếp</small></span></button>
       </section>
@@ -88,7 +94,7 @@ export function Tower({ onEnter, onCodex, onSettings, onViva, onShop, onExam, on
       {worlds.map((w) => {
         const levels = sorted.filter((l) => l.world === w.id)
         return levels.length === 0 ? null : (
-          <section className="world" key={w.id} style={{ '--a1': w.accent[0], '--a2': w.accent[1] } as React.CSSProperties}>
+          <section className="world" id={`world-${w.id}`} key={w.id} style={{ '--a1': w.accent[0], '--a2': w.accent[1] } as React.CSSProperties}>
             <h2><span>{w.title}</span><small>{w.subtitle}</small></h2>
             <ol className="floors">{levels.map((l) => <li key={l.id}>{card(l)}</li>)}</ol>
           </section>

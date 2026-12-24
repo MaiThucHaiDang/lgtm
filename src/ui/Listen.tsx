@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { mountArena, type Arena } from '../arena'
 import { buzz, isSfx, play, playMusic, say, setIntensity, warmVoices } from '../audio'
-import { ENGLISH, type ListenLevel } from '../content/english'
+import { ENGLISH, lineById, type Line, type ListenLevel } from '../content/english'
 import type { Level } from '../content/schema'
+import { lookOf } from '../content/shop'
 import { dictationStars, EARS, startDictation, stepDictation, worstPairs, type Dictation, type DictationEvent, type DictationFx } from '../engine/dictation'
 import { emptyRecord } from '../save'
 import { Coin, Heart, Star, TuTin } from './art'
@@ -10,10 +11,14 @@ import { MenuButton } from './Hud'
 import { Meter } from './Meter'
 import { SettingsPanel } from './Settings'
 import { isCalm, useStore } from './store'
+import './listen.css'
 
 type Speech = Awaited<ReturnType<NonNullable<typeof say>>>
 const SPEAKER = 'M4 9V15H8L13 20V4L8 9ZM16.5 8.5A5 5 0 0 1 16.5 15.5M19 6A9 9 0 0 1 19 18'
 const ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
+
+/** Cả câu tiếng Anh, chỗ trống đã điền. */
+const full = (l: Line) => (l.ask ?? l.show).replace('…', l.show)
 
 /** Phát tiếng, và luôn cắt câu cũ trước khi đọc câu mới. */
 function useVoice() {
@@ -42,26 +47,33 @@ function Lesson({ level, onDone, speak }: { level: ListenLevel; onDone: () => vo
   const [heard, setHeard] = useState('')
   const pair = level.pairs[page]!
   const last = page === level.pairs.length - 1
-  const label = (id: string) => (/^[a-z0-9]$/.test(id) ? id.toUpperCase() : id.length <= 6 && !/\d/.test(id) ? id : 'Nghe')
+  // Một nút thì chỉ ghi «Nghe» để khỏi lộ đáp án; tên quá dài thì ghi số thứ tự.
+  const label = (id: string, i: number) => {
+    const show = lineById.get(id)?.show ?? (id.length === 1 ? id.toUpperCase() : id)
+    return pair.hear.length === 1 ? 'Nghe' : show.length > 11 ? `${i + 1}` : show
+  }
+  const [spoken, setSpoken] = useState<Line>()
   return (
     <div className="story listen-lesson">
+      <Waves on={heard !== ''} />
       <header><span className="story-title"><small>Luyện tai {page + 1}/{level.pairs.length}</small><b>{pair.title}</b></span><button type="button" className="link" onClick={onDone}>Đánh luôn</button></header>
       <div className="story-page" key={page}>
         <p className="story-tip">Chạm từng nút, nghe đi nghe lại. Mỗi lần là một giọng khác.</p>
         <div className="hear-row">
           {pair.hear.map((id, i) => (
-            <button key={id + i} type="button" className={`hear ${heard === id + i ? 'hear-on' : ''}`} onClick={() => { setHeard(id + i); void speak([id]).then(() => setHeard((h) => (h === id + i ? '' : h))) }}>
-              <svg viewBox="0 0 24 24" aria-hidden><path d={SPEAKER} /></svg><b>{label(id) === 'Nghe' ? pair.hear.length > 1 ? `${i + 1}` : 'Nghe' : label(id)}</b>
+            <button key={id + i} type="button" className={`hear ${heard === id + i ? 'hear-on' : ''} ${label(id, i).length > 5 ? 'hear-long' : ''}`} onClick={() => { setHeard(id + i); setSpoken(lineById.get(id)); void speak([id]).then(() => setHeard((h) => (h === id + i ? '' : h))) }}>
+              <svg viewBox="0 0 24 24" aria-hidden><path d={SPEAKER} /></svg><b>{label(id, i)}</b>
             </button>
           ))}
         </div>
+        {spoken?.ask && <p className="hear-line" key={spoken.id}><b lang="en">{full(spoken)}</b><span>{spoken.vi}</span></p>}
         <p className="story-text">{pair.tip}</p>
         <div className="listen-tutin"><TuTin mood="happy" size={72} /><q>{last ? 'Tai thính rồi đó. Vào trận!' : 'Nghe chưa ra thì bấm lại, không ai đếm đâu.'}</q></div>
       </div>
       <footer>
-        <button type="button" className="ghost" disabled={page === 0} onClick={() => { play('tap'); setPage(page - 1) }}>Lùi</button>
+        <button type="button" className="ghost" disabled={page === 0} onClick={() => { play('tap'); setSpoken(undefined); setPage(page - 1) }}>Lùi</button>
         <ol className="dots">{level.pairs.map((_, i) => <li key={i} className={i <= page ? 'on' : ''} />)}</ol>
-        <button type="button" className="go" onClick={() => { play('tap'); if (last) onDone(); else setPage(page + 1) }}>{last ? 'Vào trận!' : 'Tiếp'}</button>
+        <button type="button" className="go" onClick={() => { play('tap'); if (last) onDone(); else { setSpoken(undefined); setPage(page + 1) } }}>{last ? 'Vào trận!' : 'Tiếp'}</button>
       </footer>
     </div>
   )
@@ -73,7 +85,7 @@ function Slots({ s, wrong }: { s: Dictation; wrong: string }) {
   return (
     <p className="slots" aria-label="Chỗ đang gõ">
       {s.prompt.show.split(' ').map((word, w) => (
-        <span className="slot-word" key={w}>
+        <span className="slot-word" key={w} style={{ '--n': word.length } as React.CSSProperties}>
           {[...word].map((ch, i) => {
             if (!/[a-zA-Z0-9]/.test(ch)) return <i key={i}>{ch}</i>
             k++
@@ -86,9 +98,18 @@ function Slots({ s, wrong }: { s: Dictation; wrong: string }) {
   )
 }
 
+/** Sóng âm sau lưng bảng: nhảy khi đang đọc, lặng khi chờ gõ. */
+const Waves = ({ on }: { on: boolean }) => <div className={`waves ${on ? 'waves-on' : ''}`} aria-hidden>{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ '--h': 0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)), animationDelay: `${(i * 137) % 700}ms` } as React.CSSProperties} />)}</div>
+
+/** Câu có chỗ trống, kiểu điền từ của bài thi nghe. */
+function Ask({ text, show, solved }: { text: string; show: string; solved: boolean }) {
+  const [before, after] = text.split('…')
+  return <p className={`ask ${solved ? 'ask-full' : ''}`} lang="en">{before}<mark>{solved ? show : <span aria-label="chỗ trống">…</span>}</mark>{after}</p>
+}
+
 export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeave: () => void; onRetry: () => void }) {
   const { save, update } = useStore()
-  const [setup] = useState(() => ({ record: save.levels[level.id] ?? emptyRecord(), settings: save.settings, seed: Math.floor(Math.random() * 2 ** 31) }))
+  const [setup] = useState(() => ({ record: save.levels[level.id] ?? emptyRecord(), settings: save.settings, worn: save.worn, seed: Math.floor(Math.random() * 2 ** 31) }))
   const [scene, setScene] = useState<'loading' | 'intro' | 'lesson' | 'fight' | 'done'>('loading')
   const [paused, setPaused] = useState(false)
   const [s, setS] = useState(() => startDictation(level, setup.seed, setup.settings.untimed))
@@ -166,7 +187,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
     setIntensity(0)
     warmVoices(level.pairs.flatMap((p) => p.hear))
     // Đấu trường chỉ đọc tên rig của boss, nên không cần dựng cả một màn đầy đủ.
-    const { arena: a, ready } = mountArena(host.current!, { level: { boss: { rig: level.rig } } as Level, world: ENGLISH, calm: isCalm(setup.settings), shake: setup.settings.shake, cue: (name, step) => { if (isSfx(name)) play(name, step) } })
+    const { arena: a, ready } = mountArena(host.current!, { level: { boss: { rig: level.rig } } as Level, world: ENGLISH, look: lookOf(setup.worn), calm: isCalm(setup.settings), shake: setup.settings.shake, cue: (name, step) => { if (isSfx(name)) play(name, step) } })
     arena.current = a
     let alive = true
     void ready.then(() => {
@@ -204,7 +225,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
   // Gõ xong một câu thì tự sang câu sau; có mẹo thì chờ lâu hơn để kịp đọc.
   useEffect(() => {
     if (!running || s.status !== 'solved') return
-    const timer = window.setTimeout(() => send({ type: 'next' }), s.prompt.note ? 3200 : 1100)
+    const timer = window.setTimeout(() => send({ type: 'next' }), s.prompt.vi ? 5200 : s.prompt.note ? 3200 : 1100)
     return () => window.clearTimeout(timer)
   }, [running, s.status, s.prompt, send])
 
@@ -235,6 +256,8 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
   }, [scene, paused, pause, send])
 
   const round = level.rounds[s.round]!
+  // Gõ xong thì nghĩa và mẹo nằm đè lên bàn phím: đủ chỗ mà không xô lệch gì.
+  const gloss = s.status === 'solved' && s.prompt.vi !== undefined
   const wide = scene === 'loading' || scene === 'intro' || scene === 'done' || s.status === 'won'
   return (
     <main className={`battle listen ${wide ? 'battle-cinema' : ''} ${scene === 'lesson' ? 'battle-briefing' : ''} battle-${scene}`} style={{ '--a1': ENGLISH.accent[0], '--a2': ENGLISH.accent[1] } as React.CSSProperties}>
@@ -269,12 +292,13 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
       {scene === 'lesson' && <section className="panel"><Lesson level={level} speak={speak} onDone={() => { stop(); play('swing'); setScene('fight') }} /></section>}
       {scene === 'fight' && s.status !== 'won' && (
         <section className="panel fight listen-panel">
+          <Waves on={s.status === 'listening'} />
           <Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => (live.current.status === 'typing' && !live.current.untimed ? live.current.timeLeft / live.current.timeTotal : 1)} />
           {s.status === 'round' ? (
             <div className="round-card">
               <small>Vòng {s.round + 1} trên {level.rounds.length}</small>
               <h2>{round.title}</h2>
-              <p>{round.noise === 'phone' ? 'Lần này nghe qua điện thoại rè.' : round.noise === 'cafe' ? 'Lần này trong quán đông người.' : 'Nghe rồi gõ từng ký tự. Phím cách để nghe lại.'}</p>
+              <p>{round.noise === 'phone' ? 'Lần này nghe qua điện thoại rè.' : round.noise === 'cafe' ? 'Lần này trong quán đông người.' : level.rounds[0]!.from.kind === 'lines' && lineById.get(level.rounds[0]!.from.ids[0]!)?.ask ? 'Nhìn câu, nghe chữ ở chỗ trống rồi gõ vào.' : 'Nghe rồi gõ từng ký tự. Phím cách để nghe lại.'}</p>
               <button type="button" className="go" autoFocus onClick={() => send({ type: 'next' })}>Sẵn sàng</button>
             </div>
           ) : (
@@ -283,12 +307,20 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
                 <svg viewBox="0 0 24 24" aria-hidden><path d={SPEAKER} /></svg>
                 <span>{s.status === 'listening' ? 'Đang đọc…' : s.replays === 0 ? 'Nghe lại' : 'Nghe chậm'}<small>{s.replays === 0 ? 'miễn phí một lần' : 'mất combo'}</small></span>
               </button>
-              <Slots s={s} wrong={wrong} />
-              <p className={`listen-note ${s.status === 'solved' ? 'listen-ok' : ''}`}>{s.status === 'solved' ? s.prompt.note ?? (s.given.length ? 'Chữ vàng là chữ được mách.' : 'Chuẩn!') : wrong ? 'Sai rồi! Nghe lại xem.' : ' '}</p>
+              {s.prompt.ask && <Ask key={s.prompt.clips[0]} text={s.prompt.ask} show={s.prompt.show} solved={s.status === 'solved'} />}
+              <Slots s={s} wrong={wrong} /><p className={`listen-note ${s.status === 'solved' ? 'listen-ok' : ''}`}>{s.status === 'solved' ? (s.prompt.vi ? undefined : s.prompt.note) ?? (s.given.length ? 'Chữ vàng là chữ được mách.' : 'Chuẩn!') : wrong ? 'Sai rồi! Nghe lại xem.' : ' '}</p>
             </>
           )}
-          <div className="keys" aria-label="Bàn phím">
-            {ROWS.map((r) => <div key={r}>{[...r].map((c) => <button key={c} type="button" tabIndex={-1} disabled={s.status === 'round'} onPointerDown={(e) => { e.preventDefault(); send({ type: 'key', char: c }) }}>{c}</button>)}</div>)}
+          <div className="listen-keys">
+            <div className={`keys ${gloss ? 'keys-rest' : ''}`} aria-label="Bàn phím">
+              {ROWS.map((r) => <div key={r}>{[...r].map((c) => <button key={c} type="button" tabIndex={-1} disabled={s.status === 'round'} onPointerDown={(e) => { e.preventDefault(); send({ type: 'key', char: c }) }}>{c}</button>)}</div>)}
+            </div>
+            {gloss && (
+              <div className="listen-gloss">
+                <div><TuTin mood="happy" size={64} /><p><b>{s.prompt.vi}</b><span>{s.prompt.note}</span></p></div>
+                <button type="button" className="go listen-next" onClick={() => send({ type: 'next' })}>Câu tiếp</button>
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -303,7 +335,11 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
             <div><dt>Ký tự đúng</dt><dd>{s.right}</dd></div>
           </dl>
           {s.status === 'won' && <p className="loot"><Coin /><b>+{coins}</b></p>}
-          {s.misses.length > 0 && (
+          {s.slips.length > 0 ? (
+            <section className="new-cards"><h2>Câu cần nghe lại, chạm để nghe</h2>
+              {s.slips.slice(-4).map((id) => lineById.get(id)!).map((l) => <button key={l.id} type="button" className="pair slip" onClick={() => void speak([l.id])}><svg viewBox="0 0 24 24" aria-hidden><path d={SPEAKER} /></svg><span lang="en">{full(l)}<small lang="vi">{l.vi}</small></span></button>)}
+            </section>
+          ) : s.misses.length > 0 && (
             <section className="new-cards"><h2>Bạn hay nhầm, chạm để nghe lại</h2>
               {worstPairs(s.misses).map((m) => <button key={m.want + m.got} type="button" className="pair" onClick={() => void speak([m.want.toLowerCase(), m.got.toLowerCase()], { gap: 0.6 })}><b>{m.want}</b> nghe thành <b>{m.got}</b><small>{m.times} lần</small></button>)}
             </section>

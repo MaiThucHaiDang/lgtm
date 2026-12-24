@@ -1,3 +1,43 @@
 import { defineConcepts } from '../define'
 
-export default defineConcepts([])
+export default defineConcepts([
+  {
+    id: 'react.custom-hook',
+    title: 'Hook tự viết: chung khuôn, riêng bột',
+    like: 'Cả tiệm dùng chung một cái khuôn bánh. Nhưng mẻ của Hà là bột dâu, mẻ của Minh là bột dừa, không ai lẫn vào ai.',
+    what: 'Hàm tên bắt đầu bằng use, gói sẵn state và effect. Trang nào gọi thì trang đó có một bản state riêng.',
+    why: 'Mười trang cùng tải dữ liệu thì chỉ viết cách tải một lần. Sửa một chỗ là mười trang cùng đúng.',
+    smell: 'Trang nào cũng chép lại ba dòng useState và một useEffect giống hệt nhau. Hoặc gọi hook bên trong if.',
+    test: 'Đặt hai component dùng cùng một hook cạnh nhau. Bấm nút của cái này, cái kia phải đứng yên.',
+    art: 'seal',
+    taughtIn: '16-04',
+    needs: ['react.component', 'react.state-home', 'react.effect-after-render'],
+    source: ['§5'],
+  },
+  {
+    id: 'react.stable-callback',
+    title: 'useCallback: đưa lại đúng tờ cũ',
+    like: 'Ngày nào Hà cũng chép lại công thức ra tờ mới. Chữ y hệt, nhưng Tùng thấy tờ mới là đi mua bột lại. Kẹp tờ cũ thì hết.',
+    what: 'Mỗi lần vẽ, hàm viết trong component là một hàm mới. useCallback đưa lại đúng hàm cũ, tới khi thứ trong mảng dặn đổi.',
+    why: 'Effect dặn theo một hàm thì hàm mới là effect chạy lại. Mỗi lần vẽ một lần tải, có khi thành vòng xoáy.',
+    smell: 'Mảng dặn của effect chứa một hàm hoặc object vừa tạo trong lúc vẽ.',
+    test: 'Vẽ lại ba lần với cùng path: api chỉ được gọi một lần. Đổi path: gọi thêm đúng một lần.',
+    art: 'two-questions',
+    taughtIn: '16-04',
+    needs: ['react.deps-list', 'react.request-loop', 'react.same-object'],
+    source: ['§5', 'S06 §30'],
+  },
+  {
+    id: 'react.data-view',
+    title: 'Một tấm bảng ba mặt cho mọi trang',
+    like: 'Quầy nào cũng treo cùng một loại bảng ba mặt: đang nướng, lò hỏng, hết bánh. Có bánh thì cất bảng, bày bánh ra.',
+    what: 'DataView nhận dữ liệu từ hook, tự vẽ lúc tải, lúc lỗi kèm nút Thử lại, và lúc trống. Có hàng thì trang tự vẽ.',
+    why: 'Trang nào tự viết ba mặt thì sẽ có trang quên một mặt, và khách nhìn vào khoảng trắng.',
+    smell: 'Mỗi trang một kiểu chữ “Đang tải”, trang có nút Thử lại, trang thì không.',
+    test: 'Cho server chậm, hỏng, rồi trả danh sách trống. Trang nào cũng phải hiện đúng ba mặt đó.',
+    art: 'three-gates',
+    taughtIn: '16-04',
+    needs: ['ui.four-states', 'ui.retry', 'react.custom-hook'],
+    source: ['§5', 'S05 §7'],
+  },
+])

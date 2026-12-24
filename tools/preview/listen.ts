@@ -27,12 +27,17 @@ await shot('luyen-tai')
 await page.getByRole('button', { name: 'Đánh luôn' }).click()
 const level = listenLevels.find((l) => l.id === id)!
 let typed = 0
+let seen = 0
 for (let guard = 0; guard < 900; guard++) {
   if (await page.locator('.results').count()) break
   const go = page.locator('.round-card .go')
   if (await go.count()) { await page.waitForTimeout(900); await shot('vong'); await go.click(); continue }
   // Đáp án lấy từ React: ô đang gõ không để lộ chữ trên màn hình.
   const key = (await page.evaluate(`(() => { const el = document.querySelector('.slots'); if (!el) return ''; const f = Object.keys(el).find((k) => k.startsWith('__reactFiber')); const up = (x) => { while (x && !x.memoizedProps?.s) x = x.return; return x?.memoizedProps.s }; const s = [up(el[f]), up(el[f].alternate)].filter(Boolean).sort((a, b) => b.typed - a.typed || b.at - a.at || b.elapsed - a.elapsed)[0]; return s && s.status !== 'solved' ? s.prompt.keys[s.at] : '' })()`)) as string
+  // Hai câu đầu đã gõ xong: chụp cả nghĩa và mẹo.
+  if (await page.evaluate(() => (document.querySelector('.keys')?.getBoundingClientRect().bottom ?? 0) > innerHeight || document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.slot-word')].some((w) => w.getBoundingClientRect().right > innerWidth))) console.log('TRÀN', await page.locator('.ask').textContent())
+  if (!key && seen < 2 && (await page.locator('.listen-gloss').count())) { seen++; await page.waitForTimeout(350); await shot('nghia'); await page.locator('.listen-next').click(); continue }
+  if (!key && (await page.locator('.listen-next').count())) { await page.locator('.listen-next').click(); continue }
   if (!key) { await page.waitForTimeout(120); continue }
   if (typed === 3 || typed === 20) { await page.keyboard.press(key === 'Z' ? 'X' : 'Z'); await page.waitForTimeout(140); await shot('sai'); await page.waitForTimeout(300); await shot('doi-nguoc') }
   await page.keyboard.press(key)

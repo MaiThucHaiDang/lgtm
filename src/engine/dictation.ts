@@ -15,6 +15,9 @@ export interface Prompt {
   show: string
   keys: string
   note?: string
+  /** Cả câu có chỗ trống «…», và nghĩa của nó. */
+  ask?: string
+  vi?: string
 }
 export interface Miss {
   want: string
@@ -43,6 +46,8 @@ export interface Dictation {
   typed: number
   right: number
   misses: Miss[]
+  /** Câu có chỗ trống đã gõ sai, để nghe lại sau trận. */
+  slips: string[]
   used: string[]
   elapsed: number
 }
@@ -78,7 +83,8 @@ function draw(s: Pick<Dictation, 'level' | 'round' | 'used'>, rng: Rng): Prompt 
   if (from.kind === 'lines') {
     const fresh = from.ids.filter((id) => !s.used.includes(id))
     const l = lineById.get(rng.pick(fresh.length ? fresh : from.ids))!
-    return { clips: [l.id], show: l.show, keys: keysOf(l.show), ...(l.note ? { note: l.note } : {}) }
+    const { show, note, ask, vi } = l
+    return { clips: [l.id], show, keys: keysOf(show), ...(note && { note }), ...(ask && { ask }), ...(vi && { vi }) }
   }
   if (from.pool.startsWith('@')) {
     const isCode = (x: string) => /\d/.test(x)
@@ -111,7 +117,7 @@ export function startDictation(level: ListenLevel, seed: number, untimed: boolea
   const hp = level.rounds[0]!.chars
   const base: Dictation = {
     level, rng: seed, round: 0, status: 'round', prompt: { clips: [], show: '', keys: '' }, at: 0, tries: 0, given: [], ears: EARS, hp, maxHp: hp,
-    combo: 0, maxCombo: 0, replays: 0, timeLeft: 0, timeTotal: 1, untimed, typed: 0, right: 0, misses: [], used: [], elapsed: 0,
+    combo: 0, maxCombo: 0, replays: 0, timeLeft: 0, timeTotal: 1, untimed, typed: 0, right: 0, misses: [], slips: [], used: [], elapsed: 0,
   }
   return base
 }
@@ -132,7 +138,8 @@ function press(s: Dictation, raw: string): DictationStep {
     const state = { ...s, at: s.at + 1, tries: 0, combo, maxCombo: Math.max(s.maxCombo, combo), hp: Math.max(0, s.hp - damage), typed: s.typed + 1, right: s.right + 1 }
     return settle(state, [{ type: 'hit', char, combo, damage }])
   }
-  const missed = { ...s, tries: s.tries + 1, typed: s.typed + 1, misses: [...s.misses, { want, got: char }] }
+  const id = s.prompt.clips[0]!
+  const missed = { ...s, slips: s.prompt.ask && !s.slips.includes(id) ? [...s.slips, id] : s.slips, tries: s.tries + 1, typed: s.typed + 1, misses: [...s.misses, { want, got: char }] }
   const back: DictationFx = { type: 'back', char, want, ears: s.ears - 1 }
   const step = hurt(missed, [back])
   if (step.state.status === 'lost' || missed.tries < TRIES) return step

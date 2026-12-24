@@ -190,6 +190,16 @@ Những câu thầy hay hỏi mà 92 màn đầu chưa dạy (thêm 24/12/2026, 
 | 16.5 | Bưu Cục Câm | Địa chỉ gửi thư đọc từ env; hộp thư giả trong test; chưa gửi, đã gửi, gửi lỗi | Thư đi đâu, gửi mấy lần | §11, S10 |
 | 16.6 ★ | Hai Quan Toà | Hai câu spec đều rõ mà cãi nhau; ai được làm; đến muộn, bấm hai lần | Tìm câu cãi nhau, rồi viết lại | S11 |
 
+## W17. Phòng Khám Chữ Đỏ · mỗi lời báo lỗi là một bệnh án
+
+Giao giữa tiếng Anh và code (thêm 24/12/2026). Người chơi sợ chữ đỏ vì không đọc được tiếng Anh trong đó: dạy từng từ, từng mẫu câu, rồi tìm chỗ hỏng. Nguyên văn báo lỗi phải lấy từ lệnh chạy thật.
+
+| Màn | Boss | Phải dạy | Cơ chế |
+|---|---|---|---|
+| 17.1 | Kẻ Nuốt Undefined | Một lời báo có ba phần: loại lỗi, lời nhắn, chỗ xảy ra; `Cannot read properties of null (reading 'x')`: thứ đứng TRƯỚC dấu chấm bị rỗng; `is not defined`, `is not a function`, `Assignment to constant variable` | Lời báo → bệnh gì, rồi chạm dòng gây bệnh |
+| 17.2 | Bà Đồng Stack Trace | Đọc stack từ trên xuống, dừng ở dòng đầu tiên là file của mình; `file:dòng:cột`; `SyntaxError` chỉ chỗ máy hết hiểu nổi, lỗi thật thường ở ngay trước | Bói sai dòng thì boss hồi máu |
+| 17.3 | Còi Báo Động | Báo lỗi của đồ nghề: `EADDRINUSE`, `Cannot find module`, `duplicate key value`, `relation … does not exist`; từ hay gặp: missing, unexpected, already, refused, required, invalid | Còi kêu, chọn đúng việc phải làm đầu tiên |
+
 ## Bảng phủ
 
 Khi viết xong một màn, `npm run content:check` phải in bảng này từ dữ liệu thật, để thấy ngay mục nào chưa được dạy.

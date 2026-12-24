@@ -9,6 +9,10 @@ export interface Line {
   show: string
   /** Mẹo nghe riêng cho câu này. */
   note?: string
+  /** Cả câu, chỗ phải gõ thay bằng «…». Có thì người chơi vừa nhìn câu vừa nghe. */
+  ask?: string
+  /** Nghĩa tiếng Việt của cả câu, hiện sau khi gõ xong. */
+  vi?: string
 }
 
 /** Đọc từng ký tự: ghép ngẫu nhiên lúc chơi từ các tiếng thu sẵn, nên không bao giờ hết đề. */
@@ -44,7 +48,7 @@ export interface ListenLevel {
 export const ENGLISH: World = {
   id: 'en',
   title: 'Đài Nghe Đêm',
-  subtitle: 'Game đọc, bạn gõ: chữ cái, con số, số điện thoại, tên riêng',
+  subtitle: 'Game đọc, bạn gõ: từ chữ cái, con số tới tiếng Anh của dân code',
   topic: 'Nghe tiếng Anh',
   scene: 'castle',
   accent: ['#6FE3FF', '#FFC857'],

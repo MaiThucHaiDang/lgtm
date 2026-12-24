@@ -32,9 +32,11 @@ interface CodeProps {
   label?: string
   /** Chỉ hiện những dòng thoả điều kiện, phần bị bỏ thành một dấu ba chấm. */
   only?: (line: number) => boolean
+  /** Đoạn này bắt đầu từ dòng mấy của file thật. */
+  first?: number
 }
 
-export function Code({ lines, marks = {}, onPick, slot, label, only }: CodeProps) {
+export function Code({ lines, marks = {}, onPick, slot, label, only, first = 1 }: CodeProps) {
   // Số chỗ trống nằm trước mỗi dòng, để đánh số chỗ trống xuyên suốt đoạn code.
   const before = lines.map((_, i) => lines.slice(0, i).join('').split('▢').length - 1)
   return (
@@ -47,7 +49,7 @@ export function Code({ lines, marks = {}, onPick, slot, label, only }: CodeProps
           : highlight(line)
         const inside = (
           <>
-            <span className="ln" aria-hidden>{n}</span>
+            <span className="ln" aria-hidden>{n + first - 1}</span>
             <code>{body}</code>
           </>
         )

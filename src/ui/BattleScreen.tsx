@@ -3,7 +3,7 @@ import { mountArena, type Arena } from '../arena'
 import { buzz, isSfx, play, playMusic, setIntensity } from '../audio'
 import basicsChapter from '../content/basics'
 import type { Level, World } from '../content/schema'
-import { canAbort, canOverdrive, canUse, type BattleFx, type BattleOptions, type BattleState } from '../engine/battle'
+import { canAbort, canOverdrive, canUse, type BattleFx, type BattleOptions, type BattleState, type ItemId } from '../engine/battle'
 import { coins, lessonCoins, stars } from '../engine/economy'
 import { AMBUSH_ID } from '../engine/ambush'
 import { complete } from '../engine/daily'
@@ -43,6 +43,8 @@ interface Props {
   start: Start
   onLeave: () => void
   onRetry: (start: Start) => void
+  /** Leo Tháp Đêm: một tầng trong chuỗi. Xong tầng thì báo ra ngoài thay vì hiện bảng kết quả. */
+  climb?: { floor: number; hearts: number; meter: number; items: readonly ItemId[]; pace: number; onDone: (s: BattleState) => void }
 }
 type Scene = 'loading' | 'intro' | 'briefing' | 'battle' | 'finale' | 'done'
 
@@ -58,14 +60,14 @@ const KIND_ICONS = {
 /** Rung điện thoại theo khoảnh khắc trên đấu trường. */
 const BUZZ: Record<string, number | number[]> = { hurt: [50, 40, 90], crit: 35, hit: 14, break: [30, 30, 70], stamp: [90], slam: 60, death: [40, 40, 40, 40, 120] }
 
-export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
+export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: Props) {
   const { save, update } = useStore()
   const { settings } = save
   // Những thứ chốt lúc vào trận; đổi thiết lập giữa trận thì trận sau mới áp dụng.
   const [setup] = useState(() => {
     const record = save.levels[level.id] ?? emptyRecord()
     const lesson = lessonLevel(level, save.basics ? null : basicsChapter)
-    const items = (save.bag ?? []).filter((id) => (save.items?.[id] ?? 0) > 0)
+    const items = climb ? climb.items : (save.bag ?? []).filter((id) => (save.items?.[id] ?? 0) > 0)
     return {
       record,
       lesson,
@@ -98,6 +100,11 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
   }, [settings.vibrate])
 
   const finish = useCallback((s: BattleState) => {
+    if (climb) {
+      const settled = settle(setup.wanted, s.log, Date.now())
+      update((v) => ({ ...v, cards: applyLog(v.cards, s.log, Date.now()), wanted: settled.list, coins: v.coins + settled.caught.length * BOUNTY }))
+      return
+    }
     const { record } = setup
     const won = s.status === 'won'
     const first = s.gentle ? !setup.learned : record.wins === 0
@@ -125,7 +132,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
         seen: [...new Set([...v.seen, ...level.teaches])],
         levels: {
           ...v.levels,
-          [level.id]: { ...record, stars: Math.max(record.stars, 1), learned: (record.learned ?? 0) + 1, chapter: 0, seconds: record.seconds + Math.round(s.elapsed) },
+          [level.id]: { ...record, stars: Math.max(record.stars, 1), learned: (record.learned ?? 0) + 1, chapter: 0, teaches: level.teaches, seconds: record.seconds + Math.round(s.elapsed) },
         },
       }))
       return
@@ -143,6 +150,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
         [level.id]: {
           ...record,
           stars: Math.max(record.stars, earned),
+          teaches: level.teaches,
           wins: record.wins + (won ? 1 : 0),
           lossStreak: won ? 0 : record.lossStreak + 1,
           bestCombo: Math.max(record.bestCombo, s.tally.maxCombo),
@@ -152,7 +160,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
         },
       },
     }))
-  }, [hard, level.id, level.teaches, setup, update])
+  }, [climb, hard, level.id, level.teaches, setup, update])
 
   const onFx = useCallback((fx: BattleFx, s: BattleState) => {
     const q = s.current?.q
@@ -206,7 +214,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
         setIntensity(0)
         play('lose')
         setTaunt(null)
-        window.setTimeout(() => setScene('done'), 1500)
+        window.setTimeout(() => (climb ? climb.onDone(s) : setScene('done')), 1500)
         break
       case 'counter':
         play('swing')
@@ -220,7 +228,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
       case 'phase-break':
         break
     }
-  }, [finish, level, update])
+  }, [climb, finish, level, update])
 
   /** `bridge`: vào thẳng các chương nối ví dụ với code, cho người đã nghe truyện rồi. */
   const optionsFor = (m: Mode, at: 'minions' | 'boss', bridge = false): BattleOptions =>
@@ -229,6 +237,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
       : {
           seed: setup.seed, recent: (setup.record.recent ?? []).filter((id) => !(id in setup.wanted)), first: setup.first, startAt: at, startPhase: start?.phase,
           timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, ...(hard ? hardOptions : {}),
+          ...(climb ? { carry: { hearts: climb.hearts, meter: climb.meter }, timeScale: climb.pace } : {}),
         }
   const { state: s, live, send, restart } = useBattle(
     start?.mode === 'learn' ? setup.lesson : hard ? hardLevel(level) : level,
@@ -287,6 +296,11 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
 
   useEffect(() => {
     if (scene !== 'finale') return
+    if (climb) {
+      // Leo tháp thì không dừng lại ăn mừng: boss vừa đổ là chọn quà rồi lên tầng.
+      const timer = window.setTimeout(() => climb.onDone(live.current), 1100)
+      return () => window.clearTimeout(timer)
+    }
     // Đợi khung hình rộng ra xong rồi mới diễn, để canh giữa cho đúng.
     const timer = window.setTimeout(() => {
       void arena.current?.scene.playVictory(level.overdrive[0]!).then(() => {
@@ -295,7 +309,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
       })
     }, 350)
     return () => window.clearTimeout(timer)
-  }, [scene, level.overdrive])
+  }, [climb, live, scene, level.overdrive])
 
   // Nút Back của điện thoại, hoặc chuyển sang ứng dụng khác: tạm dừng, không thoát trận.
   const inFight = scene === 'battle' && s.status !== 'won' && s.status !== 'lost'
@@ -374,7 +388,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
         {taunt && <p className="taunt">{taunt}</p>}
         {scene === 'battle' && !s.gentle && s.status === 'banner' && (
           <button type="button" className="banner" onClick={next}>
-            <small>{s.stage === 'minions' ? 'Khởi động' : `Pha ${s.index + 1} trên ${level.phases.length}`}</small>
+            <small>{climb ? level.title : s.stage === 'minions' ? 'Khởi động' : `Pha ${s.index + 1} trên ${level.phases.length}`}</small>
             <b>{s.stage === 'minions' ? 'Dọn lính lác' : level.phases[s.index]!.title}</b>
           </button>
         )}
@@ -473,7 +487,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
       {overlay === 'pause' && (
         <div className="sheet-back">
           <div className="sheet" role="dialog" aria-label="Tạm dừng">
-            <header><div><h2>Tạm dừng</h2><small>{s.gentle && scene === 'battle' ? 'Thoát ra lúc nào cũng được, lần sau học tiếp đúng chương này.' : inFight ? 'Thoát giữa trận thì trận này không được tính.' : 'Vào nhầm màn thì cứ thoát ra nha.'}</small></div></header>
+            <header><div><h2>Tạm dừng</h2><small>{s.gentle && scene === 'battle' ? 'Thoát ra lúc nào cũng được, lần sau học tiếp đúng chương này.' : inFight ? climb ? 'Thoát ra là đêm nay dừng ở đây.' : 'Thoát giữa trận thì trận này không được tính.' : 'Vào nhầm màn thì cứ thoát ra nha.'}</small></div></header>
             <div className="sheet-body"><SettingsPanel /></div>
             <footer>
               <button type="button" className="ghost" onClick={onLeave}>Thoát về tháp</button>

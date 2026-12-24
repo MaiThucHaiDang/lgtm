@@ -7,7 +7,7 @@ Trả lời người dùng bằng tiếng Việt. Chữ trong game là tiếng V
 ## Đọc theo thứ tự
 
 1. `docs/01-GAME-DESIGN.md`: vòng chơi, chiến đấu, gợi ý, ôn lại, kinh tế
-2. `docs/02-CURRICULUM.md`: 15 thế giới, 92 màn, mỗi màn dạy gì
+2. `docs/02-CURRICULUM.md`: 17 thế giới, mỗi màn dạy gì
 3. `docs/03-CONTENT-FORMAT.md`: định dạng một màn, luật viết nội dung, màn mẫu
 4. `docs/04-ART-AUDIO.md`: đồ hoạ, hiệu ứng, âm thanh, nguồn asset
 5. `docs/05-TECH-DEPLOY.md`: kiến trúc, stack, test, CI, deploy

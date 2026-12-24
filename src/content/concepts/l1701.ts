@@ -1,0 +1,43 @@
+import { defineConcepts } from '../define'
+
+export default defineConcepts([
+  {
+    id: 'err.three-parts',
+    title: 'Lời báo lỗi là bệnh án ba ô',
+    like: 'Bệnh án nào cũng có ba ô: khám ở khoa nào, đau ra sao, đau ở chỗ nào. Đọc đủ ba ô là biết chữa từ đâu.',
+    what: 'Chữ trước dấu hai chấm là loại lỗi. Phần sau là lời nhắn. Dòng có chữ at là chỗ xảy ra: tên file, rồi số dòng.',
+    why: 'Thấy chữ đỏ mà tắt đi thì phải mò cả chương trình. Đọc ba ô thì chỉ phải mở đúng một dòng.',
+    smell: 'Kể “nó báo lỗi đỏ lòm” mà không nói được lỗi gì, ở dòng nào.',
+    test: 'Đọc to lời báo, rồi nói ba ý: loại gì, nhắn gì, dòng nào. Mở đúng dòng đó ra xem.',
+    art: 'list',
+    taughtIn: '17-01',
+    needs: [],
+    source: ['S04 §17', '§4'],
+  },
+  {
+    id: 'err.before-dot',
+    title: 'Thứ đứng trước dấu chấm bị rỗng',
+    like: 'Bạn bảo “mở tủ của Minh lấy cái mũ”. Nhưng làm gì có tủ nào. Lỗi ở cái tủ, đâu phải ở cái mũ.',
+    what: "Cannot read properties of null (reading 'ten'): đang đọc .ten, mà thứ đứng trước dấu chấm lại là null hoặc undefined.",
+    why: 'Nhìn nhầm vào chữ trong ngoặc thì sửa mãi không hết. Bệnh nằm ở thứ đứng trước nó.',
+    smell: 'Nhiều dấu chấm nối nhau như a.b.c mà không biết chắc a.b có thật.',
+    test: 'In thứ đứng trước dấu chấm ra, ngay trên dòng bị ngã. Thấy null hoặc undefined là trúng bệnh.',
+    art: 'mouth',
+    taughtIn: '17-01',
+    needs: ['err.three-parts'],
+    source: ['S04 §17', 'S04 §23a'],
+  },
+  {
+    id: 'err.name-job-lock',
+    title: 'Tên lạ, nhờ nhầm việc, ngăn khoá',
+    like: 'Gọi một người không có trong lớp. Nhờ con mèo giặt áo. Nhét đồ vào ngăn đã khoá. Ba chuyện hỏng khác nhau.',
+    what: 'is not defined: chưa ai khai báo tên này. is not a function: thứ này không gọi được bằng ( ). Assignment to constant variable: gán lại cho const.',
+    why: 'Ba bệnh có ba cách chữa. Đọc nhầm bệnh thì thuốc nào cũng vô ích.',
+    smell: 'Gõ sai một chữ trong tên, thêm ( ) vào một con số, hoặc cộng dồn vào biến const.',
+    test: 'So từng chữ với dòng khai báo tên đó: có dòng ấy không, nó giữ thứ gì, dùng const hay let.',
+    art: 'three-gates',
+    taughtIn: '17-01',
+    needs: ['err.three-parts'],
+    source: ['§4'],
+  },
+])

@@ -121,18 +121,29 @@ Tiền chỉ kiếm bằng cách chơi. Không có quảng cáo, không có ti�
 
 - **Phòng vấn đáp** (đã có, `src/ui/Viva.tsx`): hiện một đoạn code hay một khái niệm, người chơi **tự nói to** trong 45 giây, rồi mới xem đáp án mẫu ba phần, chạm phần nào đã nói được để ra mức A–D. Câu lấy từ câu `oral`, câu `spot` và mọi khái niệm; chỗ yếu và đến hạn được hỏi trước. Chọn đáp án có sẵn không thay được việc tự nói ra, nên chế độ này cần có trước buổi vấn đáp.
 - **Đề thi thử** (đã có, `src/ui/Exam.tsx`): 20 câu trong 30 phút, theo đúng khuôn đề ở slide S11 §38a: 30% khái niệm (HTTP, client và server, SSR và CSR, REST, JWT), 35% phản biện spec (15.3, 16.6), 35% thiết kế ngắn (15.4 và câu nêu lý do). Đề thật không có phần tìm bug trong code nên đề thử cũng không. Không gợi ý, nộp bài mới biết đúng sai, sau đó xem lại từng câu sai. Câu bỏ trống thì mất điểm nhưng không kéo thẻ nhớ xuống. Mỗi thế giới khai `topic` là tên chủ đề của môn học.
-- **Boss rush** và **Vô tận**: trộn mọi thế giới.
+- **Leo Tháp Đêm** (`src/ui/Climb.tsx`, `src/engine/climb.ts`): gộp Boss rush và Vô tận. Mở khi học đủ 5 màn. Mỗi tầng một boss của màn đã học, một pha 3 máu, chỗ yếu lên trước; tim và Overdrive mang theo. Qua tầng chọn một trong ba món. Mỗi 5 tầng có **Cửa Nói To**: nói thành tiếng, tự chấm, được thêm một tim. Từ tầng 10 giờ nghĩ ngắn dần, sàn 75%.
+- **Thầy mở repo** (trong Phòng vấn đáp, `src/engine/repo.ts`): người chơi chọn code thật của mình, game tìm những dòng khớp với khoảng 60 mẫu và hỏi như thầy. File được đọc trong trình duyệt, **không gửi đi, không lưu**, bỏ qua `.env` và `node_modules`. Thêm khái niệm mới thì cân nhắc thêm một mẫu.
+
+## Lớp vui (24/12/2026)
+
+- **Phản đòn** (`src/engine/counter.ts`): cứ 3 câu chọn đáp án đúng thì boss cãi "sao không phải X?". Lời bẻ lấy từ `whyWrong` có sẵn nên không phải soạn gì; lời nào nhắc lại chính đáp án hay con số trong đó thì tự bị loại. Bẻ đúng thêm 5 sát thương, sai không mất gì. Vì vậy `whyWrong` càng cụ thể càng hay.
+- **Kẻ thù cũ** (`src/engine/wanted.ts`): câu trả lời sai lên bảng truy nã, để ít nhất 20 giờ rồi được chen lên đầu trận. Bắt đúng ở hai ngày khác nhau thì gỡ.
+- **Hôm nay** (`src/engine/daily.ts`): học một màn, một trận Phục kích, nói to 3 câu. Chuỗi ngày chịu được hai hôm nghỉ mỗi tuần. Ngày thi do người chơi tự đặt, không ghi trong code. Chọn "Ôn vấn đáp trước" thì tháp xếp phần server lên đầu.
+- **Tiệm Tự Tin** (`src/content/shop.ts`): trang phục chỉ đổi màu ảnh dựng sẵn bằng `filter`, nên giữ được nếp vải. Đồ dùng xài trong trận thì trận đó tối đa 2 sao. Di vật rơi ra khi hạ trùm, tác dụng phải khớp với bài học của thế giới đó.
+- **Chế độ Khó** (`src/engine/hard.ts`): mở khi màn đã 2 sao. 3 tim, bỏ câu dễ, giấu tranh và lời báo đòn, câu chọn nào đúng cũng bị cãi.
+- **Thị trấn sáng đèn** (`src/ui/TownMap.tsx`): mỗi thế giới một toà nhà, mỗi màn một tầng. Học xong thì sáng, hạ trùm thì lên đèn màu, sắp quên thì cửa sổ nhấp nháy và có bọ. Nghỉ chơi không làm mất gì.
 
 ## Đài Nghe Đêm: nghe rồi gõ (tiếng Anh)
 
 Người dùng tự nghĩ ra: thi listening đọc chữ cái và số rất nhanh, dễ nhầm H với 8. Game đọc, người chơi gõ, dò **từng ký tự**: đúng thì ký tự bay vào boss, sai thì dội ngược về người chơi.
 
-- Mười màn: nguyên âm, H/8/J/G, nhóm B P D T V, 13 với 30, số hàng trăm nghìn, số điện thoại (oh, double, triple), đánh vần tên và mã bưu điện, tên không đánh vần (Michael, John…), giá giờ ngày phòng, và bẫy đính chính ("sorry, no…").
+- Mười màn đầu: nguyên âm, H/8/J/G, nhóm B P D T V, 13 với 30, số hàng trăm nghìn, số điện thoại (oh, double, triple), đánh vần tên và mã bưu điện, tên không đánh vần (Michael, John…), giá giờ ngày phòng, và bẫy đính chính ("sorry, no…").
+- Sáu màn sau là **Tiếng Dân Code** (en-11 tới en-16, 96 câu): từ viết một đằng đọc một nẻo (cache, queue, height), đuôi s và ed, tên tệp và lệnh, báo lỗi có thật, họp đứng, sếp đổi ý. Màn hình hiện câu có chỗ trống, game đọc cả câu, người chơi gõ chữ thiếu. Gõ xong thì hiện nghĩa và mẹo; cuối trận liệt kê câu gõ sai để nghe lại.
 - Mỗi màn: phần **Luyện tai** (chạm để nghe từng cặp hay nhầm, có mẹo), rồi ba vòng nhanh dần, có vòng qua điện thoại rè hoặc trong quán ồn.
 - Tám tim. Gõ sai một chỗ ba lần thì được mách. Combo từ 10 thì mỗi chữ mạnh gấp đôi. Nghe lại lần đầu miễn phí, từ lần hai đọc chậm và mất combo. Cuối trận hiện các cặp hay nhầm để nghe lại.
 - Chữ cái và số lẻ bốc ngẫu nhiên lúc chơi nên không thuộc đáp án được.
 - Giọng thu sẵn bằng Piper từ bộ giọng VCTK: tám người Anh, Scotland, Ireland, Ấn Độ, Úc, Mỹ, Nam Phi. **Không nhái giọng người đọc trong đề thi thật.**
-- Mã: `src/content/english/`, `src/engine/dictation.ts`, `src/audio/voice.ts`, `src/ui/Listen.tsx`, `tools/voice/`. Thêm câu thì sửa `lines.ts` rồi chạy lại `tools/voice/make.py`.
+- Mã: `src/content/english/`, `src/engine/dictation.ts`, `src/audio/voice.ts`, `src/ui/Listen.tsx`, `tools/voice/`. Câu có chỗ trống nằm ở `dev.ts` (`ask` là câu, `vi` là nghĩa). Thêm câu thì sửa `lines.ts` hoặc `dev.ts` rồi chạy lại `tools/voice/make.py` kèm tên gói để chỉ thu gói đó. Máy đọc sai thì chèn phiên âm vào `say`: `[[ ˈeɪsɪŋk ]]`.
 
 ## Lối thoát (24/12/2026)
 

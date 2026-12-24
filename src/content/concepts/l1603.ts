@@ -1,3 +1,43 @@
 import { defineConcepts } from '../define'
 
-export default defineConcepts([])
+export default defineConcepts([
+  {
+    id: 'client.one-door',
+    title: 'Mọi trang gửi thư qua một cửa',
+    like: 'Cả trường chỉ có một cô văn thư. Lớp nào muốn gửi thư cũng qua cô, nên đổi mẫu phong bì thì chỉ cần dặn một người.',
+    what: 'Chỉ một file gọi fetch và xuất ra hàm api. Trang nào cần dữ liệu thì gọi api(path, opts).',
+    why: 'Gắn token, xử lý 401, đọc lỗi chỉ viết một lần. Rải fetch khắp nơi thì thế nào cũng có trang quên.',
+    smell: 'Tìm chữ fetch( trong src mà ra nhiều file, mỗi nơi xử lý lỗi một kiểu.',
+    test: 'Chạy git grep "fetch(" src: chỉ được thấy một file.',
+    art: 'mouth',
+    taughtIn: '16-03',
+    needs: ['fetch.res-ok'],
+    source: ['§4', 'S08 §16'],
+  },
+  {
+    id: 'client.four-branches',
+    title: 'Bốn khay cho thư về',
+    like: 'Cô văn thư có bốn khay: không có thư về, phong bì rỗng, thẻ hỏng, phiếu báo lỗi có mã. Còn lại là thư bình thường.',
+    what: 'Mất mạng: fetch ném lỗi. 204: trả null, không mở. 401: vứt token rồi báo lỗi. Số lỗi khác: đọc error.code.',
+    why: 'Quên một khay là có một chuyện bị hiểu sai: xoá xong lại báo hỏng, thẻ chết cứ gửi hoài.',
+    smell: 'Gọi res.json() trước khi hỏi 204, hoặc mọi lỗi đều thành “Có lỗi xảy ra”.',
+    test: 'Cho hàm api gặp đủ năm chuyện: mất mạng, 204, 401, 409 có mã, và 200.',
+    art: 'three-gates',
+    taughtIn: '16-03',
+    needs: ['client.one-door', 'auth.clear-on-401', 'contract.error-shape'],
+    source: ['§4', '§3', 'S05 §6'],
+  },
+  {
+    id: 'client.api-error',
+    title: 'Tờ phiếu lỗi có thêm hai ô',
+    like: 'Phiếu báo lỗi in sẵn hai ô: số mấy, mã gì. Lớp nhận phiếu nhìn mã là biết phải làm gì.',
+    what: 'class ApiError extends Error, mang thêm status và code. Nó vẫn là một Error nên throw và catch dùng như thường.',
+    why: 'Error trơn chỉ có một câu chữ. Có status và code thì trang biết là hết giờ, mất mạng hay thiếu quyền.',
+    smell: "throw new Error('Có lỗi xảy ra'), hoặc trang phải dò chữ trong e.message để đoán lỗi.",
+    test: 'Cho server trả 409 SLOT_TAKEN: bắt lỗi ra thì e.status là 409 và e.code là SLOT_TAKEN.',
+    art: 'list',
+    taughtIn: '16-03',
+    needs: ['client.four-branches'],
+    source: ['§4', 'S08 §13'],
+  },
+])

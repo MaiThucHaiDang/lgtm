@@ -30,7 +30,7 @@ Ba màn, ba cảm giác khác nhau, đều có ích ngay cho vấn đáp:
 ## M2. Đưa lên mạng
 
 - [x] Qua danh sách kiểm trước khi push trong `05-TECH-DEPLOY.md`, rồi tạo repo công khai `lgtm` (đã được đồng ý)
-- [ ] CI xanh, deploy tự động, cài được lên Android, chơi được offline
+- [x] CI xanh, deploy tự động, chơi được offline: https://maithuchaidang.github.io/lgtm/ (24/12/2026). Còn thử cài lên điện thoại thật
 - [x] Nút cập nhật khi có màn mới; xuất, nhập bản lưu
 
 **Xong khi:** người dùng mở link, cài lên điện thoại, bật chế độ máy bay và vẫn đánh được boss.
@@ -53,8 +53,9 @@ Làm xong thế giới nào deploy thế giới đó. Nếu thiếu thời gian:
 ## M5. Trọn chương trình
 
 - [x] W6 · W7 · W5 · W4 · W2 · W1 · W3. Đủ 92 màn (24/12/2026), soát từng câu và chạy thật phần lớn code trong câu hỏi
-- [ ] Cửa hàng đầy đủ, di vật, trang phục, Overdrive gõ phím
-- [ ] Chế độ Khó, Boss rush, Vô tận, Nhiệm vụ ngày
+- [x] Tiệm Tự Tin: trang phục, đồ dùng, di vật; Overdrive gõ phím
+- [x] Chế độ Khó, Nhiệm vụ ngày, Leo Tháp Đêm (gộp Boss rush và Vô tận), Phản đòn, Kẻ thù cũ, Thị trấn sáng đèn, Thầy mở repo
+- [ ] Chiêu riêng cho từng boss: `gimmick` trong nội dung mới chỉ là tên, engine chưa đọc
 - [ ] Bảng phủ không còn ô trống
 
 ## M6. Đánh bóng và đưa vào CV

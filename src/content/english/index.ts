@@ -170,4 +170,100 @@ export const listenLevels: ListenLevel[] = [
     ],
     victory: 'Nghe hết câu rồi mới gõ. Đáp án thường là số nói sau cùng.',
   },
+  {
+    id: 'en-11', title: 'Chữ Lừa Mắt', rig: 'forger', intro: 'Nhìn chữ mà đọc theo là trúng kế ta rồi!',
+    goal: 'Nghe ra những từ code viết một đằng, đọc một nẻo.',
+    pairs: [
+      { hear: ['u1cache', 'u1queue'], title: 'cache · queue', tip: 'cache đọc “kash”, giống hệt cash (tiền mặt). queue đọc “kiu”, giống hệt tên chữ Q.' },
+      { hear: ['u1height', 'u1width'], title: 'height · width', tip: 'height đọc “hait”, cùng vần với kite. width đọc “uýt-th”, cuối thè nhẹ lưỡi ra.' },
+      { hear: ['u1null', 'u1async'], title: 'null · async', tip: 'null đọc “nâl”, một tiếng thôi. async đọc “ÂY-xinh-k”, nhấn ở đầu.' },
+      { hear: ['u1image', 'u1package'], title: 'image · package', tip: 'Đuôi age ở đây đọc “ịch”, không phải “ây”.' },
+    ],
+    rounds: [
+      { title: 'Chữ câm, chữ lừa', from: pick('noi', 0, 8), gap: 0, noise: 'none', chars: 30 },
+      { title: 'Nhấn cho đúng chỗ', from: pick('noi', 8), gap: 0, noise: 'none', chars: 36 },
+      { title: 'Quán cà phê dân code', from: pick('noi'), gap: 0, noise: 'cafe', chars: 42 },
+    ],
+    victory: 'cache là “kash”, queue là “kiu”, height là “hait”.',
+  },
+  {
+    id: 'en-12', title: 'Kẻ Trộm Đuôi', rig: 'thief', intro: 'Chữ s, chữ ed, đuôi nào ta cũng cuỗm. Ngươi có nghe thấy đâu!',
+    goal: 'Nghe ra đuôi s và ed, chỗ người Việt hay bỏ rơi.',
+    pairs: [
+      { hear: ['u2test', 'u2tests'], title: 'test · tests', tip: 'Có s là từ hai cái trở lên. Nghe tiếng xì ở cuối.' },
+      { hear: ['u2fix', 'u2fixed'], title: 'fix · fixed', tip: 'Có ed là đã làm rồi. Đuôi của fixed chỉ là một tiếng “t” nhỏ xíu, không đọc “phích-xợt”.' },
+      { hear: ['u2delete', 'u2deleted'], title: 'delete · deleted', tip: 'Chữ gốc kết thúc bằng tiếng t hoặc d thì ed mới đọc rõ thành “ịt”.' },
+      { hear: ['u2change', 'u2changes'], title: 'change · changes', tip: 'Sau tiếng “ch”, “sh”, “x” thì đuôi s đọc thêm một tiếng “iz”.' },
+    ],
+    rounds: [
+      { title: 'Chuyện đã xong: ed', from: pick('duoi', 0, 8), gap: 0, noise: 'none', chars: 36 },
+      { title: 'Nhiều hơn một: s', from: pick('duoi', 8), gap: 0, noise: 'none', chars: 36 },
+      { title: 'Đuôi bay trong gió', from: pick('duoi'), gap: 0, noise: 'phone', chars: 42 },
+    ],
+    victory: 'Có ed là đã xong rồi. Có s là nhiều hơn một.',
+  },
+  {
+    id: 'en-13', title: 'Tổng Đài Dòng Lệnh', rig: 'octopus', intro: 'Chấm, gạch chéo, gạch dưới… Tám tay ta gõ, ngươi có hai!',
+    goal: 'Nghe người ta đọc tên tệp, địa chỉ và lệnh.',
+    pairs: [
+      { hear: ['u3dot', 'u3slash'], title: 'dot · slash', tip: 'dot là dấu chấm. slash là gạch chéo /. Dấu tự hiện ra, bạn chỉ gõ chữ và số.' },
+      { hear: ['u3dash', 'u3underscore'], title: 'dash · underscore', tip: 'dash (hay hyphen) là gạch ngang -. underscore là gạch dưới _.' },
+      { hear: ['u3json', 'u3env'], title: 'JSON · .env', tip: 'JSON đọc “CHÂY-xon”, gõ bốn chữ J, S, O, N. .env đọc “đót en-v”.' },
+      { hear: ['k13p8080', 'k13e404'], title: '8080 · 404', tip: '8080 đọc eighty eighty. 404 đọc four oh four, oh là số 0.' },
+    ],
+    rounds: [
+      { title: 'Tên tệp', from: pick('lenh', 0, 6), gap: 0, noise: 'none', chars: 30 },
+      { title: 'Địa chỉ và số', from: pick('lenh', 6, 12), gap: 0, noise: 'none', chars: 34 },
+      { title: 'Đọc lệnh qua điện thoại', from: pick('lenh'), gap: 0, noise: 'phone', chars: 42 },
+    ],
+    victory: 'dot là chấm, slash là gạch chéo, underscore là gạch dưới.',
+  },
+  {
+    id: 'en-14', title: 'Thầy Bói Báo Lỗi', rig: 'sphinx', intro: 'Dòng chữ đỏ kia nói gì? Ta đọc, ngươi run!',
+    goal: 'Nghe rồi hiểu những báo lỗi gặp nhiều nhất.',
+    pairs: [
+      { hear: ['u4defined', 'u4undefined'], title: 'defined · undefined', tip: 'un ở đầu là “không”. undefined: chưa có giá trị gì.' },
+      { hear: ['u4valid', 'u4invalid'], title: 'valid · invalid', tip: 'in ở đầu cũng là “không”. invalid: không hợp lệ.' },
+      { hear: ['u4denied', 'u4refused'], title: 'denied · refused', tip: 'denied là không cho phép. refused là từ chối, thường vì ở cổng đó không có ai mở cửa.' },
+      { hear: ['u4missing', 'u4exceeded'], title: 'missing · exceeded', tip: 'missing là thiếu mất. exceeded là vượt quá mức.' },
+    ],
+    rounds: [
+      { title: 'Chữ đỏ trong JavaScript', from: pick('loi', 0, 8), gap: 0, noise: 'none', chars: 36 },
+      { title: 'Chữ đỏ khắp nơi', from: pick('loi', 8), gap: 0, noise: 'none', chars: 38 },
+      { title: 'Đọc lỗi qua điện thoại', from: pick('loi'), gap: 0, noise: 'phone', chars: 46 },
+    ],
+    victory: 'Báo lỗi không mắng bạn. Nó chỉ cho bạn chỗ hỏng.',
+  },
+  {
+    id: 'en-15', title: 'Họp Đứng Chín Giờ', rig: 'knight', intro: 'Chín giờ rồi! Hôm qua làm gì, hôm nay làm gì, nói lẹ!',
+    goal: 'Hiểu câu đồng đội hay nói trong buổi họp ngắn mỗi sáng.',
+    pairs: [
+      { hear: ['k15finished', 'k15search'], title: 'Yesterday · Today', tip: 'Họp đứng có ba phần: hôm qua làm gì, hôm nay làm gì, đang kẹt gì.' },
+      { hear: ['k15stuck', 'k15waiting'], title: 'Kẹt rồi!', tip: 'I’m stuck on… là tôi đang kẹt ở… I’m waiting for… là tôi đang chờ…' },
+      { hear: ['k15look', 'k15pick'], title: 'Từ dính nhau', tip: 'have a look nghe như “ha-vờ-lúc”, pick up nghe như “pi-kắp”: đuôi chữ này nối vào đầu chữ kia.' },
+      { hear: ['k15mute', 'k15share'], title: 'Họp qua mạng', tip: 'on mute là đang tắt tiếng. share your screen là chiếu màn hình cho mọi người xem.' },
+    ],
+    rounds: [
+      { title: 'Hôm qua, hôm nay', from: pick('hop', 0, 8), gap: 0, noise: 'none', chars: 32 },
+      { title: 'Đồng đội nhờ việc', from: pick('hop', 8), gap: 0, noise: 'none', chars: 34 },
+      { title: 'Họp trong quán cà phê', from: pick('hop'), gap: 0, noise: 'cafe', chars: 40 },
+    ],
+    victory: 'Hôm qua, hôm nay, đang kẹt gì. Nói đủ ba thứ là xong!',
+  },
+  {
+    id: 'en-16', title: 'Sếp Đổi Ý', rig: 'king', intro: 'Thứ Năm nộp! À không, thứ Sáu! Mà khoan…',
+    goal: 'Trùm cuối: ghi đúng việc khi người nói đổi ý giữa chừng.',
+    pairs: [
+      { hear: ['k16demo'], title: 'Sorry', tip: 'Nghe Sorry thì bỏ thứ vừa nói, lấy thứ nói sau.' },
+      { hear: ['k16time'], title: 'Actually, make it…', tip: 'make it là đổi thành. quarter to three là 2:45, còn 15 phút nữa mới tới 3 giờ.' },
+      { hear: ['k16release'], title: 'but now', tip: 'we wanted… but now…: hồi trước muốn vậy, giờ khác rồi. Lấy cái bây giờ.' },
+      { hear: ['k16room'], title: 'D for dog', tip: 'Để khỏi nhầm chữ, người ta lấy một từ làm chứng: D for dog là chữ D trong dog.' },
+    ],
+    rounds: [
+      { title: 'Ghi phiếu họp', from: pick('chot', 0, 8), gap: 0, noise: 'none', chars: 26 },
+      { title: 'Đổi ý liên tục', from: pick('chot', 8), gap: 0, noise: 'none', chars: 28 },
+      { title: 'Gọi từ quán ồn', from: pick('chot'), gap: 0, noise: 'cafe', chars: 34 },
+    ],
+    victory: 'Nghe hết câu rồi mới ghi. Cái nói sau cùng mới tính.',
+  },
 ]

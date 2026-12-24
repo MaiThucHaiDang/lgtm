@@ -1,3 +1,4 @@
+import { devGroups } from './dev'
 import type { Line } from './types'
 
 // Mọi câu được thu sẵn bằng tools/voice/make.py. Sửa ở đây thì chạy lại tool đó.
@@ -77,7 +78,7 @@ const traps = [
   line('c13', "My name is John. Not Tom, John.", 'John', 'Not Tom: không phải Tom.'), line('c14', 'It opened in nineteen eighteen. Sorry, nineteen eighty.', '1980', FIX), line('c15', 'You need about five hundred and sixty grams. Actually, make that six hundred and fifty.', '650', 'make that: sửa thành.'), line('c16', "It's seven seven four. Let me check. Seven double four.", '744', 'double four là 44.'),
 ]
 
-export const groups = { teens, hundreds, thousands, phones, names, market, traps }
+export const groups = { teens, hundreds, thousands, phones, names, market, traps, ...devGroups }
 export const lines: Line[] = Object.values(groups).flat()
 export const lineById = new Map(lines.map((l) => [l.id, l]))
 
