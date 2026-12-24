@@ -14,7 +14,7 @@ async function enter(page: Page, index: number, way: 'Đánh thật' | 'Học' =
   await page.goto('./')
   await page.locator('.title').click()
   await page.locator(`[data-level="${IDS[index]}"]`).click()
-  await page.getByRole('button', { name: way }).click()
+  await page.locator('.ways').getByRole('button', { name: way }).click()
 }
 
 /** Đi tiếp sau lời giải thích. Đúng thì game có thể tự sang câu trước khi kịp bấm; máy chậm thì phải bấm lại. */
@@ -123,7 +123,7 @@ test('bỏ dở giữa chừng thì lần sau học tiếp đúng chương', asy
   await page.locator('.title').click()
   await expect(page.locator(`[data-level="${IDS[1]}"]`)).toContainText('Đang học dở')
   await page.locator(`[data-level="${IDS[1]}"]`).click()
-  await page.getByRole('button', { name: 'Học tiếp' }).click()
+  await page.locator('.ways').getByRole('button', { name: 'Học tiếp' }).click()
   await expect(page.locator('.story-title b')).toHaveText(level.school[2]!.title)
 })
 
@@ -140,11 +140,11 @@ test('vào nhầm thì thoát được: ở màn ra mắt, giữa truyện, gi�
   await page.locator('.stagecard h1').waitFor()
   await out()
   await page.locator(`[data-level="${IDS[1]}"]`).click()
-  await page.getByRole('button', { name: 'Học' }).click()
+  await page.locator('.ways').getByRole('button', { name: 'Học' }).click()
   await page.locator('.story').waitFor()
   await out()
   await page.locator(`[data-level="${IDS[1]}"]`).click()
-  await page.getByRole('button', { name: 'Học' }).click()
+  await page.locator('.ways').getByRole('button', { name: 'Học' }).click()
   await readStory(page)
   await page.locator(fresh).waitFor()
   await out()
@@ -173,7 +173,7 @@ test.describe('mất mạng', () => {
     await page.reload()
     await page.locator('.title').click()
     await page.locator(`[data-level="${IDS[2]}"]`).click()
-    await page.getByRole('button', { name: 'Đánh thật' }).click()
+    await page.locator('.ways').getByRole('button', { name: 'Đánh thật' }).click()
     await page.getByText('Bỏ qua').click()
     await expect(page.locator('.question')).toBeVisible({ timeout: 20_000 })
   })
