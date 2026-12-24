@@ -40,7 +40,8 @@ await page.getByRole('button', { name: 'Đánh thật' }).click()
 let counters = 0
 let bag = false
 for (let i = 0; i < 40; i++) {
-  await page.locator('.question:not(:has(+ .verdict)), .results, .battle-finale, .counter').first().waitFor({ timeout: 60000 })
+  await page.locator('.question:not(:has(+ .verdict)), .results, .battle-finale, .counter, .volley').first().waitFor({ timeout: 60000 })
+  if (await page.locator('.volley').count()) { await page.locator('.bins button:enabled, .volley .go').first().click({ timeout: 2000 }).catch(() => {}); continue }
   if (await page.locator('.counter').count()) {
     if (counters++ === 0) await shot('phan-don')
     await page.locator('.counter .choice').first().click()

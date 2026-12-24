@@ -30,7 +30,8 @@ test('mở game, thắng một màn, tải lại vẫn còn tiến độ', async
   await enter(page, 2)
   for (let i = 0; i < level.briefing.length; i++) await page.locator('.briefing > .go').click()
   for (;;) {
-    await page.locator(`${fresh}, .results, .battle-finale, .counter`).first().waitFor({ timeout: 30_000 })
+    await page.locator(`${fresh}, .results, .battle-finale, .counter, .volley`).first().waitFor({ timeout: 30_000 })
+    if (await page.locator('.volley').count()) { await page.locator('.bins button:enabled, .volley .go').first().click({ timeout: 2000 }).catch(() => {}); continue }
     if (await page.locator('.counter').count()) { await page.locator('.counter .choice:enabled, .counter .go').first().click({ timeout: 2000 }).catch(() => {}); continue }
     if (!(await page.locator(fresh).count())) break
     await answer(page, await current(page, level))
@@ -213,4 +214,27 @@ test('đề thi thử: làm, nộp, xem điểm, tải lại vẫn còn điểm 
   await page.getByRole('button', { name: /^Tiến độ/ }).click()
   await expect(page.getByText('đề thi thử gần nhất')).toBeVisible()
   await expect(page.locator('.prog-list > li')).toHaveCount(worlds.length)
+})
+
+test('các phòng trong tháp đều mở được và quay về được', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('./')
+  await page.locator('.title').click()
+  await page.getByRole('button', { name: 'Đường Thư' }).click()
+  await page.locator('.trip-list button').first().click()
+  await expect(page.locator('.trip-next > button')).toHaveCount(3)
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Quay lại' }).click()
+  await page.getByRole('button', { name: 'Phòng Phản Biện' }).click()
+  await page.getByRole('button', { name: /^Mở đề/ }).click()
+  await page.locator('.spec button').first().click()
+  await page.getByRole('button', { name: /^Đập búa/ }).click()
+  await expect(page.getByRole('button', { name: 'Gọi tên từng chỗ hở' })).toBeVisible()
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Quay lại' }).click()
+  await page.locator('.purse-btn').click()
+  await page.locator('.shop-try').nth(1).click()
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(page.locator('.town-map li')).toHaveCount(worlds.length)
+  await expect(page.getByRole('button', { name: 'Leo Tháp Đêm' })).toBeDisabled()
+  expect(errors).toEqual([])
 })

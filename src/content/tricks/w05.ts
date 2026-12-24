@@ -1,0 +1,77 @@
+import type { Trick } from './types'
+
+export default {
+  '05-01': {
+    name: 'Đàn rùa xếp hàng', shout: 'Từ… từ… thôi… Con nào đợi, con nào chạy, ngươi chia đi!', task: 'Việc này khỏi await, chờ lần lượt, hay chạy cùng lúc?',
+    bins: ['Khỏi await', 'Lần lượt', 'Cùng lúc'],
+    cards: [
+      { text: 'Cộng hai con số có sẵn trong giỏ', bin: 0, why: 'Máy tính ra ngay, không có lời hẹn nào.' },
+      { text: 'gia.toFixed(0)', code: true, bin: 0, why: 'Hàm này trả chữ ngay, không trả Promise.' },
+      { text: "document.querySelector('#gio')", code: true, bin: 0, why: 'Tìm thẻ có sẵn trên trang thì có kết quả ngay.' },
+      { text: 'Hỏi server mã khách, rồi dùng mã đó hỏi giỏ hàng', bin: 1, why: 'Chưa có mã thì chưa hỏi được giỏ.' },
+      { text: 'Gửi đơn lên server, có số đơn mới gọi thanh toán', bin: 1, why: 'Bước sau cần số đơn của bước trước.' },
+      { text: 'Đăng nhập lấy vé, rồi đưa vé xin xem lịch đặt', bin: 1, why: 'Không có vé trong tay thì server không cho xem.' },
+      { text: 'Tải tám ảnh từ server, đã có sẵn tám link', bin: 2, why: 'Không ảnh nào cần ảnh kia, Promise.all là nhanh nhất.' },
+      { text: 'Hỏi server thời tiết và danh sách áo', bin: 2, why: 'Hai câu hỏi không cần kết quả của nhau.' },
+      { text: 'Hỏi server giá tám món, đã biết đủ tám mã', bin: 2, why: 'Có đủ mã rồi, chờ từng món thì lâu gấp tám.' },
+    ],
+  },
+  '05-02': {
+    name: 'Bão thư vô tâm', shout: 'Thư đây! Thư hỏng, thư lạc, ngươi tự mà phân loại!', task: 'fetch đưa về res, hay ném lỗi vào catch?',
+    bins: ['Có res', 'Vào catch'],
+    cards: [
+      { text: 'Server đáp 404', bin: 0, why: 'Vẫn có thư về, chỉ là res.ok bằng false.' },
+      { text: 'Server gặp lỗi và đáp 500', bin: 0, why: 'fetch không coi 500 là lỗi, bạn phải tự kiểm res.ok.' },
+      { text: 'Server đáp 200 kèm danh sách rỗng []', bin: 0, why: 'Thư lành lặn, chỉ là bên trong chưa có món.' },
+      { text: 'Server đáp 401, đòi đăng nhập', bin: 0, why: 'Bị từ chối cũng là một lá thư trả lời.' },
+      { text: 'Mất mạng, thư chưa gửi đi được', bin: 1, why: 'Không có lá thư trả lời nào để đưa về.' },
+      { text: 'Hẹn AbortSignal.timeout(5000), 5 giây chưa ai đáp', bin: 1, why: 'Hết giờ thì fetch bỏ cuộc và ném lỗi.' },
+      { text: 'Gõ sai tên miền, không tìm ra server nào', bin: 1, why: 'Không có nơi nhận thì không có ai trả lời.' },
+      { text: 'Server tắt hẳn, không ai nghe ở cổng đó', bin: 1, why: 'Không nối được máy thì không có res.' },
+    ],
+  },
+  '05-03': {
+    name: 'Xoay mặt chóng mặt', shout: 'Ta xoay đây! Ba mặt ngươi hay quên, nhận ra mặt nào?', task: 'Lúc này trang phải hiện mặt nào?',
+    bins: ['Đang tải', 'Trống', 'Lỗi'],
+    cards: [
+      { text: 'Đã gửi request, chưa có thư về', bin: 0, why: 'Chưa biết kết quả thì phải bảo khách chờ.' },
+      { text: 'Vừa bấm Thử lại, server chưa đáp', bin: 0, why: 'Đang hỏi lần nữa, câu báo lỗi cũ phải xoá.' },
+      { text: 'Trang vừa mở, fetch còn đang chạy', bin: 0, why: 'Chưa có câu trả lời, đừng vội nói là không có gì.' },
+      { text: 'Server đáp 200 kèm []', bin: 1, why: 'Hỏi thành công, chỉ là chưa có món nào.' },
+      { text: 'Tìm chữ "xyz", server đáp 200, không có món nào', bin: 1, why: 'Server vẫn khoẻ, chỉ là không món nào khớp.' },
+      { text: 'Khách mới chưa đặt sân nào, server đáp 200', bin: 1, why: 'Chưa có lượt đặt là chuyện bình thường, không phải hỏng.' },
+      { text: 'Server đáp 500', bin: 2, why: 'Server hỏng, phải nói thật và cho Thử lại.' },
+      { text: 'Quá 5 giây, fetch bỏ cuộc', bin: 2, why: 'Hết giờ nghĩa là hỏi không thành.' },
+      { text: 'Mất mạng, fetch ném lỗi', bin: 2, why: 'Chưa hỏi được thì đừng bảo là không có gì.' },
+    ],
+  },
+  '05-04': {
+    name: 'Tráo anh đổi em', shout: 'Nhìn y hệt nhau nhé! Đố ngươi biết ai lắp trang này!', task: 'Ai lắp dữ liệu thành HTML: server hay trình duyệt?',
+    bins: ['Server', 'Trình duyệt'],
+    cards: [
+      { text: 'View source thấy đủ tên tám món', bin: 0, why: 'HTML gửi về đã có sẵn chữ.' },
+      { text: 'Tắt JavaScript, danh sách món vẫn hiện đủ', bin: 0, why: 'Không cần script mà vẫn có món, tức là lắp sẵn rồi.' },
+      { text: 'res.send(renderToString(<App />))', code: true, bin: 0, why: 'Component thành chuỗi HTML trước khi gửi đi.' },
+      { text: 'HTML gửi về đã đủ món, hydrateRoot chỉ gắn thêm onClick', bin: 0, why: 'Chữ có từ trước, trình duyệt chỉ làm cho nút bấm được.' },
+      { text: 'View source chỉ có khung rỗng và một script', bin: 1, why: 'Món chưa có trong thư, script phải tự dựng sau.' },
+      { text: 'Tắt JavaScript, danh sách món biến mất hết', bin: 1, why: 'Script không chạy thì không ai dựng món.' },
+      { text: 'li.textContent = p.name', code: true, bin: 1, why: 'Chữ được đặt vào thẻ ngay trên máy khách.' },
+      { text: 'createRoot(el).render(<App />)', code: true, bin: 1, why: 'React dựng từ khung rỗng, ngay trên máy khách.' },
+    ],
+  },
+  '05-05': {
+    name: 'Ba ảo ảnh tự tin', shout: 'Cái nào cũng đẹp, cái nào cũng tự tin! Chọn đại đi!', task: 'Code này đúng, dùng đồ thật mà sai ngầm, hay gọi tên không có thật?',
+    bins: ['Đúng', 'Sai ngầm', 'Bịa'],
+    cards: [
+      { text: 'fetch(url, { signal: AbortSignal.timeout(5000) })', code: true, bin: 0, why: 'signal có thật, quá 5 giây là bỏ cuộc.' },
+      { text: "if (!res.ok) throw new Error('Server báo lỗi')", code: true, bin: 0, why: '404 và 500 đều bị chặn lại trước khi đọc.' },
+      { text: 'const [a, b] = await Promise.all([taiA(), taiB()])', code: true, bin: 0, why: 'Hai việc chạy cùng lúc và chờ đủ cả hai.' },
+      { text: 'if (res) hien(await res.json())', code: true, bin: 1, why: '404 cũng có res, tờ báo lỗi bị đọc như dữ liệu.' },
+      { text: 'try { ds = await tai() } catch { ds = [] }', code: true, bin: 1, why: 'Server hỏng mà trang lại bảo chưa có gì.' },
+      { text: 'ds.forEach(async m => tong += await gia(m)); hien(tong)', code: true, bin: 1, why: 'forEach không chờ, tổng hiện ra quá sớm.' },
+      { text: 'fetch(url, { timeout: 5000 })', code: true, bin: 2, why: 'fetch không có mục timeout, phải dùng signal mới hẹn giờ được.' },
+      { text: 'fetch(url, { retry: 3 })', code: true, bin: 2, why: 'fetch không biết tự thử lại, chẳng có mục nào tên đó.' },
+      { text: 'if (res.isSuccess) hien(await res.json())', code: true, bin: 2, why: 'Response có res.ok, còn tên này không ai làm ra cả.' },
+    ],
+  },
+} satisfies Record<string, Trick>

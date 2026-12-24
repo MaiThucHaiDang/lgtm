@@ -1,4 +1,5 @@
 import type { Level, Question } from '../content/schema'
+import type { Trick } from '../content/tricks'
 import type { Tally } from './economy'
 import { judge, type Answer } from './judges'
 import { counterFor, type Counter } from './counter'
@@ -20,6 +21,10 @@ const COUNTER_METER = 15
 export const COUNTERS_PER_BATTLE = 3
 const COFFEE_SECONDS = 12
 const REVIVE_HEARTS = 2
+export const TRICK_CARDS = 5
+const TRICK_SECONDS = 9
+const TRICK_DAMAGE = 3
+const TRICK_PERFECT = 5
 
 /** Di vật đang mang và đồ dùng trong túi. Lời tả nằm ở `content/shop.ts`. */
 export type RelicId = 'idempotency-key' | 'red-green' | 'commit' | 'abort' | 'submit-lock' | 'recheck'
@@ -49,6 +54,8 @@ export interface BattleOptions {
   counterEvery?: number
   /** Di vật COMMIT: thua thì vào lại từ pha đang dở. */
   startPhase?: number
+  /** Chiêu riêng của boss, tung ở đầu pha 2. */
+  trick?: Trick
 }
 
 export interface Resolution {
@@ -64,7 +71,7 @@ export interface Resolution {
   autoTotal: number
 }
 
-export type Status = 'banner' | 'asking' | 'resolved' | 'counter' | 'overdrive' | 'won' | 'lost'
+export type Status = 'banner' | 'asking' | 'resolved' | 'counter' | 'trick' | 'overdrive' | 'won' | 'lost'
 export type HintLevel = 0 | 1 | 2 | 3
 
 export interface LogEntry {
@@ -117,6 +124,9 @@ export interface BattleState {
   counterEvery: number
   counterStreak: number
   countersUsed: number
+  /** Chiêu còn để dành; null là không có hoặc đã tung. */
+  trick: Trick | null
+  volley: { trick: Trick; cards: Trick['cards']; at: number; picked: (number | null)[]; timeLeft: number; timeTotal: number; pause: number } | null
   counter: (Counter & { timeLeft: number; timeTotal: number; picked: string | null; done: boolean; auto: number }) | null
 }
 
@@ -129,6 +139,7 @@ export type BattleEvent =
   | { type: 'counter'; pick: string }
   | { type: 'item'; id: ItemId }
   | { type: 'abort' }
+  | { type: 'throw'; bin: number }
   | { type: 'od-pick'; index: number }
   | { type: 'od-type'; char: string }
 
@@ -139,6 +150,9 @@ export type BattleFx =
   | { type: 'hit'; damage: number; crit: boolean; combo: number; target: 'minion' | 'boss'; answer: Answer }
   | { type: 'hurt'; hearts: number; timedOut: boolean; answer: Answer | null }
   | { type: 'meter-full' }
+  | { type: 'trick' }
+  | { type: 'thrown'; ok: boolean; index: number }
+  | { type: 'trick-end'; right: number; damage: number }
   | { type: 'counter' }
   | { type: 'counter-end'; success: boolean; damage: number }
   | { type: 'item'; id: ItemId }
@@ -201,6 +215,8 @@ export function createBattle(level: Level, options: BattleOptions): Step {
     counterStreak: 0,
     countersUsed: 0,
     counter: null,
+    trick: options.gentle ? null : (options.trick ?? null),
+    volley: null,
   }
   return options.gentle ? enter(base, 'boss', options.from ?? 0) : enter(base, options.startAt ?? 'minions', options.startAt === 'boss' ? Math.min(options.startPhase ?? 0, level.phases.length - 1) : 0)
 }
@@ -219,6 +235,36 @@ function enter(s: BattleState, stage: BattleState['stage'], index: number): Step
     },
     fx: [{ type: 'banner', stage, index }],
   }
+}
+
+/** Hết lời dẫn của pha: boss tung chiêu nếu còn, không thì hỏi câu đầu. */
+function begin(s: BattleState): Step {
+  if (!s.trick || s.stage !== 'boss' || s.index !== 1) return ask(s)
+  const rng = new Rng(s.rng)
+  const time = TRICK_SECONDS * s.timeScale
+  return {
+    state: { ...s, rng: rng.state, status: 'trick', trick: null, volley: { trick: s.trick, cards: rng.shuffle(s.trick.cards).slice(0, TRICK_CARDS), at: 0, picked: [], timeLeft: time, timeTotal: time, pause: 0 } },
+    fx: [{ type: 'trick' }],
+  }
+}
+
+/** Ném một gói. Đúng thì cộng dồn sát thương, sai hay chậm thì gói đó rơi, không mất tim. */
+function toss(s: BattleState, bin: number | null): Step {
+  const v = s.volley!
+  if (v.picked.length > v.at || v.at >= v.cards.length) return { state: s, fx: [] }
+  const ok = v.cards[v.at]!.bin === bin
+  return { state: { ...s, volley: { ...v, picked: [...v.picked, bin], pause: ok ? 0.9 : Infinity } }, fx: [{ type: 'thrown', ok, index: v.at }] }
+}
+
+function nextPacket(s: BattleState): Step {
+  const v = s.volley!
+  if (v.at + 1 < v.cards.length) return { state: { ...s, volley: { ...v, at: v.at + 1, timeLeft: v.timeTotal, pause: 0 } }, fx: [] }
+  const right = v.picked.filter((p, i) => p === v.cards[i]!.bin).length
+  const damage = right * TRICK_DAMAGE + (right === v.cards.length ? TRICK_PERFECT : 0)
+  // Chiêu không kết liễu được boss: đòn cuối phải là một câu trả lời.
+  const hp = Math.max(HIT, s.hp - damage)
+  const done = ask({ ...s, hp, volley: null })
+  return { state: done.state, fx: [{ type: 'trick-end', right, damage: s.hp - hp }, ...done.fx] }
 }
 
 function ask(s: BattleState): Step {
@@ -374,7 +420,7 @@ function tick(s: BattleState, dt: number): Step {
   switch (s.status) {
     case 'banner':
       state.bannerLeft -= dt
-      return state.bannerLeft <= 0 ? ask(state) : { state, fx: [] }
+      return state.bannerLeft <= 0 ? begin(state) : { state, fx: [] }
     case 'asking':
       if (s.untimed) return { state, fx: [] }
       state.timeLeft = Math.max(0, s.timeLeft - dt)
@@ -385,6 +431,17 @@ function tick(s: BattleState, dt: number): Step {
       const auto = r.auto - dt
       state.resolution = { ...r, auto }
       return auto <= 0 ? advance(state) : { state, fx: [] }
+    }
+    case 'trick': {
+      const v = s.volley!
+      if (v.picked.length > v.at) {
+        const pause = v.pause - dt
+        return pause <= 0 && !s.untimed ? nextPacket(state) : { state: { ...state, volley: { ...v, pause } }, fx: [] }
+      }
+      if (s.untimed) return { state, fx: [] }
+      const timeLeft = Math.max(0, v.timeLeft - dt)
+      state.volley = { ...v, timeLeft }
+      return timeLeft === 0 ? toss(state, null) : { state, fx: [] }
     }
     case 'counter': {
       const c = s.counter!
@@ -425,8 +482,11 @@ export function step(s: BattleState, e: BattleEvent): Step {
     case 'hint':
       return s.status === 'asking' ? { state: { ...s, hint: Math.max(s.hint, e.level) as HintLevel }, fx: [] } : ignore
     case 'next':
-      if (s.status === 'banner') return ask(s)
+      if (s.status === 'banner') return begin(s)
+      if (s.status === 'trick') return s.volley!.picked.length > s.volley!.at ? nextPacket(s) : ignore
       return s.status === 'resolved' || (s.status === 'counter' && s.counter!.done) ? advance(s) : ignore
+    case 'throw':
+      return s.status === 'trick' ? toss(s, e.bin) : ignore
     case 'counter':
       return s.status === 'counter' && !s.counter!.done ? endCounter(s, e.pick) : ignore
     case 'item':

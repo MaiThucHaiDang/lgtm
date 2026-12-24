@@ -1,0 +1,37 @@
+/** Đi trọn một chuyến thư: tsx tools/preview/trip.ts 360x800 out/ */
+import { chromium } from '@playwright/test'
+import { trips } from '../../src/content/trips'
+
+const [size = '360x800', out = '.'] = process.argv.slice(2)
+const [width, height] = size.split('x').map(Number) as [number, number]
+const trip = trips[1]!
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+page.setDefaultTimeout(8000)
+page.on('pageerror', (e) => console.log('LỖI', e.message))
+let n = 0
+const shot = async (name: string) => { await page.waitForTimeout(500); await page.screenshot({ path: `${out}/w-${width}-${n++}-${name}.png` }) }
+await page.goto(process.env.URL ?? 'http://localhost:5199/')
+await page.locator('.title').click()
+await page.getByRole('button', { name: 'Đường Thư' }).click()
+await shot('cua')
+await page.locator('.trip-list button').nth(1).click()
+for (const [i, s] of trip.stops.entries()) {
+  const all = page.locator('.trip-next > button')
+  if (i === 3) { const texts = await all.locator('code').allInnerTexts(); await all.nth(texts.findIndex((t) => t !== s.code)).click(); await shot('vap') }
+  await all.filter({ has: page.locator('code', { hasText: s.code }) }).first().click()
+}
+await shot('toi-noi')
+await page.locator('.trip-next .go').click()
+for (let k = 0; k < 3; k++) {
+  const net = await page.locator('.clues dd').nth(1).innerText()
+  const b = trip.breaks.find((x) => x.network === net)!
+  if (k === 0) { await page.locator('.road button').nth((b.at + 1) % trip.stops.length).click(); await shot('dau-vet') }
+  await page.locator('.road button').nth(b.at).click()
+  if (k === 0) await shot('trung')
+  await page.locator('.viva-card > .go').click()
+}
+await shot('ket')
+const x = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+console.log(width, await page.locator('.exam-score b').innerText(), x > 1 ? `tràn ${x}px` : '')
+await browser.close()

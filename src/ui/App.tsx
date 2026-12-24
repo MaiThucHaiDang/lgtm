@@ -12,9 +12,11 @@ import { SettingsPanel } from './Settings'
 import { StoreProvider } from './store'
 import { Tower } from './Tower'
 import { Update } from './Update'
+import { Critique } from './Critique'
 import { Exam } from './Exam'
 import { Progress } from './Progress'
 import { Shop } from './Shop'
+import { TripRoom } from './Trip'
 import { Viva } from './Viva'
 import { Town } from './Town'
 import { WordProvider } from './Words'
@@ -25,7 +27,7 @@ const BattleScreen = lazy(loadBattle)
 const Climb = lazy(() => import('./Climb').then((m) => ({ default: m.Climb })))
 const Listen = lazy(() => import('./Listen').then((m) => ({ default: m.Listen })))
 
-type Screen = { name: 'title' } | { name: 'tower' } | { name: 'codex' } | { name: 'viva'; short?: boolean } | { name: 'shop' } | { name: 'climb' } | { name: 'exam' } | { name: 'progress' } | { name: 'battle'; level: Level; start: Start; attempt: number } | { name: 'listen'; level: ListenLevel; attempt: number }
+type Screen = { name: 'title' } | { name: 'tower' } | { name: 'codex' } | { name: 'viva'; short?: boolean } | { name: 'shop' } | { name: 'climb' } | { name: 'critique' } | { name: 'trip' } | { name: 'exam' } | { name: 'progress' } | { name: 'battle'; level: Level; start: Start; attempt: number } | { name: 'listen'; level: ListenLevel; attempt: number }
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'title' })
@@ -66,13 +68,15 @@ export function App() {
           <span className="title-tap">Chạm để bắt đầu</span>
         </button>
       )}
-      {['tower', 'codex', 'viva', 'exam', 'progress', 'shop', 'climb'].includes(screen.name) && <Town quiet />}
-      {screen.name === 'tower' && <Tower onFail={setCrash} onEnter={go} onCodex={() => { play('tap'); setScreen({ name: 'codex' }) }} onSettings={() => { play('tap'); setSettings(true) }} onViva={(short) => { play('tap'); setScreen({ name: 'viva', short }) }} onShop={() => { play('coin'); setScreen({ name: 'shop' }) }} onClimb={() => { play('swing'); setScreen({ name: 'climb' }) }} onExam={() => { play('tap'); setScreen({ name: 'exam' }) }} onProgress={() => { play('tap'); setScreen({ name: 'progress' }) }}
+      {['tower', 'codex', 'viva', 'exam', 'progress', 'shop', 'climb', 'critique', 'trip'].includes(screen.name) && <Town quiet />}
+      {screen.name === 'tower' && <Tower onFail={setCrash} onEnter={go} onCodex={() => { play('tap'); setScreen({ name: 'codex' }) }} onSettings={() => { play('tap'); setSettings(true) }} onViva={(short) => { play('tap'); setScreen({ name: 'viva', short }) }} onShop={() => { play('coin'); setScreen({ name: 'shop' }) }} onClimb={() => { play('swing'); setScreen({ name: 'climb' }) }} onTrip={() => { play('tap'); setScreen({ name: 'trip' }) }} onCritique={() => { play('tap'); setScreen({ name: 'critique' }) }} onExam={() => { play('tap'); setScreen({ name: 'exam' }) }} onProgress={() => { play('tap'); setScreen({ name: 'progress' }) }}
         onAmbush={(level) => setScreen({ name: 'battle', level, start: { mode: 'fight', at: 'minions' }, attempt: 0 })} />}
       {screen.name === 'viva' && <Viva short={screen.short} onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
       {screen.name === 'exam' && <Exam onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
       {screen.name === 'progress' && <Progress onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
       {screen.name === 'shop' && <Shop onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} />}
+      {screen.name === 'critique' && <Critique onBack={() => setScreen({ name: 'tower' })} />}
+      {screen.name === 'trip' && <TripRoom onBack={() => setScreen({ name: 'tower' })} />}
       {screen.name === 'codex' && <Codex onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} />}
       {screen.name === 'battle' && (
         <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={screen.attempt} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={toTower}

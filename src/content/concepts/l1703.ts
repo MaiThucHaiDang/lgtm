@@ -1,3 +1,43 @@
 import { defineConcepts } from '../define'
 
-export default defineConcepts([])
+export default defineConcepts([
+  {
+    id: 'err.signal-words',
+    title: 'Sáu chữ hay gặp trên còi báo động',
+    like: 'Biển báo trong toà nhà chỉ có vài chữ: đã có người, thiếu, bị từ chối, bắt buộc. Thuộc vài chữ là hiểu gần hết biển.',
+    what: 'missing là thiếu, unexpected là không ngờ tới, already là đã rồi, refused là bị từ chối, required là bắt buộc, invalid là không hợp lệ.',
+    why: 'Lời báo dài mấy cũng xoay quanh một chữ như vậy. Tìm được chữ đó là biết chuyện gì hỏng.',
+    smell: 'Dán cả màn hình đi hỏi mà chưa thử tìm chữ quan trọng nhất trong câu.',
+    test: 'Che phần dịch, đọc lời báo, khoanh một chữ quan trọng nhất rồi nói nghĩa của nó.',
+    art: 'list',
+    taughtIn: '17-03',
+    needs: ['err.three-parts'],
+    source: ['S10 §6', '§6'],
+  },
+  {
+    id: 'err.which-bell',
+    title: 'Còi nào kêu: cửa, kho, sổ hay lệnh',
+    like: 'Còi ở cửa kêu thì ra cửa xem, còi ở kho kêu thì vào kho. Đừng chạy vào bếp khi còi cửa đang kêu.',
+    what: 'EADDRINUSE: cửa đã có server khác. Cannot find module: thiếu file hoặc gói. duplicate key, relation … does not exist: chuyện của database. Missing script: gõ sai lệnh npm.',
+    why: 'Biết còi của ai thì biết mở chỗ nào ra xem. Lỗi database mà cứ sửa trang web thì mãi không hết.',
+    smell: 'Lỗi gì cũng cài lại node_modules, kể cả khi database đang kêu thiếu bảng.',
+    test: 'Đọc lời báo, nói ngay một trong bốn chữ: cửa, kho, sổ, lệnh. Rồi mới mở máy ra xem.',
+    art: 'three-gates',
+    taughtIn: '17-03',
+    needs: ['err.signal-words'],
+    source: ['S10 §6', 'S10 §19', '§7'],
+  },
+  {
+    id: 'err.first-move',
+    title: 'Việc đầu tiên: nhìn trước, đừng phá',
+    like: 'Còi kêu “ghế có người” thì nhìn xem ai đang ngồi. Đừng vác ghế ném ra sân.',
+    what: 'Việc đầu tiên luôn nhỏ và chỉ để kiểm: file có thật không, tên đúng không, server cũ còn chạy không, bảng đã tạo chưa.',
+    why: 'Xoá, cài lại hay bỏ luật UNIQUE có khi làm còi im, nhưng bệnh vẫn còn, hoặc mất luôn dữ liệu.',
+    smell: 'Thử năm cách một lúc rồi không biết cách nào làm hết lỗi.',
+    test: 'Làm đúng một việc nhỏ rồi chạy lại y lệnh cũ. Còi đổi câu khác tức là đã tiến thêm một bước.',
+    art: 'gatekeeper',
+    taughtIn: '17-03',
+    needs: ['err.which-bell'],
+    source: ['S04 §17', 'S10 §6'],
+  },
+])

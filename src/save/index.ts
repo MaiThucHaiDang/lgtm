@@ -59,6 +59,10 @@ export interface Save {
   items?: Partial<Record<ItemId, number>>
   bag?: ItemId[]
   relics?: RelicId[]
+  /** Điểm cao nhất từng đề ở Phòng Phản Biện. */
+  critique?: Record<string, number>
+  /** Điểm cao nhất từng chuyến ở Đường Thư. */
+  trips?: Record<string, number>
   /** Kỷ lục Leo Tháp Đêm. */
   climb?: { best: number; day: number }
 }

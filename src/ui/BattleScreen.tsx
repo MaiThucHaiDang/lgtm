@@ -17,7 +17,9 @@ import { applyLog, emptyRecord } from '../save'
 import { TuTin } from './art'
 import { Briefing } from './Briefing'
 import { dayOf } from './calendar'
+import { tricks } from '../content/tricks'
 import { CounterPanel } from './Counter'
+import { VolleyPanel } from './Volley'
 import { hasRelic } from './Shop'
 import './extras.css'
 import { Friends } from './Friends'
@@ -216,6 +218,15 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
         setTaunt(null)
         window.setTimeout(() => (climb ? climb.onDone(s) : setScene('done')), 1500)
         break
+      case 'trick':
+        setTaunt(s.volley!.trick.shout)
+        break
+      case 'thrown':
+        if (!fx.ok) play('miss')
+        break
+      case 'trick-end':
+        setTaunt(null)
+        break
       case 'counter':
         play('swing')
         break
@@ -236,7 +247,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
       ? { seed: setup.seed, gentle: true, from: bridge ? setup.lesson.school.findIndex((c) => c.bridge) : (setup.record.chapter ?? 0) }
       : {
           seed: setup.seed, recent: (setup.record.recent ?? []).filter((id) => !(id in setup.wanted)), first: setup.first, startAt: at, startPhase: start?.phase,
-          timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, ...(hard ? hardOptions : {}),
+          timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, trick: tricks[level.id], ...(hard ? hardOptions : {}),
           ...(climb ? { carry: { hearts: climb.hearts, meter: climb.meter }, timeScale: climb.pace } : {}),
         }
   const { state: s, live, send, restart } = useBattle(
@@ -348,7 +359,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
       if (e.key === 'Escape') setOverlay((o) => (o ? null : 'pause'))
       else if (!inFight || story) return
       else if (overlay === null && e.key === 'h' && live.current.status === 'asking') openHint()
-      else if (overlay === null && (e.key === 'Enter' || e.key === ' ') && ['resolved', 'banner', 'counter'].includes(live.current.status) && !(e.target instanceof HTMLButtonElement)) next()
+      else if (overlay === null && (e.key === 'Enter' || e.key === ' ') && ['resolved', 'banner', 'counter', 'trick'].includes(live.current.status) && !(e.target instanceof HTMLButtonElement)) next()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -368,6 +379,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
     restart(hardLevel(level), { ...optionsFor('fight', 'minions'), ...hardOptions })
     setScene('battle')
   }
+  const throwAt = useCallback((bin: number) => send({ type: 'throw', bin }), [send])
   const pickCounter = useCallback((pick: string) => { play('swing'); send({ type: 'counter', pick }) }, [send])
   const closeStory = () => {
     play('swing')
@@ -432,6 +444,8 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
         <section className={`panel fight ${s.status === 'overdrive' ? 'fight-od' : ''}`}>
           {s.status === 'overdrive' && s.overdrive ? (
             <Overdrive od={s.overdrive} onPick={(index) => send({ type: 'od-pick', index })} onType={typeOverdrive} bar={<Meter className="meter-gold" read={() => (live.current.overdrive?.timeLeft ?? 0) / OVERDRIVE_SECONDS} />} />
+          ) : s.status === 'trick' && s.volley ? (
+            <VolleyPanel s={s} onThrow={throwAt} onNext={next} friends={<Friends scene={world.scene} mood="hurry" />} bar={<Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const v = live.current.volley; return !v || v.picked.length > v.at ? 0 : v.timeLeft / v.timeTotal }} />} />
           ) : s.status === 'counter' && s.counter ? (
             <CounterPanel friends={<Friends scene={world.scene} mood={!s.counter.done ? 'hurry' : s.counter.picked === s.counter.answer ? 'happy' : 'oops'} />} s={s} onPick={pickCounter} onNext={next} bar={<Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const c = live.current.counter; return !c || c.done ? 0 : c.timeLeft / c.timeTotal }} />} />
           ) : s.current && q && inFight ? (

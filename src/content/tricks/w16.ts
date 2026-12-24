@@ -1,0 +1,86 @@
+import type { Trick } from './types'
+
+export default {
+  '16-01': {
+    name: 'Nhảy cóc liên hoàn', shout: 'Hấp! Hấp! Năm cú nhảy cóc, đố ngươi chặn hết!', task: 'Đường đúng: pending → held → played. Lượt này xử sao?',
+    bins: ['Cho đi tiếp', '409', '404'],
+    cards: [
+      { text: 'Lượt pending, khách vừa cọc xong, xin sang held', bin: 0, why: 'Từ pending sang held đúng theo mũi tên.' },
+      { text: 'Lượt held, khách đá xong, xin sang played', bin: 0, why: 'Đã giữ chỗ rồi mới đá, đúng thứ tự.' },
+      { text: 'Lượt pending, chưa cọc, đòi sang played', bin: 1, why: 'Có lượt này, nhưng nó nhảy qua mất bước held.' },
+      { text: 'Lượt đã cancelled, đòi sang played', bin: 1, why: 'Lượt đã huỷ thì không được sống lại.' },
+      { text: 'Lượt đã played, đòi quay về pending', bin: 1, why: 'Không có mũi tên nào đi lùi.' },
+      { text: 'Đòi đổi lượt 999999, sổ không có số đó', bin: 2, why: 'Không có lượt nào để mà đổi.' },
+      { text: 'UPDATE đổi 0 dòng, tra sổ không thấy lượt', bin: 2, why: 'Tra lại không thấy, vậy là nó không tồn tại.' },
+      { text: 'UPDATE đổi 0 dòng, tra sổ vẫn thấy lượt', bin: 1, why: 'Lượt có thật, chỉ là đang ở sai bước.' },
+    ],
+  },
+  '16-02': {
+    name: 'Mưa thẻ cũ', shout: 'Thẻ nào cũng đóng dấu thật! Đố ngươi biết ai còn làm!', task: 'Ai cũng đòi xoá sân, việc chỉ admin được làm. Trả gì?',
+    bins: ['Cho vào', '401', '403'],
+    cards: [
+      { text: 'Thẻ còn hạn, sổ đã xoá tên', bin: 1, why: 'Dấu thật, nhưng người này không còn trong sổ.' },
+      { text: 'Thẻ in admin, sổ không còn người này', bin: 1, why: 'Không còn trong sổ thì chữ admin cũng vô ích.' },
+      { text: 'Thẻ quá giờ exp, sổ vẫn còn tên', bin: 1, why: 'Thẻ chết từ bước soi dấu, chưa cần tra sổ.' },
+      { text: 'Thẻ in admin, sổ hôm nay ghi khách', bin: 2, why: 'Vai tin theo sổ, mà sổ đã hạ quyền rồi.' },
+      { text: 'Thẻ còn hạn in khách, sổ cũng ghi khách', bin: 2, why: 'Biết là ai rồi, nhưng khách không được xoá sân.' },
+      { text: 'Thẻ còn hạn in khách, sổ hôm nay ghi admin', bin: 0, why: 'Vừa lên chức, sổ hôm nay mới là thật.' },
+      { text: 'Thẻ còn hạn in admin, sổ cũng ghi admin', bin: 0, why: 'Dấu thật, còn tên, đúng vai.' },
+    ],
+  },
+  '16-03': {
+    name: 'Bão thư về', shout: 'Thư về ào ào đây! Khay nào ra khay nấy, nhanh lên!', task: 'Chuyện này thuộc khay nào của hàm api?',
+    bins: ['Mất mạng', '204', '401'],
+    cards: [
+      { text: 'fetch ném lỗi, chẳng có res nào', bin: 0, why: 'Không có thư về thì không có số nào để đọc.' },
+      { text: 'Wifi rớt ngay lúc bấm gửi', bin: 0, why: 'Thư chưa tới được server nên không ai trả lời.' },
+      { text: 'Server đang tắt, không ai nghe máy', bin: 0, why: 'Không có server thì fetch ném lỗi luôn.' },
+      { text: 'Xoá sân xong, thư về rỗng ruột', bin: 1, why: 'Việc đã xong, chỉ là không có gì để kể.' },
+      { text: 'Trả null, đừng gọi res.json()', bin: 1, why: 'Thư rỗng mà cố mở thì thành lỗi oan.' },
+      { text: 'Token hết hạn từ hôm qua', bin: 2, why: 'Server không nhận thẻ chết, phải đăng nhập lại.' },
+      { text: 'Vứt token đang giữ rồi báo lỗi', bin: 2, why: 'Giữ thẻ hỏng thì lần sau lại bị chê tiếp.' },
+    ],
+  },
+  '16-04': {
+    name: 'Vẽ lại tới tấp', shout: 'Vẽ lại! Vẽ lại nữa! Để xem effect nào chịu nằm yên!', task: 'Trang vừa vẽ lại. Effect có mảng dặn này làm gì?',
+    bins: ['Chạy lại', 'Nằm yên'],
+    cards: [
+      { text: 'Mảng dặn rỗng: []', bin: 1, why: 'Không dặn gì thì không có gì để đổi.' },
+      { text: 'Quên viết mảng dặn', bin: 0, why: 'Không có mảng thì lần vẽ nào cũng chạy.' },
+      { text: 'Dặn [id], id vẫn là 5', bin: 1, why: 'Số 5 vẫn bằng số 5, chẳng có gì đổi.' },
+      { text: 'Dặn [id], id từ 5 thành 6', bin: 0, why: 'Thứ được dặn đã đổi, phải tải cái mới.' },
+      { text: 'Dặn một hàm thường viết trong component', bin: 0, why: 'Mỗi lần vẽ lại sinh ra một hàm mới.' },
+      { text: 'Dặn một hàm bọc useCallback, mảng []', bin: 1, why: 'useCallback đưa lại đúng hàm cũ.' },
+      { text: 'Dặn một object { } vừa tạo lúc vẽ', bin: 0, why: 'Object mới tạo luôn khác object cũ, dù giống ruột.' },
+      { text: 'Dặn một hàm viết ngoài component', bin: 1, why: 'Hàm ở ngoài chỉ tạo một lần, vẽ lại không đổi.' },
+    ],
+  },
+  '16-05': {
+    name: 'Thư bay mù mịt', shout: 'Gửi chưa? Hỏng chưa? Ta không nói! Tự ghi sổ đi!', task: 'Hàm nhắc lịch làm gì với lá thư này?',
+    bins: ['Ghi sent', 'Ghi failed', 'Bỏ qua'],
+    cards: [
+      { text: 'await sendMail xong, không có lỗi', bin: 0, why: 'Bưu cục nhận thư rồi mới được ghi.' },
+      { text: 'Test: thùng thư tập cất thư êm xuôi', bin: 0, why: 'Người đóng thế không ném lỗi, coi như gửi xong.' },
+      { text: 'sendMail ném lỗi vì địa chỉ hỏng', bin: 1, why: 'Ghi thật là hỏng, rồi đi tiếp người sau.' },
+      { text: 'Bưu cục tắt, sendMail ném lỗi', bin: 1, why: 'Thư chưa đi đâu cả, không được ghi khống.' },
+      { text: 'Test: người đóng thế cố tình ném lỗi', bin: 1, why: 'Lỗi giả cũng phải xử như lỗi thật.' },
+      { text: 'Chạy lần hai, sổ đã ghi sent', bin: 2, why: 'Gửi nữa là khách nhận hai lá giống nhau.' },
+      { text: 'Lỡ chạy lại, lá này đã sent từ sáng', bin: 2, why: 'Sổ nói xong rồi thì không gửi trùng.' },
+    ],
+  },
+  '16-06': {
+    name: 'Búa gõ loạn xạ', shout: 'Cốc! Cốc! Cốc! Câu nào cũng rõ ràng, cãi ta xem!', task: 'Câu spec này hỏng kiểu gì?',
+    bins: ['Cãi nhau', 'Thiếu của ai', 'Quên thời gian'],
+    cards: [
+      { text: 'Nhận đặt tới 22h. Chỗ khác: chỉ nhận tới 21h.', bin: 0, why: 'Đặt lúc 21h30 thì một câu gật, một câu lắc.' },
+      { text: 'Hết sân trả 409. Chỗ khác: hết sân trả 400.', bin: 0, why: 'Một chuyện mà đòi hai mã khác nhau.' },
+      { text: 'Chỉ admin xoá sân. Chỗ khác: nhân viên cũng xoá.', bin: 0, why: 'Nhân viên bấm xoá thì không biết nghe câu nào.' },
+      { text: 'Khách đã đăng nhập thì xem được hoá đơn.', bin: 1, why: 'Không có chữ “của mình” nên xem được cả của người khác.' },
+      { text: 'Ai đăng nhập cũng sửa được hồ sơ.', bin: 1, why: 'Chưa nói hồ sơ nào, thế là sửa được của người khác.' },
+      { text: 'Khách đã đăng nhập thì đọc được tin nhắn.', bin: 1, why: 'Thiếu chữ “của mình” là đọc trộm được thư.' },
+      { text: 'Cọc trong 15 phút. Quá 15 phút: không nói gì.', bin: 2, why: 'Khách đến muộn thì không ai biết xử sao.' },
+      { text: 'Bấm Trả tiền hai lần: spec không nói gì.', bin: 2, why: 'Mạng chậm, ai cũng bấm lại, dễ mất tiền hai lần.' },
+      { text: 'Hai người đặt một sân cùng lúc: không nói gì.', bin: 2, why: 'Spec chỉ nghĩ tới lúc có một người.' },
+    ],
+  },
+} satisfies Record<string, Trick>

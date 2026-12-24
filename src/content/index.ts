@@ -127,9 +127,9 @@ export const catalog: LevelEntry[] = [
   { id: '16-04', world: 'w16', title: 'Khuôn Đúc Ba Mặt', rig: 'tailor', load: async () => (await import('./worlds/w16/16-04')).default },
   { id: '16-05', world: 'w16', title: 'Bưu Cục Câm', rig: 'echo', load: async () => (await import('./worlds/w16/16-05')).default },
   { id: '16-06', world: 'w16', title: 'Hai Quan Toà', rig: 'judge', load: async () => (await import('./worlds/w16/16-06')).default },
-  // { id: '17-01', world: 'w17', title: 'Kẻ Nuốt Undefined', rig: 'leech', load: async () => (await import('./worlds/w17/17-01')).default },
-  // { id: '17-02', world: 'w17', title: 'Bà Đồng Stack Trace', rig: 'scribe', load: async () => (await import('./worlds/w17/17-02')).default },
-  // { id: '17-03', world: 'w17', title: 'Còi Báo Động', rig: 'echo', load: async () => (await import('./worlds/w17/17-03')).default },
+  { id: '17-01', world: 'w17', title: 'Kẻ Nuốt Undefined', rig: 'leech', load: async () => (await import('./worlds/w17/17-01')).default },
+  { id: '17-02', world: 'w17', title: 'Bà Đồng Stack Trace', rig: 'scribe', load: async () => (await import('./worlds/w17/17-02')).default },
+  { id: '17-03', world: 'w17', title: 'Còi Báo Động', rig: 'echo', load: async () => (await import('./worlds/w17/17-03')).default },
 ]
 
 export const worldById = (id: string) => worlds.find((w) => w.id === id)!

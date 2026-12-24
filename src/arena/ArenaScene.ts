@@ -458,6 +458,24 @@ export class ArenaScene extends Phaser.Scene {
       case 'phase-break':
         this.time.delayedCall(run ? 1500 : 420, () => this.phaseBreak(fx.index))
         break
+      case 'trick':
+        this.charging = false
+        this.bolt.setVisible(false)
+        this.roar()
+        this.flash(RED, 0.14, 400)
+        break
+      case 'thrown': {
+        const [px, py] = this.playerHeart()
+        const [tx, ty] = this.target()
+        if (fx.ok) {
+          this.tweens.add({ targets: this.playerPose, swing: 1, duration: 80, yoyo: true, hold: 40 })
+          this.fly('✉', [px + 20, py - 8], [tx + (Math.random() - 0.5) * 60, ty + (Math.random() - 0.5) * 60], this.o.look.bolt, 260, (x, y) => { this.burst(x, y, this.o.look.bolt, 14); this.ring(x, y, this.o.look.bolt, 0.9, 300); this.cue('hit', fx.index) })
+        } else this.burst(px + 30, py - 10, RED, 12)
+        break
+      }
+      case 'trick-end':
+        if (fx.damage > 0) this.overdriveSlam(fx.damage)
+        break
       case 'counter':
         this.charging = false
         this.bolt.setVisible(false)

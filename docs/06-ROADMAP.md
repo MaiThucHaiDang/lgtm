@@ -55,7 +55,7 @@ Làm xong thế giới nào deploy thế giới đó. Nếu thiếu thời gian:
 - [x] W6 · W7 · W5 · W4 · W2 · W1 · W3. Đủ 92 màn (24/12/2026), soát từng câu và chạy thật phần lớn code trong câu hỏi
 - [x] Tiệm Tự Tin: trang phục, đồ dùng, di vật; Overdrive gõ phím
 - [x] Chế độ Khó, Nhiệm vụ ngày, Leo Tháp Đêm (gộp Boss rush và Vô tận), Phản đòn, Kẻ thù cũ, Thị trấn sáng đèn, Thầy mở repo
-- [ ] Chiêu riêng cho từng boss: `gimmick` trong nội dung mới chỉ là tên, engine chưa đọc
+- [x] Chiêu riêng cho từng boss (`src/content/tricks/`), Phòng Phản Biện, Đường Thư, thế giới 17 đọc báo lỗi tiếng Anh
 - [ ] Bảng phủ không còn ô trống
 
 ## M6. Đánh bóng và đưa vào CV

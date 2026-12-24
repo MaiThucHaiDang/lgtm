@@ -1,3 +1,43 @@
 import { defineConcepts } from '../define'
 
-export default defineConcepts([])
+export default defineConcepts([
+  {
+    id: 'err.first-mine',
+    title: 'Đọc từ trên xuống, dừng ở file của mình',
+    like: 'Việc bị hỏng nằm trên cùng chồng phiếu. Lật từ trên xuống, gặp phiếu đầu tiên có tên nhà mình thì dừng lại xem.',
+    what: 'Stack trace xếp chỗ ngã ở trên cùng, dưới nó là hàm đã gọi nó. Bỏ qua dòng có node: hoặc node_modules, mở dòng đầu tiên là file của mình.',
+    why: 'Express và Node gần như không sai. Sửa code của họ thì vô ích, còn chỗ mình đưa nhầm đồ thì nằm ngay dòng đầu tiên của mình.',
+    smell: 'Thấy hai mươi dòng đỏ thì nản, hoặc mở file trong node_modules ra sửa.',
+    test: 'Chỉ tay vào dòng đầu tiên không có node: và node_modules. Mở đúng dòng đó, in thứ đang dùng ra xem.',
+    art: 'list',
+    taughtIn: '17-02',
+    needs: ['err.three-parts'],
+    source: ['S09 §6', '§6'],
+  },
+  {
+    id: 'err.line-col',
+    title: 'file:dòng:cột là một địa chỉ',
+    like: 'Giống địa chỉ nhà: tên toà nhà, tầng mấy, phòng số mấy. Đọc đủ thì đi thẳng tới nơi.',
+    what: 'gio.js:12:8 là file gio.js, dòng 12, cột 8. Cột là chữ thứ mấy trong dòng, đếm từ trái.',
+    why: 'Một dòng có khi có ba dấu chấm. Cột cho biết đúng dấu chấm nào bị ngã.',
+    smell: 'Mở đúng file rồi ngồi đọc từ đầu tới cuối, trong khi địa chỉ có sẵn.',
+    test: 'Trong VS Code bấm Ctrl+G rồi gõ 12:8: con trỏ nhảy đúng tới chỗ ngã.',
+    art: 'key-owner',
+    taughtIn: '17-02',
+    needs: ['err.three-parts'],
+    source: ['S04 §23a', 'S09 §6'],
+  },
+  {
+    id: 'err.syntax-before',
+    title: 'SyntaxError: lỗi thường ở ngay trước',
+    like: 'Đọc thư mà câu trên quên chấm, bạn phải sang câu dưới mới thấy lạ. Chỗ thấy lạ không phải chỗ viết thiếu.',
+    what: 'SyntaxError là máy đọc không ra chữ. Nó chỉ vào chỗ hết hiểu nổi. Dấu bị thiếu thường nằm ở đó hoặc ngay trước đó.',
+    why: 'Nhìn dòng bị chỉ thấy đúng hết thì dễ tưởng máy nói bậy. Nhìn lên dòng trên là ra dấu phẩy, dấu ngoặc bị quên.',
+    smell: 'Viết đi viết lại dòng bị chỉ, trong khi dòng trên thiếu một dấu.',
+    test: 'Xem dòng bị chỉ, rồi xem dòng trên: ngoặc, nháy, phẩy có đủ đôi không. Chưa hết lỗi thì cả file chưa chạy dòng nào.',
+    art: 'quote',
+    taughtIn: '17-02',
+    needs: ['err.line-col'],
+    source: ['§4'],
+  },
+])

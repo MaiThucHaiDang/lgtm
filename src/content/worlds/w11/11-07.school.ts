@@ -420,7 +420,7 @@ export default [
         ],
       },
       {
-        text: 'Câu lắp code: giờ vào luôn so với giờ về của đội KIA. Cần câu ngược lại, “không trùng”, thì A về rồi B mới vào, HOẶC B về rồi A mới vào.',
+        text: 'Câu lắp code: giờ vào luôn so với giờ về của đội KIA. Cần câu ngược lại, “không trùng”, thì A về rồi B mới vào, HOẶC B về rồi A mới vào. Dời giờ thì đừng so lượt đó với chính nó.',
         pic: pic('gate', at('paper', 100, 60, { text: 'a.end <= b.start', size: 1.2, color: 'good' }), at('sign', 200, 60, { text: 'HOẶC' }), at('guard', 60, 172), at('paper', 210, 112, { text: 'b.end <= a.start', size: 1.2, color: 'good' })),
         code: [
           { line: 'a.end <= b.start', say: 'A về trước, hoặc đúng lúc B vào: yên tâm' },
@@ -547,6 +547,29 @@ export default [
           '200': '200 là ổn rồi. Khách sẽ tưởng đã đặt được sân.',
         },
         source: ['§7', 'S09 §6'], verified: 'slide',
+      },
+      {
+        id: '11-07-s6g', kind: 'oral', difficulty: 2, intent: 'Tập nói về dời giờ',
+        prompt: 'Tập nhé! Minh dời giờ lượt của mình. Câu tìm lượt trùng có dòng này để làm gì?',
+        plain: 'Minh đang giữ 18–20 và muốn dời sang 19–21. Lượt cũ của Minh có tính là đụng không?',
+        line: 'AND id <> $4',
+        parts: {
+          what: { ok: 'Bỏ qua lượt có số nằm trong hộp 4', no: ['Chỉ xem đúng lượt có số trong hộp 4', 'Xoá lượt có số trong hộp 4'] },
+          why: { ok: 'Để lượt đang dời không đụng chính nó', no: ['Để hai đội khác nhau được đá chung một giờ', 'Để sổ bớt đi một lượt'] },
+          test: { ok: 'Dời 18–20 sang 19–21, sân trống: 200', no: ['Dời 18–20 sang 8–10, sân đang trống: 200', 'Dời vào giờ đội khác giữ: 409'] },
+        },
+        needs: ['booking.overlap'],
+        hint: 'Giờ cũ 18–20 và giờ mới 19–21 có phần chung không?',
+        explain: 'Giờ mới đè lên giờ cũ của chính Minh. Phải bỏ qua lượt đó, không thì Minh bị từ chối oan.',
+        whyWrong: {
+          'Chỉ xem đúng lượt có số trong hộp 4': 'Đó là dấu =. Còn <> nghĩa là khác.',
+          'Xoá lượt có số trong hộp 4': 'Dòng này chỉ để tìm, không xoá gì.',
+          'Để hai đội khác nhau được đá chung một giờ': 'Lượt của đội khác vẫn bị so như thường.',
+          'Để sổ bớt đi một lượt': 'Sổ vẫn còn đủ lượt.',
+          'Dời 18–20 sang 8–10, sân đang trống: 200': 'Giờ mới cách xa giờ cũ thì không đụng chính mình. Bài này không thấy lỗi.',
+          'Dời vào giờ đội khác giữ: 409': 'Bỏ dòng này đi thì vẫn 409.',
+        },
+        source: ['§7'], verified: 'slide',
       },
     ],
   }),

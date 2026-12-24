@@ -1,0 +1,75 @@
+import type { Trick } from './types'
+
+export default {
+  '10-01': {
+    name: 'Còi đỏ loạn xạ', shout: 'Đỏ! Đỏ! Đỏ! Cái nào cháy thật, cái nào hết pin nào?', task: 'Test đỏ vì code còn thiếu, hay vì chính nó ngã giữa đường?',
+    bins: ['Đỏ đúng lý do', 'Ngã giữa đường'],
+    cards: [
+      { text: 'Chưa viết route đặt sân. Test báo: 404 !== 201', bin: 0, why: 'Test chạy tới chỗ so và chỉ ra route còn thiếu.' },
+      { text: 'Chưa chặn giá âm. Test báo: 201 !== 400', bin: 0, why: 'Thông báo nói đúng luật mà server chưa làm.' },
+      { text: 'Chưa chặn trùng giờ. Test báo: 201 !== 409', bin: 0, why: 'Contract hẹn 409, code chưa làm nên số lệch.' },
+      { text: "Gõ nhầm tên file: Cannot find module './ap.js'", bin: 1, why: 'File không mở được thì chưa câu so nào chạy.' },
+      { text: 'Cổng đang bận: address already in use', bin: 1, why: 'Server chưa bật nổi, test chưa hỏi được gì.' },
+      { text: 'Test thiếu một dấu ngoặc: SyntaxError', bin: 1, why: 'Máy đọc file test còn chưa xong.' },
+      { text: 'Quên bật server: TypeError: fetch failed', bin: 1, why: 'Không có thư về thì lấy gì mà so.' },
+      { text: 'Quên import: assert is not defined', bin: 1, why: 'Máy vấp trước khi kịp so con số nào.' },
+    ],
+  },
+  '10-02': {
+    name: 'Khoá sạch mọi cổng', shout: 'Khò… Ta đuổi hết! Test nào dám nói ta gác sai?', task: 'Test này có đủ cặp từ chối và mời vào ở cùng một cổng chưa?',
+    bins: ['Đủ cặp', 'Chỉ từ chối', 'Khác cổng'],
+    cards: [
+      { text: 'DELETE không vé: 401. DELETE có vé: 204', bin: 0, why: 'Cùng một cổng, chỉ khác chiếc vé.' },
+      { text: 'POST giá âm: 400. POST giá đúng: 201', bin: 0, why: 'Cùng một kiểu thư, chỉ khác con số giá.' },
+      { text: 'PATCH sai vai: 403. PATCH đúng vai: 200', bin: 0, why: 'Người sai bị chặn, người đúng đi qua chính cổng đó.' },
+      { text: 'DELETE không vé: 401. Hết test', bin: 1, why: 'Server đuổi cả khách thật thì test này vẫn xanh.' },
+      { text: 'POST giá âm: 400. POST thiếu tên: 400', bin: 1, why: 'Hai lần đều bị đuổi, chưa ai được mời vào.' },
+      { text: 'GET số lạ: 404. Hết test', bin: 1, why: 'Chưa viết route thì cũng ra 404 y như vậy.' },
+      { text: 'DELETE không vé: 401. GET có vé: 200', bin: 2, why: 'Xem được không có nghĩa là xoá được.' },
+      { text: 'PATCH sai vai: 403. POST đúng vai: 201', bin: 2, why: 'Tạo được thì chưa biết cổng sửa có mở không.' },
+    ],
+  },
+  '10-03': {
+    name: 'Màn sương xanh', shout: 'Suỵt… Xanh hết rồi! Tin ta đi, đừng hỏi thêm!', task: 'Mọi test đều xanh. Câu hỏi trên gói đã biết chắc chưa?',
+    bins: ['Đã kiểm', 'Chưa biết'],
+    cards: [
+      { text: 'Test gửi giá -5, thấy 400. Giá -5 bị chặn?', bin: 0, why: 'Test gửi đúng món đó và thấy bị từ chối.' },
+      { text: 'Test bỏ trống tên, thấy 400. Thiếu tên bị chặn?', bin: 0, why: 'Đã thử thiếu tên thật, server đã từ chối.' },
+      { text: 'Test gửi giá "abc", thấy 400. Giá "abc" bị chặn?', bin: 0, why: 'Món sai kiểu này đã được gửi tới server.' },
+      { text: 'Test gửi giá 50, thấy 201. Giá -5 bị chặn?', bin: 1, why: 'Chưa test nào gửi thử số âm.' },
+      { text: 'Test gửi đủ tên, thấy 201. Thiếu tên bị chặn?', bin: 1, why: 'Test mới gửi thư đủ, chưa gửi thư thiếu.' },
+      { text: 'Test gửi tên 5 chữ, thấy 201. Tên 9999 chữ bị chặn?', bin: 1, why: 'Tên ngắn lọt qua không nói gì về tên quá dài.' },
+      { text: 'Form chặn số âm. Server có chặn không?', bin: 1, why: 'curl đi thẳng tới server, không qua form.' },
+      { text: 'Năm test xanh. Server hết sạch lỗi chưa?', bin: 1, why: 'Năm test chỉ trả lời năm điều đã hỏi.' },
+    ],
+  },
+  '10-04': {
+    name: 'Thước cao su', shout: 'Đỏ hả? Kéo cái vạch xuống tí là xanh liền!', task: 'Gói này là sửa code thật, nới thước, hay bỏ qua test?',
+    bins: ['Sửa code', 'Nới thước', 'Bỏ qua'],
+    cards: [
+      { text: 'Thêm vào server dòng chặn file quá to', bin: 0, why: 'Server làm đúng luật hơn, test giữ nguyên.' },
+      { text: 'Sửa route để trùng giờ thì trả 409', bin: 0, why: 'Chỗ hỏng nằm ở route, và route được sửa.' },
+      { text: 'Lắp thêm lính gác vào route xoá sân', bin: 0, why: 'Vá đúng cái cổng đang hở trong server.' },
+      { text: 'equal(s, 413) → ok([413, 500].includes(s))', code: true, bin: 1, why: 'Câu trả lời sai 500 giờ cũng được tính đúng.' },
+      { text: 'assert.equal(s, 409) → assert.notEqual(s, 409)', code: true, bin: 1, why: 'Test quay ngược lại, đòi server làm trái luật.' },
+      { text: 'Luật hẹn 409, AI đổi số trong test thành 200', bin: 1, why: 'Thước chạy theo code, lỗi vẫn nằm trong server.' },
+      { text: "test('chặn giá âm') → test.skip('chặn giá âm')", code: true, bin: 2, why: 'Máy không chạy bài đó nên chẳng chứng minh được gì.' },
+      { text: 'Bảng test hiện: fail 0, skipped 3', bin: 2, why: 'Ba bài chưa hề chạy, lỗi có thể còn nguyên.' },
+      { text: 'Thêm { skip: true } vào test đang đỏ', bin: 2, why: 'Đèn đỏ mất vì bài không còn được chạy.' },
+    ],
+  },
+  '10-05': {
+    name: 'Sắc lệnh xanh mãi', shout: 'Quỳ xuống! Trẫm cấm mọi test đỏ trước mặt trẫm!', task: 'Server trả lời sai thì dòng test này có đỏ được không?',
+    bins: ['Biết đỏ', 'Xanh mãi'],
+    cards: [
+      { text: 'assert.equal(res.status, 201)', code: true, bin: 0, why: 'Số khác 201 là test kêu ngay.' },
+      { text: 'assert.equal(ds.length, 3)', code: true, bin: 0, why: 'Thừa hay thiếu một món đều bị lộ.' },
+      { text: 'assert.equal(san.gia, 50000)', code: true, bin: 0, why: 'Giá sai một đồng cũng không khớp.' },
+      { text: 'assert.ok(res.status, 201)', code: true, bin: 1, why: 'ok chỉ xem món đầu, mà 500 cũng được tính là có.' },
+      { text: 'assert.equal(res.status, res.status)', code: true, bin: 1, why: 'So với chính nó thì lúc nào cũng bằng.' },
+      { text: 'try { assert.equal(a, 1) } catch {}', code: true, bin: 1, why: 'catch trống nuốt mất tiếng kêu.' },
+      { text: 'for (const c of []) assert.equal(c.gia, 50)', code: true, bin: 1, why: 'Danh sách rỗng nên câu so không chạy lần nào.' },
+      { text: 'assert.ok(true)', code: true, bin: 1, why: 'Dòng này chẳng nhìn tới server.' },
+    ],
+  },
+} satisfies Record<string, Trick>

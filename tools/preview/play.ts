@@ -43,7 +43,13 @@ const t0 = Date.now()
 for (let i = 1; i < 40; i++) {
   await page.waitForTimeout(300)
   if (await page.locator('.banner').count()) await shot('banner')
-  await page.locator('.question:not(:has(+ .verdict)), .results, .battle-finale, .counter').first().waitFor({ timeout: 60000 })
+  await page.locator('.question:not(:has(+ .verdict)), .results, .battle-finale, .counter, .volley').first().waitFor({ timeout: 60000 })
+  while (await page.locator('.volley').count()) {
+    if (await page.locator('.bins button:enabled').count()) await shot('chieu')
+    await page.locator('.bins button:enabled, .volley .go').first().click({ timeout: 2000 }).catch(() => {})
+    await page.waitForTimeout(250)
+    await shot('chieu-xong')
+  }
   while (await page.locator('.counter').count()) await page.locator('.counter .choice:enabled, .counter .go').first().click({ timeout: 2000 }).catch(() => {})
   await page.locator('.question:not(:has(+ .verdict)), .results, .battle-finale').first().waitFor({ timeout: 60000 })
   if (!(await page.locator('.question').count())) break
