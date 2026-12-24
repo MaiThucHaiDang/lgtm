@@ -14,6 +14,7 @@ import { Tower } from './Tower'
 import { Update } from './Update'
 import { Exam } from './Exam'
 import { Progress } from './Progress'
+import { Shop } from './Shop'
 import { Viva } from './Viva'
 import { Town } from './Town'
 import { WordProvider } from './Words'
@@ -23,7 +24,7 @@ const loadBattle = () => import('./BattleScreen').then((m) => ({ default: m.Batt
 const BattleScreen = lazy(loadBattle)
 const Listen = lazy(() => import('./Listen').then((m) => ({ default: m.Listen })))
 
-type Screen = { name: 'title' } | { name: 'tower' } | { name: 'codex' } | { name: 'viva' } | { name: 'exam' } | { name: 'progress' } | { name: 'battle'; level: Level; start: Start; attempt: number } | { name: 'listen'; level: ListenLevel; attempt: number }
+type Screen = { name: 'title' } | { name: 'tower' } | { name: 'codex' } | { name: 'viva'; short?: boolean } | { name: 'shop' } | { name: 'exam' } | { name: 'progress' } | { name: 'battle'; level: Level; start: Start; attempt: number } | { name: 'listen'; level: ListenLevel; attempt: number }
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'title' })
@@ -64,12 +65,13 @@ export function App() {
           <span className="title-tap">Chạm để bắt đầu</span>
         </button>
       )}
-      {['tower', 'codex', 'viva', 'exam', 'progress'].includes(screen.name) && <Town quiet />}
-      {screen.name === 'tower' && <Tower onFail={setCrash} onEnter={go} onCodex={() => { play('tap'); setScreen({ name: 'codex' }) }} onSettings={() => { play('tap'); setSettings(true) }} onViva={() => { play('tap'); setScreen({ name: 'viva' }) }} onExam={() => { play('tap'); setScreen({ name: 'exam' }) }} onProgress={() => { play('tap'); setScreen({ name: 'progress' }) }}
+      {['tower', 'codex', 'viva', 'exam', 'progress', 'shop'].includes(screen.name) && <Town quiet />}
+      {screen.name === 'tower' && <Tower onFail={setCrash} onEnter={go} onCodex={() => { play('tap'); setScreen({ name: 'codex' }) }} onSettings={() => { play('tap'); setSettings(true) }} onViva={(short) => { play('tap'); setScreen({ name: 'viva', short }) }} onShop={() => { play('coin'); setScreen({ name: 'shop' }) }} onExam={() => { play('tap'); setScreen({ name: 'exam' }) }} onProgress={() => { play('tap'); setScreen({ name: 'progress' }) }}
         onAmbush={(level) => setScreen({ name: 'battle', level, start: { mode: 'fight', at: 'minions' }, attempt: 0 })} />}
-      {screen.name === 'viva' && <Viva onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
+      {screen.name === 'viva' && <Viva short={screen.short} onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
       {screen.name === 'exam' && <Exam onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
       {screen.name === 'progress' && <Progress onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
+      {screen.name === 'shop' && <Shop onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} />}
       {screen.name === 'codex' && <Codex onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} />}
       {screen.name === 'battle' && (
         <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={screen.attempt} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={toTower}

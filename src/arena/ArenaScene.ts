@@ -1,3 +1,4 @@
+import type { Look } from '../content/shop'
 import Phaser from 'phaser'
 import type { Level, PipeItem, World } from '../content/schema'
 import type { BattleFx } from '../engine/battle'
@@ -24,7 +25,6 @@ type RigClass = { new (stage: Stage): BossRig; readonly art: Record<string, Part
 /** Lúc dựng boss mới: mở game với ?rig=tên để xem nó trong màn có sẵn. */
 const rigName = (level: Level) => ((import.meta.env.DEV && new URLSearchParams(location.search).get('rig')) || level.boss.rig) as Level['boss']['rig']
 const rigOf = (level: Level): RigClass => RIGS[rigName(level)] ?? Sphinx
-const MINT = 0x3cf2b0
 const RED = 0xff4d6d
 const GOLD = 0xffc857
 
@@ -33,6 +33,8 @@ export interface ArenaOptions {
   world: World
   calm: boolean // giảm chuyển động
   shake: boolean
+  /** Trang phục của người chơi: bộ lọc màu cho từng phần, và màu tia đòn. */
+  look: Look
   /** Báo đúng khoảnh khắc cho âm thanh và rung. */
   cue: (name: string, step?: number) => void
   onReady: () => void
@@ -98,7 +100,7 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   private async build() {
-    const { level, world } = this.o
+    const { level, world, look } = this.o
     bakeParticles(this)
     this.backdrop = backdrops[world.scene]()
     // Độ nét vừa đủ cho màn này: không nướng to hơn thứ sẽ hiện ra.
@@ -109,7 +111,7 @@ export class ArenaScene extends Phaser.Scene {
     this.life = new ArenaLife(this, world.scene, this.o.calm)
     const jobs = [
       ...BossRig.parts(rigName(level), rigOf(level).art).map(([k, p]) => bake(this, k, p, boss)),
-      ...Object.entries(playerArt).map(([k, p]) => bake(this, `player:${k}`, p, small)),
+      ...Object.entries(playerArt).map(([k, p]) => bake(this, `player:${k}`, p, small, look[k === 'hood' ? 'cloak' : (k as 'cloak' | 'scarf' | 'stamp')])),
       ...minionArt(world.scene).map(([k, p]) => bake(this, `minion:${world.scene}:${k}`, p, small)),
       bake(this, 'shield', shieldArt, small),
       ...this.life.bake(small),
@@ -148,7 +150,7 @@ export class ArenaScene extends Phaser.Scene {
       const b = baked(this, `player:${k}`)
       return this.add.image(x, y, b.key).setOrigin(b.ox, b.oy).setScale(1 / b.scale).setData('unit', 1 / b.scale)
     }
-    this.aura = this.add.image(0, -56, 'glow').setBlendMode('ADD').setTint(MINT).setAlpha(0)
+    this.aura = this.add.image(0, -56, 'glow').setBlendMode('ADD').setTint(this.o.look.bolt).setAlpha(0)
     this.playerParts = { scarf: p('scarf', 0, -86), cloak: p('cloak', 0, -6), stamp: p('stamp', 12, -62), hood: p('hood', 0, -92) }
     const shadow = this.add.ellipse(0, 2, 84, 13, 0x000000, 0.45)
     this.player = this.add.container(0, 0, [shadow, this.aura, this.playerParts.scarf, this.playerParts.cloak, this.playerParts.stamp, this.playerParts.hood])
@@ -305,8 +307,8 @@ export class ArenaScene extends Phaser.Scene {
     const tier = this.combo >= 10 ? 1 : this.combo >= 5 ? 0.6 : this.combo >= 3 ? 0.28 : 0
     this.aura.alpha = damp(this.aura.alpha, tier * (0.55 + Math.sin(t * 6) * 0.08), 5, dt)
     this.aura.setScale(0.75 + tier * 0.4 + Math.sin(t * 5) * 0.03)
-    this.aura.setTint(this.combo >= 10 ? GOLD : MINT)
-    if (this.combo >= 5 && !this.o.calm && Math.random() < dt * 14) this.burst(this.player.x + (Math.random() - 0.5) * 40, this.player.y - 20 - Math.random() * 60, this.combo >= 10 ? GOLD : MINT, 1)
+    this.aura.setTint(this.combo >= 10 ? GOLD : this.o.look.bolt)
+    if (this.combo >= 5 && !this.o.calm && Math.random() < dt * 14) this.burst(this.player.x + (Math.random() - 0.5) * 40, this.player.y - 20 - Math.random() * 60, this.combo >= 10 ? GOLD : this.o.look.bolt, 1)
     if (this.shield.visible) this.shield.rotation = Math.sin(t * 2) * 0.05
   }
 
@@ -456,6 +458,24 @@ export class ArenaScene extends Phaser.Scene {
       case 'phase-break':
         this.time.delayedCall(run ? 1500 : 420, () => this.phaseBreak(fx.index))
         break
+      case 'counter':
+        this.charging = false
+        this.bolt.setVisible(false)
+        this.roar()
+        break
+      case 'counter-end':
+        if (fx.success) this.overdriveSlam(fx.damage)
+        break
+      case 'item':
+        this.ring(...this.playerHeart(), GOLD, 1.4, 600)
+        this.burst(...this.playerHeart(), GOLD, 14)
+        this.cue('coin')
+        break
+      case 'revive':
+        this.ring(...this.playerHeart(), RED, 2.8, 900)
+        this.burst(...this.playerHeart(), RED, 30)
+        this.cue('meter')
+        break
       case 'boss-down':
         this.charging = false
         this.bolt.setVisible(false)
@@ -490,8 +510,8 @@ export class ArenaScene extends Phaser.Scene {
       this.tweens.add({ targets: this.shield, alpha: 0, scale: (this.shield.getData('unit') as number) * 0.95, duration: 420, ease: 'Quad.Out', onComplete: () => this.shield.setVisible(false) })
     } else this.bolt.setPosition(bx, by).setVisible(true)
     this.cue('parry')
-    this.burst(bx, by, MINT, 12)
-    this.boltGlow.setTint(fx.crit ? GOLD : MINT)
+    this.burst(bx, by, this.o.look.bolt, 12)
+    this.boltGlow.setTint(fx.crit ? GOLD : this.o.look.bolt)
     this.boss.showcase(this.currentKind, choice)
     const [tx, ty] = this.target()
     await new Promise<void>((done) => this.tweens.add({ targets: this.bolt, x: tx, y: ty, duration: 170, ease: 'Quad.In', onComplete: () => done() }))
@@ -503,7 +523,7 @@ export class ArenaScene extends Phaser.Scene {
   currentKind = 'parry'
 
   private impact(x: number, y: number, damage: number, crit: boolean, combo: number) {
-    const color = crit ? GOLD : MINT
+    const color = crit ? GOLD : this.o.look.bolt
     this.freeze = 60
     if (crit) {
       this.slow = 210
@@ -628,9 +648,9 @@ export class ArenaScene extends Phaser.Scene {
     const [px, py] = this.playerHeart()
     const [tx, ty] = this.boss.toStage(this.boss.center())
     this.tweens.add({ targets: this.playerPose, swing: 1, duration: 70, yoyo: true, hold: 30 })
-    this.fly(char, [px + 20, py - 8], [tx + (Math.random() - 0.5) * 70, ty + (Math.random() - 0.5) * 80], crit ? GOLD : MINT, 300, (x, y) => {
-      this.burst(x, y, crit ? GOLD : MINT, crit ? 22 : 12)
-      this.ring(x, y, crit ? GOLD : MINT, crit ? 1.2 : 0.8, 300)
+    this.fly(char, [px + 20, py - 8], [tx + (Math.random() - 0.5) * 70, ty + (Math.random() - 0.5) * 80], crit ? GOLD : this.o.look.bolt, 300, (x, y) => {
+      this.burst(x, y, crit ? GOLD : this.o.look.bolt, crit ? 22 : 12)
+      this.ring(x, y, crit ? GOLD : this.o.look.bolt, crit ? 1.2 : 0.8, 300)
       this.shakeBy(crit ? 0.006 : 0.003, 80)
       this.boss.flash(0x44445a, 60)
       this.tweens.add({ targets: this.boss.pose, hurt: 0.7, duration: 50, yoyo: true, hold: 40 })
@@ -741,8 +761,8 @@ export class ArenaScene extends Phaser.Scene {
     await new Promise<void>((done) => this.tweens.add({ targets: seal, scale: 0.92 / b.scale, alpha: 1, duration: 240, ease: 'Quart.In', onComplete: () => done() }))
     this.shakeBy(0.02, 260)
     this.cue('stamp')
-    this.flash(MINT, 0.16, 260)
-    this.ring(this.w / 2, this.h * 0.6, MINT, 2.4, 600)
+    this.flash(this.o.look.bolt, 0.16, 260)
+    this.ring(this.w / 2, this.h * 0.6, this.o.look.bolt, 2.4, 600)
     for (const dx of [-70, -35, 0, 35, 70]) this.burst(this.w / 2 + dx, this.h * 0.6 + 26, 0xd9fff1, 9)
     await this.wait(900)
   }

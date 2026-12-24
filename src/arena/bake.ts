@@ -17,7 +17,7 @@ export function baked(scene: Phaser.Scene, key: string): Baked {
   return found
 }
 
-async function rasterize(src: string, w: number, h: number): Promise<HTMLCanvasElement> {
+async function rasterize(src: string, w: number, h: number, filter = 'none'): Promise<HTMLCanvasElement> {
   const img = new Image()
   img.src = src
   await img.decode()
@@ -26,17 +26,18 @@ async function rasterize(src: string, w: number, h: number): Promise<HTMLCanvasE
   canvas.height = h
   const c = canvas.getContext('2d')!
   c.imageSmoothingQuality = 'high'
+  c.filter = filter
   c.drawImage(img, 0, 0, w, h)
   return canvas
 }
 
-export async function bake(scene: Phaser.Scene, key: string, part: Part, scale: number): Promise<void> {
+export async function bake(scene: Phaser.Scene, key: string, part: Part, scale: number, filter?: string): Promise<void> {
   let map = registry.get(scene.textures)
   if (!map) registry.set(scene.textures, (map = new Map()))
   if (map.has(key)) return
   const [x, y, w, h] = part.box
   const src = part.src ?? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(toSvg(part.box, part.body, scale))}`
-  const canvas = await rasterize(src, Math.ceil(w * scale), Math.ceil(h * scale))
+  const canvas = await rasterize(src, Math.ceil(w * scale), Math.ceil(h * scale), filter)
   if (!scene.textures?.game?.renderer) return // màn đã đóng trong lúc nướng
   scene.textures.addCanvas(key, canvas)
   map.set(key, { key, scale, ox: (part.pivot[0] - x) / w, oy: (part.pivot[1] - y) / h })

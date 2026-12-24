@@ -120,7 +120,7 @@ Tiền chỉ kiếm bằng cách chơi. Không có quảng cáo, không có ti�
 ## Chế độ mở thêm
 
 - **Phòng vấn đáp** (đã có, `src/ui/Viva.tsx`): hiện một đoạn code hay một khái niệm, người chơi **tự nói to** trong 45 giây, rồi mới xem đáp án mẫu ba phần, chạm phần nào đã nói được để ra mức A–D. Câu lấy từ câu `oral`, câu `spot` và mọi khái niệm; chỗ yếu và đến hạn được hỏi trước. Chọn đáp án có sẵn không thay được việc tự nói ra, nên chế độ này cần có trước buổi vấn đáp.
-- **Đề thi thử** (đã có, `src/ui/Exam.tsx`): 20 câu trong 30 phút, 30% khái niệm, 35% phản biện (nửa số câu từ màn 15.3), 35% thiết kế ngắn (nửa số câu từ màn 15.4). Không gợi ý, nộp bài mới biết đúng sai, sau đó xem lại từng câu sai. Câu bỏ trống thì mất điểm nhưng không kéo thẻ nhớ xuống. Mỗi thế giới khai `topic` là tên chủ đề của môn học.
+- **Đề thi thử** (đã có, `src/ui/Exam.tsx`): 20 câu trong 30 phút, theo đúng khuôn đề ở slide S11 §38a: 30% khái niệm (HTTP, client và server, SSR và CSR, REST, JWT), 35% phản biện spec (15.3, 16.6), 35% thiết kế ngắn (15.4 và câu nêu lý do). Đề thật không có phần tìm bug trong code nên đề thử cũng không. Không gợi ý, nộp bài mới biết đúng sai, sau đó xem lại từng câu sai. Câu bỏ trống thì mất điểm nhưng không kéo thẻ nhớ xuống. Mỗi thế giới khai `topic` là tên chủ đề của môn học.
 - **Boss rush** và **Vô tận**: trộn mọi thế giới.
 
 ## Đài Nghe Đêm: nghe rồi gõ (tiếng Anh)

@@ -177,6 +177,19 @@ Tên boss và cách đánh là đề xuất, đổi được nếu nghĩ ra th�
 
 ---
 
+## W16. Phòng Máy Đêm Trước Ngày Thi · mọi dây nối đều lộ ra ngoài
+
+Những câu thầy hay hỏi mà 92 màn đầu chưa dạy (thêm 24/12/2026, sau khi đối chiếu lộ trình ôn với từng khái niệm).
+
+| Màn | Boss | Phải dạy | Cơ chế | Nguồn |
+|---|---|---|---|---|
+| 16.1 | Kẻ Nhảy Cóc | Trạng thái chỉ đi theo bước cho phép; điều kiện trạng thái nằm trong `WHERE`; sai bước là 409, không có là 404 | Boss bấm nút của bước 3 khi mới ở bước 1 | §3 |
+| 16.2 | Thẻ Của Người Đã Nghỉ | Verify xong đọc lại người dùng từ database; vai trò lấy từ sổ hôm nay; giá phải trả là một câu SQL | Token còn hạn của tài khoản đã xoá | §8 |
+| 16.3 | Người Đưa Thư Một Cửa | Mọi trang gọi API qua một hàm; bốn nhánh mất mạng, 204, 401, lỗi có mã; lớp lỗi riêng | Chia thư vào bốn khay | §4 |
+| 16.4 | Khuôn Đúc Ba Mặt | Hook tự viết; `useCallback`; một component vẽ tải, lỗi, rỗng | Đếm số lần effect chạy | §5 |
+| 16.5 | Bưu Cục Câm | Địa chỉ gửi thư đọc từ env; hộp thư giả trong test; chưa gửi, đã gửi, gửi lỗi | Thư đi đâu, gửi mấy lần | §11, S10 |
+| 16.6 ★ | Hai Quan Toà | Hai câu spec đều rõ mà cãi nhau; ai được làm; đến muộn, bấm hai lần | Tìm câu cãi nhau, rồi viết lại | S11 |
+
 ## Bảng phủ
 
 Khi viết xong một màn, `npm run content:check` phải in bảng này từ dữ liệu thật, để thấy ngay mục nào chưa được dạy.

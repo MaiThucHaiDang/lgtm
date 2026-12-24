@@ -2,10 +2,11 @@ import { describe, expect, test } from 'vitest'
 import { catalog } from '../../src/content'
 import basics from '../../src/content/basics'
 import type { Level } from '../../src/content/schema'
-import { canOverdrive, createBattle, step, type BattleEvent, type BattleFx, type BattleOptions, type BattleState } from '../../src/engine/battle'
+import { canOverdrive, createBattle, step, type BattleEvent, type BattleFx, type BattleOptions, type BattleState, type RelicId } from '../../src/engine/battle'
 import { solution, type Answer } from '../../src/engine/judges'
 import { coins, stars, type Tally } from '../../src/engine/economy'
 import { lessonLevel } from '../../src/engine/lesson'
+import { counterFor } from '../../src/engine/counter'
 import { Rng } from '../../src/engine/rng'
 import { review } from '../../src/engine/srs'
 
@@ -145,6 +146,10 @@ function simulate(level: Level, seed: number, skill: 'perfect' | 'random', pace:
     if (p.state.status === 'asking') {
       p.send({ type: 'tick', dt: p.state.timeTotal * pace })
       p.send({ type: 'answer', answer: skill === 'perfect' ? solution(p.state.current!.q) : guess(p.state, rng) })
+    } else if (p.state.status === 'counter') {
+      const c = p.state.counter!
+      if (!c.done) p.send({ type: 'counter', pick: skill === 'perfect' ? c.answer : rng.pick(c.options) })
+      p.send({ type: 'next' })
     } else if (p.state.resolution && !p.state.resolution.correct) {
       p.send({ type: 'tick', dt: 6 }).send({ type: 'next' })
     } else p.send({ type: 'tick', dt: 0.5 })
@@ -252,5 +257,94 @@ describe('bốc câu ngẫu nhiên', () => {
     expect(lesson.phases[at]!.hp).toBe(chapter.ask)
     const openings = new Set(Array.from({ length: 30 }, (_, seed) => new Player(lesson, { seed, gentle: true, from: at }).toQuestion().state.current!.q.id))
     expect(openings.size).toBeGreaterThan(2)
+  })
+})
+
+describe('phản đòn, kẻ thù cũ, di vật, đồ dùng', () => {
+  const pickOnly: Level = { ...level, phases: level.phases.map((p) => ({ ...p, hp: 20, pool: levels.flatMap((l) => l.phases.flatMap((x) => x.pool)).filter((q) => q.kind === 'parry' && counterFor(q, new Rng(1))).slice(0, 12) })) }
+  const boss = (o: Partial<BattleOptions> = {}, lv = pickOnly) => new Player(lv, { startAt: 'boss', ...o }).toQuestion()
+
+  test('cứ ba câu chọn đúng thì boss cãi; bẻ đúng thì thêm sát thương, sai thì không mất gì', () => {
+    const p = boss()
+    for (let i = 0; i < 3; i++) { p.right(); if (i < 2) p.toQuestion() }
+    const { hp, hearts } = p.state
+    p.send({ type: 'next' })
+    expect(p.state.status).toBe('counter')
+    const c = p.state.counter!
+    expect(c.options).toContain(c.answer)
+    expect(c.claim).not.toBe(p.state.current!.q.kind === 'parry' && p.state.current!.q.answer)
+    p.send({ type: 'counter', pick: c.answer })
+    expect(p.state).toMatchObject({ hp: hp - 5, hearts, status: 'counter' })
+    p.send({ type: 'next' })
+    expect(p.state.status).toBe('asking')
+    for (let i = 0; i < 3; i++) { p.right(); if (i < 2) p.toQuestion() }
+    p.send({ type: 'next' })
+    const before = p.state
+    p.send({ type: 'tick', dt: 0.1 }).send({ type: 'counter', pick: before.counter!.options.find((o) => o !== before.counter!.answer)! })
+    expect(p.state).toMatchObject({ hp: before.hp, hearts: before.hearts, combo: before.combo })
+  })
+  test('lời bẻ không bao giờ tự lộ đáp án', () => {
+    for (const lv of levels) for (const q of lv.phases.flatMap((x) => x.pool)) {
+      const c = counterFor(q, new Rng(5))
+      if (!c || !('whyWrong' in q)) continue
+      expect(c.answer, q.id).toBe(q.whyWrong[c.claim])
+      expect(new Set(c.options).size, q.id).toBe(c.options.length)
+      if (c.claim.length > 3) expect(c.answer.toLowerCase(), q.id).not.toContain(c.claim.toLowerCase())
+    }
+  })
+  test('kẻ thù cũ lên đầu bộ bài, mỗi đợt một câu', () => {
+    const ids = level.phases[0]!.pool.slice(-2).map((q) => q.id)
+    for (let seed = 0; seed < 10; seed++) expect(ids).toContain(boss({ seed, first: ids }, level).state.current!.q.id)
+  })
+  test('Idempotency Key: sai lại đúng câu cũ thì không mất tim lần nữa', () => {
+    const one: Level = { ...pickOnly, phases: pickOnly.phases.map((p) => ({ ...p, pool: p.pool.slice(0, 1) })) }
+    const run = (relics: RelicId[]) => boss({ relics }, one).wrong().toQuestion().wrong().state.hearts
+    expect([run([]), run(['idempotency-key'])]).toEqual([3, 4])
+  })
+  test('Khoá Nút Gửi: hai câu sai liền nhau chỉ mất một tim, câu thứ ba lại mất', () => {
+    const p = boss({ relics: ['submit-lock'] })
+    const hearts = [0, 1, 2].map(() => { p.toQuestion().wrong(); return p.state.hearts })
+    expect(hearts).toEqual([4, 4, 3])
+  })
+  test('Đỏ Rồi Xanh: đúng lại câu từng sai thì chắc chắn chí mạng', () => {
+    const one: Level = { ...pickOnly, phases: pickOnly.phases.map((p) => ({ ...p, pool: p.pool.slice(0, 1) })) }
+    const p = boss({ relics: ['red-green'] }, one).wrong().toQuestion()
+    p.send({ type: 'tick', dt: p.state.timeTotal * 0.9 }).right()
+    expect(p.state.resolution).toMatchObject({ crit: true, damage: 15 })
+  })
+  test('AbortController: đổi câu một lần mỗi trận, không mất gì', () => {
+    const p = boss({ relics: ['abort'] })
+    const id = p.state.current!.q.id
+    p.send({ type: 'abort' })
+    expect(p.state).toMatchObject({ status: 'asking', hearts: 5, combo: 0 })
+    const second = p.state.current!.q.id
+    expect(second).not.toBe(id)
+    p.send({ type: 'abort' })
+    expect(p.state.current!.q.id).toBe(second)
+  })
+  test('COMMIT: vào lại từ pha đang dở', () => {
+    expect(boss({ startPhase: 2 }).state.index).toBe(2)
+    expect(boss({ startPhase: 99 }).state.index).toBe(level.phases.length - 1)
+  })
+  test('Để Em Kiểm Lại: mỗi pha một lần, xem thẻ mà vẫn chí mạng', () => {
+    const p = boss({ relics: ['recheck'] })
+    p.send({ type: 'hint', level: 2 }).right()
+    expect(p.state.resolution!.crit).toBe(true)
+    p.toQuestion().send({ type: 'hint', level: 2 }).right()
+    expect(p.state.resolution!.crit).toBe(false)
+  })
+  test('đồ dùng: Linter bỏ một đáp án sai, Cà phê thêm giờ, Rollback cứu một lần; xài là hết 3 sao', () => {
+    const p = boss({ items: ['linter', 'coffee', 'rollback'], hearts: 1 })
+    const n = p.state.current!.options.length
+    p.send({ type: 'item', id: 'linter' })
+    expect(p.state.current!.options).toHaveLength(n - 1)
+    expect(p.state.current!.options).toContain((p.state.current!.q as { answer: string }).answer)
+    const t = p.state.timeLeft
+    p.send({ type: 'item', id: 'coffee' }).send({ type: 'item', id: 'coffee' })
+    expect(p.state.timeLeft).toBe(t + 12)
+    p.wrong()
+    expect(p.state).toMatchObject({ hearts: 2, items: [] })
+    expect(p.state.tally.items).toBe(3)
+    expect(stars({ ...p.state.tally, hearts: 5, correct: 10, answered: 10 })).toBe(2)
   })
 })

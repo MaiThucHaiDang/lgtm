@@ -45,10 +45,12 @@ export interface Deck {
   ids: string[]
 }
 
-/** Xáo cả bộ, rồi đẩy những câu trận trước đã hỏi xuống cuối. */
-export function newDeck(pool: readonly Question[], rng: Rng, recent: readonly string[] = []): Deck {
-  const ids = rng.shuffle(pool.map((q) => q.id))
-  return { ids: [...ids.filter((id) => !recent.includes(id)), ...ids.filter((id) => recent.includes(id))] }
+/** Xáo cả bộ, đẩy những câu trận trước đã hỏi xuống cuối, và chen một "kẻ thù cũ" (câu từng làm sai, đã đủ lâu) lên đầu. */
+export function newDeck(pool: readonly Question[], rng: Rng, recent: readonly string[] = [], first: readonly string[] = []): Deck {
+  const all = rng.shuffle(pool.map((q) => q.id))
+  const old = all.find((id) => first.includes(id))
+  const ids = all.filter((id) => id !== old)
+  return { ids: [...(old ? [old] : []), ...ids.filter((id) => !recent.includes(id)), ...ids.filter((id) => recent.includes(id))] }
 }
 
 /** Bộ bài của chương nối: mỗi kiểu câu lên một lần trước đã, để ai cũng được tập đủ kiểu. */

@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { lookOf, type Look } from '../content/shop'
 import type { PipeItem } from '../content/schema'
 import type { BattleFx } from '../engine/battle'
 import type { PipeRun } from '../engine/pipeline'
@@ -13,11 +14,11 @@ export interface Arena {
 }
 
 /** Dựng đấu trường vào một thẻ div và giữ nó khớp kích thước, nét theo mật độ điểm ảnh của máy. */
-export function mountArena(parent: HTMLElement, options: Omit<ArenaOptions, 'onReady'>): { arena: Arena; ready: Promise<void> } {
+export function mountArena(parent: HTMLElement, options: Omit<ArenaOptions, 'onReady' | 'look'> & { look?: Look }): { arena: Arena; ready: Promise<void> } {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   let onReady = () => {}
   const ready = new Promise<void>((r) => (onReady = r))
-  const scene = new ArenaScene({ ...options, onReady })
+  const scene = new ArenaScene({ ...options, look: options.look ?? lookOf(undefined), onReady })
   const size = () => ({ width: Math.max(1, Math.round(parent.clientWidth * dpr)), height: Math.max(1, Math.round(parent.clientHeight * dpr)) })
   const game = new Phaser.Game({
     type: Phaser.WEBGL,

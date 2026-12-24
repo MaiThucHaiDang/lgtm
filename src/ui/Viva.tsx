@@ -2,15 +2,19 @@ import { useCallback, useEffect, useState } from 'react'
 import { play } from '../audio'
 import { catalog, worldById } from '../content'
 import { conceptById } from '../content/concepts'
+import { complete } from '../engine/daily'
 import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
 import { gradeOf, pickViva, vivaCards, type Grade, type Said, type VivaCard } from '../engine/viva'
 import { TuTin } from './art'
+import { dayOf } from './calendar'
 import { Code } from './Code'
 import { useStore } from './store'
 import { Say } from './Words'
 
 const COUNT = 6
+/** Nhiệm vụ mỗi ngày: đủ để mở miệng nói, không đủ để ngán. */
+const SHORT = 3
 const SECONDS = 45
 const NOTES: Record<Grade, string> = {
   A: 'Đủ cả ba phần. Thầy gật đầu.',
@@ -20,7 +24,7 @@ const NOTES: Record<Grade, string> = {
 }
 
 /** Phòng vấn đáp: hiện code, người chơi tự nói to, rồi mới xem đáp án mẫu và tự chấm. */
-export function Viva({ onBack, onStudy }: { onBack: () => void; onStudy: (level: string) => void }) {
+export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBack: () => void; onStudy: (level: string) => void }) {
   const { save, update } = useStore()
   const learned = catalog.filter((l) => save.levels[l.id]?.learned || save.levels[l.id]?.wins)
   const [wide, setWide] = useState(learned.length === 0)
@@ -42,7 +46,7 @@ export function Viva({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
     const from = wide ? catalog : learned
     const levels = await Promise.all(from.map((l) => l.load()))
     const rng = new Rng(Math.floor(Math.random() * 2 ** 31))
-    setList(pickViva(levels.flatMap((l) => vivaCards(l, conceptById, rng)), save.cards, Date.now(), COUNT, rng))
+    setList(pickViva(levels.flatMap((l) => vivaCards(l, conceptById, rng)), save.cards, Date.now(), short ? SHORT : COUNT, rng))
     setAt(0)
     setMarks([])
     setLeft(SECONDS)
@@ -65,7 +69,11 @@ export function Viva({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
     if (!card) return
     const grade = gradeOf(said)
     play(grade === 'A' || grade === 'B' ? 'parry' : 'drop')
-    update((v) => ({ ...v, seen: [...new Set([...v.seen, card.concept])], cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], grade === 'A' || grade === 'B', Date.now()) } }))
+    const over = at + 1 >= list!.length
+    update((v) => {
+      const task = over ? complete(v.daily, 'viva', dayOf(new Date())) : null
+      return { ...v, ...(task && { daily: task.daily, coins: v.coins + task.coins }), seen: [...new Set([...v.seen, card.concept])], cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], grade === 'A' || grade === 'B', Date.now()) } }
+    })
     setMarks([...marks, { card, grade }])
     setLeft(SECONDS)
     if (at + 1 < list!.length) { setAt(at + 1); setPhase('speak') } else setPhase('end')

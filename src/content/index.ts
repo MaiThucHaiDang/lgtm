@@ -14,6 +14,7 @@ import w12 from './worlds/w12/world'
 import w13 from './worlds/w13/world'
 import w14 from './worlds/w14/world'
 import w15 from './worlds/w15/world'
+import w16 from './worlds/w16/world'
 
 export interface LevelEntry {
   id: string
@@ -23,7 +24,7 @@ export interface LevelEntry {
   load: () => Promise<Level>
 }
 
-export const worlds: World[] = [w01, w02, w03, w04, w05, w06, w07, w08, w09, w10, w11, w12, w13, w14, w15]
+export const worlds: World[] = [w01, w02, w03, w04, w05, w06, w07, w08, w09, w10, w11, w12, w13, w14, w15, w16]
 
 /** Danh mục nhẹ để vẽ bản đồ. Nội dung từng màn chỉ tải khi người chơi bước vào. */
 export const catalog: LevelEntry[] = [
@@ -119,6 +120,12 @@ export const catalog: LevelEntry[] = [
   { id: '15-04', world: 'w15', title: 'Kiến Trúc Sư Trưởng', rig: 'squatter', load: async () => (await import('./worlds/w15/15-04')).default },
   { id: '15-05', world: 'w15', title: 'Người Kể Chuyện Commit', rig: 'scribe', load: async () => (await import('./worlds/w15/15-05')).default },
   { id: '15-06', world: 'w15', title: 'Vị Giám Khảo', rig: 'judge', load: async () => (await import('./worlds/w15/15-06')).default },
+  // { id: '16-01', world: 'w16', title: 'Kẻ Nhảy Cóc', rig: 'squatter', load: async () => (await import('./worlds/w16/16-01')).default },
+  // { id: '16-02', world: 'w16', title: 'Thẻ Của Người Đã Nghỉ', rig: 'ghost', load: async () => (await import('./worlds/w16/16-02')).default },
+  // { id: '16-03', world: 'w16', title: 'Người Đưa Thư Một Cửa', rig: 'courier', load: async () => (await import('./worlds/w16/16-03')).default },
+  // { id: '16-04', world: 'w16', title: 'Khuôn Đúc Ba Mặt', rig: 'tailor', load: async () => (await import('./worlds/w16/16-04')).default },
+  // { id: '16-05', world: 'w16', title: 'Bưu Cục Câm', rig: 'echo', load: async () => (await import('./worlds/w16/16-05')).default },
+  // { id: '16-06', world: 'w16', title: 'Hai Quan Toà', rig: 'judge', load: async () => (await import('./worlds/w16/16-06')).default },
 ]
 
 export const worldById = (id: string) => worlds.find((w) => w.id === id)!

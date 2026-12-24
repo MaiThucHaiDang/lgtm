@@ -6,38 +6,51 @@ export type PartId = 'concept' | 'critique' | 'design'
 /** Tỉ lệ của đề cuối kỳ: 30% khái niệm, 35% phản biện spec, 35% thiết kế ngắn. */
 export const PARTS: readonly { id: PartId; name: string; points: number; count: number }[] = [
   { id: 'concept', name: 'Khái niệm', points: 3, count: 6 },
-  { id: 'critique', name: 'Phản biện', points: 3.5, count: 7 },
+  { id: 'critique', name: 'Phản biện spec', points: 3.5, count: 7 },
   { id: 'design', name: 'Thiết kế ngắn', points: 3.5, count: 7 },
 ]
 export const EXAM_MINUTES = 30
 
 export interface ExamItem { part: PartId; level: string; q: Question }
 
-/** Màn dạy đúng kỹ năng của phần đó: lấy trước, nhưng không quá nửa phần. */
-const CORE: Record<PartId, readonly string[]> = { concept: [], critique: ['15-03'], design: ['15-04'] }
-const KINDS: Record<PartId, readonly Question['kind'][]> = { concept: ['parry', 'trace'], critique: ['spot'], design: ['forge', 'order', 'oral'] }
+/** Đề thật (slide S11 §38a): khái niệm chỉ xoay quanh HTTP, client và server, SSR và CSR, REST, JWT; phản biện là đọc spec, không phải tìm bug trong code; thiết kế là phác cửa API hay luồng đăng nhập và nêu lý do. */
+const CONCEPT = /^(01-|05-04|08-03|09-01|13-0[1-7])/
+const SPEC = ['15-03', '16-06']
+const DESIGN = ['15-04']
+const REASONS = /^(08|09|11|12|13|14|16)-/
+type Tier = { from: (level: string, kind: Question['kind']) => boolean; upTo: number }
+const TIERS: Record<PartId, readonly Tier[]> = {
+  concept: [{ from: (l, k) => CONCEPT.test(l) && (k === 'parry' || k === 'trace'), upTo: 6 }],
+  critique: [{ from: (l, k) => SPEC.includes(l) && k !== 'trace', upTo: 7 }],
+  design: [{ from: (l) => DESIGN.includes(l), upTo: 4 }, { from: (l, k) => REASONS.test(l) && k === 'oral', upTo: 7 }],
+}
+/** Người mới học vài màn thì chưa đủ câu đúng đề: lấp bằng kiểu câu gần nhất. */
+const FILL: Record<PartId, readonly Question['kind'][]> = { concept: ['parry', 'trace'], critique: ['spot'], design: ['oral', 'forge', 'order'] }
 
-/** Bốc 20 câu, mỗi khái niệm và mỗi màn một câu khi còn đủ để chọn. */
+/** Bốc 20 câu. Trong một phần thì rải đều khái niệm và màn trước, hết mới lặp. */
 export function buildExam(levels: readonly Level[], rng: Rng): ExamItem[] {
-  const special = new Set(Object.values(CORE).flat())
+  const all = rng.shuffle(levels.flatMap((l) => [...l.minions, ...l.phases.flatMap((p) => p.pool)].map((q) => ({ level: l.id, q }))))
   const used = new Set<string>()
+  const special = [...SPEC, ...DESIGN]
   return PARTS.flatMap(({ id: part, count }) => {
-    const all = rng.shuffle(levels.flatMap((l) => [...l.minions, ...l.phases.flatMap((p) => p.pool)].map((q) => ({ part, level: l.id, q }))))
-    const core = all.filter((x) => CORE[part].includes(x.level) && x.q.kind !== 'trace')
-    const rest = all.filter((x) => !special.has(x.level) && KINDS[part].includes(x.q.kind))
     const out: ExamItem[] = []
-    const take = (from: ExamItem[], upTo: number, strict: boolean) => {
-      for (const x of from) {
-        if (out.length >= upTo) return
-        if (used.has(x.q.id) || (strict && (used.has(x.q.needs[0]!) || used.has(x.level)))) continue
-        for (const k of [x.q.id, x.q.needs[0]!, x.level]) used.add(k)
-        out.push(x)
+    const seen = new Map<string, number>()
+    const take = (from: typeof all, upTo: number) => {
+      // Vòng 0 chỉ lấy câu có khái niệm và màn chưa gặp trong phần này; mỗi vòng sau nới thêm một lần lặp.
+      for (let round = 0; round < count && out.length < upTo; round++) {
+        for (const x of from) {
+          if (out.length >= upTo) break
+          const keys = [x.q.needs[0]!, x.level]
+          if (used.has(x.q.id) || keys.some((k) => (seen.get(k) ?? 0) > round)) continue
+          used.add(x.q.id)
+          for (const k of keys) seen.set(k, (seen.get(k) ?? 0) + 1)
+          out.push({ part, ...x })
+        }
       }
     }
-    take(core, Math.ceil(count / 2), false)
-    take(rest, count, true)
-    take(rest, count, false)
-    take(core, count, false)
+    for (const t of TIERS[part]) take(all.filter((x) => t.from(x.level, x.q.kind)), t.upTo)
+    take(all.filter((x) => !special.includes(x.level) && FILL[part].includes(x.q.kind)), count)
+    take(all.filter((x) => FILL[part].includes(x.q.kind)), count)
     return out
   })
 }

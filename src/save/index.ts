@@ -1,5 +1,8 @@
-import type { LogEntry } from '../engine/battle'
+import type { Worn } from '../content/shop'
+import type { ItemId, LogEntry, RelicId } from '../engine/battle'
+import type { Daily } from '../engine/daily'
 import { review, type Card } from '../engine/srs'
+import type { Wanted } from '../engine/wanted'
 
 export const SAVE_VERSION = 1
 
@@ -24,6 +27,8 @@ export interface LevelRecord {
   chapter?: number
   /** Câu đã gặp ở trận gần nhất, để trận sau bốc câu khác. */
   recent?: string[]
+  /** Đã hạ ở chế độ Khó. */
+  hard?: boolean
   /** Giây chơi thật, để chỉnh độ dài màn theo số liệu. */
   seconds: number
 }
@@ -40,6 +45,20 @@ export interface Save {
   seen: string[]
   /** Điểm các lần thi thử, mới nhất ở cuối. Bản lưu cũ chưa có. */
   exams?: { at: number; score: number }[]
+  /** Ngày thi do người chơi tự đặt, dạng 2027-01-31. */
+  examDate?: string
+  /** Học theo thứ tự nào: phần hay hỏi vấn đáp trước, hay từ đầu. */
+  path?: 'exam' | 'start'
+  daily?: Daily
+  wanted?: Record<string, Wanted>
+  /** Trang phục đã mua, đang mặc; đồ dùng còn lại, đang mang; di vật đang mang. */
+  owned?: string[]
+  worn?: Worn
+  items?: Partial<Record<ItemId, number>>
+  bag?: ItemId[]
+  relics?: RelicId[]
+  /** Kỷ lục Leo Tháp Đêm. */
+  climb?: { best: number; day?: number }
 }
 
 export const emptySave = (): Save => ({

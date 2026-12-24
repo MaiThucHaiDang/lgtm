@@ -1,4 +1,4 @@
-import { MAX_HEARTS, MINIONS_PER_BATTLE, type BattleState } from '../engine/battle'
+import { MINIONS_PER_BATTLE, type BattleState } from '../engine/battle'
 import { Heart } from './art'
 
 /** Lúc nào cũng nằm góc trên bên phải đấu trường: dừng lại, chỉnh cài đặt, hoặc thoát. */
@@ -12,8 +12,8 @@ export function Hud({ s, onPause }: { s: BattleState; onPause: () => void }) {
   return (
     <div className="hud">
       <div className="hud-top">
-        <div className="hearts" role="img" aria-label={`Còn ${s.hearts} trên ${MAX_HEARTS} tim`}>
-          {Array.from({ length: MAX_HEARTS }, (_, i) => <Heart key={i} full={i < s.hearts} />)}
+        <div className="hearts" role="img" aria-label={`Còn ${s.hearts} trên ${s.maxHearts} tim`}>
+          {Array.from({ length: s.maxHearts }, (_, i) => <Heart key={i} full={i < s.hearts} />)}
         </div>
       <div className="foe">
         <b>{boss ? level.title : 'Lính lác'}</b>

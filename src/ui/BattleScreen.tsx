@@ -3,14 +3,23 @@ import { mountArena, type Arena } from '../arena'
 import { buzz, isSfx, play, playMusic, setIntensity } from '../audio'
 import basicsChapter from '../content/basics'
 import type { Level, World } from '../content/schema'
-import { canOverdrive, type BattleFx, type BattleOptions, type BattleState } from '../engine/battle'
+import { canAbort, canOverdrive, canUse, type BattleFx, type BattleOptions, type BattleState } from '../engine/battle'
 import { coins, lessonCoins, stars } from '../engine/economy'
+import { AMBUSH_ID } from '../engine/ambush'
+import { complete } from '../engine/daily'
+import { HARD_COINS, hardLevel, hardOptions } from '../engine/hard'
 import { lessonLevel } from '../engine/lesson'
 import { mostTellingRun } from '../engine/pipeline'
 import { OVERDRIVE_SECONDS } from '../engine/overdrive'
+import { BOUNTY, readyIds, settle } from '../engine/wanted'
+import { items as itemList, lookOf, relics as relicList } from '../content/shop'
 import { applyLog, emptyRecord } from '../save'
 import { TuTin } from './art'
 import { Briefing } from './Briefing'
+import { dayOf } from './calendar'
+import { CounterPanel } from './Counter'
+import { hasRelic } from './Shop'
+import './extras.css'
 import { Friends } from './Friends'
 import { Hint } from './Hint'
 import { Hud, MenuButton } from './Hud'
@@ -26,7 +35,7 @@ import { useBattle } from './useBattle'
 
 export type Mode = 'learn' | 'fight'
 /** Vào thẳng một trận, bỏ qua màn ra mắt. null là đi từ màn ra mắt để chọn. */
-export type Start = { mode: Mode; at: 'minions' | 'boss'; bridge?: boolean } | null
+export type Start = { mode: Mode; at: 'minions' | 'boss'; bridge?: boolean; phase?: number; hard?: boolean } | null
 
 interface Props {
   level: Level
@@ -56,9 +65,16 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
   const [setup] = useState(() => {
     const record = save.levels[level.id] ?? emptyRecord()
     const lesson = lessonLevel(level, save.basics ? null : basicsChapter)
+    const items = (save.bag ?? []).filter((id) => (save.items?.[id] ?? 0) > 0)
     return {
       record,
       lesson,
+      items,
+      relics: (save.relics ?? []).filter((id) => hasRelic(save, id)),
+      first: readyIds(save.wanted ?? {}, Date.now()),
+      wanted: save.wanted ?? {},
+      daily: save.daily,
+      look: lookOf(save.worn),
       seed: Math.floor(Math.random() * 2 ** 31),
       learned: (record.learned ?? 0) > 0,
       knows: record.wins > 0 || record.lossStreak > 0,
@@ -66,6 +82,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
     }
   })
   /** Truyện của chương đang mở; `replay` là mở lại giữa lúc đang đánh. */
+  const [hard, setHard] = useState(start?.hard ?? false)
   const [story, setStory] = useState<{ index: number; replay: boolean } | null>(null)
   const { term } = useWords()
   const [scene, setScene] = useState<Scene>('loading')
@@ -84,12 +101,25 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
     const { record } = setup
     const won = s.status === 'won'
     const first = s.gentle ? !setup.learned : record.wins === 0
-    const gained = !won ? 0 : s.gentle ? lessonCoins(first) : coins(s.tally, first)
+    const now = Date.now()
+    const firstHard = hard && !record.hard
+    const base = !won ? 0 : s.gentle ? lessonCoins(first) : firstHard ? HARD_COINS : coins(s.tally, first)
+    const bounty = s.gentle ? { list: setup.wanted, caught: [] } : settle(setup.wanted, s.log, now)
+    const task = s.gentle ? 'learn' : level.id === AMBUSH_ID ? 'ambush' : null
+    const day = task ? complete(setup.daily, task, dayOf(new Date(now))) : null
+    const extras = [
+      ...(bounty.caught.length > 0 ? [{ label: `Bắt được ${bounty.caught.length} kẻ thù cũ`, coins: bounty.caught.length * BOUNTY }] : []),
+      ...(day && day.coins > 0 ? [{ label: 'Nhiệm vụ hôm nay', coins: day.coins }] : []),
+    ]
+    const gained = base + extras.reduce((n, e) => n + e.coins, 0)
+    const spent = setup.items.filter((id) => !s.items.includes(id))
+    const relic = won && !s.gentle && first ? relicList.find((r) => r.boss === level.id) : undefined
     const earned = !won ? 0 : s.gentle ? 1 : stars(s.tally)
-    setReward({ tally: s.tally, stars: earned, coins: gained, seconds: s.elapsed, log: s.log, first, lesson: s.gentle })
+    setReward({ extras, relic, hard, tally: s.tally, stars: earned, coins: base, seconds: s.elapsed, log: s.log, first, lesson: s.gentle })
     if (s.gentle) {
       update((v) => ({
         ...v,
+        daily: day?.daily ?? v.daily,
         coins: v.coins + gained,
         cards: applyLog(v.cards, s.log, Date.now()),
         seen: [...new Set([...v.seen, ...level.teaches])],
@@ -102,6 +132,10 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
     }
     update((v) => ({
       ...v,
+      daily: day?.daily ?? v.daily,
+      wanted: bounty.list,
+      items: spent.reduce((bag, id) => ({ ...bag, [id]: Math.max(0, (bag[id] ?? 0) - 1) }), v.items ?? {}),
+      relics: relic && !(v.relics ?? []).length ? [relic.id] : v.relics,
       coins: v.coins + gained,
       cards: applyLog(v.cards, s.log, Date.now()),
       levels: {
@@ -112,12 +146,13 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
           wins: record.wins + (won ? 1 : 0),
           lossStreak: won ? 0 : record.lossStreak + 1,
           bestCombo: Math.max(record.bestCombo, s.tally.maxCombo),
+          ...(hard && won ? { hard: true } : {}),
           recent: [...new Set(s.log.map((e) => e.questionId))],
           seconds: record.seconds + Math.round(s.elapsed),
         },
       },
     }))
-  }, [level.id, level.teaches, setup, update])
+  }, [hard, level.id, level.teaches, setup, update])
 
   const onFx = useCallback((fx: BattleFx, s: BattleState) => {
     const q = s.current?.q
@@ -173,6 +208,14 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
         setTaunt(null)
         window.setTimeout(() => setScene('done'), 1500)
         break
+      case 'counter':
+        play('swing')
+        break
+      case 'counter-end':
+        if (!fx.success) play('drop')
+        break
+      case 'item':
+      case 'revive':
       case 'meter-full':
       case 'phase-break':
         break
@@ -183,9 +226,12 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
   const optionsFor = (m: Mode, at: 'minions' | 'boss', bridge = false): BattleOptions =>
     m === 'learn'
       ? { seed: setup.seed, gentle: true, from: bridge ? setup.lesson.school.findIndex((c) => c.bridge) : (setup.record.chapter ?? 0) }
-      : { seed: setup.seed, recent: setup.record.recent ?? [], startAt: at, timeScale: setup.record.lossStreak >= 2 ? 1.2 : 1, untimed: setup.settings.untimed }
+      : {
+          seed: setup.seed, recent: (setup.record.recent ?? []).filter((id) => !(id in setup.wanted)), first: setup.first, startAt: at, startPhase: start?.phase,
+          timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, ...(hard ? hardOptions : {}),
+        }
   const { state: s, live, send, restart } = useBattle(
-    start?.mode === 'learn' ? setup.lesson : level,
+    start?.mode === 'learn' ? setup.lesson : hard ? hardLevel(level) : level,
     optionsFor(start?.mode ?? 'fight', start?.at ?? 'minions', start?.bridge),
     scene !== 'battle' || overlay !== null || story !== null || term !== null,
     onFx,
@@ -195,7 +241,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
     playMusic(world.scene)
     setIntensity(0)
     const { arena: a, ready } = mountArena(host.current!, {
-      level, world,
+      level, world, look: setup.look,
       calm: isCalm(setup.settings),
       shake: setup.settings.shake,
       cue(name, step) {
@@ -288,7 +334,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
       if (e.key === 'Escape') setOverlay((o) => (o ? null : 'pause'))
       else if (!inFight || story) return
       else if (overlay === null && e.key === 'h' && live.current.status === 'asking') openHint()
-      else if (overlay === null && (e.key === 'Enter' || e.key === ' ') && ['resolved', 'banner'].includes(live.current.status) && !(e.target instanceof HTMLButtonElement)) next()
+      else if (overlay === null && (e.key === 'Enter' || e.key === ' ') && ['resolved', 'banner', 'counter'].includes(live.current.status) && !(e.target instanceof HTMLButtonElement)) next()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -302,6 +348,13 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
     restart(setup.lesson, optionsFor('learn', 'boss', bridge))
     setScene('battle')
   }
+  const goHard = () => {
+    play('roar')
+    setHard(true)
+    restart(hardLevel(level), { ...optionsFor('fight', 'minions'), ...hardOptions })
+    setScene('battle')
+  }
+  const pickCounter = useCallback((pick: string) => { play('swing'); send({ type: 'counter', pick }) }, [send])
   const closeStory = () => {
     play('swing')
     setStory(null)
@@ -349,6 +402,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
             <div className="row">
               {setup.learned && <button type="button" className="link" onClick={() => learn(true)}>Ôn phần nối với code</button>}
               {setup.knows && <button type="button" className="link" onClick={() => setScene('briefing')}>Xem lại cách đánh</button>}
+              {setup.record.stars >= 2 && setup.record.wins > 0 && level.id !== AMBUSH_ID && <button type="button" className="hard-btn" onClick={goHard}>{setup.record.hard ? 'Đánh lại chế độ Khó' : `Chế độ Khó: 3 tim, +${HARD_COINS} xu`}</button>}
             </div>
           )}
         </section>
@@ -364,6 +418,8 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
         <section className={`panel fight ${s.status === 'overdrive' ? 'fight-od' : ''}`}>
           {s.status === 'overdrive' && s.overdrive ? (
             <Overdrive od={s.overdrive} onPick={(index) => send({ type: 'od-pick', index })} onType={typeOverdrive} bar={<Meter className="meter-gold" read={() => (live.current.overdrive?.timeLeft ?? 0) / OVERDRIVE_SECONDS} />} />
+          ) : s.status === 'counter' && s.counter ? (
+            <CounterPanel friends={<Friends scene={world.scene} mood={!s.counter.done ? 'hurry' : s.counter.picked === s.counter.answer ? 'happy' : 'oops'} />} s={s} onPick={pickCounter} onNext={next} bar={<Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const c = live.current.counter; return !c || c.done ? 0 : c.timeLeft / c.timeTotal }} />} />
           ) : s.current && q && inFight ? (
             <>
               <Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => (live.current.status !== 'asking' ? 0 : live.current.untimed ? 1 : live.current.timeLeft / live.current.timeTotal)} />
@@ -378,6 +434,15 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
                 )}
                 <button type="button" className="hint-btn" disabled={s.status !== 'asking'} onClick={openHint}><svg viewBox="0 0 24 24" aria-hidden><path d="M9 18H15M10 21H14M12 3A6 6 0 0 0 8.5 14C9.3 14.7 9 15.5 9 16H15C15 15.5 14.7 14.7 15.5 14A6 6 0 0 0 12 3Z" /></svg>Gợi ý</button>
               </header>
+              {s.status === 'asking' && !s.gentle && (canAbort(s) || s.items.length > 0 || setup.first.includes(q.id)) && (
+                <div className="bag">
+                  {setup.first.includes(q.id) && !s.missed.includes(q.id) && <span className="bag-old">Kẻ thù cũ, +{BOUNTY} xu</span>}
+                  {itemList.filter((it) => s.items.includes(it.id)).map((it) => it.id === 'rollback'
+                    ? <span key={it.id} className="bag-idle" title={it.say}><svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg>{it.name}</span>
+                    : <button key={it.id} type="button" disabled={!canUse(s, it.id)} title={it.say} onClick={() => { play('coin'); send({ type: 'item', id: it.id }) }}><svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg>{it.name}</button>)}
+                  {canAbort(s) && <button type="button" onClick={() => { play('swing'); send({ type: 'abort' }) }}><svg viewBox="0 0 24 24" aria-hidden><path d={relicList.find((x) => x.id === 'abort')!.icon} /></svg>Đổi câu</button>}
+                </div>
+              )}
               <div className="panel-body" key={`${q.id}-${s.tally.answered - (s.resolution ? 1 : 0)}`}>
                 <QuestionPanel shown={s.current} resolution={s.resolution} onAnswer={(answer) => send({ type: 'answer', answer })} onPreview={preview} friends={s.resolution ? null : <Friends scene={world.scene} mood={s.untimed ? 'calm' : 'hurry'} />} />
                 {s.status === 'resolved' && s.resolution && (
@@ -399,7 +464,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry }: Props) {
           {s.status === 'won' ? (
             <Victory level={level} reward={reward} onAgain={() => onRetry(null)} onFight={() => onRetry({ mode: 'fight', at: 'minions' })} onLeave={onLeave} />
           ) : (
-            <Defeat level={level} reward={reward} state={s} onAgain={() => onRetry({ mode: 'fight', at: 'boss' })} learned={setup.learned} onLearn={() => onRetry({ mode: 'learn', at: 'boss', bridge: setup.learned })} onLeave={onLeave} />
+            <Defeat level={level} reward={reward} state={s} onAgain={() => onRetry({ mode: 'fight', at: 'boss', hard, phase: setup.relics.includes('commit') && s.stage === 'boss' ? s.index : undefined })} learned={setup.learned} onLearn={() => onRetry({ mode: 'learn', at: 'boss', bridge: setup.learned })} onLeave={onLeave} />
           )}
         </section>
       )}

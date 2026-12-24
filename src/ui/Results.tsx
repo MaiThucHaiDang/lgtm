@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { play } from '../audio'
 import { conceptById } from '../content/concepts'
+import type { relics } from '../content/shop'
 import type { Level } from '../content/schema'
 import type { BattleState, LogEntry } from '../engine/battle'
 import { accuracy, type Tally } from '../engine/economy'
@@ -17,12 +18,16 @@ export interface Reward {
   first: boolean
   /** Vừa xong phần học, chưa phải trận thật. */
   lesson: boolean
+  hard: boolean
+  extras: { label: string; coins: number }[]
+  relic?: (typeof relics)[number]
 }
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
 
 /** Chỉ ra điều còn thiếu để có sao tiếp theo. */
 function nextStar(t: Tally): string | null {
+  if (t.items) return 'Không xài đồ dùng để được 3 sao.'
   if (t.hearts < 3) return 'Giữ từ 3 tim để được 2 sao.'
   if (t.solutionsSeen > 0) return 'Không xem lời giải để được 3 sao.'
   return accuracy(t) < 0.9 ? 'Đúng từ 90% số câu để được 3 sao.' : null
@@ -42,7 +47,7 @@ export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: L
   const tip = reward.lesson ? 'Đánh thật để lấy thêm 2 sao.' : nextStar(tally)
   return (
     <>
-      <h1>{reward.lesson ? 'Bạn hiểu bài rồi!' : `Đã hạ ${level.title}`}</h1>
+      <h1>{reward.lesson ? 'Bạn hiểu bài rồi!' : `Đã hạ ${level.title}${reward.hard ? ' ở chế độ Khó' : ''}`}</h1>
       <div className="stars" role="img" aria-label={`${reward.stars} sao`}>{[0, 1, 2].map((i) => <Star key={i} on={i < shown} />)}</div>
       <p className="moral">{level.victory}</p>
       <dl className="stats">
@@ -52,6 +57,8 @@ export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: L
         <div><dt>Thời gian</dt><dd>{clock(reward.seconds)}</dd></div>
       </dl>
       <p className="loot"><Coin /><b>+{reward.coins}</b>{tip && <span>{tip}</span>}</p>
+      {reward.extras.map((e) => <p key={e.label} className="loot loot-extra"><Coin /><b>+{e.coins}</b><span>{e.label}</span></p>)}
+      {reward.relic && <p className="loot-relic"><svg viewBox="0 0 24 24" aria-hidden><path d={reward.relic.icon} /></svg><span><b>Di vật rơi ra: {reward.relic.name}</b>{reward.relic.does}</span></p>}
       {reward.first && (
         <section className="new-cards">
           <h2>Thẻ mới trong Codex</h2>

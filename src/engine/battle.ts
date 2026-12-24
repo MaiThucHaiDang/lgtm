@@ -1,6 +1,7 @@
 import type { Level, Question } from '../content/schema'
 import type { Tally } from './economy'
 import { judge, type Answer } from './judges'
+import { counterFor, type Counter } from './counter'
 import { overdriveDone, pickChunk, startOverdrive, typeChar, type Overdrive } from './overdrive'
 import { draw, newDeck, present, variedDeck, type Deck, type Presented } from './picker'
 import { answerTime, words } from './reading'
@@ -13,6 +14,16 @@ const CRIT = 15
 const OVERDRIVE_DAMAGE = 20
 const CRIT_WINDOW = 0.5 // trả lời khi còn ít nhất nửa thời gian
 const BANNER_SECONDS = 2.4
+const COUNTER_SECONDS = 14
+const COUNTER_DAMAGE = 5
+const COUNTER_METER = 15
+export const COUNTERS_PER_BATTLE = 3
+const COFFEE_SECONDS = 12
+const REVIVE_HEARTS = 2
+
+/** Di vật đang mang và đồ dùng trong túi. Lời tả nằm ở `content/shop.ts`. */
+export type RelicId = 'idempotency-key' | 'red-green' | 'commit' | 'abort' | 'submit-lock' | 'recheck'
+export type ItemId = 'linter' | 'coffee' | 'rollback'
 
 export interface BattleOptions {
   seed: number
@@ -27,6 +38,15 @@ export interface BattleOptions {
   recent?: readonly string[]
   /** Bắt đầu từ chương nào, khi học dở hôm trước. */
   from?: number
+  /** Câu từng làm sai đã đủ lâu: chen lên đầu, mỗi đợt một câu. */
+  first?: readonly string[]
+  hearts?: number
+  relics?: readonly RelicId[]
+  items?: readonly ItemId[]
+  /** Cứ mấy câu chọn đúng thì boss cãi một lần. */
+  counterEvery?: number
+  /** Di vật COMMIT: thua thì vào lại từ pha đang dở. */
+  startPhase?: number
 }
 
 export interface Resolution {
@@ -42,7 +62,7 @@ export interface Resolution {
   autoTotal: number
 }
 
-export type Status = 'banner' | 'asking' | 'resolved' | 'overdrive' | 'won' | 'lost'
+export type Status = 'banner' | 'asking' | 'resolved' | 'counter' | 'overdrive' | 'won' | 'lost'
 export type HintLevel = 0 | 1 | 2 | 3
 
 export interface LogEntry {
@@ -81,6 +101,21 @@ export interface BattleState {
   tally: Tally
   elapsed: number
   log: LogEntry[]
+  maxHearts: number
+  first: readonly string[]
+  relics: readonly RelicId[]
+  items: readonly ItemId[]
+  /** Câu đã sai trong trận này. */
+  missed: readonly string[]
+  /** Vừa sai một câu có mất tim, để Khoá Nút Gửi đỡ cho câu sai ngay sau đó. */
+  locked: boolean
+  aborted: boolean
+  /** Pha gần nhất đã dùng "Để em kiểm lại". */
+  rechecked: number
+  counterEvery: number
+  counterStreak: number
+  countersUsed: number
+  counter: (Counter & { timeLeft: number; timeTotal: number; picked: string | null; done: boolean; auto: number }) | null
 }
 
 export type BattleEvent =
@@ -89,6 +124,9 @@ export type BattleEvent =
   | { type: 'hint'; level: 1 | 2 | 3 }
   | { type: 'next' }
   | { type: 'overdrive' }
+  | { type: 'counter'; pick: string }
+  | { type: 'item'; id: ItemId }
+  | { type: 'abort' }
   | { type: 'od-pick'; index: number }
   | { type: 'od-type'; char: string }
 
@@ -99,6 +137,10 @@ export type BattleFx =
   | { type: 'hit'; damage: number; crit: boolean; combo: number; target: 'minion' | 'boss'; answer: Answer }
   | { type: 'hurt'; hearts: number; timedOut: boolean; answer: Answer | null }
   | { type: 'meter-full' }
+  | { type: 'counter' }
+  | { type: 'counter-end'; success: boolean; damage: number }
+  | { type: 'item'; id: ItemId }
+  | { type: 'revive'; hearts: number }
   | { type: 'overdrive-start' }
   | { type: 'overdrive-key'; hit: boolean }
   | { type: 'overdrive-end'; success: boolean; damage: number }
@@ -128,7 +170,7 @@ export function createBattle(level: Level, options: BattleOptions): Step {
     stage: 'minions',
     index: 0,
     bannerLeft: 0,
-    hearts: MAX_HEARTS,
+    hearts: options.hearts ?? MAX_HEARTS,
     combo: 0,
     maxCombo: 0,
     meter: 0,
@@ -142,11 +184,23 @@ export function createBattle(level: Level, options: BattleOptions): Step {
     resolution: null,
     overdrive: null,
     overdrivesUsed: 0,
-    tally: { hearts: MAX_HEARTS, correct: 0, answered: 0, solutionsSeen: 0, maxCombo: 0, crits: 0 },
+    tally: { hearts: options.hearts ?? MAX_HEARTS, correct: 0, answered: 0, solutionsSeen: 0, maxCombo: 0, crits: 0, items: 0 },
     elapsed: 0,
     log: [],
+    maxHearts: options.hearts ?? MAX_HEARTS,
+    first: options.first ?? [],
+    relics: options.relics ?? [],
+    items: options.items ?? [],
+    missed: [],
+    locked: false,
+    aborted: false,
+    rechecked: -1,
+    counterEvery: options.counterEvery ?? 3,
+    counterStreak: 0,
+    countersUsed: 0,
+    counter: null,
   }
-  return options.gentle ? enter(base, 'boss', options.from ?? 0) : enter(base, options.startAt ?? 'minions', 0)
+  return options.gentle ? enter(base, 'boss', options.from ?? 0) : enter(base, options.startAt ?? 'minions', options.startAt === 'boss' ? Math.min(options.startPhase ?? 0, level.phases.length - 1) : 0)
 }
 
 /** Mở đầu một đợt: lính, hoặc một pha của boss. */
@@ -155,11 +209,11 @@ function enter(s: BattleState, stage: BattleState['stage'], index: number): Step
   const hp = stage === 'minions' ? MINIONS_PER_BATTLE * HIT : s.level.phases[index]!.hp * HIT
   const pool = poolOf(s.level, stage, index)
   const scripted = s.gentle && s.level.school[index]?.ask === undefined
-  const deck = scripted ? { ids: pool.map((q) => q.id) } : s.gentle ? variedDeck(pool, rng) : newDeck(pool, rng, s.recent)
+  const deck = scripted ? { ids: pool.map((q) => q.id) } : s.gentle ? variedDeck(pool, rng) : newDeck(pool, rng, s.recent, s.first)
   return {
     state: {
       ...s, stage, index, hp, maxHp: hp, deck, rng: rng.state,
-      status: 'banner', bannerLeft: BANNER_SECONDS, current: null, resolution: null, overdrive: null,
+      status: 'banner', bannerLeft: BANNER_SECONDS, current: null, resolution: null, overdrive: null, counter: null,
     },
     fx: [{ type: 'banner', stage, index }],
   }
@@ -172,14 +226,43 @@ function ask(s: BattleState): Step {
   const time = answerTime(q, isFinalPhase(s), s.timeScale)
   return {
     state: {
-      ...s, deck, current, rng: rng.state, status: 'asking', timeLeft: time, timeTotal: time, hint: 0, resolution: null,
+      ...s, deck, current, rng: rng.state, status: 'asking', timeLeft: time, timeTotal: time, hint: 0, resolution: null, counter: null,
     },
     fx: [{ type: 'ask', question: current, time }],
   }
 }
 
-/** Đi tiếp sau khi một câu, hoặc một cú Overdrive, đã xong. */
+/** Đủ số câu chọn đúng thì boss gượng dậy cãi. Chỉ thưởng, không phạt. */
+function argue(s: BattleState): Step | null {
+  if (s.gentle || s.status !== 'resolved' || s.stage !== 'boss' || s.hp <= 0 || !s.resolution?.correct) return null
+  if (s.counterStreak < s.counterEvery || s.countersUsed >= COUNTERS_PER_BATTLE) return null
+  const rng = new Rng(s.rng)
+  const c = counterFor(s.current!.q, rng)
+  if (!c) return null
+  const time = COUNTER_SECONDS * s.timeScale
+  return {
+    state: { ...s, rng: rng.state, status: 'counter', counterStreak: 0, countersUsed: s.countersUsed + 1, counter: { ...c, timeLeft: time, timeTotal: time, picked: null, done: false, auto: 0 } },
+    fx: [{ type: 'counter' }],
+  }
+}
+
+function endCounter(s: BattleState, picked: string | null): Step {
+  const c = s.counter!
+  const success = picked === c.answer
+  const damage = success ? COUNTER_DAMAGE : 0
+  const hp = Math.max(0, s.hp - damage)
+  const fx: BattleFx[] = [{ type: 'counter-end', success, damage }]
+  if (hp === 0 && s.hp > 0) fx.push({ type: 'phase-break', index: s.index })
+  return {
+    state: { ...s, hp, meter: success ? Math.min(100, s.meter + COUNTER_METER) : s.meter, counter: { ...c, picked, done: true, auto: success ? 2.6 : Infinity } },
+    fx,
+  }
+}
+
+/** Đi tiếp sau khi một câu, một lần cãi, hoặc một cú Overdrive, đã xong. */
 function advance(s: BattleState): Step {
+  const argument = argue(s)
+  if (argument) return argument
   if (s.hearts <= 0) return { state: { ...s, status: 'lost' }, fx: [{ type: 'defeat' }] }
   if (s.stage === 'minions') {
     if (s.index + 1 < MINIONS_PER_BATTLE) return ask({ ...s, index: s.index + 1 })
@@ -196,14 +279,21 @@ function resolve(s: BattleState, answer: Answer | null): Step {
   const verdict = answer ? judge(q, answer) : { correct: false, why: null }
   const { correct } = verdict
   const sawSolution = s.hint === 3
-  const crit = correct && s.hint < 2 && !s.untimed && s.timeLeft >= s.timeTotal * CRIT_WINDOW
+  const has = (id: RelicId) => !s.gentle && s.relics.includes(id)
+  const again = s.missed.includes(q.id)
+  const recheck = s.hint === 2 && has('recheck') && s.rechecked !== s.index
+  const redGreen = correct && again && !sawSolution && has('red-green')
+  const crit = redGreen || (correct && (s.hint < 2 || recheck) && !s.untimed && s.timeLeft >= s.timeTotal * CRIT_WINDOW)
   const damage = !correct || sawSolution ? 0 : crit ? CRIT : HIT
   // Đáp án chép từ lời giải thì không tính là thuộc, nhưng cũng không cắt combo.
   const combo = !correct ? 0 : sawSolution ? s.combo : s.combo + 1
   const maxCombo = Math.max(s.maxCombo, combo)
-  const hearts = correct || s.gentle ? s.hearts : s.hearts - 1
+  const free = !correct && ((again && has('idempotency-key')) || (s.locked && has('submit-lock')))
+  const left = correct || s.gentle || free ? s.hearts : s.hearts - 1
+  const revived = left === 0 && s.items.includes('rollback')
+  const hearts = revived ? REVIVE_HEARTS : left
   const wasFull = s.meter >= 100
-  const meter = damage > 0 && !s.gentle ? Math.min(100, s.meter + (crit ? 28 : 20)) : s.meter
+  const meter = damage > 0 && !s.gentle ? Math.min(100, s.meter + (crit ? 28 : 20) + (redGreen ? 20 : 0)) : s.meter
   const hp = Math.max(0, s.hp - damage)
   // Câu đúng tự đi tiếp sau khi đủ thời gian đọc lời chốt; câu sai thì luôn chờ người chơi.
   const showsRun = q.kind === 'order' || q.kind === 'trace'
@@ -212,6 +302,11 @@ function resolve(s: BattleState, answer: Answer | null): Step {
   const state: BattleState = {
     ...s, hearts, combo, maxCombo, meter, hp,
     status: 'resolved',
+    missed: correct || again ? s.missed : [...s.missed, q.id],
+    locked: !correct && !free,
+    rechecked: recheck ? s.index : s.rechecked,
+    items: revived ? without(s.items, 'rollback') : s.items,
+    counterStreak: s.counterStreak + (correct && !sawSolution && (q.kind === 'parry' || q.kind === 'trace') ? 1 : 0),
     deck: correct ? s.deck : { ids: [...s.deck.ids, q.id] },
     resolution: { ...verdict, timedOut: answer === null, crit, damage, answer, auto, autoTotal: auto ?? 0 },
     tally: {
@@ -220,16 +315,45 @@ function resolve(s: BattleState, answer: Answer | null): Step {
       answered: s.tally.answered + 1,
       solutionsSeen: s.tally.solutionsSeen + (sawSolution ? 1 : 0),
       crits: s.tally.crits + (crit ? 1 : 0),
+      items: (s.tally.items ?? 0) + (revived ? 1 : 0),
     },
     log: [...s.log, { questionId: q.id, concept: q.needs[0]!, correct: correct && !sawSolution, hint: s.hint }],
   }
   const fx: BattleFx[] = correct
     ? [{ type: 'hit', damage, crit, combo, target: s.stage === 'boss' ? 'boss' : 'minion', answer: answer! }]
     : [{ type: 'hurt', hearts, timedOut: answer === null, answer }]
+  if (revived) fx.push({ type: 'revive', hearts })
   if (!wasFull && meter >= 100) fx.push({ type: 'meter-full' })
   if (s.stage === 'boss' && s.hp > 0 && hp === 0) fx.push({ type: 'phase-break', index: s.index })
   return { state, fx }
 }
+
+const without = (items: readonly ItemId[], id: ItemId) => items.filter((_, i) => i !== items.indexOf(id))
+
+/** Đồ dùng này xài được ngay lúc này không. Rollback tự chạy khi hết tim nên không có nút. */
+export function canUse(s: BattleState, id: ItemId): boolean {
+  if (s.status !== 'asking' || s.gentle || !s.items.includes(id)) return false
+  const q = s.current!.q
+  if (id === 'coffee') return !s.untimed
+  return id === 'linter' && ((q.kind === 'parry' || q.kind === 'trace') ? s.current!.options.length > 2 : q.kind === 'forge' && s.current!.options.length > q.accepts[0]!.length)
+}
+
+function spendItem(s: BattleState, id: ItemId): Step {
+  const spent = { ...s, items: without(s.items, id), tally: { ...s.tally, items: (s.tally.items ?? 0) + 1 } }
+  const fx: BattleFx[] = [{ type: 'item', id }]
+  if (id === 'coffee') {
+    const timeLeft = s.timeLeft + COFFEE_SECONDS
+    return { state: { ...spent, timeLeft, timeTotal: Math.max(s.timeTotal, timeLeft) }, fx }
+  }
+  const { q, options } = s.current!
+  const rng = new Rng(s.rng)
+  const bad = q.kind === 'forge' ? options.filter((t) => !q.accepts.some((a) => a.includes(t))) : q.kind === 'parry' || q.kind === 'trace' ? options.filter((o) => o !== q.answer) : []
+  if (bad.length === 0) return { state: s, fx: [] }
+  const gone = rng.pick(bad)
+  return { state: { ...spent, rng: rng.state, current: { ...s.current!, options: options.filter((o) => o !== gone) } }, fx }
+}
+
+export const canAbort = (s: BattleState) => s.status === 'asking' && s.stage === 'boss' && !s.gentle && !s.aborted && s.relics.includes('abort')
 
 export const canOverdrive = (s: BattleState) => s.status === 'asking' && s.stage === 'boss' && s.meter >= 100
 
@@ -260,6 +384,17 @@ function tick(s: BattleState, dt: number): Step {
       state.resolution = { ...r, auto }
       return auto <= 0 ? advance(state) : { state, fx: [] }
     }
+    case 'counter': {
+      const c = s.counter!
+      if (c.done) {
+        const auto = c.auto - dt
+        return auto <= 0 && !s.untimed ? advance(state) : { state: { ...state, counter: { ...c, auto } }, fx: [] }
+      }
+      if (s.untimed) return { state, fx: [] }
+      const timeLeft = Math.max(0, c.timeLeft - dt)
+      state.counter = { ...c, timeLeft }
+      return timeLeft === 0 ? endCounter(state, null) : { state, fx: [] }
+    }
     case 'overdrive': {
       const od = { ...s.overdrive!, timeLeft: s.overdrive!.timeLeft - dt }
       return od.timeLeft <= 0 ? finishOverdrive(state, false) : { state: { ...state, overdrive: od }, fx: [] }
@@ -289,7 +424,13 @@ export function step(s: BattleState, e: BattleEvent): Step {
       return s.status === 'asking' ? { state: { ...s, hint: Math.max(s.hint, e.level) as HintLevel }, fx: [] } : ignore
     case 'next':
       if (s.status === 'banner') return ask(s)
-      return s.status === 'resolved' ? advance(s) : ignore
+      return s.status === 'resolved' || (s.status === 'counter' && s.counter!.done) ? advance(s) : ignore
+    case 'counter':
+      return s.status === 'counter' && !s.counter!.done ? endCounter(s, e.pick) : ignore
+    case 'item':
+      return canUse(s, e.id) ? spendItem(s, e.id) : ignore
+    case 'abort':
+      return canAbort(s) ? ask({ ...s, aborted: true, deck: { ids: [...s.deck.ids, s.current!.q.id] } }) : ignore
     case 'overdrive': {
       if (!canOverdrive(s)) return ignore
       const rng = new Rng(s.rng)

@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './ui/App'
 import { Rescue } from './ui/Rescue'
 import './ui/styles.css'
+import './ui/extras.css'
 
 const root = createRoot(document.getElementById('root')!)
 
