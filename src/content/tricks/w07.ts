@@ -19,7 +19,7 @@ export default {
     bins: ['Trang đứng yên', 'Trang tải lại'],
     cards: [
       { text: 'preventDefault() ở dòng đầu, rồi mới await gửi đơn', bin: 0, why: 'Chặn trước khi chờ nên trình duyệt không kịp tải lại.' },
-      { text: 'preventDefault() nằm sau một dòng await', bin: 1, why: 'Trong lúc chờ, trình duyệt đã gửi form mất rồi.' },
+      { text: 'Chờ server trả lời xong mới gọi preventDefault()', bin: 1, why: 'Trong lúc chờ server, trình duyệt đã gửi form mất rồi.' },
       { text: 'onSubmit={() => setDone(true)}', code: true, bin: 1, why: 'Có onSubmit nhưng không ai gọi preventDefault().' },
       { text: 'onSubmit={(e) => e.preventDefault()}', code: true, bin: 0, why: 'Việc gửi mặc định bị chặn ngay.' },
       { text: 'Form không có onSubmit, khách bấm nút gửi', bin: 1, why: 'Không ai chặn thì trình duyệt làm theo thói quen cũ.' },

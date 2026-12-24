@@ -52,7 +52,7 @@ export default {
       { text: 'Cả đội đã quen React, nên em chọn React', bin: 0, why: 'Lý do gắn với tình huống của đội mình.' },
       { text: 'App nhỏ, chạy một máy, nên em chọn SQLite', bin: 0, why: 'Lý do gắn với cỡ của app.' },
       { text: 'Đổi lại, SQLite mỗi lúc chỉ cho một bên ghi', bin: 1, why: 'Đây là mặt dở phải chịu khi đông người ghi.' },
-      { text: 'Đổi lại, JWT khó thu hồi trước khi hết hạn', bin: 1, why: 'Đây là điều bất tiện phải chịu khi dùng JWT.' },
+      { text: 'Đổi lại, JWT khó thu hồi trước khi hết hạn', bin: 1, why: 'Thẻ lỡ bị lộ thì kẻ xấu vẫn dùng tới lúc hết hạn.' },
       { text: 'Đổi lại, SPA phải tải nhiều JavaScript lúc đầu', bin: 1, why: 'Đây là phần chậm mà khách phải chịu.' },
       { text: 'Cái này đang nổi, ai cũng dùng', bin: 2, why: 'Nổi tiếng không có nghĩa là hợp với app mình.' },
       { text: 'AI bảo thứ này tốt nhất', bin: 2, why: 'Không nói tốt cho việc gì thì chưa so sánh.' },
@@ -64,7 +64,7 @@ export default {
     bins: ['Đổi gì', 'Vì sao', 'Kiểm bằng gì'],
     cards: [
       { text: 'Thêm cột deposit vào bảng bookings', bin: 0, why: 'Câu này chỉ ra thứ vừa khác đi trong code.' },
-      { text: 'Chuyển hàm tính giá sang file pricing.ts', bin: 0, why: 'Câu này kể file nào có thêm gì.' },
+      { text: 'Chuyển hàm tính giá sang file pricing.ts', bin: 0, why: 'Câu này kể đoạn code vừa dời đi đâu.' },
       { text: 'Sửa hai file: route và schema', bin: 0, why: 'Câu này đếm những file bị động tới.' },
       { text: 'Để hai đội không đặt chung một giờ', bin: 1, why: 'Đây là rắc rối mà commit muốn chặn.' },
       { text: 'Vì giá tính ở client thì khách sửa được', bin: 1, why: 'Đây là lý do phải động vào code.' },

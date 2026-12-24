@@ -20,12 +20,12 @@ export default {
     bins: ['Cho vào', '401', '403'],
     cards: [
       { text: 'Thẻ còn hạn, sổ đã xoá tên', bin: 1, why: 'Dấu thật, nhưng người này không còn trong sổ.' },
-      { text: 'Thẻ in admin, sổ không còn người này', bin: 1, why: 'Không còn trong sổ thì chữ admin cũng vô ích.' },
+      { text: 'Thẻ ghi "admin", sổ không còn người này', bin: 1, why: 'Không còn trong sổ thì chữ admin cũng vô ích.' },
       { text: 'Thẻ quá giờ exp, sổ vẫn còn tên', bin: 1, why: 'Thẻ chết từ bước soi dấu, chưa cần tra sổ.' },
-      { text: 'Thẻ in admin, sổ hôm nay ghi khách', bin: 2, why: 'Vai tin theo sổ, mà sổ đã hạ quyền rồi.' },
-      { text: 'Thẻ còn hạn in khách, sổ cũng ghi khách', bin: 2, why: 'Biết là ai rồi, nhưng khách không được xoá sân.' },
-      { text: 'Thẻ còn hạn in khách, sổ hôm nay ghi admin', bin: 0, why: 'Vừa lên chức, sổ hôm nay mới là thật.' },
-      { text: 'Thẻ còn hạn in admin, sổ cũng ghi admin', bin: 0, why: 'Dấu thật, còn tên, đúng vai.' },
+      { text: 'Thẻ còn hạn ghi "admin", sổ hôm nay ghi "khách"', bin: 2, why: 'Vai tin theo sổ, mà sổ đã hạ quyền rồi.' },
+      { text: 'Thẻ còn hạn ghi "khách", sổ cũng ghi "khách"', bin: 2, why: 'Biết là ai rồi, nhưng khách không được xoá sân.' },
+      { text: 'Thẻ còn hạn ghi "khách", sổ hôm nay ghi "admin"', bin: 0, why: 'Vừa lên chức, sổ hôm nay mới là thật.' },
+      { text: 'Thẻ còn hạn ghi "admin", sổ cũng ghi "admin"', bin: 0, why: 'Dấu thật, còn tên, đúng vai.' },
     ],
   },
   '16-03': {

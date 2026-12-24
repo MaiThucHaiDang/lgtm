@@ -482,7 +482,7 @@ export default defineLevel({
         },
         {
           id: '14-02-p2i', kind: 'oral', difficulty: 3, intent: 'Chê phép trừ',
-          prompt: 'Cọc đã tính 30%. Thầy hỏi: “Phần còn lại sao không nhân 70% cho đều?”',
+          prompt: 'Cọc đã tính 30%. Thầy hỏi: “Phần còn lại sao không nhân 70, chia 100 cho đều?”',
           plain: 'Cắt bánh làm hai: cắt một miếng rồi lấy phần còn lại thì không bao giờ thừa vụn.',
           line: 'const con = b.total - coc;',
           parts: {

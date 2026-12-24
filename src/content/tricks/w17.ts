@@ -20,7 +20,7 @@ export default {
     cards: [
       { text: 'at layGio (/app/src/gio.js:12:8)', code: true, bin: 0, why: 'File của mình, có sẵn dòng 12, cột 8.' },
       { text: 'at themSan (/app/routes/san.js:7:15)', code: true, bin: 0, why: 'File mình viết, mở đúng dòng 7 là tới.' },
-      { text: 'at next (node_modules/express/lib/router/route.js:149:13)', code: true, bin: 1, why: 'Đồ của Express, gần như không sai.' },
+      { text: 'at next (node_modules/router/lib/route.js:163:13)', code: true, bin: 1, why: 'Nằm trong node_modules là đồ tải về của Express, gần như không sai.' },
       { text: 'at Module.load (node:internal/modules/cjs/loader:1289:32)', code: true, bin: 1, why: 'Có chữ node: là ruột của Node, không phải của mình.' },
       { text: 'at node:internal/main/run_main_module:36:49', code: true, bin: 1, why: 'Đây là chỗ Node khởi động, mình không viết.' },
       { text: 'SyntaxError chỉ dòng 8, mà dòng 8 đúng hết', bin: 2, why: 'Dấu bị quên thường nằm ngay trước chỗ máy chỉ.' },
@@ -38,7 +38,7 @@ export default {
       { text: "ENOENT: no such file or directory, open 'gio.json'", code: true, bin: 1, why: 'no such file: không thấy file ở chỗ đó.' },
       { text: 'duplicate key value violates unique constraint', code: true, bin: 2, why: 'duplicate là trùng: luật UNIQUE chặn dòng thứ hai.' },
       { text: 'relation "bookings" does not exist', code: true, bin: 2, why: 'relation là bảng, xem đã tạo bảng chưa.' },
-      { text: 'null value in column "ten" violates not-null constraint', code: true, bin: 2, why: 'column là cột của bảng, cột này bắt buộc có.' },
+      { text: 'null value in column "ten" of relation "san" violates…', code: true, bin: 2, why: 'column là cột của bảng, cột này bắt buộc có.' },
     ],
   },
 } satisfies Record<string, Trick>
