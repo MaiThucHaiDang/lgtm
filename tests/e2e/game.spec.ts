@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { catalog } from '../../src/content'
+import { catalog, worlds } from '../../src/content'
 import basics from '../../src/content/basics'
 import { lessonLevel } from '../../src/engine/lesson'
 import { answer, current } from './bot'
@@ -17,6 +17,12 @@ async function enter(page: Page, index: number, way: 'Đánh thật' | 'Học' =
   await page.getByRole('button', { name: way }).click()
 }
 
+/** Đi tiếp sau lời giải thích. Đúng thì game có thể tự sang câu trước khi kịp bấm; máy chậm thì phải bấm lại. */
+async function goOn(page: Page) {
+  const verdict = page.locator('.verdict')
+  while (await verdict.count()) await page.locator('.go-next').click({ timeout: 2000 }).catch(() => {})
+}
+
 test('mở game, thắng một màn, tải lại vẫn còn tiến độ', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -24,13 +30,12 @@ test('mở game, thắng một màn, tải lại vẫn còn tiến độ', async
   await enter(page, 2)
   for (let i = 0; i < level.briefing.length; i++) await page.locator('.briefing > .go').click()
   for (;;) {
-    await page.locator(`${fresh}, .results, .battle-finale`).first().waitFor({ timeout: 30_000 })
+    await page.locator(`${fresh}, .results, .battle-finale, .counter`).first().waitFor({ timeout: 30_000 })
+    if (await page.locator('.counter').count()) { await page.locator('.counter .choice:enabled, .counter .go').first().click({ timeout: 2000 }).catch(() => {}); continue }
     if (!(await page.locator(fresh).count())) break
     await answer(page, await current(page, level))
     await page.locator('.verdict-ok').waitFor()
-    // Trả lời đúng thì tự sang câu sau, nên nút có thể biến mất trước khi kịp bấm.
-    await page.locator('.go-next').click({ timeout: 2000 }).catch(() => {})
-    await page.locator('.verdict').waitFor({ state: 'detached' })
+    await goOn(page)
   }
   await expect(page.locator('.results h1')).toContainText('Đã hạ', { timeout: 30_000 })
   await expect(page.locator('.stars')).toHaveAttribute('aria-label', '3 sao')
@@ -65,7 +70,6 @@ const readStory = async (page: Page) => {
 }
 
 test('người mới: đọc truyện, tra từ, trả lời sai vẫn học tiếp, rồi hiểu bài', async ({ page }) => {
-  test.setTimeout(120_000)
   const level = lessonLevel(await entry(2).load(), basics)
   await enter(page, 2, 'Học')
   await page.locator('.story footer .go').click()
@@ -81,8 +85,7 @@ test('người mới: đọc truyện, tra từ, trả lời sai vẫn học ti�
     await page.locator(first ? '.verdict-bad' : '.verdict-ok').waitFor()
     if (first) await expect(page.locator('.heart-lost')).toHaveCount(0)
     first = false
-    await page.locator('.go-next').click({ timeout: 2000 }).catch(() => {})
-    await page.locator('.verdict').waitFor({ state: 'detached' })
+    await goOn(page)
   }
   await expect(page.locator('.results h1')).toHaveText('Bạn hiểu bài rồi!', { timeout: 30_000 })
   await page.getByRole('button', { name: 'Về tháp' }).click()
@@ -97,15 +100,13 @@ test('bỏ dở giữa chừng thì lần sau học tiếp đúng chương', asy
   for (const _ of basics.questions) {
     await page.locator(fresh).waitFor()
     await answer(page, await current(page, level))
-    await page.locator('.go-next').click({ timeout: 2000 }).catch(() => {})
-    await page.locator('.verdict').waitFor({ state: 'detached' })
+    await goOn(page)
   }
   await readStory(page)
   for (const _ of level.school[1]!.questions) {
     await page.locator(fresh).waitFor()
     await answer(page, await current(page, level))
-    await page.locator('.go-next').click({ timeout: 2000 }).catch(() => {})
-    await page.locator('.verdict').waitFor({ state: 'detached' })
+    await goOn(page)
   }
   await expect(page.locator('.story-title b')).toHaveText(level.school[2]!.title)
   await page.reload()
@@ -201,5 +202,5 @@ test('đề thi thử: làm, nộp, xem điểm, tải lại vẫn còn điểm 
   await page.locator('.title').click()
   await page.getByRole('button', { name: /^Tiến độ/ }).click()
   await expect(page.getByText('đề thi thử gần nhất')).toBeVisible()
-  await expect(page.locator('.prog-list > li')).toHaveCount(15)
+  await expect(page.locator('.prog-list > li')).toHaveCount(worlds.length)
 })
