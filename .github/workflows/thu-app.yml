@@ -1,0 +1,48 @@
+name: Thử app trên máy ảo
+
+# Cài APK mới nhất vào máy ảo Android, mở lên, bấm vài chỗ, chụp màn hình. Chạy tay khi sửa phần native.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  open:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ten: dien-thoai, profile: pixel_7 }
+          - { ten: may-tinh-bang, profile: pixel_tablet }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tải APK mới nhất
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download -p lgtm.apk
+      - name: Cho phép máy ảo dùng KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/android/thu.sh anh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: anh-${{ matrix.ten }}
+          path: anh
