@@ -1,4 +1,4 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, PlaneGeometry, Points, Quaternion, RingGeometry, ShaderMaterial, Sprite, SpriteMaterial, SRGBColorSpace, TetrahedronGeometry, Vector3, Euler } from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, PlaneGeometry, Points, Quaternion, ShaderMaterial, Sprite, SpriteMaterial, SRGBColorSpace, TetrahedronGeometry, Vector3, Euler } from 'three'
 import { type Clock, ease } from './clock'
 
 const MAX = 700
@@ -22,6 +22,10 @@ export interface Orb extends Group { color(c: number): void; drop(): void }
 export interface Emit { speed?: number; up?: number; life?: number; size?: number; gravity?: number; cone?: Vector3; drag?: number }
 
 /** Mọi hiệu ứng của sân khấu 3D. Hạt gom vào một lần vẽ, mảnh vỡ gom vào một lần vẽ khác. */
+const RING_V = 'varying vec2 v; void main() { v = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }'
+// Vành sắc ở mép ngoài, nhạt dần vào trong như sóng xung kích.
+const RING_F = 'uniform vec3 color; uniform float power, thin; varying vec2 v; void main() { float r = length(v) - 1.; float edge = exp(-r * r / (thin * thin * .25)); float wake = r < 0. ? exp(r / (thin * 3.)) * .28 : 0.; gl_FragColor = vec4(color * (edge + wake) * power, 1.); }'
+
 export class Fx {
   readonly root = new Group()
   readonly dot = softDot()
@@ -113,11 +117,12 @@ export class Fx {
     this.shards(c.position, 0xffffff, 8, 3)
   }
   ring(at: Vector3, color: number, size: number, ms: number, flat = false) {
-    const m = new Mesh(new RingGeometry(0.9, 1, 64), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(2), transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }))
+    const u = { color: { value: new Color(color) }, power: { value: 1 }, thin: { value: 0.1 } }
+    const m = new Mesh(new PlaneGeometry(2.6, 2.6), new ShaderMaterial({ uniforms: u, transparent: true, blending: AdditiveBlending, depthWrite: false, depthTest: flat, side: DoubleSide, vertexShader: RING_V, fragmentShader: RING_F }))
     m.position.copy(at)
     if (flat) { m.rotation.x = -Math.PI / 2; m.position.y = 0.03 }
     this.root.add(m)
-    void this.clock.run(ms, (k) => { m.scale.setScalar(0.1 + ease.out(k) * size); m.material.opacity = (1 - k) ** 1.5 }).then(() => { m.removeFromParent(); m.geometry.dispose(); m.material.dispose() })
+    void this.clock.run(ms, (k) => { m.scale.setScalar(0.1 + ease.out(k) * size); u.power.value = (1 - k) ** 1.5 * 1.5; u.thin.value = 0.09 - 0.055 * k }).then(() => { m.removeFromParent(); m.geometry.dispose(); m.material.dispose() })
   }
   private sprite(text: string, color: string, stroke = '#070A14') {
     const c = document.createElement('canvas')

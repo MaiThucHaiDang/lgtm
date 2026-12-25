@@ -1,4 +1,4 @@
-import { CanvasTexture, Color, DoubleSide, Group, type IUniform, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, ShaderMaterial, SRGBColorSpace, type Texture, TextureLoader, Vector2, Vector3 } from 'three'
+import { CanvasTexture, Color, DoubleSide, Group, type IUniform, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, MirroredRepeatWrapping, PlaneGeometry, RepeatWrapping, ShaderMaterial, SRGBColorSpace, type Texture, TextureLoader, Vector2, Vector3 } from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { World } from '../content/schema'
@@ -31,10 +31,14 @@ void main() {
   vPos = p; vN = normalize(normal);
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
 }`
-const FRAG = `uniform sampler2D map; uniform vec3 mood, boltAt, boltColor; uniform float boost, dim; varying vec2 vUv; varying vec3 vPos; varying vec3 vN;
+const FRAG = `uniform sampler2D map; uniform vec3 mood, boltAt, boltColor; uniform float boost, dim, plate; varying vec2 vUv; varying vec3 vPos; varying vec3 vN;
 ${TONE}
 void main() {
-  vec4 t = texture2D(map, vUv); vec3 c = t.rgb / max(t.a, .2);
+  vec4 t = texture2D(map, vUv);
+  if (plate > .5 && t.a < .5) discard;
+  // Mép khối lệch ra ngoài hình trên ảnh thì mượn màu quanh đó, không để đen.
+  if (t.a < .6) { t = textureLod(map, vUv, 4.); if (t.a < .25) t = textureLod(map, vUv, 6.); if (t.a < .1) t = textureLod(map, vUv, 9.); }
+  vec3 c = t.rgb / max(t.a, .05);
   vec3 l = boltAt - vPos; float d = dot(l, l);
   c = untone(c * .97) * mood * boost + c * boltColor * (.35 + .65 * max(dot(normalize(vN), normalize(l)), 0.)) / (1. + d * .55);
   gl_FragColor = vec4(c * dim, 1.);
@@ -55,11 +59,11 @@ export class Place3D {
     const t = await new TextureLoader().loadAsync(url)
     if (color) t.colorSpace = SRGBColorSpace
     t.anisotropy = 4
-    if (repeat) { t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter }
+    if (repeat) { t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter } else t.wrapS = t.wrapT = MirroredRepeatWrapping // khối ở ngoài mép ảnh thì soi gương, không kéo vệt
     this.textures.push(t)
     return t
   }
-  private material(map: Texture, boost: number, wide: number) { return new ShaderMaterial({ uniforms: { ...this.u, map: { value: map }, boost: { value: boost }, wide: { value: wide } }, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide }) }
+  private material(map: Texture, boost: number, wide: number, plate = 0) { return new ShaderMaterial({ uniforms: { ...this.u, map: { value: map }, boost: { value: boost }, wide: { value: wide }, plate: { value: plate } }, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide }) }
 
   async load() {
     const at = (n: number) => layers[`../arena/art/places/${this.scene}-${n}.webp`]!
@@ -68,7 +72,7 @@ export class Place3D {
     // Trời là một tấm phẳng tận cùng, đặt ở toạ độ ảnh như các lớp khác.
     const sky = new PlaneGeometry(10.8, 9.8)
     sky.translate(5, -4.5, -15)
-    const add = (g: Mesh['geometry'], map: Texture, boost: number, order: number, wide = 1) => { const m = new Mesh(g, this.material(map, boost, wide)); m.frustumCulled = false; m.renderOrder = order; this.root.add(m) }
+    const add = (g: Mesh['geometry'], map: Texture, boost: number, order: number, wide = 1, plate = 0) => { const m = new Mesh(g, this.material(map, boost, wide, plate)); m.frustumCulled = false; m.renderOrder = order; this.root.add(m) }
     add(sky, t0, 1.05, -3)
     for (const [name, map, boost] of [['l1', t1, 1], ['l2', t2, 1], ['l4', t4, 1.15]] as const) {
       const m = gltf.scene.getObjectByName(name)
@@ -78,6 +82,12 @@ export class Place3D {
       if (!g.getAttribute('normal')) g.computeVertexNormals()
       // Cột, xích ở tiền cảnh dạt ra hai mép để không che boss.
       add(g, map, boost, 0, name === 'l4' ? 1.16 : 1)
+      if (name === 'l4') continue
+      // Khối chỉ có mặt nhìn thấy, nên lót tấm ảnh phẳng ngay sau để khe hở giữa các tảng đá không lòi trời ra.
+      g.computeBoundingBox()
+      const back = new PlaneGeometry(10, 9)
+      back.translate(5, -4.5, g.boundingBox!.min.z - 0.02)
+      add(back, map, boost, -1, 1, 1)
     }
     for (const t of [col, nor, rough]) t.repeat.set(9, 9)
     const M = this.mood

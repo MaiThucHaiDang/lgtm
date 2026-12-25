@@ -449,7 +449,7 @@ export class Arena3D {
     this.o.cue(crit ? 'crit' : 'hit', combo)
     if (this.minionOn) return damage > 0 ? this.killMinion() : this.dropMinion()
     if (damage === 0) return
-    this.boss.flash(crit ? 0.15 : 0.09)
+    this.boss.flash(crit ? 0.1 : 0.07)
     void this.clock.tween(this.boss.pose, { hurt: 1 }, 70, { back: 80 })
   }
   private async takeHit(run: PipeRun | null) {
@@ -571,6 +571,7 @@ export class Arena3D {
   /** Boss cháy tan thành ký tự, ký tự xếp lại thành dòng code đúng, con dấu LGTM đập xuống, máy quay lượn quanh người thắng. */
   async playVictory(line: string) {
     this.previewOrder(null)
+    this.quiet()
     this.boss.pose.away = 0
     const at = this.boss.center()
     this.clock.slow(900)
