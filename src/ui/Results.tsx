@@ -8,6 +8,7 @@ import type { BattleState, ItemId, LogEntry } from '../engine/battle'
 import { accuracy, type Tally } from '../engine/economy'
 import { Coin, Star } from './art'
 import { ConceptCard } from './ConceptCard'
+import { Roll } from './Roll'
 import { useStore } from './store'
 
 export interface Reward {
@@ -60,13 +61,7 @@ export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: L
         <div><dt>{reward.lesson ? 'Số câu' : 'Chí mạng'}</dt><dd>{reward.lesson ? tally.answered : tally.crits}</dd></div>
         <div><dt>Thời gian</dt><dd>{clock(reward.seconds)}</dd></div>
       </dl>
-      {(reward.got.length > 0 || reward.gift) && (
-        <ul className="chest" aria-label="Phần thưởng">
-          {reward.got.map((g, i) => <li key={g.label} style={{ animationDelay: `${0.5 + i * 0.18}s` }}><Coin /><b>+{g.coins}</b><span>{g.label}</span></li>)}
-          {reward.gift && (() => { const it = items.find((x) => x.id === reward.gift)!; return <li className="chest-item" style={{ animationDelay: '0.9s' }}><svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg><b>{it.name}</b><span>Quà hạ boss</span></li> })()}
-        </ul>
-      )}
-      {reward.done.map((g) => <p key={g.label} className="loot loot-extra"><Coin /><b>+{g.coins}</b><span>{g.label}</span></p>)}
+      <Chest reward={reward} />
       {tip && <p className="chest-tip">{tip}</p>}
       {reward.again && <p className="chest-tip">Màn này bạn nhận thưởng rồi. Đánh lại để lấy thêm sao và làm nhiệm vụ.</p>}
       {reward.relic && <p className="loot-relic"><svg viewBox="0 0 24 24" aria-hidden><path d={reward.relic.icon} /></svg><span><b>Di vật rơi ra: {reward.relic.name}</b>{reward.relic.does}</span></p>}
@@ -81,6 +76,33 @@ export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: L
         <button type="button" className="go" onClick={onLeave}>Về bản đồ</button>
       </div>
     </>
+  )
+}
+
+/** Rương thưởng: nắp bật ra rồi từng món nhảy lên, nhiệm vụ vừa xong cũng nằm trong đó. */
+function Chest({ reward }: { reward: Reward }) {
+  const gift = items.find((x) => x.id === reward.gift)
+  const all = [...reward.got, ...reward.done]
+  const sum = all.reduce((n, g) => n + g.coins, 0)
+  const [total, setTotal] = useState(0)
+  useEffect(() => {
+    if (sum === 0) return
+    const timer = window.setTimeout(() => { play('coin'); setTotal(sum) }, 700)
+    return () => window.clearTimeout(timer)
+  }, [sum])
+  if (all.length === 0 && !gift) return null
+  return (
+    <section className="prize" aria-label="Phần thưởng">
+      <div className="prize-top">
+        <svg viewBox="0 0 64 54" aria-hidden><path d="M6 26H58V50H6Z" fill="#a8622c" stroke="#ffc857" strokeWidth="3" /><path className="lid" d="M6 26V20C6 10 14 5 32 5S58 10 58 20V26Z" fill="#c67a38" stroke="#ffc857" strokeWidth="3" /><rect x="26" y="21" width="12" height="13" rx="2" fill="#ffc857" /></svg>
+        {sum > 0 && <p><b>+<Roll value={total} /></b><Coin /></p>}
+        {sum > 0 && <span className="prize-rain" aria-hidden>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ '--i': i } as React.CSSProperties}><Coin /></i>)}</span>}
+      </div>
+      <ul>
+        {all.map((g, i) => <li key={g.label} style={{ '--i': i } as React.CSSProperties}><Coin /><span>{g.label}</span><b>+{g.coins}</b></li>)}
+        {gift && <li className="prize-gift" style={{ '--i': all.length } as React.CSSProperties}><svg viewBox="0 0 24 24" aria-hidden><path d={gift.icon} /></svg><span>Quà hạ boss</span><b>{gift.name}</b></li>}
+      </ul>
+    </section>
   )
 }
 

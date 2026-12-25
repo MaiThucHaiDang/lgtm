@@ -173,3 +173,11 @@ button:not(:disabled):active { scale: 0.955; transition-duration: 0.07s; transit
 .shop-tabs button { font-size: 0.9375rem; }
 .app-link { display: grid; place-items: center; color: inherit; text-decoration: none; background: #1f5a4c; }
 a.update { text-decoration: none; }
+
+/* ───────── Rương thưởng sau trận ───────── */
+.prize { flex: none; position: relative; padding: 12px 14px; border-radius: 20px; background: linear-gradient(125deg, #57400f, #2b1d3f 70%); box-shadow: 0 0 0 1px #ffc85766, 0 12px 34px #0008; animation: rise 0.5s 0.25s var(--out) backwards; }
+.prize-top { position: relative; display: flex; align-items: center; gap: 14px; min-height: 58px; } .prize-top > svg { width: 62px; flex: none; overflow: visible; animation: chestHop 0.5s 0.45s var(--spring) backwards; } .prize-top .lid { animation: lid 0.55s 0.6s var(--spring) both; } @keyframes lid { to { rotate: -32deg; } } @keyframes chestHop { from { transform: scale(0.7, 1.2) translateY(-14px); } }
+.prize-top p { display: flex; align-items: center; gap: 9px; } .prize-top b { font: 800 2.25rem/1 var(--mono); color: var(--gold); } .prize-top p .coin { width: 30px; }
+.prize-rain { position: absolute; left: 31px; top: 20px; } .prize-rain i { position: absolute; width: 18px; opacity: 0; animation: coinUp 0.9s calc(0.62s + var(--i) * 45ms) cubic-bezier(0.2, 0.7, 0.5, 1); --x: calc((var(--i) - 3) * 24px + 20px); } .prize-rain .coin { width: 18px; } @keyframes coinUp { 0% { opacity: 1; transform: scale(0.4); } 55% { opacity: 1; transform: translate(calc(var(--x) * 0.7), -52px) rotate(180deg); } 100% { opacity: 0; transform: translate(var(--x), 26px) rotate(360deg); } }
+.prize ul { display: grid; gap: 5px; margin-top: 8px; } .prize li { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 5px 12px; border-radius: 12px; background: #0a102480; animation: rise 0.4s calc(0.75s + var(--i) * 0.11s) var(--spring) backwards; } .prize li span { flex: 1; line-height: 1.25; } .prize li b { color: var(--gold); font-variant-numeric: tabular-nums; } .prize li .coin { width: 19px; } .prize-gift svg { width: 22px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.calm .prize-rain { display: none; }

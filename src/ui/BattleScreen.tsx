@@ -155,7 +155,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
           },
         }
       },
-    })
+    }, won)
     setReward({ got, done, relic, gift, hard, tally: s.tally, stars: earned, seconds: s.elapsed, log: s.log, first, lesson: s.gentle, again: won && !ambush && got.length === 0 })
   }, [climb, gain, hard, level.id, level.isWorldBoss, level.teaches, setup])
 

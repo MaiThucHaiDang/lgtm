@@ -8,7 +8,7 @@ interface Store {
   update: (change: (s: Save) => Save) => void
   setSettings: (change: Partial<Settings>) => void
   /** Vừa làm được một việc: ghi lại, nhận thưởng, báo nhiệm vụ vừa xong. Trả về những khoản thật sự nhận được. */
-  gain: (act: Parameters<typeof progress>[2]) => { got: Got[]; done: Got[] }
+  gain: (act: Parameters<typeof progress>[2], /** Màn hình này tự hiện nhiệm vụ vừa xong rồi, khỏi báo lần nữa. */ shown?: boolean) => { got: Got[]; done: Got[] }
   /** Nhiệm vụ vừa xong, đang chờ hiện lên. */
   toasts: Got[]
   shiftToast: () => void
@@ -52,10 +52,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
   const update = useCallback((change: (s: Save) => Save) => put(change(live.current ?? emptySave())), [put])
   const [toasts, setToasts] = useState<Got[]>([])
-  const gain = useCallback<Store['gain']>((act) => {
+  const gain = useCallback<Store['gain']>((act, shown) => {
     const { save: next, got, done } = progress(live.current ?? emptySave(), new Date(), act)
     put(next)
-    if (done.length > 0) setToasts((t) => [...t, ...done])
+    if (done.length > 0 && !shown) setToasts((t) => [...t, ...done])
     return { got, done }
   }, [put])
   const shiftToast = useCallback(() => setToasts((t) => t.slice(1)), [])
