@@ -81,15 +81,33 @@ export abstract class BossRig {
 
   setMood(color: number) {
     this.mood = color
+    this.paint()
+  }
+  private haze = 0
+  private hazeColor = 0xffffff
+  private lit = false
+  private paint() {
+    const mix = (s: number) => { const a = (this.mood >> s) & 255, b = (((this.mood >> s) & 255) * ((this.hazeColor >> s) & 255)) / 255; return Math.round(a + (b - a) * this.haze) << s }
+    const color = mix(16) | mix(8) | mix(0)
     for (const i of this.images) i.setTint(color).setTintMode(Phaser.TintModes.MULTIPLY)
+  }
+  /** Lùi ra xa thì chìm vào màu không khí. Không làm mờ: mảnh trong suốt chồng nhau trông như phim X quang. */
+  sink(amount: number, color: number) {
+    if (Math.abs(amount - this.haze) < 0.02 && color === this.hazeColor) return
+    this.haze = amount
+    this.hazeColor = color
+    if (!this.lit && !this.dying) this.paint()
   }
 
   /** Loé sáng nhưng vẫn còn nét: boss to gần kín khung, tô trắng đặc sẽ chói mắt. */
-  flash(color = 0x66667a, ms = 80) {
-    for (const i of this.images) i.setTint(color).setTintMode(Phaser.TintModes.SCREEN)
-    this.stage.scene.time.delayedCall(ms, () => {
-      if (!this.dying) this.setMood(this.mood)
-    })
+  flash(color = 0xffe9c8, ms = 80) {
+    this.lit = true
+    // Sáng gấp đôi chứ không tô trắng: chỗ tối vẫn tối nên boss giữ được khối. Hẹn bằng giờ thật, vì sân khấu lúc này đang quay chậm.
+    for (const i of this.images) i.setTint(color).setTintMode(Phaser.TintModes.MULTIPLY_TWO)
+    window.setTimeout(() => {
+      this.lit = false
+      if (!this.dying && this.root.scene) this.paint()
+    }, ms)
   }
 
   /** Vỡ giáp: mảnh văng ra, xoay và rơi khỏi màn. */
@@ -117,7 +135,7 @@ export abstract class BossRig {
 
   /** Tan rã: mọi mảnh trôi ra rồi tắt. */
   die() {
-    this.flash(0xc0c0cc, 200)
+    this.flash(0xffffff, 200)
     this.dying = true
     for (const img of this.images) {
       const a = Math.random() * Math.PI * 2

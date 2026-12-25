@@ -29,6 +29,8 @@ const rigName = (level: Level) => ((import.meta.env.DEV && new URLSearchParams(l
 const rigOf = (level: Level): RigClass => RIGS[rigName(level)] ?? Sphinx
 const RED = 0xff4d6d
 const GOLD = 0xffc857
+/** Màu không khí của từng cảnh, phủ lên boss khi nó lùi về sau. */
+const HAZE: Record<World['scene'], number> = { castle: 0x7a68b0, reactor: 0x9a5a40, cavern: 0x9a5080 }
 
 export interface ArenaOptions {
   level: Level
@@ -283,7 +285,8 @@ export class ArenaScene extends Phaser.Scene {
     this.away = damp(this.away, pose.away, 4, dt)
     const k = this.bossScale * (1 - this.away * 0.3) * (0.6 + pose.enter * 0.4)
     root.setScale(k).setPosition(this.bossX + this.away * this.w * 0.07, this.ground + 8 - this.away * 20 + (1 - pose.enter) * 90)
-    root.alpha = pose.enter * (1 - this.away * 0.62)
+    root.alpha = Math.min(1, pose.enter * 1.6)
+    this.boss.sink(this.away * 0.85, HAZE[this.o.world.scene])
     this.boss.update(dt, this.look)
   }
 
@@ -631,9 +634,9 @@ export class ArenaScene extends Phaser.Scene {
   private phaseBreak(index: number) {
     this.slow = 500
     this.shakeBy(0.018, 420)
-    this.flash(0xffffff, 0.24, 420)
+    this.flash(0xffffff, 0.1, 420)
     this.cue('break')
-    this.boss.flash(0xc0c0cc, 130)
+    this.boss.flash(0xffffff, 130)
     const [x, y] = this.boss.toStage(this.boss.center())
     this.ring(x, y, 0xffffff, 3, 800)
     this.burst(x, y, num(this.o.world.accent[1]), 46, 'shard')
@@ -688,7 +691,7 @@ export class ArenaScene extends Phaser.Scene {
       this.burst(x, y, crit ? GOLD : this.o.look.bolt, crit ? 22 : 12)
       this.ring(x, y, crit ? GOLD : this.o.look.bolt, crit ? 1.2 : 0.8, 300)
       this.shakeBy(crit ? 0.006 : 0.003, 80)
-      this.boss.flash(0x44445a, 60)
+      this.boss.flash(0xfff2e0, 60)
       this.tweens.add({ targets: this.boss.pose, hurt: 0.7, duration: 50, yoyo: true, hold: 40 })
       this.cue(crit ? 'crit' : 'hit', this.combo)
       this.life.cheer()
@@ -755,7 +758,7 @@ export class ArenaScene extends Phaser.Scene {
     const [cx, cy] = this.boss.toStage(this.boss.center())
     this.slow = 900
     this.shakeBy(0.02, 700)
-    this.flash(0xffffff, 0.4, 700)
+    this.flash(0xffffff, 0.18, 700)
     this.ring(cx, cy, 0xffffff, 3.4, 1000)
     this.burst(cx, cy, num(this.o.world.accent[0]), 60, 'shard')
     this.burst(cx, cy, num(this.o.world.accent[1]), 70)

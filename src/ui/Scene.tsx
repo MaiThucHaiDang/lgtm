@@ -164,7 +164,7 @@ const DRAW: Record<PropName, (o: Look) => ReactNode> = {
       </g>
     )
   },
-  band: ({ text = 'MINH', color = 'good' }) => {
+  band: ({ text = '', color = 'good' }) => {
     const w = Math.max(42, text.length * 7.4 + 12)
     return <g>
       <ellipse rx="25" ry="17" fill="none" stroke={TONES[color]} strokeWidth="9" /><ellipse rx="25" ry="17" fill="none" stroke="#fff6" strokeWidth="2" transform="translate(-1 -2)" />
@@ -187,7 +187,7 @@ const DRAW: Record<PropName, (o: Look) => ReactNode> = {
       </g>
     )
   },
-  capsule: ({ text = '$1' }) => {
+  capsule: ({ text = '' }) => {
     const { w } = boxOf(text, 18, 11)
     const half = Math.max(30, w / 2 + 2)
     return (

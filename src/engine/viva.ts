@@ -36,7 +36,9 @@ export function vivaCards(level: Level, conceptById: ReadonlyMap<string, Concept
       // Lời sửa có khi là một câu tả ("đưa dòng này lên trên"): khi đó chỉ vào dòng đầu tiên khác bản sai.
       const exact = q.fixedCode.findIndex((l) => l.trim() === q.fix.trim())
       const point = exact >= 0 ? exact : Math.max(0, q.fixedCode.findIndex((l, i) => l !== q.code[i]))
-      if (point >= 0) out.push({ id: q.id, concept: c.id, ask: `Thầy chỉ vào dòng ${point + 1}. Dòng này để làm gì? Bỏ đi thì sao?`, code: q.fixedCode, point: point + 1, what: q.explain, why: c.why, test: c.test, follow: c.smell, level: level.id })
+      // Lời giải của câu này nói về bản sai, nên phải cho thấy dòng sai cũ thì đáp án mẫu mới khớp câu hỏi.
+      const was = q.code[point]?.trim()
+      if (point >= 0) out.push({ id: q.id, concept: c.id, ask: was && was !== q.fixedCode[point]!.trim() ? `Thầy chỉ vào dòng ${point + 1}: “Bản trước dòng này ghi ${was}. Sai chỗ nào mà phải sửa?”` : `Thầy chỉ vào dòng ${point + 1}. Dòng này để làm gì? Thiếu nó thì sao?`, code: q.fixedCode, point: point + 1, what: q.explain, why: c.why, test: c.test, follow: c.smell, level: level.id })
     }
   }
   for (const id of level.teaches) {

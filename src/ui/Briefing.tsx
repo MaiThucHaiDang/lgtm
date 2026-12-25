@@ -31,16 +31,17 @@ function Gate({ demo }: { demo: Demo<'gate'> }) {
 function Compare({ demo }: { demo: Demo<'compare'> }) {
   const [seen, setSeen] = useState<Set<'a' | 'b'>>(new Set())
   const both = seen.size === 2
+  const same = demo.a.rows.join('\n') === demo.b.rows.join('\n')
   return (
     <>
-      <div className={`compare ${both ? 'compare-same' : ''}`}>
+      <div className={`compare ${both ? (same ? 'compare-same' : 'compare-not') : ''}`}>
         {(['a', 'b'] as const).map((k) => (
           <button key={k} type="button" className="compare-side" aria-pressed={seen.has(k)} onClick={() => { play('pick', seen.size * 3); setSeen(new Set([...seen, k])) }}>
             <b>{demo[k].label}</b>
             {seen.has(k) ? demo[k].rows.map((r) => <code key={r}>{r}</code>) : <span className="tapme">Hỏi thử</span>}
           </button>
         ))}
-        {both && <span className="compare-eq" aria-hidden>=</span>}
+        {both && <span className="compare-eq" aria-hidden>{same ? '=' : '≠'}</span>}
       </div>
       <p className="demo-note">{both ? demo.note : demo.ask}</p>
     </>

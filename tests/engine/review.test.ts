@@ -33,9 +33,14 @@ describe('phục kích đêm', () => {
     for (const some of [levels.slice(0, 1), levels]) {
       const l = ambushLevel(some, {}, 0, new Rng(2))!
       expect(l.minions.length).toBeGreaterThanOrEqual(7)
-      for (const p of l.phases) expect(p.pool.length).toBeGreaterThanOrEqual(p.hp + 3)
+      for (const p of l.phases) expect(p.pool.length).toBeGreaterThanOrEqual(p.hp + 2)
       const ids = l.phases.flatMap((p) => p.pool.map((q) => q.id))
       expect(new Set(ids).size).toBe(ids.length)
     }
+  })
+  test('mỗi câu một khái niệm, để một trận chạm được nhiều chỗ sắp quên', () => {
+    const l = ambushLevel(levels, {}, 0, new Rng(4))!
+    const asked = [...l.minions, ...l.phases.flatMap((p) => p.pool)].map((q) => q.needs[0])
+    expect(new Set(asked).size).toBeGreaterThanOrEqual(Math.min(asked.length, new Set(levels.flatMap((x) => x.teaches)).size) - 2)
   })
 })

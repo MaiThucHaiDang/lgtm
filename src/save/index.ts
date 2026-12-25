@@ -142,7 +142,11 @@ export function itemCount(s: Pick<Save, 'wallet' | 'gifts' | 'used'>, id: ItemId
 
 export function applyLog(cards: Save['cards'], log: readonly LogEntry[], now: number): Save['cards'] {
   const next = { ...cards }
-  for (const e of log) next[e.concept] = review(next[e.concept], e.correct, now)
+  for (const e of log) {
+    const card = next[e.concept]
+    // Phải mở thẻ khái niệm mới trả lời được thì chưa tính là nhớ: giữ nguyên hộp, hẹn ôn vẫn như cũ.
+    next[e.concept] = card && e.correct && e.hint >= 2 ? { ...card, seen: card.seen + 1 } : review(card, e.correct, now)
+  }
   return next
 }
 
