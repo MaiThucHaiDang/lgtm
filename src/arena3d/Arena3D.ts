@@ -385,7 +385,7 @@ export class Arena3D {
         if (fx.ok) {
           void this.clock.tween(this.hero.pose, { swing: 1 }, 80, { back: 40 })
           const to = this.target().add(new Vector3((Math.random() - 0.5), (Math.random() - 0.5), 0.3))
-          void this.fx.fly('✉', this.hero.hand(), to, this.color, 260).then(() => { this.fx.burst(to, this.color, 16); this.fx.ring(to, this.color, 1.2, 300); this.boss.flash(0.3, 60); this.o.cue('hit', fx.index) })
+          void this.fx.fly('✉', this.hero.hand(), to, this.color, 260).then(() => { this.fx.burst(to, this.color, 16); this.fx.ring(to, this.color, 1.2, 300); this.boss.flash(0.12, 60); this.o.cue('hit', fx.index) })
         } else this.fx.burst(this.hero.hand(), RED, 14)
         break
       case 'trick-end': if (fx.damage > 0) this.slam(fx.damage); break
@@ -493,7 +493,7 @@ export class Arena3D {
     this.shake(0.4)
     this.flash(0xffffff, 0.08)
     this.o.cue('break')
-    this.boss.flash(0.45, 140)
+    this.boss.flash(0.25, 140)
     const at = this.boss.center()
     this.fx.ring(at, 0xffffff, 5, 800)
     this.fx.ring(this.bossHome, hex(this.o.world.accent[1]), 6, 1000, true)
@@ -517,9 +517,9 @@ export class Arena3D {
     if (!this.minionOn) return
     this.minionOn = false
     const { root } = this.minion
-    this.minion.flash(1.2)
+    this.minion.flash(0.32)
     this.fx.shards(root.position, hex(this.o.world.accent[0]), 26, 5)
-    void this.clock.run(420, (k) => { this.minion.melt(k); this.minion.flash(1.2 * (1 - k)); root.scale.setScalar(2.1 + k * 0.7); root.rotation.z = k * 0.8 }).then(() => { if (!this.minionOn) root.visible = false })
+    void this.clock.run(420, (k) => { this.minion.melt(k); this.minion.flash(0.32 * (1 - k)); root.scale.setScalar(2.1 + k * 0.7); root.rotation.z = k * 0.8 }).then(() => { if (!this.minionOn) root.visible = false })
   }
   /** Lính cắn xong thì chuồn. */
   private dropMinion() {
@@ -539,7 +539,7 @@ export class Arena3D {
       this.fx.ring(to, color, crit ? 1.9 : 1.2, 300)
       this.shake(crit ? 0.14 : 0.07)
       this.boom(to, color, crit ? 40 : 20)
-      this.boss.flash(0.35, 60)
+      this.boss.flash(0.14, 60)
       void this.clock.tween(this.boss.pose, { hurt: 0.7 }, 50, { back: 40 })
       this.o.cue(crit ? 'crit' : 'hit', this.combo)
     })

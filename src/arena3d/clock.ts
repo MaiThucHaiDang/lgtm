@@ -47,19 +47,38 @@ export class Clock {
   wait = (ms: number) => this.run(ms, () => {})
   after(ms: number, then: () => void) { void this.wait(ms).then(then) }
 
-  /** Chỉ các thuộc tính số. Giá trị đầu lấy lúc bắt đầu chạy, để tween sau nối tiếp tween trước. */
+  /** Ai đang giữ từng thuộc tính, và khi xong nó phải nằm ở đâu. */
+  private readonly held = new WeakMap<object, Map<PropertyKey, { by: object; home: number }>>()
+  /**
+   * Chỉ các thuộc tính số. Giá trị đầu lấy lúc bắt đầu chạy, để tween sau nối tiếp tween trước.
+   * Tween mới giành luôn thuộc tính của tween cũ; tween có `back` thì về đúng chỗ nghỉ, không về chỗ nó bị chen ngang.
+   */
   tween<T extends object>(target: T, to: { [K in keyof T]?: number }, ms: number, o: TweenOptions = {}): Promise<void> {
     const keys = Object.keys(to) as (keyof T)[]
     const obj = target as Record<keyof T, number>
+    const me = {}
+    let held = this.held.get(target)
+    if (!held) this.held.set(target, (held = new Map()))
+    const owners = held
     let from: number[] | null = null
+    let home: number[] = []
     const f = o.ease ?? ease.out
-    const go = (k: number) => {
-      from ??= keys.map((key) => obj[key])
-      keys.forEach((key, i) => { obj[key] = from![i]! + (to[key]! - from![i]!) * k })
+    const go = (k: number, leaving: boolean) => {
+      if (!from) {
+        from = keys.map((key) => obj[key])
+        home = keys.map((key, i) => (o.back === undefined ? to[key]! : owners.get(key)?.home ?? from![i]!))
+        keys.forEach((key, i) => owners.set(key, { by: me, home: home[i]! }))
+      }
+      keys.forEach((key, i) => {
+        if (owners.get(key)?.by !== me) return
+        const base = leaving ? home[i]! : from![i]!
+        obj[key] = base + (to[key]! - base) * k
+      })
     }
-    if (o.back === undefined) return this.run(ms, (k) => go(f(k)), o.delay)
+    const free = () => { for (const key of keys) if (owners.get(key)?.by === me) owners.delete(key) }
+    if (o.back === undefined) return this.run(ms, (k) => go(f(k), false), o.delay).then(free)
     const all = ms * 2 + o.back
-    return this.run(all, (k) => { const now = k * all; go(now < ms ? f(now / ms) : now < ms + o.back! ? 1 : 1 - f((now - ms - o.back!) / ms)) }, o.delay)
+    return this.run(all, (k) => { const now = k * all; if (now < ms) go(f(now / ms), false); else if (now < ms + o.back!) go(1, true); else go(1 - f((now - ms - o.back!) / ms), true) }, o.delay).then(free)
   }
   clear() { this.jobs = [] }
 }

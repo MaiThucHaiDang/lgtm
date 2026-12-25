@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 // Tô màu đủ dùng cho JavaScript và SQL ngắn trong đề. Không cần thư viện cho vài chục dòng.
 const TOKEN =
@@ -45,7 +45,7 @@ export function Code({ lines, marks = {}, onPick, slot, label, only, first = 1 }
         const n = i + 1
         if (only && !only(n)) return only(n - 1) || i === 0 ? <div key={n} className="line line-dim"><span className="ln" /><code>…</code></div> : null
         const body = slot
-          ? line.split('▢').flatMap((part, k, all) => (k < all.length - 1 ? [...highlight(part), <span key={`s${k}`}>{slot(before[i]! + k)}</span>] : highlight(part)))
+          ? line.split('▢').flatMap((part, k, all) => (k < all.length - 1 ? [<Fragment key={k}>{highlight(part)}</Fragment>, <span key={`s${k}`}>{slot(before[i]! + k)}</span>] : [<Fragment key={k}>{highlight(part)}</Fragment>]))
           : highlight(line)
         const inside = (
           <>
