@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it, test } from 'vitest'
 import { balance } from '../../src/engine/wallet'
-import { applyLog, emptySave, itemCount, loadSave, migrate, storeSave, type Save } from '../../src/save'
+import { applyLog, emptySave, exportSave, importSave, itemCount, loadSave, migrate, storeSave, type Save } from '../../src/save'
 import { mergeSave } from '../../src/save/merge'
 import { board, progress } from '../../src/save/progress'
 
