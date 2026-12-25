@@ -147,26 +147,35 @@ export function applyLog(cards: Save['cards'], log: readonly LogEntry[], now: nu
 const DB = 'lgtm'
 const STORE = 'save'
 
-const open = () =>
-  new Promise<IDBDatabase>((done, fail) => {
-    const r = indexedDB.open(DB, 1)
-    r.onupgradeneeded = () => r.result.createObjectStore(STORE)
-    r.onsuccess = () => done(r.result)
-    r.onerror = () => fail(r.error)
-  })
+/** Giữ sẵn một kết nối: vừa đổi gì là lệnh ghi đi ngay, tắt game liền tay cũng không mất. */
+let kept: Promise<IDBDatabase> | null = null
+const open = () => (kept ??= new Promise<IDBDatabase>((done, fail) => {
+  const r = indexedDB.open(DB, 1)
+  r.onupgradeneeded = () => r.result.createObjectStore(STORE)
+  r.onsuccess = () => {
+    const drop = () => { kept = null }
+    r.result.onclose = drop
+    r.result.onversionchange = () => { r.result.close(); drop() }
+    done(r.result)
+  }
+  r.onerror = () => { kept = null; fail(r.error) }
+}))
 
 async function run<T>(mode: IDBTransactionMode, use: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await open()
+  const work = (db: IDBDatabase) => new Promise<T>((done, fail) => {
+    const tx = db.transaction(STORE, mode)
+    const r = use(tx.objectStore(STORE))
+    tx.oncomplete = () => done(r.result)
+    tx.onerror = () => fail(tx.error)
+    tx.onabort = () => fail(tx.error)
+  })
   try {
-    return await new Promise<T>((done, fail) => {
-      const tx = db.transaction(STORE, mode)
-      const r = use(tx.objectStore(STORE))
-      tx.oncomplete = () => done(r.result)
-      tx.onerror = () => fail(tx.error)
-      tx.onabort = () => fail(tx.error)
-    })
-  } finally {
-    db.close()
+    return await work(await open())
+  } catch (e) {
+    // Điện thoại có khi tự đóng kết nối lúc app nằm nền lâu: mở lại rồi thử thêm một lần.
+    if (!(e instanceof DOMException) || e.name !== 'InvalidStateError') throw e
+    kept = null
+    return work(await open())
   }
 }
 

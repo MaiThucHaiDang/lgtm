@@ -112,6 +112,13 @@ test('người mới: đọc truyện, tra từ, trả lời sai vẫn học ti�
   await expect(page.locator('.hero-go')).toContainText('Học tiếp')
 })
 
+const savedName = (page: Page) => page.evaluate(() => new Promise<string>((done) => {
+  const open = indexedDB.open('lgtm', 1)
+  open.onsuccess = () => {
+    const get = open.result.transaction('save').objectStore('save').get('main')
+    get.onsuccess = () => { open.result.close(); done((get.result as { nick?: string })?.nick ?? '') }
+  }
+}))
 const savedChapter = (page: Page, id: string) => page.evaluate((key) => new Promise<number>((done) => {
   const open = indexedDB.open('lgtm', 1)
   open.onsuccess = () => {
@@ -329,6 +336,7 @@ test('đổi tên không cần đăng nhập, tải lại vẫn còn', async ({ 
   await page.getByLabel('Tên của bạn').fill('  Cú   Đêm ')
   await page.getByRole('button', { name: 'Lưu' }).click()
   await expect(page.locator('.me .name-tag')).toHaveText('Cú Đêm')
+  await expect.poll(() => savedName(page)).toBe('Cú Đêm')
   await page.reload()
   await page.locator('.title').click()
   await page.locator('.tabs button', { hasText: 'Hạng' }).click()

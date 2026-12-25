@@ -12,6 +12,19 @@ describe('bản lưu', () => {
     expect(await loadSave()).toMatchObject({ touched: 42, seen: ['http.401-403-404'] })
   })
 
+  it('kết nối bị hệ điều hành đóng thì mở lại, không mất lần ghi', async () => {
+    const real = IDBDatabase.prototype.transaction
+    let calls = 0
+    IDBDatabase.prototype.transaction = function (...a: Parameters<typeof real>) {
+      if (calls++ === 0) throw new DOMException('đã đóng', 'InvalidStateError')
+      return real.apply(this, a)
+    }
+    await storeSave({ ...emptySave(), touched: 77 })
+    IDBDatabase.prototype.transaction = real
+    expect((await loadSave()).touched).toBe(77)
+    expect(calls).toBeGreaterThan(1)
+  })
+
   it('bản lưu cũ thiếu mục mới thì được bù mặc định, không mất tiến độ', () => {
     const old = { version: 1, coins: 9, settings: { music: 0.1 }, levels: { '13-05': { stars: 2, wins: 1, lossStreak: 0, bestCombo: 4, seconds: 60 } } }
     const s = migrate(old)
