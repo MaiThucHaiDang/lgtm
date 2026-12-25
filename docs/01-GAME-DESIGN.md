@@ -106,7 +106,7 @@ Mỗi câu khai báo `needs: [conceptId]`, nên game luôn biết phải mở th
 
 Thanh dưới cùng, trong tầm ngón cái: **Nhà, Màn, Phòng, Tiệm, Hạng** (`src/ui/TabBar.tsx`).
 
-- **Nhà** (`Home.tsx`): ô học tiếp, đúng **ba màn lớn** (từ màn lớn đầu tiên chưa xong; người mới thấy 1, 2, 3), nhiệm vụ hôm nay, ngày thi, thị trấn. Không liệt kê màn nhỏ ở đây.
+- **Nhà** (`Home.tsx`): thẻ người chơi (tên đổi được không cần đăng nhập, `NameTag.tsx`; hạng; số huy chương), ô học tiếp, đúng **ba màn lớn** (từ màn lớn đầu tiên chưa xong; người mới thấy 1, 2, 3), nhiệm vụ hôm nay, ngày thi, thị trấn (dải cuộn ngang: vuốt, lăn chuột, kéo chuột hay bấm mũi tên, `sideways.ts`). Không liệt kê màn nhỏ ở đây.
 - **Màn** (`WorldMap.tsx`): mỗi màn lớn một trang có đường đi 1.1, 1.2…. Trên cùng là dãy chấm, mỗi chấm một màn lớn, màu là đã học tới đâu. Sang trang bằng cách vuốt, kéo chấm, chạm chấm, bấm `<` `>` hai bên, hay phím mũi tên. Đài Nghe Đêm là trang cuối. Tên và số lấy từ nội dung (`journey.ts`) nên thêm thế giới là tự có trang.
 - **Phòng** (`Rooms.tsx`): Phòng Huy Chương, vấn đáp, phục kích, leo tháp, đề thi thử, phản biện, Đường Thư, Đài Nghe Đêm, tiến độ, Codex, bảng truy nã.
 - **Tiệm** và **Hạng**: mục dưới.

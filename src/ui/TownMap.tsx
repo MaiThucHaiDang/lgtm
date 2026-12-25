@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { catalog, worlds } from '../content'
 import type { World } from '../content/schema'
+import { Icon } from './bits'
+import { useSideways } from './sideways'
 import { useStore } from './store'
 
 const W = 96
@@ -55,6 +57,7 @@ function Building({ house, roofKind }: { house: House; roofKind: Roof }) {
 /** Thị trấn sáng đèn: học một màn thì sáng một tầng, hạ trùm thì lên đèn màu, sắp quên thì cửa sổ nhấp nháy và có bọ gõ cửa. */
 export function TownMap({ now, onReview, onVisit }: { now: number; onReview: (levels: string[]) => void; onVisit: (world: string) => void }) {
   const { save } = useStore()
+  const { ref, ends, step } = useSideways<HTMLDivElement>()
   const houses = worlds.map((world): House => {
     const mine = catalog.filter((l) => l.world === world.id).toSorted((a, b) => a.id.localeCompare(b.id))
     const levels = mine.map((l) => ({ id: l.id, done: !!(save.levels[l.id]?.learned || save.levels[l.id]?.wins) }))
@@ -63,8 +66,8 @@ export function TownMap({ now, onReview, onVisit }: { now: number; onReview: (le
   }).filter((h) => h.levels.length > 0)
   const lights = houses.reduce((n, h) => n + h.levels.filter((l) => l.done).length, 0)
   return (
-    <section className="town-map" aria-label={`Thị trấn, đã sáng ${lights} tầng`}>
-      <ol>
+    <section className="town-box" aria-label={`Thị trấn, đã sáng ${lights} tầng`}>
+      <div className="town-map" ref={ref}><ol>
         {houses.map((h, i) => (
           <li key={h.world.id}>
             <button type="button" onClick={() => {
@@ -76,7 +79,9 @@ export function TownMap({ now, onReview, onVisit }: { now: number; onReview: (le
             </button>
           </li>
         ))}
-      </ol>
+      </ol></div>
+      {!ends.left && <button type="button" className="town-go town-left" aria-label="Xem phía trái thị trấn" onClick={() => step(-1)}><Icon d="M15 5L8 12L15 19" /></button>}
+      {!ends.right && <button type="button" className="town-go town-right" aria-label="Xem phía phải thị trấn" onClick={() => step(1)}><Icon d="M9 5L16 12L9 19" /></button>}
     </section>
   )
 }

@@ -22,6 +22,7 @@ import { Hall } from './Hall'
 import { Home } from './Home'
 import { isLearned, knownLevels, nextLevel, stopOf, stops } from './journey'
 import { swap, watchTaps, type Move } from './motion'
+import { NameTag } from './NameTag'
 import { Progress } from './Progress'
 import { QuestsPage } from './Quests'
 import { Rank } from './Rank'
@@ -166,7 +167,7 @@ function Game() {
       {!full && screen.name !== 'title' && !(screen.name === 'tab' && tab === 'map') && <Town quiet />}
       {screen.name === 'tab' && (
         <>
-          {tab === 'home' && <Home onEnter={go} onStop={goMap} onQuests={() => show('in', { name: 'quests' })} onGo={doQuest} onReview={startAmbush} onStreak={streak} onShop={shop} onSettings={() => { play('tap'); setSheet('settings') }} />}
+          {tab === 'home' && <Home onEnter={go} onStop={goMap} onQuests={() => show('in', { name: 'quests' })} onGo={doQuest} onReview={startAmbush} onStreak={streak} onShop={shop} onRank={() => goTab('rank')} onMedals={() => { play('tap'); medals() }} onSettings={() => { play('tap'); setSheet('settings') }} />}
           {tab === 'map' && <WorldMap key={mapAt} start={mapAt} onAt={setSeen} onEnter={go} onStreak={streak} onShop={shop} />}
           {tab === 'rooms' && <Rooms onOpen={open} onEnter={go} onStreak={streak} onShop={shop} />}
           {tab === 'shop' && <Shop onStreak={streak} />}
@@ -197,7 +198,7 @@ function Game() {
         <div className="sheet-back" onClick={() => setSheet(null)}>
           <div className="sheet" role="dialog" aria-label="Thiết lập" onClick={(e) => e.stopPropagation()}>
             <header><h2>Thiết lập</h2></header>
-            <div className="sheet-body"><Account full /><SettingsPanel /></div>
+            <div className="sheet-body"><div className="name-row"><span>Tên của bạn</span><NameTag /></div><Account full /><SettingsPanel /></div>
             <footer><button type="button" className="go" autoFocus onClick={() => setSheet(null)}>Xong</button></footer>
           </div>
         </div>

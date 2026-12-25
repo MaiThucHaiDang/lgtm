@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import { play } from '../audio'
-import { nickOf, NICK_MAX, useCloud } from '../cloud'
-import { useStore } from './store'
+import { useCloud } from '../cloud'
 
 const SAY = { idle: '', busy: 'Đang đồng bộ…', ok: 'Đã lưu lên tài khoản Google', offline: 'Chưa có mạng. Cứ chơi, có mạng là tự lưu.' } as const
 
-/** Đăng nhập Google, tên trên bảng xếp hạng, đồng bộ, đăng xuất, xoá tài khoản. */
+/** Đăng nhập Google, đồng bộ, đăng xuất, xoá tài khoản. */
 export function Account({ full = false }: { full?: boolean }) {
-  const { save, update } = useStore()
   const cloud = useCloud()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
@@ -40,9 +38,6 @@ export function Account({ full = false }: { full?: boolean }) {
   }
   return (
     <div className="account">
-      <label>Tên trên bảng xếp hạng
-        <input type="text" maxLength={NICK_MAX} value={save.nick ?? ''} placeholder={nickOf({}, user.uid)} onChange={(e) => { const nick = e.target.value; update((s) => ({ ...s, nick })) }} onBlur={() => void cloud.syncNow()} />
-      </label>
       <small>{user.email} · {SAY[cloud.sync]}</small>
       {full && (
         <div className="backup">

@@ -7,6 +7,7 @@ import { Account } from './Account'
 import { Coin, Star } from './art'
 import { Badge } from './Badge'
 import { TopBar } from './bits'
+import { NameTag } from './NameTag'
 import { Roll } from './Roll'
 import { useStore } from './store'
 
@@ -35,6 +36,7 @@ export function Rank({ onStreak, onShop }: { onStreak: () => void; onShop: () =>
       <TopBar title="Xếp hạng" onStreak={onStreak} onShop={onShop} />
       <section className="rank-hero">
         <div className="rank-badge" key={pop}><Badge tier={tier} size={190} />{pop > 0 && <i className="rank-burst" aria-hidden />}</div>
+        <NameTag />
         <h2>{tier.name}</h2>
         <p>{tier.say}</p>
         <p className="rank-stars"><Star on /><Roll value={stars} /><span>sao hạng</span></p>

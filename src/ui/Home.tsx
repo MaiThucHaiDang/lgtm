@@ -3,12 +3,17 @@ import { play } from '../audio'
 import { catalog } from '../content'
 import type { Go } from '../engine/quests'
 import { current, isDone } from '../engine/quests'
+import { rankStars, tierOf } from '../engine/rank'
 import { bonusOf } from '../content/shop'
 import { daysLeft } from '../save/calendar'
+import { allMedals, waiting } from '../save/medals'
 import { poster } from './art'
+import { Badge } from './Badge'
 import logo from './art/logo-word.webp'
 import { Icon, Ring, TopBar } from './bits'
 import { accentStyle, doneIn, frontThree, knownLevels, nextLevel, stopOf, stops, type Stop } from './journey'
+import { Disc } from './Medal'
+import { NameTag } from './NameTag'
 import { QuestRow, stepsDone, useBoard } from './Quests'
 import { useStore } from './store'
 import { TownMap } from './TownMap'
@@ -21,6 +26,8 @@ interface Props {
   onReview: (levels: string[]) => void
   onStreak: () => void
   onShop: () => void
+  onRank: () => void
+  onMedals: () => void
   onSettings: () => void
 }
 
@@ -36,7 +43,7 @@ function BigStop({ stop, here, done, onOpen }: { stop: Stop; here: boolean; done
   )
 }
 
-export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onShop, onSettings }: Props) {
+export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onShop, onRank, onMedals, onSettings }: Props) {
   const { save, update } = useStore()
   const [now] = useState(() => new Date())
   const [picking, setPicking] = useState(false)
@@ -46,12 +53,20 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
   const left = daysLeft(save.examDate, now)
   const steps = stepsDone(b.dayLines, b.dayTally)
   const todo = b.dayLines.find((l) => !isDone(current(l, b.dayTally), b.dayTally))
+  const tier = tierOf(rankStars(save.wallet))
+  const medals = allMedals(save).filter((m) => m.tier > 0).toSorted((a, b) => b.tier - a.tier || b.at - a.at)
   const label = next && at!.levels.find((l) => l.id === next.id)!.label
   return (
     <main className="screen home">
       <TopBar title={<img src={logo} alt="LGTM" />} onStreak={onStreak} onShop={onShop}>
         <button type="button" className="icon" aria-label="Thiết lập" onClick={onSettings}><Icon d="M4 7H14M18 7H20M4 17H6M10 17H20M16 4.5V9.5M8 14.5V19.5" /></button>
       </TopBar>
+
+      <section className="me" style={{ '--c': tier.color } as React.CSSProperties} aria-label="Thẻ người chơi">
+        <button type="button" className="me-badge" aria-label={`Hạng ${tier.name}, mở Xếp hạng`} onClick={onRank}><Badge tier={tier} size={58} /></button>
+        <div><NameTag /><small>{tier.name}</small></div>
+        <button type="button" className="me-medals" aria-label={`Có ${medals.length} huy chương, mở Phòng Huy Chương`} onClick={onMedals}><Disc art={medals[0]?.art ?? 'feat-perfect'} tier={medals[0]?.tier ?? 0} /><b>{medals.length}</b>{waiting(medals).length > 0 && <i />}</button>
+      </section>
 
       {next && (
         <section className="hero-card" style={accentStyle(at!.accent)}>
