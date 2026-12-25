@@ -1,4 +1,5 @@
 /** Làm trọn một đề thi thử (sai vài câu, bỏ trống vài câu) và chụp cả trang Tiến độ: tsx tools/preview/exam.ts 360x800 out/ */
+import { toRoom } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 
 const [size = '360x800', out = '.'] = process.argv.slice(2)
@@ -15,9 +16,9 @@ await page.waitForTimeout(500)
 await page.evaluate(`new Promise((done) => { const r = indexedDB.open('lgtm', 1); r.onsuccess = () => { const t = r.result.transaction('save', 'readwrite'); const rec = { stars: 2, wins: 1, lossStreak: 0, bestCombo: 3, seconds: 9, learned: 1 }; t.objectStore('save').put({ version: 1, coins: 120, basics: true, cards: { 'auth.roles': { box: 1, due: 0, seen: 3, wrong: 2 }, 'auth.owner': { box: 4, due: 9e15, seen: 5, wrong: 0 }, 'express.middleware-order': { box: 2, due: 0, seen: 3, wrong: 1 } }, seen: [], settings: {}, exams: [{ at: 1, score: 5.5 }, { at: 2, score: 7 }], levels: { '13-05': rec, '09-02': rec } }, 'main'); t.oncomplete = () => done(null) } })`)
 await page.reload()
 await page.locator('.title').click()
-await page.getByRole('button', { name: 'Đề thi thử' }).scrollIntoViewIfNeeded()
+
 await shot('0-thap')
-await page.getByRole('button', { name: 'Đề thi thử' }).click()
+await toRoom(page, 'exam')
 await shot('1-cua')
 await page.getByRole('button', { name: 'Bóc đề' }).click()
 await page.locator('.exam-nav').waitFor()
@@ -44,8 +45,8 @@ await page.locator('.exam-wrong summary').first().click()
 await page.locator('.exam-wrong summary').nth(4).click()
 await wide('kết quả')
 await shot('5-ket', true)
-await page.getByRole('button', { name: 'Về tháp' }).click()
-await page.getByRole('button', { name: /^Tiến độ/ }).click()
+await page.getByRole('button', { name: /^Về /  }).click()
+await toRoom(page, 'progress')
 await page.locator('.prog-list').waitFor()
 await wide('tiến độ')
 await shot('6-tien-do', true)

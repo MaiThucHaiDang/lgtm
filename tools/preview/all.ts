@@ -1,4 +1,5 @@
 /** Máy chơi thử: học hết phần nối và đánh thắng từng màn, báo lỗi và chỗ chữ tràn. tsx tools/preview/all.ts 360x800 [09-05 …] */
+import { openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import { lessonLevel } from '../../src/engine/lesson'
@@ -25,7 +26,7 @@ async function run(id: string) {
     await page.evaluate(save(id))
     await page.reload()
     await page.locator('.title').click()
-    await page.locator(`[data-level="${id}"]`).click()
+    await openLevel(page, id)
     await page.getByRole('button', { name: mode }).click()
     const lv = mode === 'Đánh thật' ? level : lessonLevel(level, null)
     for (let guard = 0; guard < 160; guard++) {

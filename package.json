@@ -14,14 +14,20 @@
     "content:check": "tsx tools/content-check.ts"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^9.0.0",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
+    "firebase": "^13.5.1",
     "phaser": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.1",
     "@types/express": "^5.0.6",

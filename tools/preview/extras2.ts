@@ -1,4 +1,5 @@
 /** Chụp tháp có nhiệm vụ ngày, bảng truy nã, tiệm, và một trận có phản đòn, đồ dùng, di vật: tsx tools/preview/extras2.ts 360x800 out/ */
+import { openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import { answer, current } from '../../tests/e2e/bot'
@@ -21,7 +22,7 @@ await page.locator('.title').click()
 await shot('thap')
 await page.locator('.wanted').scrollIntoViewIfNeeded()
 await shot('truy-na')
-await page.locator('.purse-btn').click()
+await page.locator('.purse').click()
 await shot('tiem')
 await page.locator('.shop-try').nth(5).click()
 await shot('mac-thu')
@@ -32,7 +33,7 @@ await shot('di-vat')
 const x = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 if (x > 1) console.log(`tiệm tràn ngang ${x}px`)
 await page.getByRole('button', { name: 'Quay lại' }).click()
-await page.locator(`[data-level="${id}"]`).click()
+await openLevel(page, id)
 await page.locator('.stagecard h1').waitFor({ timeout: 30000 })
 await page.waitForTimeout(3500)
 await shot('ra-mat')

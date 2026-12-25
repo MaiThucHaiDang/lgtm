@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { play } from '../audio'
 import { conceptById } from '../content/concepts'
-import type { relics } from '../content/shop'
+import { items, type relics } from '../content/shop'
+import type { Got } from '../save/progress'
 import type { Level } from '../content/schema'
-import type { BattleState, LogEntry } from '../engine/battle'
+import type { BattleState, ItemId, LogEntry } from '../engine/battle'
 import { accuracy, type Tally } from '../engine/economy'
 import { Coin, Star } from './art'
 import { ConceptCard } from './ConceptCard'
@@ -12,14 +13,17 @@ import { useStore } from './store'
 export interface Reward {
   tally: Tally
   stars: number
-  coins: number
+  got: Got[]
+  done: Got[]
+  /** Màn này đã nhận thưởng từ trước. */
+  again: boolean
+  gift?: ItemId
   seconds: number
   log: LogEntry[]
   first: boolean
   /** Vừa xong phần học, chưa phải trận thật. */
   lesson: boolean
   hard: boolean
-  extras: { label: string; coins: number }[]
   relic?: (typeof relics)[number]
 }
 
@@ -56,8 +60,15 @@ export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: L
         <div><dt>{reward.lesson ? 'Số câu' : 'Chí mạng'}</dt><dd>{reward.lesson ? tally.answered : tally.crits}</dd></div>
         <div><dt>Thời gian</dt><dd>{clock(reward.seconds)}</dd></div>
       </dl>
-      <p className="loot"><Coin /><b>+{reward.coins}</b>{tip && <span>{tip}</span>}</p>
-      {reward.extras.map((e) => <p key={e.label} className="loot loot-extra"><Coin /><b>+{e.coins}</b><span>{e.label}</span></p>)}
+      {(reward.got.length > 0 || reward.gift) && (
+        <ul className="chest" aria-label="Phần thưởng">
+          {reward.got.map((g, i) => <li key={g.label} style={{ animationDelay: `${0.5 + i * 0.18}s` }}><Coin /><b>+{g.coins}</b><span>{g.label}</span></li>)}
+          {reward.gift && (() => { const it = items.find((x) => x.id === reward.gift)!; return <li className="chest-item" style={{ animationDelay: '0.9s' }}><svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg><b>{it.name}</b><span>Quà hạ boss</span></li> })()}
+        </ul>
+      )}
+      {reward.done.map((g) => <p key={g.label} className="loot loot-extra"><Coin /><b>+{g.coins}</b><span>{g.label}</span></p>)}
+      {tip && <p className="chest-tip">{tip}</p>}
+      {reward.again && <p className="chest-tip">Màn này bạn nhận thưởng rồi. Đánh lại để lấy thêm sao và làm nhiệm vụ.</p>}
       {reward.relic && <p className="loot-relic"><svg viewBox="0 0 24 24" aria-hidden><path d={reward.relic.icon} /></svg><span><b>Di vật rơi ra: {reward.relic.name}</b>{reward.relic.does}</span></p>}
       {reward.first && (
         <section className="new-cards">
@@ -67,7 +78,7 @@ export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: L
       )}
       <div className="row row-end">
         {reward.lesson ? <button type="button" className="ghost" onClick={onFight}>Đánh thật luôn</button> : <button type="button" className="ghost" onClick={onAgain}>Đánh lại</button>}
-        <button type="button" className="go" onClick={onLeave}>Về tháp</button>
+        <button type="button" className="go" onClick={onLeave}>Về bản đồ</button>
       </div>
     </>
   )
@@ -94,7 +105,7 @@ export function Defeat({ level, reward, state, learned, onAgain, onLearn, onLeav
         <button type="button" className="ghost" onClick={onLearn}>{learned ? 'Ôn phần nối với code' : 'Học bằng truyện tranh'}</button>
         <button type="button" className="go" onClick={onAgain}>Đánh lại boss</button>
       </div>
-      <button type="button" className="link" onClick={onLeave}>Về tháp</button>
+      <button type="button" className="link" onClick={onLeave}>Về bản đồ</button>
     </>
   )
 }

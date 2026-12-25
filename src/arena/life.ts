@@ -117,7 +117,7 @@ export class ArenaLife {
     if (!this.calm) for (const c of this.critters) c.jump = -0.8
   }
 
-  update(t: number, dt: number, w: number, h: number, ground: number, player: { x: number; y: number }, danger: number) {
+  update(t: number, dt: number, w: number, h: number, ground: number, player: { x: number; y: number }, danger: number, winged: boolean) {
     const move = this.calm ? 0 : 1
     for (const c of this.critters) {
       c.x = (c.x + c.speed * dt * move + 1) % 1
@@ -134,8 +134,8 @@ export class ArenaLife {
     if (this.moodLeft <= 0) this.feel(danger > 0.72 ? 'shock' : 'calm', 0)
     this.spin = Math.max(0, this.spin - dt * 1.7)
     const tremble = danger > 0.72 ? Math.sin(t * 46) * 1.4 * move : 0
-    const homeX = Math.max(20, player.x - 24)
-    const homeY = player.y - Math.min(118, h * 0.36)
+    const homeX = Math.max(20, player.x - (winged ? 46 : 24))
+    const homeY = player.y - (winged ? Math.min(158, h * 0.5) : Math.min(118, h * 0.36))
     this.buddy.x = damp(this.buddy.x, homeX + Math.sin(t * 1.3) * 5 * move, 5, dt) + tremble
     this.buddy.y = damp(this.buddy.y, homeY + Math.sin(t * 2.3) * 5 * move - Math.sin(this.spin * Math.PI) * 26, 7, dt)
     this.buddy.rotation = this.spin * Math.PI * 2 + Math.sin(t * 1.3) * 0.08 * move

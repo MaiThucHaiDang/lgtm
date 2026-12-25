@@ -4,13 +4,13 @@ import { catalog, worldById } from '../content'
 import { conceptById } from '../content/concepts'
 import type { Level } from '../content/schema'
 import { MAX_HEARTS, type BattleState, type ItemId } from '../engine/battle'
-import { boons, climbOrder, climbPace, COINS_PER_FLOOR, FIRST_CLIMB, floorLevel, TALK_EVERY, type Boon } from '../engine/climb'
+import { boons, climbOrder, climbPace, COINS_PER_FLOOR, floorLevel, TALK_EVERY, type Boon } from '../engine/climb'
 import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
 import { pickViva, vivaCards, type VivaCard } from '../engine/viva'
 import { Coin, Heart, poster, TuTin } from './art'
 import { BattleScreen, type Start } from './BattleScreen'
-import { dayOf } from './calendar'
+import { dayOf } from '../save/calendar'
 import { Code } from './Code'
 import { useStore } from './store'
 
@@ -25,7 +25,7 @@ const START: Start = { mode: 'fight', at: 'boss' }
 
 /** Leo Tháp Đêm: hết boss này tới boss khác, tim mang theo, mỗi tầng chọn một món quà. */
 export function Climb({ onLeave }: { onLeave: () => void }) {
-  const { save, update } = useStore()
+  const { save, gain } = useStore()
   const [rng] = useState(() => new Rng(Math.floor(Math.random() * 2 ** 31)))
   const [learned] = useState(() => catalog.filter((l) => save.levels[l.id]?.learned || save.levels[l.id]?.wins))
   const [before] = useState(() => save.climb)
@@ -88,20 +88,20 @@ export function Climb({ onLeave }: { onLeave: () => void }) {
   const grade = (card: VivaCard, good: boolean) => {
     play(good ? 'parry' : 'tap')
     if (good) run.current.hearts = Math.min(MAX_HEARTS, run.current.hearts + 1)
-    update((v) => ({ ...v, cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], good, Date.now()) } }))
+    gain({ tally: { oral: 1, ...(good ? { good: 1 } : {}) }, change: (v) => ({ ...v, cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], good, Date.now()) } }) })
     next()
   }
 
   const floors = shown.floor - (room.name === 'end' ? 1 : 0)
-  const bonus = floors >= TALK_EVERY && before?.day !== today ? FIRST_CLIMB : 0
-  const earned = floors * COINS_PER_FLOOR + bonus
+  const [earned, setEarned] = useState(0)
   const paid = useRef(false)
   useEffect(() => {
     if (room.name !== 'end' || paid.current) return
     paid.current = true
     setIntensity(0)
-    update((v) => ({ ...v, coins: v.coins + earned, climb: { best: Math.max(v.climb?.best ?? 0, floors), day: bonus ? today : (v.climb?.day ?? 0) } }))
-  }, [room, earned, floors, bonus, today, update])
+    const { got } = gain({ pays: Array.from({ length: floors }, (_, i) => ({ key: `floor:${i + 1}`, amount: COINS_PER_FLOOR, label: `Tầng ${i + 1}` })), change: (v) => ({ ...v, climb: { best: Math.max(v.climb?.best ?? 0, floors), day: today } }) })
+    setEarned(got.reduce((n, g) => n + g.coins, 0))
+  }, [room, floors, gain, today])
 
   if (room.name === 'loading') return <main className="codex climb"><p className="loading">Đang thắp đèn từng tầng…</p></main>
   if (room.name === 'fight') return <BattleScreen key={room.climb.floor} level={room.level} world={worldById(room.level.world)} start={START} climb={room.climb} onLeave={onLeave} onRetry={onLeave} />
@@ -135,8 +135,8 @@ export function Climb({ onLeave }: { onLeave: () => void }) {
           <>
             <h2>{floors > (before?.best ?? 0) && floors > 0 ? 'Kỷ lục mới!' : floors === 0 ? 'Vấp ngay bậc đầu. Thử lại nha!' : 'Đêm nay dừng ở đây'}</h2>
             <TuTin mood={floors >= TALK_EVERY ? 'happy' : 'think'} size={96} />
-            <p className="loot"><Coin /><b>+{earned}</b>{bonus > 0 && <span>có thưởng đêm đầu tiên trong ngày</span>}</p>
-            <button type="button" className="go" onClick={onLeave}>Về tháp</button>
+            <p className="loot"><Coin /><b>+{earned}</b><span>{earned > 0 ? 'cho những tầng lần đầu tới' : 'Tầng mới tới lần đầu mới có thưởng'}</span></p>
+            <button type="button" className="go" onClick={onLeave}>Về phòng chơi</button>
           </>
         )}
       </section>

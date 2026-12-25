@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { play } from '../audio'
 import { catalog, worlds } from '../content'
 import type { World } from '../content/schema'
 import { useStore } from './store'
@@ -54,7 +53,7 @@ function Building({ house, roofKind }: { house: House; roofKind: Roof }) {
 }
 
 /** Thị trấn sáng đèn: học một màn thì sáng một tầng, hạ trùm thì lên đèn màu, sắp quên thì cửa sổ nhấp nháy và có bọ gõ cửa. */
-export function TownMap({ now, onReview }: { now: number; onReview: (levels: string[]) => void }) {
+export function TownMap({ now, onReview, onVisit }: { now: number; onReview: (levels: string[]) => void; onVisit: (world: string) => void }) {
   const { save } = useStore()
   const houses = worlds.map((world): House => {
     const mine = catalog.filter((l) => l.world === world.id).toSorted((a, b) => a.id.localeCompare(b.id))
@@ -70,8 +69,7 @@ export function TownMap({ now, onReview }: { now: number; onReview: (levels: str
           <li key={h.world.id}>
             <button type="button" onClick={() => {
               if (h.due > 0) return onReview(h.levels.filter((l) => l.done).map((l) => l.id))
-              play('tap')
-              document.getElementById(`world-${h.world.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              onVisit(h.world.id)
             }}>
               <Building house={h} roofKind={ROOFS[i % ROOFS.length]!} />
               <span>{h.world.title}<small>{h.due > 0 ? 'Có bọ! Chạm để ôn' : `${h.levels.filter((l) => l.done).length}/${h.levels.length}`}</small></span>

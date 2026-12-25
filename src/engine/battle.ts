@@ -253,7 +253,7 @@ function toss(s: BattleState, bin: number | null): Step {
   const v = s.volley!
   if (v.picked.length > v.at || v.at >= v.cards.length) return { state: s, fx: [] }
   const ok = v.cards[v.at]!.bin === bin
-  return { state: { ...s, volley: { ...v, picked: [...v.picked, bin], pause: ok ? 0.9 : Infinity } }, fx: [{ type: 'thrown', ok, index: v.at }] }
+  return { state: { ...s, tally: { ...s.tally, packets: (s.tally.packets ?? 0) + (ok ? 1 : 0) }, volley: { ...v, picked: [...v.picked, bin], pause: ok ? 0.9 : Infinity } }, fx: [{ type: 'thrown', ok, index: v.at }] }
 }
 
 function nextPacket(s: BattleState): Step {
@@ -302,7 +302,7 @@ function endCounter(s: BattleState, picked: string | null): Step {
   const fx: BattleFx[] = [{ type: 'counter-end', success, damage }]
   if (hp === 0 && s.hp > 0) fx.push({ type: 'phase-break', index: s.index })
   return {
-    state: { ...s, hp, meter: success ? Math.min(100, s.meter + COUNTER_METER) : s.meter, counter: { ...c, picked, done: true, auto: success ? 2.6 : Infinity } },
+    state: { ...s, tally: { ...s.tally, counters: (s.tally.counters ?? 0) + (success ? 1 : 0) }, hp, meter: success ? Math.min(100, s.meter + COUNTER_METER) : s.meter, counter: { ...c, picked, done: true, auto: success ? 2.6 : Infinity } },
     fx,
   }
 }
@@ -358,7 +358,7 @@ function resolve(s: BattleState, answer: Answer | null): Step {
     deck: correct ? s.deck : { ids: [...s.deck.ids, q.id] },
     resolution: { ...verdict, timedOut: answer === null, crit, damage, answer, auto, autoTotal: auto ?? 0 },
     tally: {
-      hearts, maxCombo,
+      ...s.tally, hearts, maxCombo,
       correct: s.tally.correct + (correct ? 1 : 0),
       answered: s.tally.answered + 1,
       solutionsSeen: s.tally.solutionsSeen + (sawSolution ? 1 : 0),

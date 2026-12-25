@@ -17,7 +17,7 @@ interface Sheet { items: ExamItem[]; shown: Presented[]; ends: number }
 
 /** Đề thi thử: 20 câu, 30 phút, không gợi ý, nộp bài rồi mới biết đúng sai. */
 export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level: string) => void }) {
-  const { save, update } = useStore()
+  const { save, gain } = useStore()
   const learned = catalog.filter((l) => save.levels[l.id]?.learned || save.levels[l.id]?.wins)
   const enough = learned.length >= 5
   const [wide, setWide] = useState(!enough)
@@ -54,15 +54,15 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
     const now = Date.now()
     const right = sheet.items.map((x, i) => !!answers[i] && judge(x.q, answers[i]).correct)
     const { score } = examScore(sheet.items, right)
-    update((v) => {
+    gain({ tally: { exam: 1, right: right.filter(Boolean).length }, change: (v) => {
       const cards = { ...v.cards }
       // Câu bỏ trống không phải là câu sai: chưa kịp làm thì đừng kéo thẻ nhớ xuống.
       sheet.items.forEach((x, i) => { if (answers[i]) cards[x.q.needs[0]!] = review(cards[x.q.needs[0]!], right[i]!, now) })
       return { ...v, cards, exams: [...(v.exams ?? []), { at: now, score }].slice(-20) }
-    })
+    } })
     setDone(true)
     void root.current?.scrollTo({ top: 0 })
-  }, [sheet, done, answers, update])
+  }, [sheet, done, answers, gain])
 
   // Đồng hồ tính theo giờ thật nên khoá màn hình rồi mở lại vẫn đúng.
   const end = useRef(finish)
@@ -155,7 +155,7 @@ function Report({ sheet, answers, onBack, onStudy, onAgain }: { sheet: Sheet; an
       <section className="viva-card">
         <p className="exam-score"><b>{score.toFixed(1).replace('.', ',')}</b><span>trên 10. {score >= 8.5 ? 'Vào phòng thi được rồi!' : score >= 6.5 ? 'Khá đấy. Xem lại mấy câu dưới đây là lên.' : 'Chưa sao, sai ở đây thì khỏi sai ở phòng thi.'}</span></p>
         <ul className="exam-bars">{parts.map((p) => <li key={p.id}><span><b>{p.name}</b>{p.right}/{p.total}</span><i style={{ '--v': p.total ? p.right / p.total : 0 } as React.CSSProperties} /></li>)}</ul>
-        <div className="row row-end"><button type="button" className="ghost" onClick={onBack}>Về tháp</button><button type="button" className="go" onClick={onAgain}>Đề khác</button></div>
+        <div className="row row-end"><button type="button" className="ghost" onClick={onBack}>Về phòng chơi</button><button type="button" className="go" onClick={onAgain}>Đề khác</button></div>
       </section>
       {wrong.length > 0 && <h2 className="exam-h">Xem lại {wrong.length} câu chưa đúng</h2>}
       {wrong.map(({ q, i, mark, mine, level }) => (

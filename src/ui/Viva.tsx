@@ -2,13 +2,11 @@ import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
 import { play } from '../audio'
 import { catalog, worldById } from '../content'
 import { conceptById } from '../content/concepts'
-import { complete } from '../engine/daily'
 import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
 import { coverage, isReadable, repoCards, type SourceFile } from '../engine/repo'
 import { gradeOf, pickViva, vivaCards, type Grade, type Said, type VivaCard } from '../engine/viva'
 import { TuTin } from './art'
-import { dayOf } from './calendar'
 import { Code } from './Code'
 import { useStore } from './store'
 import { Say } from './Words'
@@ -26,7 +24,7 @@ const NOTES: Record<Grade, string> = {
 
 /** Phòng vấn đáp: hiện code, người chơi tự nói to, rồi mới xem đáp án mẫu và tự chấm. */
 export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBack: () => void; onStudy: (level: string) => void }) {
-  const { save, update } = useStore()
+  const { save, gain } = useStore()
   const learned = catalog.filter((l) => save.levels[l.id]?.learned || save.levels[l.id]?.wins)
   const [wide, setWide] = useState(learned.length === 0)
   const [list, setList] = useState<VivaCard[] | null>(null)
@@ -92,11 +90,8 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
     if (!card) return
     const grade = gradeOf(said)
     play(grade === 'A' || grade === 'B' ? 'parry' : 'drop')
-    const over = at + 1 >= list!.length
-    update((v) => {
-      const task = over ? complete(v.daily, 'viva', dayOf(new Date())) : null
-      return { ...v, ...(task && { daily: task.daily, coins: v.coins + task.coins }), seen: [...new Set([...v.seen, card.concept])], cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], grade === 'A' || grade === 'B', Date.now()) } }
-    })
+    const good = grade === 'A' || grade === 'B'
+    gain({ tally: { oral: 1, ...(good ? { good: 1 } : {}) }, change: (v) => ({ ...v, seen: [...new Set([...v.seen, card.concept])], cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], good, Date.now()) } }) })
     setMarks([...marks, { card, grade }])
     setLeft(SECONDS)
     if (at + 1 < list!.length) { setAt(at + 1); setPhase('speak') } else setPhase('end')
@@ -173,7 +168,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
             const level = catalog.find((l) => l.id === m.card.level) ?? catalog[0]!
             return <button key={m.card.id} type="button" className="pair" onClick={() => onStudy(level.id)}><b className={`viva-${m.grade}`}>{m.grade}</b><span>{conceptById.get(m.card.concept)!.title}</span><small>Học lại: {level.title}</small></button>
           })}
-          <div className="row row-end"><button type="button" className="ghost" onClick={onBack}>Về tháp</button><button type="button" className="go" onClick={start}>Hỏi tiếp</button></div>
+          <div className="row row-end"><button type="button" className="ghost" onClick={onBack}>Về phòng chơi</button><button type="button" className="go" onClick={start}>Hỏi tiếp</button></div>
         </section>
       )}
     </main>

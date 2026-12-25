@@ -1,4 +1,5 @@
 /** Chơi thật một màn bằng trình duyệt và chụp ảnh từng khoảnh khắc: tsx tools/preview/play.ts 13-05 360x800 out/ [sai=1,5] [calm] */
+import { openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import { answer, current } from '../../tests/e2e/bot'
@@ -22,7 +23,7 @@ await shot('title')
 await page.locator('.title').click()
 await page.waitForTimeout(1200)
 await shot('tower')
-await page.locator(`[data-level="${id}"]`).click()
+await openLevel(page, id)
 await page.locator('.stagecard h1').waitFor({ timeout: 30000 })
 await page.waitForTimeout(700)
 await shot('intro1')

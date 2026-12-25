@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { complete, today, type Daily } from '../../src/engine/daily'
-import { dayOf, daysLeft } from '../../src/ui/calendar'
+import { mergeDaily, stamp, today, type Daily } from '../../src/engine/daily'
+import { dayOf, daysLeft } from '../../src/save/calendar'
 import { readyIds, settle } from '../../src/engine/wanted'
 
 const H = 3_600_000
@@ -12,23 +12,27 @@ describe('nhiệm vụ mỗi ngày', () => {
     expect(dayOf(new Date(2026, 11, 26, 3, 59))).toBe(day)
     expect(dayOf(new Date(2026, 11, 26, 4, 1))).toBe(day + 1)
   })
-  test('mỗi việc thưởng một lần, đủ ba thì có rương', () => {
-    let d: Daily | undefined
-    const got: number[] = []
-    for (const t of ['learn', 'learn', 'ambush', 'viva'] as const) { const r = complete(d, t, 100); d = r.daily; got.push(r.coins) }
-    expect(got).toEqual([40, 0, 30, 80])
-    expect(d).toMatchObject({ streak: 1, total: 1, stamps: [100] })
+  const play = (days: number[]) => days.reduce<Daily | undefined>((d, day) => stamp(d, day), undefined)!
+  test('học nhiều lần trong ngày vẫn chỉ một dấu', () => {
+    expect(play([100, 100, 100])).toMatchObject({ streak: 1, total: 1, stamps: [100] })
   })
   test('chuỗi: nghỉ hai ngày trong tuần vẫn còn, nghỉ ba ngày thì đứt mà kỷ lục còn nguyên', () => {
-    const play = (days: number[]) => days.reduce<Daily | undefined>((d, day) => complete(d, 'learn', day).daily, undefined)!
     expect(play([100, 101, 104]).streak).toBe(3)
     expect(play([100, 101, 105])).toMatchObject({ streak: 1, best: 2, total: 3 })
     expect(play([100, 102, 104, 106]).streak).toBe(1)
   })
-  test('chỉnh đồng hồ lùi thì không mất gì và không được thưởng lại', () => {
-    const d = complete(undefined, 'learn', 100).daily
+  test('chỉnh đồng hồ lùi thì không mất gì', () => {
+    const d = play([100])
     expect(today(d, 90)).toEqual(d)
-    expect(complete(d, 'learn', 90).coins).toBe(0)
+    expect(stamp(d, 90)).toEqual(d)
+  })
+  test('gộp hai máy: máy này học hôm trước, máy kia học hôm sau thì chuỗi nối liền', () => {
+    const phone = play([100, 102])
+    const laptop = play([101, 103])
+    expect(mergeDaily(phone, laptop)).toMatchObject({ streak: 4, stamps: [100, 101, 102, 103] })
+    const m = mergeDaily(phone, laptop)
+    expect(mergeDaily(m, laptop)).toEqual(m)
+    expect(mergeDaily(phone, undefined)).toBe(phone)
   })
   test('đếm ngược ngày thi', () => {
     const now = new Date(2027, 0, 5, 23)

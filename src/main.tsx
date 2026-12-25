@@ -14,6 +14,7 @@ import { App } from './ui/App'
 import { Rescue } from './ui/Rescue'
 import './ui/styles.css'
 import './ui/extras.css'
+import './ui/shell.css'
 
 const root = createRoot(document.getElementById('root')!)
 

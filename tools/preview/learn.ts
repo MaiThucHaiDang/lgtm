@@ -1,4 +1,5 @@
 /** Chơi thật phần "Học rồi đánh" và chụp từng bước: tsx tools/preview/learn.ts 13-05 360x800 out/ [sai=2] */
+import { openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import basics from '../../src/content/basics'
@@ -18,7 +19,7 @@ let n = 0
 const shot = (name: string) => page.screenshot({ path: `${out}/hoc-${id}-${width}-${String(n++).padStart(2, '0')}-${name}.png` })
 await page.goto(process.env.URL ?? 'http://localhost:5199/')
 await page.locator('.title').click()
-await page.locator(`[data-level="${id}"]`).click()
+await openLevel(page, id)
 await page.getByRole('button', { name: 'Học rồi đánh' }).click()
 const t0 = Date.now()
 let asked = 0
@@ -53,7 +54,7 @@ console.log(id, size, asked, 'câu,', (Date.now() - t0) / 1000, 's')
 await page.locator('.results').waitFor({ timeout: 30000 })
 await page.waitForTimeout(1500)
 await shot('ket-qua')
-await page.getByRole('button', { name: 'Về tháp' }).click()
+await page.getByRole('button', { name: /^Về /  }).click()
 await page.waitForTimeout(700)
 await shot('thap')
 await browser.close()

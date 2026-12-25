@@ -8,8 +8,8 @@ export const CLIMB_MIN = 5
 const HP = 3
 /** Cứ năm tầng có một cửa nói to: trả lời thầy thành tiếng thì hồi tim. */
 export const TALK_EVERY = 5
-export const COINS_PER_FLOOR = 8
-export const FIRST_CLIMB = 60
+/** Chỉ trả cho tầng lần đầu đặt chân tới. */
+export const COINS_PER_FLOOR = 20
 
 export type Boon = { id: 'heart' | 'meter'; name: string; say: string } | { id: ItemId; name: string; say: string }
 

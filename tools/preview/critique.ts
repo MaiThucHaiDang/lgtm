@@ -1,4 +1,5 @@
 /** Làm trọn một đề phản biện: tsx tools/preview/critique.ts 360x800 out/ */
+import { toRoom } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { FLAWS, specCases } from '../../src/content/specs'
 
@@ -13,7 +14,7 @@ let n = 0
 const shot = async (name: string) => { await page.waitForTimeout(250); await page.screenshot({ path: `${out}/p-${width}-${n++}-${name}.png` }) }
 await page.goto(process.env.URL ?? 'http://localhost:5199/')
 await page.locator('.title').click()
-await page.getByRole('button', { name: 'Phòng Phản Biện' }).click()
+await toRoom(page, 'critique')
 await shot('cua')
 await page.getByRole('button', { name: /^Mở đề/ }).click()
 const flawed = spec.lines.flatMap((l, i) => (l.flaw ? [i] : []))

@@ -1,7 +1,7 @@
 import type { ItemId, RelicId } from '../engine/battle'
 
 /** Đồ trong Tiệm Tự Tin. Chỉ đổi vẻ ngoài và chút nhịp trận; không món nào trả lời thay người chơi. */
-export type WearSlot = 'cloak' | 'scarf' | 'stamp' | 'bolt'
+export type WearSlot = 'suit' | 'cloak' | 'scarf' | 'stamp' | 'bolt'
 export interface Wear {
   id: string
   slot: WearSlot
@@ -12,12 +12,35 @@ export interface Wear {
   filter: string
   /** Riêng tia đòn: màu của hạt và vòng sáng. */
   color?: number
+  /** Bộ dựng 3D riêng: tên thư mục ảnh `arena/art/suit-<art>`. */
+  art?: string
+  /** Hào quang bay quanh người trong trận. */
+  aura?: Aura
+  /** Mặc vào thì mọi khoản thưởng tăng thêm bấy nhiêu phần trăm. */
+  bonus: number
 }
+export interface Aura { kind: 'embers' | 'glyphs' | 'stars' | 'petals' | 'bubbles'; colors: readonly number[]; rate: number }
 
-export const SLOTS: Record<WearSlot, string> = { cloak: 'Áo choàng', scarf: 'Khăn', stamp: 'Con dấu', bolt: 'Tia đòn' }
+export const SLOTS: Record<WearSlot, string> = { suit: 'Trọn bộ', cloak: 'Áo choàng', scarf: 'Khăn', stamp: 'Con dấu', bolt: 'Tia đòn' }
 const MINT = 0x3cf2b0
 
-export const wears: readonly Wear[] = [
+/** Món nhỏ thì cứ 100 xu được thêm 1%. */
+const small = (w: Omit<Wear, 'bonus'>): Wear => ({ ...w, bonus: Math.round(w.price / 100) })
+const suit = (art: string, name: string, say: string, price: number, bonus: number, aura?: Aura): Wear => ({ id: `suit-${art}`, slot: 'suit', name, say, price, bonus, filter: 'none', art, ...(aura ? { aura } : {}) })
+
+/** Càng đắt càng lời: bộ đắt tăng phần thưởng nhanh hơn, nhưng phải cày lâu mới gỡ lại vốn. */
+const suits: readonly Wear[] = [
+  { id: 'suit-0', slot: 'suit', name: 'Áo Choàng Review', say: 'Bộ đồ đi làm hằng ngày. Đổi màu từng món được.', price: 0, bonus: 0, filter: 'none' },
+  suit('intern', 'Thực Tập Sinh', 'Hoodie, thẻ đeo cổ, tai nghe. Sẵn sàng pha cà phê cho cả nhóm.', 400, 12),
+  suit('linter', 'Kỵ Sĩ Linter', 'Giáp thép không lọt một dấu chấm phẩy.', 900, 22, { kind: 'embers', colors: [0x9fc6ff, 0xe8f2ff], rate: 5 }),
+  suit('regex', 'Pháp Sư Regex', 'Niệm một câu, cả file tự đổi. Không ai hiểu câu đó, kể cả pháp sư.', 1800, 34, { kind: 'glyphs', colors: [0xffc857, 0xc79bff], rate: 6 }),
+  suit('ninja', 'Ninja Refactor', 'Dọn code trong đêm. Sáng ra test vẫn xanh.', 3000, 48, { kind: 'petals', colors: [0xff4d6d, 0xffb3c1], rate: 8 }),
+  suit('cloud', 'Phi Hành Gia Cloud', 'Deploy từ quỹ đạo. Trễ mạng một chút, đẹp thì khỏi bàn.', 4500, 64, { kind: 'bubbles', colors: [0x6fa8ff, 0x4fe3d0, 0xffffff], rate: 10 }),
+  suit('dragon', 'Rồng Production', 'Thở ra lửa, sửa lỗi lúc 3 giờ sáng, không cần rollback.', 7000, 82, { kind: 'embers', colors: [0xff7a24, 0xffc857, 0xff4d6d], rate: 14 }),
+  suit('lgtm', 'Thần LGTM', 'Người gật đầu một cái là cả thế giới merge.', 10000, 100, { kind: 'stars', colors: [0xfff3c4, 0xffc857, 0xffffff], rate: 18 }),
+]
+
+const pieces: readonly Omit<Wear, 'bonus'>[] = [
   { id: 'cloak-0', slot: 'cloak', name: 'Áo Mặc Định', say: 'Chưa ghi gì vào CSS thì trình duyệt cho mặc áo này.', price: 0, filter: 'none' },
   { id: 'cloak-dark', slot: 'cloak', name: 'Áo Dark Mode', say: 'Đỡ chói mắt. Bug vẫn thấy bạn như thường.', price: 150, filter: 'saturate(.15) brightness(.62)' },
   { id: 'cloak-light', slot: 'cloak', name: 'Áo Light Mode', say: 'Mặc lúc 2 giờ sáng là cả phòng thức dậy.', price: 150, filter: 'saturate(.2) brightness(2.1)' },
@@ -42,6 +65,9 @@ export const wears: readonly Wear[] = [
   { id: 'bolt-white', slot: 'bolt', name: 'Tia 200 OK', say: 'Trắng tinh. Mọi thứ đều ổn.', price: 300, filter: 'none', color: 0xf2f6ff },
 ]
 
+export const wears: readonly Wear[] = [...suits, ...pieces.map(small)]
+export const bonusOf = (worn: Worn | undefined) => Object.values(worn ?? {}).reduce((n, id) => n + (wearById.get(id)?.bonus ?? 0), 0)
+
 export const items: readonly { id: ItemId; name: string; say: string; price: number; icon: string }[] = [
   { id: 'linter', name: 'Linter', say: 'Gạch bỏ một đáp án sai, hoặc một mảnh code thừa.', price: 40, icon: 'M4 17L10 7L14 14L17 9L20 17M4 20H20' },
   { id: 'coffee', name: 'Cà phê', say: 'Thêm 12 giây cho câu đang hỏi.', price: 40, icon: 'M5 9H16V15A4 4 0 0 1 12 19H9A4 4 0 0 1 5 15ZM16 10H18A2 2 0 0 1 18 14H16M8 6V4M12 6V4' },
@@ -64,6 +90,7 @@ export const wearById = new Map(wears.map((w) => [w.id, w]))
 export type Worn = Partial<Record<WearSlot, string>>
 export const lookOf = (worn: Worn | undefined) => {
   const at = (slot: WearSlot) => wearById.get(worn?.[slot] ?? `${slot}-0`) ?? wearById.get(`${slot}-0`)!
-  return { cloak: at('cloak').filter, scarf: at('scarf').filter, stamp: at('stamp').filter, bolt: at('bolt').color ?? MINT }
+  const s = at('suit')
+  return { suit: s.art ?? null, aura: s.aura ?? null, cloak: at('cloak').filter, scarf: at('scarf').filter, stamp: at('stamp').filter, bolt: at('bolt').color ?? MINT }
 }
 export type Look = ReturnType<typeof lookOf>

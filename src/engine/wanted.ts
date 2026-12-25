@@ -8,7 +8,6 @@ export type WantedList = Readonly<Record<string, Wanted>>
 const REST = 20 * 3_600_000
 const CATCHES = 2
 const MAX = 40
-export const BOUNTY = 15
 
 export const isReady = (w: Wanted, now: number) => now - w.at >= REST
 

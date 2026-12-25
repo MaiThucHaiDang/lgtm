@@ -8,7 +8,9 @@ import { bake, baked, bakeParticles } from './bake'
 import { ArenaLife } from './life'
 import { addRgbSplit, type RgbSplit } from './rgbSplit'
 import { BossRig, damp, setUnit, type Stage } from './rigs/BossRig'
-import { boltShellArt, minionArt, playerArt, sealArt, shieldArt } from './rigs/cast.art'
+import { heroParts } from './art'
+import { motes } from './motes'
+import { boltShellArt, minionArt, sealArt, shieldArt } from './rigs/cast.art'
 import { Centipede } from './rigs/Centipede'
 import { HUMANS } from './rigs/Human'
 import { Leech } from './rigs/Leech'
@@ -50,7 +52,11 @@ export class ArenaScene extends Phaser.Scene {
   private light!: Img
   private boss!: BossRig
   private player!: Phaser.GameObjects.Container
-  private playerParts!: Record<'cloak' | 'hood' | 'scarf' | 'stamp', Img>
+  private playerParts!: Record<'cloak' | 'hood' | 'stamp', Img> & Record<'back' | 'scarf', Img | null>
+  /** Đứng cách mép trái bao nhiêu phần: bộ có cánh thì nhích vào cho cánh khỏi bị cắt. */
+  private spot = 0.15
+  /** Hào quang của bộ đang mặc. */
+  private motes: Phaser.GameObjects.Particles.ParticleEmitter | null = null
   private aura!: Img
   private shield!: Img
   private minion: { box: Phaser.GameObjects.Container; wings: [Img, Img]; body: Img; eye: Img; homeX: number; homeY: number } | null = null
@@ -111,7 +117,8 @@ export class ArenaScene extends Phaser.Scene {
     this.life = new ArenaLife(this, world.scene, this.o.calm)
     const jobs = [
       ...BossRig.parts(rigName(level), rigOf(level).art).map(([k, p]) => bake(this, k, p, boss)),
-      ...Object.entries(playerArt).map(([k, p]) => bake(this, `player:${k}`, p, small, look[k === 'hood' ? 'cloak' : (k as 'cloak' | 'scarf' | 'stamp')])),
+      // Trọn bộ có màu riêng, bộ lọc màu chỉ phủ lên mảnh mặc định.
+      ...Object.entries(heroParts(look.suit)).map(([k, p]) => bake(this, `player:${k}`, p, small, p.own || k === 'back' ? undefined : look[k === 'hood' ? 'cloak' : (k as 'cloak' | 'scarf' | 'stamp')])),
       ...minionArt(world.scene).map(([k, p]) => bake(this, `minion:${world.scene}:${k}`, p, small)),
       bake(this, 'shield', shieldArt, small),
       ...this.life.bake(small),
@@ -151,9 +158,12 @@ export class ArenaScene extends Phaser.Scene {
       return this.add.image(x, y, b.key).setOrigin(b.ox, b.oy).setScale(1 / b.scale).setData('unit', 1 / b.scale)
     }
     this.aura = this.add.image(0, -56, 'glow').setBlendMode('ADD').setTint(this.o.look.bolt).setAlpha(0)
-    this.playerParts = { scarf: p('scarf', 0, -86), cloak: p('cloak', 0, -6), stamp: p('stamp', 12, -62), hood: p('hood', 0, -92) }
+    const have = heroParts(this.o.look.suit)
+    if (have.back) this.spot = 0.21
+    this.playerParts = { back: have.back ? p('back', 0, -70) : null, scarf: have.scarf ? p('scarf', 0, -86) : null, cloak: p('cloak', 0, -6), stamp: p('stamp', 12, -62), hood: p('hood', 0, -92) }
     const shadow = this.add.ellipse(0, 2, 84, 13, 0x000000, 0.45)
-    this.player = this.add.container(0, 0, [shadow, this.aura, this.playerParts.scarf, this.playerParts.cloak, this.playerParts.stamp, this.playerParts.hood])
+    this.player = this.add.container(0, 0, [shadow, this.aura, this.playerParts.back, this.playerParts.scarf, this.playerParts.cloak, this.playerParts.stamp, this.playerParts.hood].filter((x) => x !== null))
+    this.motes = this.o.look.aura && !this.o.calm ? motes(this, this.o.look.aura).startFollow(this.player, 0, 0) : null
 
     const s = baked(this, 'shield')
     this.shield = this.add.image(0, 0, s.key).setOrigin(s.ox, s.oy).setData('unit', 1 / s.scale).setBlendMode('ADD').setVisible(false)
@@ -173,7 +183,7 @@ export class ArenaScene extends Phaser.Scene {
     this.veil = this.add.rectangle(0, 0, 10, 10, 0x05060f, 0).setOrigin(0)
 
     const sky = this.add.container(0, 0)
-    this.world.add([sky, this.boss.root, this.dust, this.player, this.shield, this.bolt, this.sparks, this.shards, this.streaks])
+    this.world.add([sky, this.boss.root, this.dust, this.player, ...(this.motes ? [this.motes] : []), this.shield, this.bolt, this.sparks, this.shards, this.streaks])
     this.life.assemble(sky, this.world)
     for (const [i, l] of layers.entries()) if (l.front) this.bgLayers.push({ img: this.add.image(0, 0, `bg:${world.scene}:${i}`).setOrigin(0), depth: l.depth, baseX: 0, baseY: 0 })
     this.children.moveBelow(this.veil, this.world as unknown as Phaser.GameObjects.GameObject)
@@ -208,7 +218,7 @@ export class ArenaScene extends Phaser.Scene {
 
     this.bossX = this.w * (this.stepAside && this.w / this.h > 1.25 ? 0.44 : 0.61)
     this.bossScale = Math.min((this.ground - 26) / 428, (this.w * 0.82) / 480)
-    this.player.setPosition(this.w * 0.15, this.ground + 9).setScale(Math.min(0.78, this.h / 400))
+    this.player.setPosition(this.w * this.spot, this.ground + 9).setScale(Math.min(0.78, this.h / 400))
     this.dust.setPosition((this.w - 380) / 2, 0)
     this.placeFinale()
   }
@@ -260,7 +270,7 @@ export class ArenaScene extends Phaser.Scene {
     this.updateMinion(t, dt)
     this.updatePlayer(t, dt)
     this.updateBolt(t)
-    this.life.update(t, dt, this.w, this.h, this.ground, this.player, this.charging ? this.tension : 0)
+    this.life.update(t, dt, this.w, this.h, this.ground, this.player, this.charging ? this.tension : 0, this.spot > 0.2)
     if (this.split) {
       this.split.amount *= Math.exp(-real / 90)
       this.split.setActive(this.split.amount > 0.0006)
@@ -292,18 +302,26 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   private updatePlayer(t: number, dt: number) {
-    const { cloak, hood, scarf, stamp } = this.playerParts
+    const { back, cloak, hood, scarf, stamp } = this.playerParts
     const { swing, hurt, kneel } = this.playerPose
     const breath = Math.sin(t * 2)
     setUnit(cloak, 1 + breath * 0.012, (1 - breath * 0.012) * (1 - kneel * 0.22))
     hood.setPosition(hurt * -7 + swing * 5, -92 + breath * 1.2 + kneel * 26)
     hood.rotation = hurt * -0.24 + swing * 0.12 + kneel * 0.3
-    scarf.setPosition(hood.x, -86 + breath + kneel * 24)
-    scarf.rotation = Math.sin(t * 3.1) * 0.12 - swing * 0.35
-    setUnit(scarf, 1 + Math.sin(t * 4.3) * 0.06 + swing * 0.3, 1 + Math.sin(t * 6.1) * 0.08)
+    if (scarf) {
+      scarf.setPosition(hood.x, -86 + breath + kneel * 24)
+      scarf.rotation = Math.sin(t * 3.1) * 0.12 - swing * 0.35
+      setUnit(scarf, 1 + Math.sin(t * 4.3) * 0.06 + swing * 0.3, 1 + Math.sin(t * 6.1) * 0.08)
+    }
+    if (back) {
+      // Cánh, bình khí, vầng sáng: thở chậm hơn người, vung đòn thì xoè ra.
+      back.setPosition(hurt * -4 - swing * 3, -70 + breath * 1.8 + kneel * 26)
+      back.rotation = Math.sin(t * 1.6) * 0.03 - swing * 0.16 + kneel * 0.12
+      setUnit(back, 1 + Math.sin(t * 2.2) * 0.02 + swing * 0.12, 1 + breath * 0.015)
+    }
     stamp.setPosition(12 + swing * 14, -62 + breath * 1.6 + kneel * 30)
     stamp.rotation = -0.28 + breath * 0.03 + (swing > 0 ? Math.sin(swing * Math.PI) * -1.3 + swing * 0.7 : 0) + kneel * 0.9
-    this.player.x = damp(this.player.x, this.w * 0.15 - hurt * 13 + swing * 10, 22, dt)
+    this.player.x = damp(this.player.x, this.w * this.spot - hurt * 13 + swing * 10, 22, dt)
     const tier = this.combo >= 10 ? 1 : this.combo >= 5 ? 0.6 : this.combo >= 3 ? 0.28 : 0
     this.aura.alpha = damp(this.aura.alpha, tier * (0.55 + Math.sin(t * 6) * 0.08), 5, dt)
     this.aura.setScale(0.75 + tier * 0.4 + Math.sin(t * 5) * 0.03)

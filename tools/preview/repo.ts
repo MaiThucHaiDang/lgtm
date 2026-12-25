@@ -1,4 +1,5 @@
 /** Phòng vấn đáp trên code thật: tsx tools/preview/repo.ts 360x800 out/ file1.js file2.js */
+import { toRoom } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 
 const [size = '360x800', out = '.', ...files] = process.argv.slice(2)
@@ -10,7 +11,7 @@ page.on('pageerror', (e) => console.log('LỖI', e.message))
 const shot = (n: string) => page.screenshot({ path: `${out}/r-${width}-${n}.png` })
 await page.goto(process.env.URL ?? 'http://localhost:5199/')
 await page.locator('.title').click()
-await page.getByRole('button', { name: 'Phòng vấn đáp Tự nói' }).click()
+await toRoom(page, 'viva')
 await page.locator('.viva-repo input').nth(1).setInputFiles(files)
 await page.locator('.viva-found').waitFor()
 await page.locator('.viva-repo').scrollIntoViewIfNeeded()

@@ -1,0 +1,49 @@
+import { bonusOf } from '../content/shop'
+import { stamp } from '../engine/daily'
+import { DAY_CHEST, dayQuests, rewards, WEEK_CHEST, weekQuests, type Go, type Tally } from '../engine/quests'
+import { earnAll } from '../engine/wallet'
+import { dayOf } from './calendar'
+import type { Save } from './index'
+import { count, fresh, total } from './quests'
+
+export interface Pay { key: string; amount: number; label: string }
+export interface Got { label: string; coins: number }
+
+const CLIMB_MIN = 5
+/** Chỗ nào người chơi đã vào được thì nhiệm vụ mới nhắc tới. */
+export function openDoors(s: Save): Set<Go> {
+  const known = Object.values(s.levels).filter((l) => l.learned || l.wins).length
+  const open = new Set<Go>(['learn', 'fight', 'viva', 'critique', 'trip', 'listen', 'exam'])
+  if (known >= 1) open.add('ambush')
+  if (known >= CLIMB_MIN) open.add('climb')
+  return open
+}
+
+/** Bảng nhiệm vụ đang chạy, kèm số đã đếm được. */
+export function board(s: Save, now: Date) {
+  const day = dayOf(now)
+  const q = fresh(s.quests, day)
+  const open = openDoors(s)
+  return { day: q.day, week: q.week, dayLines: dayQuests(q.day, open), weekLines: weekQuests(q.week, open), dayTally: total(q.byDay), weekTally: total(q.byWeek) }
+}
+
+/**
+ * Cửa duy nhất để nhận tiền: ghi việc vừa làm, trả các khoản thưởng, rồi xem có nhiệm vụ nào vừa xong.
+ * Trang phục đang mặc nhân thêm vào mọi khoản. Khoản đã nhận rồi thì sổ tự bỏ qua.
+ */
+export function progress(save: Save, now: Date, act: { change?: (s: Save) => Save; tally?: Tally; pays?: readonly Pay[] }): { save: Save; got: Got[]; done: Got[] } {
+  const day = dayOf(now)
+  const more = act.tally ?? {}
+  const s = act.change ? act.change(save) : save
+  const next: Save = { ...s, quests: count(s.quests, day, s.device, more), ...(Object.values(more).some((n) => n > 0) ? { daily: stamp(s.daily, day) } : {}) }
+  const k = 1 + bonusOf(s.worn) / 100
+  const boosted = (items: readonly Pay[]) => items.map((i) => ({ ...i, amount: i.amount * k }))
+  const a = earnAll(next.wallet, boosted(act.pays ?? []))
+  const b = board(next, now)
+  const quests = [
+    ...rewards(b.dayLines, b.dayTally, { key: `day:${b.day}:chest`, amount: DAY_CHEST, label: 'Rương cuối ngày' }),
+    ...rewards(b.weekLines, b.weekTally, { key: `week:${b.week}:chest`, amount: WEEK_CHEST, label: 'Rương cuối tuần' }),
+  ]
+  const c = earnAll(a.ledger, boosted(quests))
+  return { save: { ...next, wallet: c.ledger }, got: a.got, done: c.got }
+}

@@ -1,25 +1,29 @@
 import 'fake-indexeddb/auto'
-import { describe, expect, it } from 'vitest'
-import { applyLog, emptySave, loadSave, migrate, storeSave } from '../../src/save'
+import { describe, expect, it, test } from 'vitest'
+import { balance } from '../../src/engine/wallet'
+import { applyLog, emptySave, itemCount, loadSave, migrate, storeSave, type Save } from '../../src/save'
+import { mergeSave } from '../../src/save/merge'
+import { board, progress } from '../../src/save/progress'
 
 describe('bản lưu', () => {
   it('ghi rồi đọc lại đúng thứ đã ghi, lần ghi sau thắng lần trước', async () => {
-    void storeSave({ ...emptySave(), coins: 5 })
-    await storeSave({ ...emptySave(), coins: 42, seen: ['http.401-403-404'] })
-    expect(await loadSave()).toMatchObject({ coins: 42, seen: ['http.401-403-404'] })
+    void storeSave({ ...emptySave(), touched: 5 })
+    await storeSave({ ...emptySave(), touched: 42, seen: ['http.401-403-404'] })
+    expect(await loadSave()).toMatchObject({ touched: 42, seen: ['http.401-403-404'] })
   })
 
   it('bản lưu cũ thiếu mục mới thì được bù mặc định, không mất tiến độ', () => {
     const old = { version: 1, coins: 9, settings: { music: 0.1 }, levels: { '13-05': { stars: 2, wins: 1, lossStreak: 0, bestCombo: 4, seconds: 60 } } }
     const s = migrate(old)
-    expect(s.coins).toBe(9)
+    expect(balance(s.wallet)).toBe(9)
     expect(s.levels['13-05']!.stars).toBe(2)
     expect(s.settings).toMatchObject({ music: 0.1, sfx: emptySave().settings.sfx })
   })
 
   it('bản lưu hỏng thì bắt đầu lại chứ không sập', () => {
-    expect(migrate(undefined)).toEqual(emptySave())
-    expect(migrate('rác')).toEqual(emptySave())
+    const bare = ({ device: _d, ...rest }: Save) => rest
+    expect(bare(migrate(undefined))).toEqual(bare(emptySave()))
+    expect(bare(migrate('rác'))).toEqual(bare(emptySave()))
   })
 
   it('trả lời đúng thì thẻ lên hộp, sai thì tụt', () => {
@@ -28,5 +32,68 @@ describe('bản lưu', () => {
     const down = applyLog(up, [{ ...entry, correct: false }], 0)
     expect(up['sql.placeholder']!.box).toBeGreaterThanOrEqual(1)
     expect(down['sql.placeholder']!.box).toBeLessThanOrEqual(up['sql.placeholder']!.box)
+  })
+})
+
+describe('tiền và nhiệm vụ', () => {
+  const noon = new Date(2026, 11, 28, 12) // thứ Hai
+  test('qua màn chỉ được tiền lần đầu', () => {
+    const pays = [{ key: 'win:13-05', amount: 100, label: 'x' }]
+    const a = progress(emptySave(), noon, { pays })
+    expect(a.got).toEqual([{ label: 'x', coins: 100 }])
+    const b = progress(a.save, noon, { pays })
+    expect(b.got).toEqual([])
+    expect(balance(b.save.wallet)).toBe(100)
+  })
+  test('mặc đồ đắt thì phần thưởng tăng theo', () => {
+    const s = { ...emptySave(), worn: { suit: 'suit-lgtm' } }
+    expect(progress(s, noon, { pays: [{ key: 'win:13-05', amount: 100, label: 'x' }] }).got[0]!.coins).toBe(200)
+  })
+  test('bản lưu cũ: giữ số xu và đồ dùng, màn đã thắng không trả tiền lần nữa', () => {
+    const s = migrate({ version: 1, coins: 300, items: { linter: 2 }, daily: { day: 5, done: ['learn'], streak: 1, best: 1, total: 1, stamps: [5] }, levels: { '13-05': { stars: 2, wins: 1, learned: 1, lossStreak: 0, bestCombo: 4, seconds: 60 } } })
+    expect(balance(s.wallet)).toBe(300)
+    expect(itemCount(s, 'linter')).toBe(2)
+    expect(progress(s, noon, { pays: [{ key: 'win:13-05', amount: 100, label: 'x' }, { key: 'lesson:13-05', amount: 50, label: 'y' }] }).got).toEqual([])
+    expect(s.daily).toMatchObject({ streak: 1, stamps: [5] })
+  })
+  test('nhiệm vụ lên bậc: xong bậc một thì có thưởng ngay, bậc hai hiện ra; làm hết thì có rương', () => {
+    const a = progress(emptySave(), noon, { tally: { right: 10 } })
+    expect(a.done.map((d) => d.label)).toEqual(['Trả lời đúng 10 câu'])
+    expect(progress(a.save, noon, { tally: { right: 1 } }).done).toEqual([])
+    const all = progress(a.save, noon, { tally: Object.fromEntries(board(a.save, noon).dayLines.flat().map((q) => [q.stat, q.goal])) })
+    expect(all.done.map((d) => d.label)).toContain('Rương cuối ngày')
+  })
+  test('ngày mới thì đếm lại từ đầu, tuần thì cộng dồn', () => {
+    const a = progress(emptySave(), noon, { tally: { right: 50 } }).save
+    const b = progress(a, new Date(2026, 11, 29, 12), { tally: { right: 3 } }).save
+    const x = board(b, new Date(2026, 11, 29, 12))
+    expect([x.dayTally.right, x.weekTally.right]).toEqual([3, 53])
+    expect(board(b, new Date(2027, 0, 4, 12)).weekTally).toEqual({})
+  })
+})
+
+describe('gộp bản lưu của hai máy', () => {
+  const noon = new Date(2026, 11, 28, 12)
+  const win = (s: Save, id: string) => progress(s, noon, { pays: [{ key: `win:${id}`, amount: 100, label: id }], tally: { win: 1 }, change: (v) => ({ ...v, touched: v.touched + 1, levels: { ...v.levels, [id]: { stars: 2, wins: 1, lossStreak: 0, bestCombo: 3, seconds: 60 } } }) }).save
+  const strip = ({ device: _d, settings: _s, ...rest }: Save) => rest
+  test('hai máy chơi offline rồi gộp: không mất màn nào, không cộng tiền hai lần', () => {
+    const base = win(emptySave(), '01-01')
+    const phone = win({ ...base, device: 'phone' }, '01-02')
+    const laptop = win({ ...base, device: 'laptop' }, '01-03')
+    const m = mergeSave(phone, laptop)
+    expect(Object.keys(m.levels).sort()).toEqual(['01-01', '01-02', '01-03'])
+    expect(m.wallet.income).toMatchObject({ 'win:01-01': 100, 'win:01-02': 100, 'win:01-03': 100 })
+    expect(strip(mergeSave(laptop, phone))).toEqual(strip(m))
+    expect(mergeSave(m, laptop)).toEqual(m)
+    expect(mergeSave(m, m)).toEqual(m)
+  })
+  test('cùng qua một màn ở hai máy thì chỉ tính một phần thưởng', () => {
+    const m = mergeSave(win({ ...emptySave(), device: 'a' }, '01-01'), win({ ...emptySave(), device: 'b' }, '01-01'))
+    expect(m.wallet.income['win:01-01']).toBe(100)
+  })
+  test('đồ đang mặc theo máy đổi sau cùng, âm lượng thì mỗi máy một kiểu', () => {
+    const a = { ...emptySave(), touched: 5, worn: { cloak: 'cloak-dark' }, settings: { ...emptySave().settings, music: 0 } }
+    const b = { ...emptySave(), touched: 9, worn: { cloak: 'cloak-500' } }
+    expect(mergeSave(a, b)).toMatchObject({ worn: { cloak: 'cloak-500' }, settings: { music: 0 }, touched: 9 })
   })
 })

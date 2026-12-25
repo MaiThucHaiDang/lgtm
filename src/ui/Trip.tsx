@@ -41,7 +41,7 @@ export function TripRoom({ onBack }: { onBack: () => void }) {
 }
 
 function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
-  const { save, update } = useStore()
+  const { gain } = useStore()
   const [rng] = useState(() => new Rng(Math.floor(Math.random() * 2 ** 31)))
   const [at, setAt] = useState(0)
   const [offer, setOffer] = useState(() => choices(trip, 0, rng))
@@ -77,13 +77,12 @@ function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
     setTried([])
     if (hunt + 1 < hunts.length) return setHunt(hunt + 1)
     const score = tripScore(trip.stops.length, slips, hunts.length, wrong)
-    const coins = Math.round(score * (save.trips?.[trip.id] === undefined ? 6 : 2))
     play(score >= 6.5 ? 'win' : 'hint')
-    setEarned(coins)
-    update((v) => ({
-      ...v, coins: v.coins + coins, trips: { ...v.trips, [trip.id]: Math.max(v.trips?.[trip.id] ?? 0, score) },
+    const { got } = gain({ tally: { trip: 1 }, pays: [{ key: `trip:${trip.id}`, amount: score * 8, label: 'Chuyến thư mới' }], change: (v) => ({
+      ...v, trips: { ...v.trips, [trip.id]: Math.max(v.trips?.[trip.id] ?? 0, score) },
       cards: { ...v.cards, ...Object.fromEntries(trip.concepts.map((c) => [c, review(v.cards[c], score >= 7, Date.now())])) },
-    }))
+    }) })
+    setEarned(got.reduce((n, g) => n + g.coins, 0))
     setHunt(hunts.length)
   }
 
@@ -92,7 +91,7 @@ function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
     return (
       <section className="viva-card">
         <p className="exam-score"><b>{score.toFixed(1).replace('.', ',')}</b><span>trên 10. {score >= 8 ? 'Thầy chỉ trạm nào bạn cũng kể được.' : 'Đi lại lần nữa là thuộc đường.'}</span></p>
-        <p className="loot"><Coin /><b>+{earned}</b></p>
+        <p className="loot"><Coin /><b>+{earned}</b>{earned === 0 && <span>Chuyến này nhận thưởng rồi</span>}</p>
         <h2>Kể lại cho thầy nghe</h2>
         <p className="viva-dim">Nhìn từng trạm, nói thành tiếng: ở đâu, làm gì, sai thì trả gì.</p>
         <ol className="road">{trip.stops.map((s, i) => <li key={i} className={`lane-${s.lane}`}><span><b>{s.place}</b><code>{highlight(s.code)}</code><small>{s.does}</small></span></li>)}</ol>

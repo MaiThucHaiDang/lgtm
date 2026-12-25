@@ -12,18 +12,7 @@
 .loot-extra { font-size: 0.9375rem; opacity: 0.95; } .loot-relic { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: linear-gradient(120deg, #3a1a5c, #1b2550); text-align: left; animation: enter 0.6s 1.2s var(--out) backwards; } .loot-relic svg { width: 44px; flex: none; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .loot-relic b { display: block; color: var(--gold); }
 .mark-hard { background: #5a2a8c !important; color: #f0e2ff !important; }
 
-/* Hôm nay */
-.today { max-width: 1120px; margin: 0 auto 20px; padding: 14px 16px; border-radius: 20px; background: linear-gradient(140deg, #1c2a55f2, #131a33f2); box-shadow: 0 0 0 1px #ffffff1c, 0 10px 30px #0007; display: grid; gap: 12px; }
-.today header { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .today h2 { font-size: 1.1875rem; } .today-left { padding: 5px 12px; border-radius: 10px; background: #ffc85722; color: var(--gold); font-size: 0.9375rem; } .today-left b { font-size: 1.125rem; }
-.today-date { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .today-date input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--edge); background: var(--board); color: var(--ink); color-scheme: dark; }
-.today ul { display: grid; gap: 7px; } .today li button { width: 100%; display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 8px 12px; border-radius: 13px; background: #223064; text-align: left; } .today ul button:disabled:not(.today-done) { opacity: 0.5; } .today ul span { flex: 1; line-height: 1.3; }
-.today ul i { width: 24px; height: 24px; flex: none; border-radius: 8px; box-shadow: inset 0 0 0 2px #7f92d0; display: grid; place-items: center; font-style: normal; font-weight: 800; color: #04251a; } .today ul small { display: inline-flex; align-items: center; gap: 5px; color: var(--gold); font-weight: 700; } .today .coin, .today small svg { width: 16px; }
-.today .today-done { background: #1b4a40; } .today-done span { opacity: 0.8; } .today-done i { background: var(--good); box-shadow: none !important; }
-.today footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .today footer p { text-align: right; line-height: 1.3; font-size: 0.9375rem; } .today footer p b { font-size: 1.25rem; color: var(--gold); } .today footer small { display: block; color: var(--soft); }
-.stamps { display: flex; gap: 5px; } .stamps li { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; color: var(--soft); box-shadow: inset 0 0 0 1.5px #ffffff26; } .stamps .stamp-now { box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); } .stamps .stamped { color: #04251a; background: var(--good); rotate: -9deg; box-shadow: 0 0 0 2px #0b1030, 0 0 0 3.5px var(--good); }
-@media (min-width: 800px) { .today ul { grid-template-columns: repeat(3, 1fr); } }
 .path { display: inline-flex; margin: 0 0 10px; padding: 4px; border-radius: 13px; background: #131a33ee; } .path button { min-height: 36px; padding: 4px 14px; border-radius: 10px; color: var(--soft); font-size: 0.9375rem; font-weight: 600; } .path [aria-pressed='true'] { background: #2c3c78; color: var(--ink); }
-.purse-btn { min-height: 44px; padding: 0 12px; border-radius: 13px; background: #2a2210e8; box-shadow: inset 0 0 0 1px #ffc85744; } .purse-btn > svg:last-child { width: 20px; margin-left: 4px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linejoin: round; }
 /* Truy nã */
 .wanted ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .wanted button { width: 100%; height: 100%; padding: 10px 8px 12px; border-radius: 6px; background: #ecd9ae; color: #3b2611; display: grid; justify-items: center; align-content: start; gap: 3px; text-align: center; box-shadow: 0 8px 20px #0008, inset 0 0 26px #a4762d66; } .wanted li:nth-child(odd) button { rotate: -1.6deg; } .wanted li:nth-child(even) button { rotate: 1.4deg; }
 .wanted b { font: 800 0.9375rem/1 var(--mono); letter-spacing: 1px; } .wanted svg { width: 58px; fill: none; stroke: #5b3a18; stroke-width: 3; stroke-linecap: round; } .wanted circle { fill: #b3261e; stroke: none; } .wanted button span { font-weight: 700; line-height: 1.25; font-size: 0.9375rem; } .wanted small { color: #6b4a22; font-size: 0.8125rem; line-height: 1.3; }
@@ -45,8 +34,7 @@
 @media (prefers-reduced-motion: reduce) { .hero *, .counter-tag { animation: none !important; } } .calm .hero *, .calm .counter-tag { animation: none !important; }
 
 @media (max-width: 599px) {
-  .today footer { flex-wrap: wrap; gap: 8px; } .today footer p { width: 100%; text-align: left; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; } .today footer small { margin-left: auto; } .stamps { width: 100%; justify-content: space-between; }
-  .shop-stage { position: sticky; top: -14px; z-index: 3; grid-template-columns: 132px 1fr; padding: 8px 12px; } .shop-say { grid-template-columns: 1fr; } .shop-say svg { display: none; } .shop-say q { font-size: 0.9375rem; padding: 9px 12px; }
+  .shop-say svg { display: none; } .shop-say q { font-size: 0.9375rem; padding: 9px 12px; }
 }
 .row:has(> .hard-btn) { flex-wrap: wrap; } .hard-btn { flex: 1 0 100%; min-height: 46px; }
 
@@ -92,8 +80,6 @@
 @media (min-width: 700px) { .trip-list { grid-template-columns: 1fr 1fr; } }
 
 /* Dãy phòng trong tháp: đông rồi nên xếp ô nhỏ */
-.tower-extra { grid-template-columns: 1fr 1fr !important; gap: 10px; } .tower-extra button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 13px 14px; } .tower-extra svg { width: 30px; } .tower-extra b { font-size: 1.0625rem; line-height: 1.25; } .tower-extra small { display: block; margin-top: 3px; line-height: 1.35; }
-@media (min-width: 800px) { .tower-extra { grid-template-columns: repeat(4, 1fr) !important; } }
 
 /* Chiêu riêng của boss */
 .volley { gap: 13px; } .volley header { display: flex; align-items: center; justify-content: space-between; } .volley-dots { display: flex; gap: 6px; } .volley-dots i { width: 13px; height: 13px; border-radius: 50%; background: #2c3866; } .volley-dots .now { box-shadow: 0 0 0 2.5px var(--gold); } .volley-dots .ok { background: var(--good); } .volley-dots .no { background: var(--bad); }

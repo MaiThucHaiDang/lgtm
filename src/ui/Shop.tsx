@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { play } from '../audio'
 import { catalog } from '../content'
-import { BAG_SIZE, items, lookOf, relics, RELIC_SLOTS, SLOTS, wearById, wears, type Wear, type WearSlot } from '../content/shop'
+import { BAG_SIZE, bonusOf, items, lookOf, relics, RELIC_SLOTS, SLOTS, wears, type Wear, type WearSlot } from '../content/shop'
 import type { ItemId, RelicId } from '../engine/battle'
-import type { Save } from '../save'
+import { balance, pay } from '../engine/wallet'
+import { itemCount, type Save } from '../save'
 import { Coin, TuTin } from './art'
+import { Icon, TopBar } from './bits'
 import { Hero } from './Hero'
 import { useStore } from './store'
 
@@ -13,15 +15,15 @@ const TABS: Record<Tab, string> = { wear: 'Trang phục', items: 'Đồ dùng', 
 
 export const hasRelic = (save: Save, id: RelicId) => (save.levels[relics.find((r) => r.id === id)!.boss]?.wins ?? 0) > 0
 
-const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden><path d={d} /></svg>
-
 /** Tiệm Tự Tin: đổi tiền lấy đồ mặc cho vui và vài món đỡ tay. */
-export function Shop({ onBack }: { onBack: () => void }) {
+export function Shop({ onStreak }: { onStreak: () => void }) {
   const { save, update } = useStore()
   const [tab, setTab] = useState<Tab>('wear')
-  const [slot, setSlot] = useState<WearSlot>('cloak')
+  const [slot, setSlot] = useState<WearSlot>('suit')
   const [trying, setTrying] = useState<Wear | null>(null)
   const [say, setSay] = useState('Vào đi vào đi! Mặc thử thoải mái, chưa mua cũng không sao.')
+  const coins = balance(save.wallet)
+  const bonus = bonusOf(save.worn)
   const owned = (w: Wear) => w.price === 0 || (save.owned ?? []).includes(w.id)
   const worn = (w: Wear) => (save.worn?.[w.slot] ?? `${w.slot}-0`) === w.id
   const look = lookOf(trying ? { ...save.worn, [trying.slot]: trying.id } : save.worn)
@@ -32,20 +34,23 @@ export function Shop({ onBack }: { onBack: () => void }) {
     setSay(`Hợp lắm! ${w.say}`)
     update((v) => ({ ...v, worn: { ...v.worn, [w.slot]: w.id } }))
   }
+  const short = (price: number) => { play('miss'); setSay(`Còn thiếu ${price - coins} xu. Làm thêm nhiệm vụ là đủ!`) }
   const buy = (w: Wear) => {
-    if (save.coins < w.price) { play('miss'); return setSay(`Còn thiếu ${w.price - save.coins} xu. Đánh thêm một trận là đủ!`) }
-    play('coin')
+    const wallet = pay(save.wallet, `own:${w.id}`, w.price)
+    if (!wallet) return short(w.price)
+    play(w.price >= 1000 ? 'win' : 'coin')
     setTrying(null)
     setSay(`Của bạn đây! ${w.say}`)
-    update((v) => ({ ...v, coins: v.coins - w.price, owned: [...(v.owned ?? []), w.id], worn: { ...v.worn, [w.slot]: w.id } }))
+    update((v) => ({ ...v, wallet, owned: [...(v.owned ?? []), w.id], worn: { ...v.worn, [w.slot]: w.id } }))
   }
   const buyItem = (id: ItemId, price: number) => {
-    if (save.coins < price) { play('miss'); return setSay(`Còn thiếu ${price - save.coins} xu.`) }
+    const wallet = pay(save.wallet, `item:${id}:${save.device}:${Date.now()}`, price)
+    if (!wallet) return short(price)
     play('coin')
     setSay('Có thì mang theo, bí mới xài. Xài món nào thì trận đó nhiều nhất 2 sao nha.')
     update((v) => {
       const bag = v.bag ?? []
-      return { ...v, coins: v.coins - price, items: { ...v.items, [id]: (v.items?.[id] ?? 0) + 1 }, bag: bag.length < BAG_SIZE && !bag.includes(id) ? [...bag, id] : bag }
+      return { ...v, wallet, bag: bag.length < BAG_SIZE && !bag.includes(id) ? [...bag, id] : bag }
     })
   }
   const carry = (id: ItemId) => {
@@ -61,26 +66,27 @@ export function Shop({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <main className="codex shop">
-      <header className="top">
-        <button type="button" className="icon" aria-label="Quay lại" onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
-        <h1>Tiệm Tự Tin</h1>
-        <span className="purse"><Coin />{save.coins}</span>
-      </header>
+    <main className="screen shop">
+      <TopBar title="Tiệm Tự Tin" onStreak={onStreak} onShop={() => {}} />
       <section className="shop-stage">
-        <Hero look={look} />
-        <p className="shop-say"><TuTin size={54} mood="happy" /><q>{trying ? trying.say : say}</q></p>
+        <Hero key={trying?.id ?? 'me'} look={look} />
+        <div className="shop-side">
+          <p className="shop-say"><TuTin size={54} mood="happy" /><q>{trying ? trying.say : say}</q></p>
+          {trying && !worn(trying) ? (
+            <button type="button" className="go" onClick={() => (owned(trying) ? wear(trying) : buy(trying))}>{owned(trying) ? 'Mặc bộ này' : <><Coin />{trying.price}</>}</button>
+          ) : <p className="shop-bonus">{bonus > 0 ? <>Đang được thêm <b>+{bonus}%</b> xu mọi phần thưởng</> : 'Đồ càng đẹp, xu nhận về càng nhiều'}</p>}
+        </div>
       </section>
       <nav className="shop-tabs">{(Object.keys(TABS) as Tab[]).map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => { play('tap'); setTab(t); setTrying(null) }}>{TABS[t]}</button>)}</nav>
 
       {tab === 'wear' && (
         <>
           <nav className="shop-slots">{(Object.keys(SLOTS) as WearSlot[]).map((k) => <button key={k} type="button" className="token" aria-pressed={slot === k} onClick={() => { play('tap'); setSlot(k); setTrying(null) }}>{SLOTS[k]}</button>)}</nav>
-          <ul className="shop-grid">
-            {wears.filter((w) => w.slot === slot).map((w) => (
-              <li key={w.id} className={worn(w) ? 'shop-worn' : ''}>
-                <button type="button" className="shop-try" aria-pressed={trying?.id === w.id} onClick={() => { play('tap'); setTrying(w) }}><Hero look={lookOf({ ...save.worn, [w.slot]: w.id })} /><b>{w.name}</b></button>
-                {worn(w) ? <span className="shop-on">Đang mặc</span> : owned(w) ? <button type="button" className="ghost" onClick={() => wear(w)}>Mặc</button> : <button type="button" className="ghost shop-buy" onClick={() => buy(w)}><Coin />{w.price}</button>}
+          <ul className={`shop-grid ${slot === 'suit' ? 'shop-suits' : ''}`} key={slot}>
+            {wears.filter((w) => w.slot === slot).map((w, i) => (
+              <li key={w.id} className={worn(w) ? 'shop-worn' : ''} style={{ '--i': i } as React.CSSProperties}>
+                <button type="button" className="shop-try" aria-pressed={trying?.id === w.id} onClick={() => { play('tap'); setTrying(w) }}><Hero look={lookOf({ ...save.worn, [w.slot]: w.id })} /><b>{w.name}</b>{w.bonus > 0 && <em className="shop-plus">+{w.bonus}% xu</em>}</button>
+                {worn(w) ? <span className="shop-on">Đang mặc</span> : owned(w) ? <button type="button" className="ghost" onClick={() => wear(w)}>Mặc</button> : <button type="button" className="ghost shop-buy" onClick={() => buy(w)}><Coin />{w.price.toLocaleString('vi-VN')}</button>}
               </li>
             ))}
           </ul>
@@ -90,7 +96,7 @@ export function Shop({ onBack }: { onBack: () => void }) {
       {tab === 'items' && (
         <ul className="shop-list">
           {items.map((it) => {
-            const n = save.items?.[it.id] ?? 0
+            const n = itemCount(save, it.id)
             const on = n > 0 && (save.bag ?? []).includes(it.id)
             return (
               <li key={it.id}>
@@ -124,5 +130,3 @@ export function Shop({ onBack }: { onBack: () => void }) {
     </main>
   )
 }
-
-export const wearName = (id: string) => wearById.get(id)?.name ?? id

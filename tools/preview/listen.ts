@@ -1,4 +1,5 @@
 /** Máy chơi thử một màn nghe, gõ sai vài chữ, chụp ảnh: tsx tools/preview/listen.ts en-02 360x800 out/ */
+import { openLevel, toLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { keysOf, lineById, listenLevels } from '../../src/content/english'
 
@@ -13,10 +14,10 @@ let n = 0
 const shot = (name: string) => page.screenshot({ path: `${out}/l-${id}-${width}-${String(n++).padStart(2, '0')}-${name}.png` })
 await page.goto(process.env.URL ?? 'http://localhost:5199/')
 await page.locator('.title').click()
-await page.locator(`[data-listen="${id}"]`).scrollIntoViewIfNeeded()
+await toLevel(page, id)
 await page.waitForTimeout(500)
 await shot('thap')
-await page.locator(`[data-listen="${id}"]`).click()
+await openLevel(page, id)
 await page.locator('.stagecard h1').waitFor()
 await page.waitForTimeout(2200)
 await shot('ra-mat')

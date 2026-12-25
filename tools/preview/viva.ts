@@ -1,4 +1,5 @@
 /** Chụp phòng vấn đáp và trận phục kích: tsx tools/preview/viva.ts 360x800 out/ */
+import { toRoom } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 
 const [size = '360x800', out = '.'] = process.argv.slice(2)
@@ -16,7 +17,7 @@ await page.reload()
 await page.locator('.title').click()
 await page.waitForTimeout(600)
 await shot('0-thap')
-await page.getByRole('button', { name: 'Phòng vấn đáp' }).click()
+await toRoom(page, 'viva')
 await page.waitForTimeout(400)
 await shot('1-cua')
 await page.getByRole('button', { name: 'Vào phòng' }).click()
@@ -30,8 +31,8 @@ for (let i = 0; i < 6; i++) {
 }
 await page.waitForTimeout(300)
 await shot('4-ket')
-await page.getByRole('button', { name: 'Về tháp' }).click()
-await page.getByRole('button', { name: 'Phục kích đêm' }).click()
+await page.getByRole('button', { name: /^Về /  }).click()
+await toRoom(page, 'ambush')
 await page.locator('.question').waitFor({ timeout: 25000 }).catch(async (e) => { await shot('5-ket-cung'); throw e })
 await page.waitForTimeout(600)
 await shot('5-phuc-kich')

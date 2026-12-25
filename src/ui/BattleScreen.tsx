@@ -4,19 +4,18 @@ import { buzz, isSfx, play, playMusic, setIntensity } from '../audio'
 import basicsChapter from '../content/basics'
 import type { Level, World } from '../content/schema'
 import { canAbort, canOverdrive, canUse, type BattleFx, type BattleOptions, type BattleState, type ItemId } from '../engine/battle'
-import { coins, lessonCoins, stars } from '../engine/economy'
+import { LESSON_COINS, stars, winCoins } from '../engine/economy'
+import type { Tally as QuestTally } from '../engine/quests'
 import { AMBUSH_ID } from '../engine/ambush'
-import { complete } from '../engine/daily'
 import { HARD_COINS, hardLevel, hardOptions } from '../engine/hard'
 import { lessonLevel } from '../engine/lesson'
 import { mostTellingRun } from '../engine/pipeline'
 import { OVERDRIVE_SECONDS } from '../engine/overdrive'
-import { BOUNTY, readyIds, settle } from '../engine/wanted'
+import { readyIds, settle } from '../engine/wanted'
 import { items as itemList, lookOf, relics as relicList } from '../content/shop'
-import { applyLog, emptyRecord } from '../save'
+import { applyLog, emptyRecord, itemCount } from '../save'
 import { TuTin } from './art'
 import { Briefing } from './Briefing'
-import { dayOf } from './calendar'
 import { tricks } from '../content/tricks'
 import { CounterPanel } from './Counter'
 import { VolleyPanel } from './Volley'
@@ -63,13 +62,13 @@ const KIND_ICONS = {
 const BUZZ: Record<string, number | number[]> = { hurt: [50, 40, 90], crit: 35, hit: 14, break: [30, 30, 70], stamp: [90], slam: 60, death: [40, 40, 40, 40, 120] }
 
 export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: Props) {
-  const { save, update } = useStore()
+  const { save, update, gain } = useStore()
   const { settings } = save
   // Những thứ chốt lúc vào trận; đổi thiết lập giữa trận thì trận sau mới áp dụng.
   const [setup] = useState(() => {
     const record = save.levels[level.id] ?? emptyRecord()
     const lesson = lessonLevel(level, save.basics ? null : basicsChapter)
-    const items = climb ? climb.items : (save.bag ?? []).filter((id) => (save.items?.[id] ?? 0) > 0)
+    const items = climb ? climb.items : (save.bag ?? []).filter((id) => itemCount(save, id) > 0)
     return {
       record,
       lesson,
@@ -77,7 +76,6 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
       relics: (save.relics ?? []).filter((id) => hasRelic(save, id)),
       first: readyIds(save.wanted ?? {}, Date.now()),
       wanted: save.wanted ?? {},
-      daily: save.daily,
       look: lookOf(save.worn),
       seed: Math.floor(Math.random() * 2 ** 31),
       learned: (record.learned ?? 0) > 0,
@@ -102,67 +100,64 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
   }, [settings.vibrate])
 
   const finish = useCallback((s: BattleState) => {
+    const now = Date.now()
+    const right = s.log.filter((e) => e.correct).length
+    const settled = s.gentle ? { list: setup.wanted, caught: [] } : settle(setup.wanted, s.log, now)
+    const work: QuestTally = { right, crit: s.tally.crits, counter: s.tally.counters ?? 0, packet: s.tally.packets ?? 0, caught: settled.caught.length }
     if (climb) {
-      const settled = settle(setup.wanted, s.log, Date.now())
-      update((v) => ({ ...v, cards: applyLog(v.cards, s.log, Date.now()), wanted: settled.list, coins: v.coins + settled.caught.length * BOUNTY }))
+      gain({ change: (v) => ({ ...v, cards: applyLog(v.cards, s.log, now), wanted: settled.list }), tally: { ...work, ...(s.status === 'won' ? { floor: 1 } : {}) } })
       return
     }
     const { record } = setup
     const won = s.status === 'won'
+    const ambush = level.id === AMBUSH_ID
     const first = s.gentle ? !setup.learned : record.wins === 0
-    const now = Date.now()
-    const firstHard = hard && !record.hard
-    const base = !won ? 0 : s.gentle ? lessonCoins(first) : firstHard ? HARD_COINS : coins(s.tally, first)
-    const bounty = s.gentle ? { list: setup.wanted, caught: [] } : settle(setup.wanted, s.log, now)
-    const task = s.gentle ? 'learn' : level.id === AMBUSH_ID ? 'ambush' : null
-    const day = task ? complete(setup.daily, task, dayOf(new Date(now))) : null
-    const extras = [
-      ...(bounty.caught.length > 0 ? [{ label: `Bắt được ${bounty.caught.length} kẻ thù cũ`, coins: bounty.caught.length * BOUNTY }] : []),
-      ...(day && day.coins > 0 ? [{ label: 'Nhiệm vụ hôm nay', coins: day.coins }] : []),
-    ]
-    const gained = base + extras.reduce((n, e) => n + e.coins, 0)
     const spent = setup.items.filter((id) => !s.items.includes(id))
-    const relic = won && !s.gentle && first ? relicList.find((r) => r.boss === level.id) : undefined
+    const newWin = won && !s.gentle && first && !ambush
+    const relic = newWin ? relicList.find((r) => r.boss === level.id) : undefined
+    // Quà lần đầu hạ boss: trùm cho món quý nhất, boss thường thì luân phiên.
+    const gift: ItemId | undefined = newWin ? (level.isWorldBoss ? 'rollback' : Number(level.id.slice(3)) % 2 ? 'linter' : 'coffee') : undefined
     const earned = !won ? 0 : s.gentle ? 1 : stars(s.tally)
-    setReward({ extras, relic, hard, tally: s.tally, stars: earned, coins: base, seconds: s.elapsed, log: s.log, first, lesson: s.gentle })
-    if (s.gentle) {
-      update((v) => ({
-        ...v,
-        daily: day?.daily ?? v.daily,
-        coins: v.coins + gained,
-        cards: applyLog(v.cards, s.log, Date.now()),
-        seen: [...new Set([...v.seen, ...level.teaches])],
-        levels: {
-          ...v.levels,
-          [level.id]: { ...record, stars: Math.max(record.stars, 1), learned: (record.learned ?? 0) + 1, chapter: 0, teaches: level.teaches, seconds: record.seconds + Math.round(s.elapsed) },
-        },
-      }))
-      return
-    }
-    update((v) => ({
-      ...v,
-      daily: day?.daily ?? v.daily,
-      wanted: bounty.list,
-      items: spent.reduce((bag, id) => ({ ...bag, [id]: Math.max(0, (bag[id] ?? 0) - 1) }), v.items ?? {}),
-      relics: relic && !(v.relics ?? []).length ? [relic.id] : v.relics,
-      coins: v.coins + gained,
-      cards: applyLog(v.cards, s.log, Date.now()),
-      levels: {
-        ...v.levels,
-        [level.id]: {
-          ...record,
-          stars: Math.max(record.stars, earned),
-          teaches: level.teaches,
-          wins: record.wins + (won ? 1 : 0),
-          lossStreak: won ? 0 : record.lossStreak + 1,
-          bestCombo: Math.max(record.bestCombo, s.tally.maxCombo),
-          ...(hard && won ? { hard: true } : {}),
-          recent: [...new Set(s.log.map((e) => e.questionId))],
-          seconds: record.seconds + Math.round(s.elapsed),
-        },
+    const pays = !won || ambush ? [] : s.gentle ? [{ key: `lesson:${level.id}`, amount: LESSON_COINS, label: 'Học xong màn mới' }] : [
+      { key: `win:${level.id}`, amount: winCoins(s.tally, level.isWorldBoss), label: level.isWorldBoss ? 'Hạ trùm lần đầu' : 'Hạ boss lần đầu' },
+      ...(hard ? [{ key: `hard:${level.id}`, amount: HARD_COINS, label: 'Chế độ Khó lần đầu' }] : []),
+    ]
+    const { got, done } = gain({
+      pays,
+      tally: { ...work, ...(s.gentle ? { lesson: 1 } : ambush ? { ambush: 1 } : won ? { win: 1, ...(newWin ? { newWin: 1 } : {}), ...(earned === 3 ? { perfect: 1 } : {}) } : {}) },
+      change: (v) => {
+        const base = { ...v, cards: applyLog(v.cards, s.log, now) }
+        if (s.gentle) {
+          return {
+            ...base, seen: [...new Set([...v.seen, ...level.teaches])],
+            levels: { ...v.levels, [level.id]: { ...record, stars: Math.max(record.stars, 1), learned: (record.learned ?? 0) + 1, chapter: 0, teaches: level.teaches, seconds: record.seconds + Math.round(s.elapsed) } },
+          }
+        }
+        return {
+          ...base,
+          wanted: settled.list,
+          used: spent.reduce((u, id) => ({ ...u, [`${v.device}:${id}`]: (u[`${v.device}:${id}`] ?? 0) + 1 }), v.used),
+          gifts: gift ? { ...v.gifts, [`win:${level.id}`]: gift } : v.gifts,
+          relics: relic && !(v.relics ?? []).length ? [relic.id] : v.relics,
+          levels: {
+            ...v.levels,
+            [level.id]: {
+              ...record,
+              stars: Math.max(record.stars, earned),
+              teaches: level.teaches,
+              wins: record.wins + (won ? 1 : 0),
+              lossStreak: won ? 0 : record.lossStreak + 1,
+              bestCombo: Math.max(record.bestCombo, s.tally.maxCombo),
+              ...(hard && won ? { hard: true } : {}),
+              recent: [...new Set(s.log.map((e) => e.questionId))],
+              seconds: record.seconds + Math.round(s.elapsed),
+            },
+          },
+        }
       },
-    }))
-  }, [climb, hard, level.id, level.teaches, setup, update])
+    })
+    setReward({ got, done, relic, gift, hard, tally: s.tally, stars: earned, seconds: s.elapsed, log: s.log, first, lesson: s.gentle, again: won && !ambush && got.length === 0 })
+  }, [climb, gain, hard, level.id, level.isWorldBoss, level.teaches, setup])
 
   const onFx = useCallback((fx: BattleFx, s: BattleState) => {
     const q = s.current?.q
@@ -329,16 +324,15 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
     if (!canPause) return
     const pause = () => setOverlay((o) => o ?? 'pause')
     const onHide = () => document.hidden && pause()
-    const onBack = () => {
-      history.pushState({ battle: true }, '')
+    const onBack = (e: Event) => {
+      e.preventDefault()
       pause()
     }
-    history.pushState({ battle: true }, '')
     document.addEventListener('visibilitychange', onHide)
-    window.addEventListener('popstate', onBack)
+    window.addEventListener('lgtm-back', onBack)
     return () => {
       document.removeEventListener('visibilitychange', onHide)
-      window.removeEventListener('popstate', onBack)
+      window.removeEventListener('lgtm-back', onBack)
     }
   }, [canPause])
 
@@ -464,7 +458,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
               </header>
               {s.status === 'asking' && !s.gentle && (canAbort(s) || s.items.length > 0 || setup.first.includes(q.id)) && (
                 <div className="bag">
-                  {setup.first.includes(q.id) && !s.missed.includes(q.id) && <span className="bag-old">Kẻ thù cũ, +{BOUNTY} xu</span>}
+                  {setup.first.includes(q.id) && !s.missed.includes(q.id) && <span className="bag-old">Kẻ thù cũ!</span>}
                   {itemList.filter((it) => s.items.includes(it.id)).map((it) => it.id === 'rollback'
                     ? <span key={it.id} className="bag-idle" title={it.say}><svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg>{it.name}</span>
                     : <button key={it.id} type="button" disabled={!canUse(s, it.id)} title={it.say} onClick={() => { play('coin'); send({ type: 'item', id: it.id }) }}><svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg>{it.name}</button>)}
@@ -504,7 +498,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
             <header><div><h2>Tạm dừng</h2><small>{s.gentle && scene === 'battle' ? 'Thoát ra lúc nào cũng được, lần sau học tiếp đúng chương này.' : inFight ? climb ? 'Thoát ra là đêm nay dừng ở đây.' : 'Thoát giữa trận thì trận này không được tính.' : 'Vào nhầm màn thì cứ thoát ra nha.'}</small></div></header>
             <div className="sheet-body"><SettingsPanel /></div>
             <footer>
-              <button type="button" className="ghost" onClick={onLeave}>Thoát về tháp</button>
+              <button type="button" className="ghost" onClick={onLeave}>Thoát</button>
               <button type="button" className="go" autoFocus onClick={() => setOverlay(null)}>{s.gentle && scene === 'battle' ? 'Học tiếp' : inFight ? 'Đánh tiếp' : 'Ở lại'}</button>
             </footer>
           </div>

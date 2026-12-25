@@ -1,0 +1,76 @@
+import { useState } from 'react'
+import { play } from '../audio'
+import { current, DAY_CHEST, isDone, WEEK_CHEST, type Go, type Quest, type Tally } from '../engine/quests'
+import { board } from '../save/progress'
+import { weekEnds } from '../save/quests'
+import { bonusOf } from '../content/shop'
+import { Coin } from './art'
+import { useStore } from './store'
+
+const ICONS: Record<Go, string> = {
+  learn: 'M3 5C7 4 10 5 12 7C14 5 17 4 21 5V19C17 18 14 19 12 21C10 19 7 18 3 19ZM12 7V21',
+  fight: 'M14 4L20 4L20 10L10 20L4 14ZM7 17L4 20M13 11L17 7',
+  ambush: 'M4 12A8 8 0 1 1 7 18M4 19V14H9M12 8V12L15 14',
+  viva: 'M12 3A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11V6A3 3 0 0 1 12 3ZM5 11A7 7 0 0 0 19 11M12 18V21',
+  critique: 'M14 4L20 10M12 6L18 12M8.5 9.5L14.5 15.5M11 12.5L4 19.5M13 21H21',
+  trip: 'M3 6H15V14H3ZM3 6L9 11L15 6M18 10H21M18 14H21M7 18H17M14 15L17 18L14 21',
+  listen: 'M4 10V14H8L13 18V6L8 10ZM16 9A4 4 0 0 1 16 15M18.5 6.5A8 8 0 0 1 18.5 17.5',
+  climb: 'M7 21V9L12 3L17 9V21M4 21H20M10 21V17H14V21M10 11H14',
+  exam: 'M6 3H15L19 7V21H6ZM9 11H16M9 15H16M9 7H12',
+}
+
+export function useBoard() {
+  const { save } = useStore()
+  const [now] = useState(() => new Date())
+  return { ...board(save, now), save }
+}
+
+export const stepsDone = (lines: readonly Quest[][], tally: Tally) => {
+  const all = lines.flat()
+  return { done: all.filter((q) => isDone(q, tally)).length, total: all.length }
+}
+
+/** Một nhánh nhiệm vụ: chỉ hiện bậc đang làm, mấy chấm nhỏ cho biết còn mấy bậc. */
+export function QuestRow({ line, tally, bonus, onGo }: { line: readonly Quest[]; tally: Tally; bonus: number; onGo: (go: Go) => void }) {
+  const q = current(line, tally)
+  const have = tally[q.stat] ?? 0
+  const over = isDone(q, tally)
+  return (
+    <button type="button" className={`quest ${over ? 'quest-over' : ''}`} disabled={over} onClick={() => { play('tap'); onGo(q.go) }}>
+      <span className="quest-icon"><svg viewBox="0 0 24 24" aria-hidden><path d={over ? 'M5 12L10 17L19 7' : ICONS[q.go]} /></svg></span>
+      <span className="quest-main">
+        <b>{q.text}</b>
+        <span className="quest-bar"><i style={{ transform: `scaleX(${Math.min(1, have / q.goal)})` }} /></span>
+        <small>{over ? 'Xong nhánh này' : `${Math.min(have, q.goal)}/${q.goal}`}{line.length > 1 && <em aria-hidden>{line.map((s) => <i key={s.id} className={isDone(s, tally) ? 'on' : ''} />)}</em>}</small>
+      </span>
+      <span className="quest-coins"><Coin />{Math.round(q.coins * (1 + bonus / 100))}</span>
+    </button>
+  )
+}
+
+/** Trang nhiệm vụ: ngày và tuần. */
+export function QuestsPage({ onBack, onGo }: { onBack: () => void; onGo: (go: Go) => void }) {
+  const b = useBoard()
+  const [tab, setTab] = useState<'day' | 'week'>('day')
+  const lines = tab === 'day' ? b.dayLines : b.weekLines
+  const tally = tab === 'day' ? b.dayTally : b.weekTally
+  const n = stepsDone(lines, tally)
+  const bonus = bonusOf(b.save.worn)
+  const left = weekEnds(b.day)
+  return (
+    <main className="codex page quests">
+      <header className="top">
+        <button type="button" className="icon" aria-label="Quay lại" onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
+        <h1>Nhiệm vụ</h1>
+      </header>
+      <nav className="seg" data-at={tab === 'day' ? 0 : 1}>{([['day', 'Hôm nay'], ['week', 'Tuần này']] as const).map(([k, name]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => { play('tap'); setTab(k) }}>{name}</button>)}</nav>
+      <div className={`quest-chest ${n.done === n.total ? 'quest-chest-open' : ''}`}>
+        <svg viewBox="0 0 64 54" aria-hidden><path d="M6 26H58V50H6Z" fill="#a8622c" stroke="#ffc857" strokeWidth="3" /><path className="lid" d="M6 26V20C6 10 14 5 32 5S58 10 58 20V26Z" fill="#c67a38" stroke="#ffc857" strokeWidth="3" /><rect x="26" y="21" width="12" height="13" rx="2" fill="#ffc857" /></svg>
+        <span><b>{n.done === n.total ? 'Rương đã mở!' : tab === 'day' ? 'Rương cuối ngày' : 'Rương cuối tuần'}</b><span className="quest-bar"><i style={{ transform: `scaleX(${n.total ? n.done / n.total : 0})` }} /></span><small>{n.done}/{n.total} bậc{tab === 'week' && ` · còn ${left} ngày`}</small></span>
+        <em><Coin />{Math.round((tab === 'day' ? DAY_CHEST : WEEK_CHEST) * (1 + bonus / 100))}</em>
+      </div>
+      <div className="quest-list" key={tab}>{[...lines].sort((x, y) => Number(isDone(current(x, tally), tally)) - Number(isDone(current(y, tally), tally))).map((l) => <QuestRow key={l[0]!.id} line={l} tally={tally} bonus={bonus} onGo={onGo} />)}</div>
+      {bonus > 0 && <p className="chest-tip">Trang phục đang mặc cho thêm {bonus}% vào mọi phần thưởng.</p>}
+    </main>
+  )
+}

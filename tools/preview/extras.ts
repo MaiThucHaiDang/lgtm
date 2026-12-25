@@ -1,4 +1,5 @@
 /** Chụp các màn phụ: gợi ý ba mức, tạm dừng, thua trận, đánh lại, Codex. tsx tools/preview/extras.ts 360x800 out/ */
+import { openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import { answer, current } from '../../tests/e2e/bot'
@@ -15,7 +16,7 @@ const shot = (name: string) => page.screenshot({ path: `${out}/x-${width}-${Stri
 const waitQuestion = () => page.locator('.question:not(:has(+ .verdict))').waitFor({ timeout: 20000 })
 await page.goto('http://localhost:5199/')
 await page.locator('.title').click()
-await page.locator('[data-level="13-05"]').click()
+await openLevel(page, '13-05')
 await page.getByRole('button', { name: 'Đánh thật' }).click()
 await page.getByText('Bỏ qua').click()
 await waitQuestion()

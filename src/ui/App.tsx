@@ -1,66 +1,156 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { playMusic, setIntensity, suspendAudio, unlockAudio, play } from '../audio'
+import { CloudProvider } from '../cloud'
 import { catalog, worldById } from '../content'
 import { listenLevels, type ListenLevel } from '../content/english'
 import type { Level } from '../content/schema'
-import type { Start } from './BattleScreen'
+import { ambushLevel } from '../engine/ambush'
+import type { Go } from '../engine/quests'
+import { affordable } from '../engine/rank'
+import { Rng } from '../engine/rng'
 import { askPersist } from '../save'
+import { Account } from './Account'
 import { TuTin } from './art'
 import logo from './art/logo-word.webp'
+import type { Start } from './BattleScreen'
 import { Codex } from './Codex'
-import { SettingsPanel } from './Settings'
-import { StoreProvider } from './store'
-import { Tower } from './Tower'
-import { Update } from './Update'
 import { Critique } from './Critique'
 import { Exam } from './Exam'
+import { Home } from './Home'
+import { isLearned, knownLevels, nextLevel, stopOf, stops } from './journey'
+import { swap, watchTaps, type Move } from './motion'
 import { Progress } from './Progress'
+import { QuestsPage } from './Quests'
+import { Rank } from './Rank'
+import { Rooms, type Room } from './Rooms'
+import { SettingsPanel } from './Settings'
 import { Shop } from './Shop'
-import { TripRoom } from './Trip'
-import { Viva } from './Viva'
+import { StoreProvider, useStore } from './store'
+import { StreakSheet } from './Streak'
+import { TabBar, tabIndex, type Tab } from './TabBar'
+import { Toasts } from './Toasts'
 import { Town } from './Town'
+import { TripRoom } from './Trip'
+import { Update } from './Update'
+import { Viva } from './Viva'
 import { WordProvider } from './Words'
+import { WorldMap } from './WorldMap'
 
-// Phaser nặng nhất game: tải ngầm khi người chơi còn đang nhìn tháp.
+// Phaser nặng nhất game: tải ngầm khi người chơi còn đang nhìn trang chính.
 const loadBattle = () => import('./BattleScreen').then((m) => ({ default: m.BattleScreen }))
 const BattleScreen = lazy(loadBattle)
 const Climb = lazy(() => import('./Climb').then((m) => ({ default: m.Climb })))
 const Listen = lazy(() => import('./Listen').then((m) => ({ default: m.Listen })))
 
-type Screen = { name: 'title' } | { name: 'tower' } | { name: 'codex' } | { name: 'viva'; short?: boolean } | { name: 'shop' } | { name: 'climb' } | { name: 'critique' } | { name: 'trip' } | { name: 'exam' } | { name: 'progress' } | { name: 'battle'; level: Level; start: Start; attempt: number } | { name: 'listen'; level: ListenLevel; attempt: number }
+type Screen =
+  | { name: 'title' }
+  | { name: 'tab' }
+  | { name: 'quests' | 'codex' | 'climb' | 'critique' | 'trip' | 'exam' | 'progress' }
+  | { name: 'viva'; short: boolean }
+  | { name: 'battle'; level: Level; start: Start; attempt: number }
+  | { name: 'listen'; level: ListenLevel; attempt: number }
+/** Cảnh chiếm trọn màn hình, không có thị trấn phía sau. */
+const FULL = new Set<Screen['name']>(['battle', 'climb', 'listen'])
 
-export function App() {
+function Game() {
+  const { save, live } = useStore()
   const [screen, setScreen] = useState<Screen>({ name: 'title' })
-  const [settings, setSettings] = useState(false)
+  const [tab, setTab] = useState<Tab>('home')
+  const [stop, setStop] = useState<number | null>(null)
+  /** Trang bản đồ đang xem, để đi tab khác rồi quay lại vẫn ở chỗ cũ. */
+  const seen = useRef<number | null>(null)
+  const setSeen = useCallback((i: number) => { seen.current = i }, [])
+  const [sheet, setSheet] = useState<'settings' | 'streak' | null>(null)
+  // Lỗi trong hàm bất đồng bộ thì React không thấy: ném lại lúc vẽ để màn cứu hộ bắt được.
+  const [crash, setCrash] = useState<Error | null>(null)
+  if (crash) throw crash
 
+  useEffect(() => watchTaps(), [])
   useEffect(() => {
     const onHide = () => suspendAudio(document.hidden)
     document.addEventListener('visibilitychange', onHide)
     return () => document.removeEventListener('visibilitychange', onHide)
   }, [])
 
-  const toTower = useCallback(() => {
+  const show = (move: Move, next: Screen) => swap(move, () => { setSheet(null); setScreen(next) })
+  const goTab = (t: Tab) => {
+    swap(tabIndex(t) > tabIndex(tab) ? 'right' : 'left', () => { if (t === 'map') setStop(seen.current ?? stop); setTab(t); setSheet(null); setScreen({ name: 'tab' }) })
+  }
+  const goMap = (index: number) => swap('in', () => { seen.current = index; setStop(index); setTab('map'); setScreen({ name: 'tab' }) })
+  const back = useCallback(() => {
     playMusic('menu')
     setIntensity(1)
-    setScreen({ name: 'tower' })
-    void loadBattle()
+    swap('out', () => { setSheet(null); setScreen({ name: 'tab' }) })
   }, [])
-  // Lỗi trong hàm bất đồng bộ thì React không thấy: ném lại lúc vẽ để màn cứu hộ bắt được.
-  const [crash, setCrash] = useState<Error | null>(null)
-  if (crash) throw crash
-  const go = (id: string) => void enter(id).catch(setCrash)
+  const tapBack = () => { play('tap'); back() }
+
   const enter = async (id: string) => {
     const english = listenLevels.find((l) => l.id === id)
-    if (english) return setScreen({ name: 'listen', level: english, attempt: 0 })
-    const level = await catalog.find((l) => l.id === id)!.load()
-    setScreen({ name: 'battle', level, start: null, attempt: 0 })
+    const level = english ? null : await catalog.find((l) => l.id === id)!.load()
+    // Đánh xong quay ra thì thấy đúng trang có màn vừa đánh.
+    seen.current = stopOf(id)
+    setStop(stopOf(id))
+    show('iris', english ? { name: 'listen', level: english, attempt: 0 } : { name: 'battle', level: level!, start: null, attempt: 0 })
+  }
+  const go = (id: string) => void enter(id).catch(setCrash)
+  const ambush = async (only?: string[]) => {
+    play('swing')
+    const s = live()
+    const known = knownLevels(s)
+    const level = ambushLevel(await Promise.all((only ? known.filter((l) => only.includes(l.id)) : known).map((l) => l.load())), s.cards, Date.now(), new Rng(Math.floor(Math.random() * 2 ** 31)))
+    if (level) show('iris', { name: 'battle', level, start: { mode: 'fight', at: 'minions' }, attempt: 0 })
+  }
+  const startAmbush = (only?: string[]) => void ambush(only).catch(setCrash)
+  const open = (room: Room) => {
+    if (room === 'ambush') return startAmbush()
+    if (room === 'listen') return goMap(stops.length - 1)
+    show(room === 'climb' ? 'iris' : 'in', room === 'viva' ? { name: 'viva', short: false } : { name: room })
+  }
+  /** Bấm vào nhiệm vụ thì tới đúng chỗ làm được nhiệm vụ đó. */
+  const doQuest = (g: Go) => {
+    const next = nextLevel(save)
+    if (g === 'learn') return next ? go(next.id) : goMap(0)
+    if (g === 'fight') return goMap(next ? stopOf((isLearned(save, next.id) ? next : knownLevels(save).at(-1) ?? next).id) : 0)
+    if (g === 'viva') return show('in', { name: 'viva', short: true })
+    open(g)
   }
 
+  // Nút Back của điện thoại: đang đánh thì tạm dừng, đang ở trang con thì lùi một bước, ở trang Nhà thì ra khỏi game.
+  const home = screen.name === 'title' || (screen.name === 'tab' && tab === 'home' && !sheet)
+  const onBack = useRef(() => {})
+  useEffect(() => {
+    onBack.current = () => {
+      if (sheet) return setSheet(null)
+      if (screen.name === 'tab') return goTab('home')
+      tapBack()
+    }
+  })
+  const skip = useRef(false)
+  useEffect(() => {
+    const held = (history.state as { lgtm?: boolean } | null)?.lgtm
+    if (!home && !held) history.pushState({ lgtm: true }, '')
+    else if (home && held) { skip.current = true; history.back() }
+  })
+  useEffect(() => {
+    const onPop = () => {
+      if (skip.current) { skip.current = false; return }
+      const ask = new Event('lgtm-back', { cancelable: true })
+      if (window.dispatchEvent(ask)) onBack.current()
+      else history.pushState({ lgtm: true }, '')
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  const streak = () => { play('tap'); setSheet('streak') }
+  const shop = () => { play('coin'); goTab('shop') }
+  const full = FULL.has(screen.name)
+  const next = nextLevel(save)
+  const mapAt = stop ?? (next ? stopOf(next.id) : 0)
   return (
-    <StoreProvider>
-      <WordProvider>
+    <>
       {screen.name === 'title' && (
-        <button type="button" className="title" onClick={() => { unlockAudio(); askPersist(); play('stamp'); toTower() }}>
+        <button type="button" className="title" onClick={() => { unlockAudio(); askPersist(); play('stamp'); playMusic('menu'); setIntensity(1); show('iris', { name: 'tab' }); void loadBattle() }}>
           <Town />
           <img className="title-logo" src={logo} alt="LGTM" />
           <span className="title-sub">Code trông ổn. Chạy được.<br />Và sai một cách im lặng.</span>
@@ -68,35 +158,48 @@ export function App() {
           <span className="title-tap">Chạm để bắt đầu</span>
         </button>
       )}
-      {['tower', 'codex', 'viva', 'exam', 'progress', 'shop', 'climb', 'critique', 'trip'].includes(screen.name) && <Town quiet />}
-      {screen.name === 'tower' && <Tower onFail={setCrash} onEnter={go} onCodex={() => { play('tap'); setScreen({ name: 'codex' }) }} onSettings={() => { play('tap'); setSettings(true) }} onViva={(short) => { play('tap'); setScreen({ name: 'viva', short }) }} onShop={() => { play('coin'); setScreen({ name: 'shop' }) }} onClimb={() => { play('swing'); setScreen({ name: 'climb' }) }} onTrip={() => { play('tap'); setScreen({ name: 'trip' }) }} onCritique={() => { play('tap'); setScreen({ name: 'critique' }) }} onExam={() => { play('tap'); setScreen({ name: 'exam' }) }} onProgress={() => { play('tap'); setScreen({ name: 'progress' }) }}
-        onAmbush={(level) => setScreen({ name: 'battle', level, start: { mode: 'fight', at: 'minions' }, attempt: 0 })} />}
-      {screen.name === 'viva' && <Viva short={screen.short} onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
-      {screen.name === 'exam' && <Exam onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
-      {screen.name === 'progress' && <Progress onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} onStudy={go} />}
-      {screen.name === 'shop' && <Shop onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} />}
-      {screen.name === 'critique' && <Critique onBack={() => setScreen({ name: 'tower' })} />}
-      {screen.name === 'trip' && <TripRoom onBack={() => setScreen({ name: 'tower' })} />}
-      {screen.name === 'codex' && <Codex onBack={() => { play('tap'); setScreen({ name: 'tower' }) }} />}
+      {!full && screen.name !== 'title' && !(screen.name === 'tab' && tab === 'map') && <Town quiet />}
+      {screen.name === 'tab' && (
+        <>
+          {tab === 'home' && <Home onEnter={go} onStop={goMap} onQuests={() => show('in', { name: 'quests' })} onGo={doQuest} onReview={startAmbush} onStreak={streak} onShop={shop} onSettings={() => { play('tap'); setSheet('settings') }} />}
+          {tab === 'map' && <WorldMap key={mapAt} start={mapAt} onAt={setSeen} onEnter={go} onStreak={streak} onShop={shop} />}
+          {tab === 'rooms' && <Rooms onOpen={open} onEnter={go} onStreak={streak} onShop={shop} />}
+          {tab === 'shop' && <Shop onStreak={streak} />}
+          {tab === 'rank' && <Rank onStreak={streak} onShop={shop} />}
+          <TabBar at={tab} dot={{ rank: affordable(save.wallet).count > 0 }} onGo={goTab} />
+        </>
+      )}
+      {screen.name === 'quests' && <QuestsPage onBack={tapBack} onGo={doQuest} />}
+      {screen.name === 'viva' && <Viva short={screen.short} onBack={tapBack} onStudy={go} />}
+      {screen.name === 'exam' && <Exam onBack={tapBack} onStudy={go} />}
+      {screen.name === 'progress' && <Progress onBack={tapBack} onStudy={go} />}
+      {screen.name === 'critique' && <Critique onBack={back} />}
+      {screen.name === 'trip' && <TripRoom onBack={back} />}
+      {screen.name === 'codex' && <Codex onBack={tapBack} />}
       {screen.name === 'battle' && (
-        <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={screen.attempt} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={toTower}
-          onRetry={(start) => setScreen({ ...screen, start, attempt: screen.attempt + 1 })} /></Suspense>
+        <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={screen.attempt} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={back}
+          onRetry={(start) => show('fade', { ...screen, start, attempt: screen.attempt + 1 })} /></Suspense>
       )}
-      {screen.name === 'climb' && <Suspense fallback={<main className="battle battle-cinema" />}><Climb onLeave={toTower} /></Suspense>}
+      {screen.name === 'climb' && <Suspense fallback={<main className="battle battle-cinema" />}><Climb onLeave={back} /></Suspense>}
       {screen.name === 'listen' && (
-        <Suspense fallback={<main className="battle battle-cinema" />}><Listen key={screen.attempt} level={screen.level} onLeave={toTower} onRetry={() => setScreen({ ...screen, attempt: screen.attempt + 1 })} /></Suspense>
+        <Suspense fallback={<main className="battle battle-cinema" />}><Listen key={screen.attempt} level={screen.level} onLeave={back} onRetry={() => show('fade', { ...screen, attempt: screen.attempt + 1 })} /></Suspense>
       )}
-      <Update quiet={screen.name === 'exam' || screen.name === 'climb' || screen.name === 'battle' || screen.name === 'listen'} />
-      {settings && (
-        <div className="sheet-back" onClick={() => setSettings(false)}>
+      <Toasts quiet={full || screen.name === 'exam' || screen.name === 'title'} />
+      <Update quiet={full || screen.name === 'exam'} />
+      {sheet === 'streak' && <StreakSheet onClose={() => setSheet(null)} />}
+      {sheet === 'settings' && (
+        <div className="sheet-back" onClick={() => setSheet(null)}>
           <div className="sheet" role="dialog" aria-label="Thiết lập" onClick={(e) => e.stopPropagation()}>
             <header><h2>Thiết lập</h2></header>
-            <div className="sheet-body"><SettingsPanel /></div>
-            <footer><button type="button" className="go" autoFocus onClick={() => setSettings(false)}>Xong</button></footer>
+            <div className="sheet-body"><Account full /><SettingsPanel /></div>
+            <footer><button type="button" className="go" autoFocus onClick={() => setSheet(null)}>Xong</button></footer>
           </div>
         </div>
       )}
-      </WordProvider>
-    </StoreProvider>
+    </>
   )
+}
+
+export function App() {
+  return <StoreProvider><CloudProvider><WordProvider><Game /></WordProvider></CloudProvider></StoreProvider>
 }

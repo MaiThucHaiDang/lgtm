@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { exportSave, importSave, type Settings } from '../save'
 import { play } from '../audio'
+import { balance } from '../engine/wallet'
 import { useStore } from './store'
 
 const SWITCHES: [keyof Settings, string, string][] = [
@@ -27,7 +28,7 @@ export function SettingsPanel() {
     const next = importSave(await file.text())
     if (!next) return setNote('File này không phải bản sao lưu của LGTM. Tiến độ vẫn giữ nguyên.')
     const count = Object.values(next.levels).filter((l) => l.learned || l.wins).length
-    if (!window.confirm(`Bản sao lưu có ${count} màn đã học và ${next.coins} xu. Thay cho tiến độ hiện tại?`)) return
+    if (!window.confirm(`Bản sao lưu có ${count} màn đã học và ${balance(next.wallet)} xu. Thay cho tiến độ hiện tại?`)) return
     update(() => next)
     setNote('Đã khôi phục tiến độ.')
   }

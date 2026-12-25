@@ -1,4 +1,5 @@
 /** Chụp đấu trường của một màn, không cần chơi: tsx tools/preview/boss.ts 13-05 1280x800 out/ */
+import { openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 
 const [id = '13-05', size = '1280x800', out = '.'] = process.argv.slice(2)
@@ -11,7 +12,7 @@ await page.goto(process.env.URL ?? 'http://localhost:5199/')
 await page.locator('.title').click()
 await page.waitForTimeout(600)
 if (id === '13-05') await shot('0-thap')
-await page.locator(`[data-level="${id}"]`).click()
+await openLevel(page, id)
 await page.locator('.stagecard h1').waitFor({ timeout: 30000 })
 await page.waitForTimeout(2600)
 await shot('1-ra-mat')

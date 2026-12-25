@@ -46,7 +46,7 @@ export function Critique({ onBack }: { onBack: () => void }) {
 }
 
 function Trial({ spec, onDone }: { spec: SpecCase; onDone: () => void }) {
-  const { save, update } = useStore()
+  const { gain } = useStore()
   const [step, setStep] = useState<Step>('find')
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set())
   const [kinds, setKinds] = useState<Record<number, FlawKind>>({})
@@ -74,18 +74,17 @@ function Trial({ spec, onDone }: { spec: SpecCase; onDone: () => void }) {
   const edit = (change: Partial<(typeof wrote)[number]>) => setWrote(targets.map((_, i) => ({ ...(wrote[i] ?? EMPTY), ...(i === at ? change : {}) })))
   const finish = () => {
     const score = critiqueScore(spec, result)
-    const first = save.critique?.[spec.id] === undefined
     play(score >= 6.5 ? 'win' : 'hint')
     const now = Date.now()
-    update((v) => {
+    const { got } = gain({ tally: { spec: 1 }, pays: [{ key: `spec:${spec.id}`, amount: score * 8, label: 'Đề phản biện mới' }], change: (v) => {
       const cards = { ...v.cards }
       for (const i of flawed) {
         const id = FLAWS[spec.lines[i]!.flaw!.kind].concept
         cards[id] = review(cards[id], picked.has(i) && kinds[i] === spec.lines[i]!.flaw!.kind, now)
       }
-      return { ...v, cards, coins: v.coins + coinsFor(score, first), critique: { ...v.critique, [spec.id]: Math.max(v.critique?.[spec.id] ?? 0, score) } }
-    })
-    setEarned(coinsFor(score, first))
+      return { ...v, cards, critique: { ...v.critique, [spec.id]: Math.max(v.critique?.[spec.id] ?? 0, score) } }
+    } })
+    setEarned(got.reduce((n, g) => n + g.coins, 0))
     go('end')
   }
   const [earned, setEarned] = useState(0)
@@ -168,7 +167,7 @@ function Trial({ spec, onDone }: { spec: SpecCase; onDone: () => void }) {
       {step === 'end' && (
         <section className="viva-card">
           <p className="exam-score"><b>{critiqueScore(spec, result).toFixed(1).replace('.', ',')}</b><span>trên 10. {critiqueScore(spec, result) >= 8 ? 'Quan Toà gấp hồ sơ, chịu thua.' : 'Làm lại đề này sau vài hôm sẽ thấy khác.'}</span></p>
-          <p className="loot"><Coin /><b>+{earned}</b></p>
+          <p className="loot"><Coin /><b>+{earned}</b>{earned === 0 && <span>Đề này nhận thưởng rồi</span>}</p>
           <h2>Bản mẫu của cả đề</h2>
           <ol className="spec spec-models">{flawed.map((i) => <li key={i}><p><b>Câu {i + 1} · {FLAWS[spec.lines[i]!.flaw!.kind].name}</b><Say>{spec.lines[i]!.flaw!.model}</Say></p></li>)}</ol>
           <button type="button" className="go" onClick={() => { play('tap'); onDone() }}>Chọn đề khác</button>
@@ -177,5 +176,3 @@ function Trial({ spec, onDone }: { spec: SpecCase; onDone: () => void }) {
     </>
   )
 }
-
-const coinsFor = (score: number, first: boolean) => Math.round(score * (first ? 6 : 2))

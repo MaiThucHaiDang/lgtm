@@ -1,3 +1,4 @@
+import { LISTEN_COINS } from '../engine/economy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { mountArena, type Arena } from '../arena'
 import { buzz, isSfx, play, playMusic, say, setIntensity, warmVoices } from '../audio'
@@ -108,7 +109,7 @@ function Ask({ text, show, solved }: { text: string; show: string; solved: boole
 }
 
 export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeave: () => void; onRetry: () => void }) {
-  const { save, update } = useStore()
+  const { save, gain } = useStore()
   const [setup] = useState(() => ({ record: save.levels[level.id] ?? emptyRecord(), settings: save.settings, worn: save.worn, seed: Math.floor(Math.random() * 2 ** 31) }))
   const [scene, setScene] = useState<'loading' | 'intro' | 'lesson' | 'fight' | 'done'>('loading')
   const [paused, setPaused] = useState(false)
@@ -156,10 +157,8 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
         break
       case 'won': {
         stop()
-        const first = setup.record.wins === 0
-        const gained = (first ? 60 : 20) + dictationStars(d) * 10
-        setCoins(gained)
-        update((v) => ({ ...v, coins: v.coins + gained, levels: { ...v.levels, [level.id]: { ...setup.record, learned: 1, stars: Math.max(setup.record.stars, dictationStars(d)), wins: setup.record.wins + 1, lossStreak: 0, bestCombo: Math.max(setup.record.bestCombo, d.maxCombo), seconds: setup.record.seconds + Math.round(d.elapsed) } } }))
+        const { got } = gain({ tally: { listen: 1, keys: d.right }, pays: [{ key: `win:${level.id}`, amount: LISTEN_COINS + dictationStars(d) * 15, label: 'Hạ boss lần đầu' }], change: (v) => ({ ...v, levels: { ...v.levels, [level.id]: { ...setup.record, learned: 1, stars: Math.max(setup.record.stars, dictationStars(d)), wins: setup.record.wins + 1, lossStreak: 0, bestCombo: Math.max(setup.record.bestCombo, d.maxCombo), seconds: setup.record.seconds + Math.round(d.elapsed) } } }) })
+        setCoins(got.reduce((n, g) => n + g.coins, 0))
         void a?.playVictory(level.victory.length > 34 ? 'GOOD LISTENER!' : level.victory).then(() => { play('win'); setScene('done') })
         break
       }
@@ -172,7 +171,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
       case 'solved':
         break
     }
-  }, [level, save.settings.vibrate, setup, speak, stop, update])
+  }, [gain, level, save.settings.vibrate, setup, speak, stop])
 
   const send = useCallback((e: DictationEvent) => {
     const { state, fx } = stepDictation(live.current, e)
@@ -243,14 +242,13 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
       else if (e.key.length === 1) send({ type: 'key', char: e.key })
     }
     const onHide = () => document.hidden && pause()
-    const onBack = () => { history.pushState({ battle: true }, ''); pause() }
-    history.pushState({ battle: true }, '')
+    const onBack = (e: Event) => { e.preventDefault(); pause() }
     window.addEventListener('keydown', onKey)
-    window.addEventListener('popstate', onBack)
+    window.addEventListener('lgtm-back', onBack)
     document.addEventListener('visibilitychange', onHide)
     return () => {
       window.removeEventListener('keydown', onKey)
-      window.removeEventListener('popstate', onBack)
+      window.removeEventListener('lgtm-back', onBack)
       document.removeEventListener('visibilitychange', onHide)
     }
   }, [scene, paused, pause, send])
@@ -334,7 +332,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
             <div><dt>Combo</dt><dd>{s.maxCombo}</dd></div>
             <div><dt>Ký tự đúng</dt><dd>{s.right}</dd></div>
           </dl>
-          {s.status === 'won' && <p className="loot"><Coin /><b>+{coins}</b></p>}
+          {s.status === 'won' && <p className="loot"><Coin /><b>+{coins}</b>{coins === 0 && <span>Màn này nhận thưởng rồi</span>}</p>}
           {s.slips.length > 0 ? (
             <section className="new-cards"><h2>Câu cần nghe lại, chạm để nghe</h2>
               {s.slips.slice(-4).map((id) => lineById.get(id)!).map((l) => <button key={l.id} type="button" className="pair slip" onClick={() => void speak([l.id])}><svg viewBox="0 0 24 24" aria-hidden><path d={SPEAKER} /></svg><span lang="en">{full(l)}<small lang="vi">{l.vi}</small></span></button>)}
@@ -346,7 +344,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
           )}
           <div className="row row-end">
             <button type="button" className="ghost" onClick={onRetry}>{s.status === 'won' ? 'Đánh lại' : 'Thử lại'}</button>
-            <button type="button" className="go" onClick={onLeave}>Về tháp</button>
+            <button type="button" className="go" onClick={onLeave}>Về bản đồ</button>
           </div>
         </section>
       )}
@@ -355,7 +353,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
           <div className="sheet" role="dialog" aria-label="Tạm dừng">
             <header><div><h2>Tạm dừng</h2><small>Vào nhầm màn thì cứ thoát ra nha.</small></div></header>
             <div className="sheet-body"><SettingsPanel /></div>
-            <footer><button type="button" className="ghost" onClick={onLeave}>Thoát về tháp</button><button type="button" className="go" autoFocus onClick={resume}>{scene === 'fight' ? 'Đánh tiếp' : 'Ở lại'}</button></footer>
+            <footer><button type="button" className="ghost" onClick={onLeave}>Thoát</button><button type="button" className="go" autoFocus onClick={resume}>{scene === 'fight' ? 'Đánh tiếp' : 'Ở lại'}</button></footer>
           </div>
         </div>
       )}

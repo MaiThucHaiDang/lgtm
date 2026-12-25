@@ -16,3 +16,19 @@ export function rendered<K extends string>(rig: string, names: readonly K[]): Re
     }),
   ) as Record<K, Part>
 }
+
+export type HeroPart = 'back' | 'scarf' | 'cloak' | 'stamp' | 'hood'
+/**
+ * Các mảnh của nhân vật khi mặc một bộ. Bộ nào không dựng riêng mảnh nào thì mượn mảnh mặc định,
+ * trừ khăn: bộ không có khăn là cố ý để cổ trống.
+ */
+export function heroParts(suit: string | null): Partial<Record<HeroPart, Part & { src: string; own: boolean }>> {
+  const out: Partial<Record<HeroPart, Part & { src: string; own: boolean }>> = {}
+  for (const name of ['back', 'scarf', 'cloak', 'stamp', 'hood'] as const) {
+    const mine = suit ? sheets[`./art/suit-${suit}/parts.json`]?.[name] : undefined
+    const info = mine ?? (suit && name === 'scarf' ? undefined : sheets['./art/player/parts.json']?.[name])
+    const src = files[`./art/${mine ? `suit-${suit}` : 'player'}/${name}.webp`]
+    if (info && src) out[name] = { ...info, body: '', src, own: !!mine }
+  }
+  return out
+}

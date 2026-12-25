@@ -5,9 +5,6 @@ import { neon, type Part } from '../svg'
 // Người chơi, lính lác và đạo cụ dùng chung.
 export const MINT = '#3CF2B0'
 
-/** Người review: áo choàng 3/4, đứng ở (0, 0), cao khoảng 130, tay cầm con dấu LGTM to như búa chiến. Dựng bằng tools/art/cast.py. */
-export const playerArt = rendered('player', ['cloak', 'hood', 'scarf', 'stamp'])
-
 /** Khiên sáu cạnh dựng lên khi đỡ đòn. */
 export const shieldArt: Part = {
   box: [-60, -66, 120, 132],

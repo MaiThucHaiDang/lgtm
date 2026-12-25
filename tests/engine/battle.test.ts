@@ -4,7 +4,7 @@ import basics from '../../src/content/basics'
 import type { Level } from '../../src/content/schema'
 import { canOverdrive, createBattle, step, type BattleEvent, type BattleFx, type BattleOptions, type BattleState, type RelicId } from '../../src/engine/battle'
 import { solution, type Answer } from '../../src/engine/judges'
-import { coins, stars, type Tally } from '../../src/engine/economy'
+import { stars, winCoins, type Tally } from '../../src/engine/economy'
 import { lessonLevel } from '../../src/engine/lesson'
 import { counterFor } from '../../src/engine/counter'
 import { Rng } from '../../src/engine/rng'
@@ -178,8 +178,9 @@ describe('sao, tiền, lịch ôn', () => {
     expect(stars({ ...tally, correct: 8 })).toBe(2)
     expect(stars({ ...tally, hearts: 2 })).toBe(1)
   })
-  test('thắng lần đầu được nhiều tiền hơn', () => {
-    expect(coins(tally, true)).toBeGreaterThan(coins(tally, false))
+  test('đánh giỏi hơn thì thưởng nhiều hơn, trùm thưởng gấp bội', () => {
+    expect(winCoins(tally, false)).toBeGreaterThan(winCoins({ ...tally, hearts: 1, crits: 0 }, false))
+    expect(winCoins(tally, true)).toBeGreaterThan(winCoins(tally, false) + 100)
   })
   test('hộp Leitner: đúng khi tới hạn thì lên hộp, đúng sớm thì đứng yên, sai thì về hộp 1', () => {
     const day = 86_400_000
