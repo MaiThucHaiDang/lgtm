@@ -96,8 +96,10 @@ function Forge({ shown, resolution, onAnswer }: PanelProps) {
   const count = q.accepts[0]!.length
   const [filled, setFilled] = useState<(string | null)[]>(() => Array.from({ length: count }, () => null))
   const ready = filled.every((f) => f !== null)
+  // Có câu cần một mảnh hai lần, như tên thẻ mở và thẻ đóng: mảnh đó chạm được đủ số lần.
+  const spent = (token: string) => filled.filter((f) => f === token).length >= Math.max(1, ...q.accepts.map((a) => a.filter((t) => t === token).length))
   const put = (token: string) => {
-    if (filled.includes(token)) return setFilled(filled.map((f) => (f === token ? null : f)))
+    if (spent(token)) return setFilled(filled.map((f) => (f === token ? null : f)))
     const at = filled.indexOf(null)
     if (at < 0) return
     play('pick', at)
@@ -126,7 +128,7 @@ function Forge({ shown, resolution, onAnswer }: PanelProps) {
         <>
           <div className="tokens">
             {shown.options.map((t) => (
-              <button key={t} type="button" className="token" aria-pressed={filled.includes(t)} onClick={() => put(t)}><code>{highlight(t)}</code></button>
+              <button key={t} type="button" className="token" aria-pressed={spent(t)} onClick={() => put(t)}><code>{highlight(t)}</code></button>
             ))}
           </div>
           <button type="button" className="go" disabled={!ready} onClick={() => onAnswer({ kind: 'forge', tokens: filled as string[] })}>{ready ? 'Rèn!' : 'Chạm mảnh để lắp vào chỗ trống'}</button>
@@ -273,7 +275,7 @@ function Oral({ shown, resolution, onAnswer }: PanelProps) {
         <ul className="oral-sum">
           {ORAL.map(([k, label]) => {
             const ok = given?.[k] === q.parts[k].ok
-            return <li key={k} className={ok ? 'said-ok' : 'said-bad'}><b>{label}</b><span>{q.parts[k].ok}</span></li>
+            return <li key={k} className={ok ? 'said-ok' : 'said-bad'}><b>{label}</b>{!ok && given?.[k] && <s>{given[k]}</s>}<span>{q.parts[k].ok}</span></li>
           })}
         </ul>
       ) : (
@@ -321,7 +323,7 @@ const sentence = (s: string) => (/[.?!]$/.test(s) ? `${s} ` : `${s}. `)
 export function Verdict({ shown, resolution, gentle, onNext, bar, friends }: { friends?: ReactNode; shown: Presented; resolution: Resolution; gentle?: boolean; onNext: () => void; bar?: ReactNode }) {
   const { q } = shown
   const { correct, timedOut, why, answer, crit, damage } = resolution
-  const chosen = answer && 'choice' in answer ? answer.choice : answer?.kind === 'spot' ? `Dòng ${answer.line}` : null
+  const chosen = answer && 'choice' in answer ? answer.choice : answer?.kind === 'spot' ? `Dòng ${answer.line}` : answer?.kind === 'oral' && q.kind === 'oral' ? ORAL.map(([k]) => (answer[k] === q.parts[k].ok ? null : answer[k])).find((x) => x) ?? null : null
   const right = q.kind === 'parry' || q.kind === 'trace' ? q.answer : null
   const box = useRef<HTMLElement>(null)
   useEffect(() => {

@@ -54,10 +54,12 @@ def cull(o, blockers, views, lo):
     for f in b.faces:
         n, c = f.normal, f.calc_center_median()
         seen = False
+        # Mặt lớn thì dò cả gần các góc: tâm bị che không có nghĩa là cả mặt bị che.
+        spots = [c] + ([c.lerp(q.co, k) for q in f.verts for k in ((0.45, 0.9) if len(f.verts) < 9 else (0.9,))] if f.calc_area() > 0.0006 else [])
         for v in views:
             if n.dot(v) < lo:
                 continue
-            if blockers.ray_cast(c + n * 0.004 + v * 0.004, v)[0] is None:
+            if any(blockers.ray_cast(p + n * 0.004 + v * 0.004, v)[0] is None for p in spots):
                 seen = True
                 break
         if not seen:

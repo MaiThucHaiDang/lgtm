@@ -35,6 +35,7 @@ export function Climb({ onLeave }: { onLeave: () => void }) {
   const [room, setRoom] = useState<Room>({ name: 'loading' })
   const [shown, setShown] = useState({ floor: 0, hearts: MAX_HEARTS })
   const [crash, setCrash] = useState<Error | null>(null)
+  const [earned, setEarned] = useState(0)
   if (crash) throw crash
 
   const next = useCallback(() => {
@@ -50,6 +51,9 @@ export function Climb({ onLeave }: { onLeave: () => void }) {
           run.current = { floor, hearts: s.hearts, meter: s.meter, items: [...s.items] }
           setShown({ floor, hearts: s.hearts })
           if (s.status === 'won') {
+            // Qua tầng nào ghi thưởng tầng đó: thoát giữa chừng vẫn giữ được công leo.
+            const { got } = gain({ pays: [{ key: `floor:${floor}`, amount: COINS_PER_FLOOR, label: `Tầng ${floor}` }], change: (v) => ({ ...v, climb: { best: Math.max(v.climb?.best ?? 0, floor), day: today } }) })
+            setEarned((n) => n + got.reduce((a, g) => a + g.coins, 0))
             play('star', Math.min(2, floor - 1))
             setRoom({ name: 'gift', picks: boons(s.hearts, MAX_HEARTS, rng), upcoming: order.current[floor % order.current.length]! })
           } else {
@@ -60,7 +64,7 @@ export function Climb({ onLeave }: { onLeave: () => void }) {
         },
       },
     })
-  }, [rng])
+  }, [rng, gain, today])
 
   // Nạp hết các màn đã học rồi mới xếp thứ tự boss.
   const begun = useRef(false)
@@ -93,20 +97,13 @@ export function Climb({ onLeave }: { onLeave: () => void }) {
   }
 
   const floors = shown.floor - (room.name === 'end' ? 1 : 0)
-  const [earned, setEarned] = useState(0)
-  const paid = useRef(false)
-  useEffect(() => {
-    if (room.name !== 'end' || paid.current) return
-    paid.current = true
-    setIntensity(0)
-    const { got } = gain({ pays: Array.from({ length: floors }, (_, i) => ({ key: `floor:${i + 1}`, amount: COINS_PER_FLOOR, label: `Tầng ${i + 1}` })), change: (v) => ({ ...v, climb: { best: Math.max(v.climb?.best ?? 0, floors), day: today } }) })
-    setEarned(got.reduce((n, g) => n + g.coins, 0))
-  }, [room, floors, gain, today])
+  useEffect(() => { if (room.name === 'end') setIntensity(0) }, [room])
 
   if (room.name === 'loading') return <main className="codex climb"><p className="loading">Đang thắp đèn từng tầng…</p></main>
   if (room.name === 'fight') return <BattleScreen key={room.climb.floor} level={room.level} world={worldById(room.level.world)} start={START} climb={room.climb} onLeave={onLeave} onRetry={onLeave} />
   return (
     <main className="codex climb">
+      {room.name !== 'end' && <header className="top"><button type="button" className="icon" aria-label="Thoát, giữ phần thưởng" onClick={onLeave}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button><h1>Leo Tháp Đêm</h1></header>}
       <section className="viva-card">
         <p className="climb-floor"><b>{floors}</b><span>tầng{before && before.best > 0 && <small>Kỷ lục {Math.max(before.best, floors)}</small>}</span></p>
         <p className="climb-hearts" role="img" aria-label={`Còn ${shown.hearts} tim`}>{Array.from({ length: MAX_HEARTS }, (_, i) => <Heart key={i} full={i < shown.hearts} />)}</p>

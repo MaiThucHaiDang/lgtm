@@ -8,6 +8,7 @@ import { stars, winCoins, type Tally } from '../../src/engine/economy'
 import { lessonLevel } from '../../src/engine/lesson'
 import { counterFor } from '../../src/engine/counter'
 import { Rng } from '../../src/engine/rng'
+import { overdriveDone, pickChunk, startOverdrive, typeChar } from '../../src/engine/overdrive'
 import { review } from '../../src/engine/srs'
 
 const levels = await Promise.all(catalog.map((c) => c.load()))
@@ -348,4 +349,16 @@ describe('phản đòn, kẻ thù cũ, di vật, đồ dùng', () => {
     expect(p.state.tally.items).toBe(3)
     expect(stars({ ...p.state.tally, hearts: 5, correct: 10, answered: 10 })).toBe(2)
   })
+})
+
+test('Overdrive: dòng có dấu và ký hiệu lạ vẫn gõ hết được, gõ dở rồi chạm mảnh cũng được', () => {
+  const rng = new Rng(3)
+  let od = startOverdrive('Đọc lỗi → sửa một chỗ…', rng)
+  for (const c of 'docloisuamotcho') { const r = typeChar(od, c); expect(r.hit, c).toBe(true); od = r.od }
+  expect(overdriveDone(od)).toBe(true)
+  od = startOverdrive('WHERE id = $1', rng)
+  od = typeChar(od, 'w').od
+  const r = pickChunk(od, od.chunks.findIndex((c) => c.text === 'WHERE'))
+  expect(r.hit).toBe(true)
+  expect(r.od.pos).toBe(6)
 })

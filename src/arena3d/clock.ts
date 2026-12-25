@@ -32,7 +32,7 @@ export class Clock {
     const dt = real * (this.freeze > 0 ? 0.02 : this.slowLeft > 0 ? 0.35 : 1)
     this.t += dt / 1000
     // Việc mới thêm trong lúc chạy thì để khung sau.
-    for (const j of [...this.jobs]) {
+    for (const j of this.jobs.slice()) {
       if (j.delay > 0) { j.delay -= dt; if (j.delay > 0) continue }
       j.t = Math.min(j.ms, j.t + dt)
       j.step(j.ms === 0 ? 1 : j.t / j.ms)

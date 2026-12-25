@@ -58,7 +58,7 @@ export function QuestsPage({ onBack, onGo }: { onBack: () => void; onGo: (go: Go
   const bonus = bonusOf(b.save.worn)
   const left = weekEnds(b.day)
   return (
-    <main className="codex page quests">
+    <main className="codex quests">
       <header className="top">
         <button type="button" className="icon" aria-label="Quay lại" onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
         <h1>Nhiệm vụ</h1>

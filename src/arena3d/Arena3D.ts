@@ -50,7 +50,6 @@ export class Arena3D {
   private last = 0
   private level = 1
   private slowFrames = 0
-  private fastFrames = 0
   private alive = true
 
   private tension = 0
@@ -163,7 +162,7 @@ export class Arena3D {
     this.env = gen.fromScene(room, 0.03)
     gen.dispose()
     this.scene.environment = this.env.texture
-    this.scene.environmentIntensity = 0.62
+    this.scene.environmentIntensity = 0.5
     room.traverse((m) => { if (m instanceof Mesh) { (m.geometry as PlaneGeometry).dispose(); (m.material as MeshBasicMaterial).dispose() } })
   }
 
@@ -192,7 +191,7 @@ export class Arena3D {
     this.hero.root.scale.setScalar(1.42)
     this.minionAt.set(vw * 0.02, Math.min(2.3, vh * 0.42), 1.5)
     this.place.frame(new Vector3(0, this.rest.y, z), vw, vh)
-    if (this.finale) this.finale.group.scale.setScalar(Math.min(1, (vw * 0.94) / this.finale.w))
+    if (this.finale) this.finale.group.scale.setScalar(Math.min(1, (vw * 0.74) / this.finale.w))
   }
 
   // ── Mỗi khung hình ───────────────────────────────────────────────
@@ -215,7 +214,6 @@ export class Arena3D {
       localStorage.setItem(REMEMBER, String(this.level))
       this.resize()
     }
-    this.fastFrames++
   }
 
   private frame(ms: number) {
@@ -442,8 +440,8 @@ export class Arena3D {
     this.clock.hold(60)
     if (crit) { this.clock.slow(260); this.flash(GOLD, 0.12); if (!this.o.calm) this.post.u.blur.value = 0.16 }
     this.shake(crit ? 0.26 : 0.12)
-    this.boom(at, color, crit ? 34 : 18)
-    this.fx.burst(at, color, crit ? 70 : 36, { speed: crit ? 6.5 : 4.6, cone: BACK })
+    this.boom(at, color, crit ? 18 : 11)
+    this.fx.burst(at, color, crit ? 60 : 32, { speed: crit ? 7 : 5, cone: BACK, size: 0.13 })
     this.fx.burst(at, 0xffffff, crit ? 16 : 8, { speed: 8, life: 0.22, size: 0.26, gravity: 0 })
     this.fx.shards(at, hex(this.o.world.accent[0]), crit ? 22 : 10)
     this.fx.ring(at, color, crit ? 3 : 1.9, 420)
@@ -451,7 +449,7 @@ export class Arena3D {
     this.o.cue(crit ? 'crit' : 'hit', combo)
     if (this.minionOn) return damage > 0 ? this.killMinion() : this.dropMinion()
     if (damage === 0) return
-    this.boss.flash(crit ? 0.3 : 0.16)
+    this.boss.flash(crit ? 0.15 : 0.09)
     void this.clock.tween(this.boss.pose, { hurt: 1 }, 70, { back: 80 })
   }
   private async takeHit(run: PipeRun | null) {
@@ -493,14 +491,14 @@ export class Arena3D {
   private phaseBreak(index: number) {
     this.clock.slow(620)
     this.shake(0.4)
-    this.flash(0xffffff, 0.22)
+    this.flash(0xffffff, 0.08)
     this.o.cue('break')
     this.boss.flash(0.45, 140)
     const at = this.boss.center()
     this.fx.ring(at, 0xffffff, 5, 800)
     this.fx.ring(this.bossHome, hex(this.o.world.accent[1]), 6, 1000, true)
     this.fx.shards(at, hex(this.o.world.accent[1]), 46, 6)
-    this.boom(at, 0xffffff, 44)
+    this.boom(at, 0xffffff, 22)
     this.boss.breakArmor(index)
     void this.clock.tween(this.boss.pose, { hurt: 1 }, 100, { back: 260 })
     if (!this.o.calm) { this.post.u.blur.value = 0.2; void this.clock.tween(this.cam, { push: 0.2, look: 0.9, side: 1.1, up: -0.5, roll: -0.03 }, 260, { back: 420 }) }
@@ -577,8 +575,8 @@ export class Arena3D {
     const at = this.boss.center()
     this.clock.slow(900)
     this.shake(0.5)
-    this.flash(0xffffff, 0.3)
-    this.boom(at, 0xffffff, 60)
+    this.flash(0xffffff, 0.1)
+    this.boom(at, 0xffffff, 26)
     this.fx.ring(at, 0xffffff, 6, 1000)
     this.fx.ring(this.bossHome, GOLD, 8, 1500, true)
     this.fx.shards(at, hex(this.o.world.accent[0]), 70, 6.5)
@@ -620,7 +618,7 @@ export class Arena3D {
     this.scene.add(seal)
     void this.clock.tween(this.hero.pose, { swing: 1 }, 200, { back: 200 })
     const land = new Vector3(0, this.rest.y - 0.5, 1.6)
-    await this.clock.run(240, (k) => { const e = ease.quartIn(k); seal.position.set(land.x, land.y + (1 - e) * 1.4, land.z + (1 - e) * 4); seal.scale.setScalar(1 + (1 - e) * 1.2); seal.material.opacity = Math.min(1, k * 2) })
+    await this.clock.run(240, (k) => { const e = ease.quartIn(k); seal.position.set(land.x, land.y + (1 - e) * 1.4, land.z + (1 - e) * 2); seal.scale.setScalar(0.92 + (1 - e) * 0.7); seal.material.opacity = Math.min(1, k * 2) })
     this.shake(0.36)
     this.o.cue('stamp')
     this.boom(land, this.color, 60)

@@ -1,4 +1,4 @@
-import { Color, Group, Mesh, type Object3D, Vector3 } from 'three'
+import { AdditiveBlending, Color, Group, Mesh, type Object3D, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { PipeItem } from '../content/schema'
 import type { PipeRun } from '../engine/pipeline'
 import type { Clock } from './clock'
@@ -42,6 +42,22 @@ export abstract class Rig3D {
   abstract center(): Vector3
   protected abstract armor(stage: number): Object3D[]
 
+  private glints: Sprite[] = []
+  /** Hai đốm sáng trong mắt, sáng dần khi sắp ra đòn. */
+  protected addEyes(to: Object3D, color: number, spots: readonly (readonly [x: number, y: number, z: number])[], size: number) {
+    this.glints = spots.map(([x, y, z]) => {
+      const s = new Sprite(new SpriteMaterial({ map: this.stage.fx.dot, color: new Color(color).multiplyScalar(2.4), blending: AdditiveBlending, transparent: true, depthWrite: false }))
+      s.position.set(x, y, z)
+      s.userData['size'] = size
+      to.add(s)
+      return s
+    })
+  }
+  private blink(t: number) {
+    const open = t % 4.1 < 0.12 ? 0 : 1
+    for (const s of this.glints) { s.material.opacity = open * (0.5 + this.pose.telegraph * 0.5 + Math.sin(t * 3) * 0.08) * this.pose.enter; s.scale.setScalar((s.userData['size'] as number) * (0.8 + this.pose.telegraph * 1.1)) }
+  }
+
   part(name: string) { return this.model.parts[name] }
   /** Đặt mảnh vào chỗ của nó trong bản vẽ; `px` là điểm xoay trong hệ px. */
   protected set(o: Object3D, x: number, y: number, z = 0) { o.position.set((x - this.origin[0]) * U, (this.origin[1] - y) * U, z) }
@@ -52,6 +68,7 @@ export abstract class Rig3D {
     if (this.dead) return
     this.t += dt
     this.animate(this.t, dt, gaze)
+    this.blink(this.t)
   }
   setMood(color: number) {
     const c = new Color(color)
@@ -72,9 +89,10 @@ export abstract class Rig3D {
   }
   die() {
     this.dead = true
+    for (const s of this.glints) s.visible = false
     const { u } = this.model.skin
     u.edge.value.setRGB(1, 0.55, 0.2)
-    this.flash(0.7, 300)
+    this.flash(0.3, 300)
     void this.stage.clock.run(1300, (k) => { u.melt.value = k; this.root.position.y = k * 0.25 }).then(() => { this.root.visible = false })
   }
   showcase(_kind: string, _choice: string | null): void {}
@@ -82,7 +100,7 @@ export abstract class Rig3D {
   async runPipeline(_run: PipeRun, _from: Vector3): Promise<void> {}
 }
 
-interface Look { neck?: Pt; mouth: Pt; swing?: number; float?: number; gape?: number; flap?: number; spin?: boolean; cloth?: readonly string[] }
+interface Look { /** Đốm sáng trong mắt: màu, độ cao, khoảng tới giữa mặt. */ eyes: [color: number, y: number, gap: number]; neck?: Pt; mouth: Pt; swing?: number; float?: number; gape?: number; flap?: number; spin?: boolean; cloth?: readonly string[] }
 /** Điểm xoay từng mảnh, chép từ PIV trong tools/art/humans.py. */
 const PIV: Record<string, Pt> = { back: [240, 200], body: [240, 418], head: [240, 172], hat: [240, 172], armL: [164, 194], armR: [316, 194], padL: [170, 190], padR: [310, 190] }
 
@@ -104,6 +122,9 @@ class Human extends Rig3D {
     for (const [k, m] of Object.entries(this.model.parts)) {
       if (k === 'head' || k === 'hat') { this.top.add(m); m.position.set(0, 0, 0) } else { this.torso.add(m); this.set(m, ...(this.piv[k] ?? [240, 418])) }
     }
+    const [color, y, gap] = this.look.eyes
+    const [, ny] = this.piv['head']!
+    this.addEyes(this.top, color, (gap ? [-gap, gap] : [0]).map((g) => [g * U, (ny - y) * U, 0.5] as const), gap > 30 ? 0.7 : 0.42)
   }
   mouth = () => this.top.localToWorld(new Vector3((this.look.mouth[0] - this.piv['head']![0]) * U, (this.piv['head']![1] - this.look.mouth[1]) * U, 0.5))
   center = () => this.world(240, 230, 0.35)
@@ -160,6 +181,7 @@ class Sphinx extends Rig3D {
       const at = Sphinx.AT[k] ?? [240, 420]
       if (['nemes', 'jaw', 'face', 'crest'].includes(k)) { this.head.add(m); m.position.set((at[0] - 240) * U, (214 - at[1]) * U, 0) } else { this.root.add(m); this.set(m, ...at) }
     }
+    this.addEyes(this.head, 0xff4fb0, [[-0.2, 0.8, 1.32], [0.2, 0.8, 1.32]], 0.46)
   }
   mouth = () => this.world(240, 190, 1)
   center = () => this.world(240, 210, 0.6)
@@ -385,13 +407,13 @@ class Centipede extends Rig3D {
 }
 
 const HUMANS: Record<string, [Look, Partial<Record<string, Pt>>?]> = {
-  knight: [{ mouth: [240, 150] }], merchant: [{ mouth: [240, 156], swing: 0.8 }], keymaster: [{ mouth: [240, 130] }], squatter: [{ mouth: [240, 152], swing: 1.2 }],
-  forger: [{ mouth: [240, 156] }], thief: [{ mouth: [240, 140], swing: 1.2 }], counter: [{ mouth: [240, 160], swing: 0.8 }], courier: [{ mouth: [200, 180], cloth: [] }],
-  echo: [{ mouth: [240, 160], spin: true, float: 5, cloth: [] }], clock: [{ mouth: [240, 140] }],
-  mimic: [{ mouth: [240, 214], swing: 0.7, gape: 9 }, { head: [240, 200], armL: [134, 312], armR: [346, 312] }],
-  ice: [{ mouth: [240, 156], swing: 1.1 }], judge: [{ mouth: [240, 154], swing: 1.2 }], scribe: [{ mouth: [240, 150] }], king: [{ mouth: [240, 158] }], lamp: [{ mouth: [240, 120] }],
-  ghost: [{ mouth: [240, 142], float: 7, swing: 1.1 }], tailor: [{ mouth: [240, 152], swing: 1.2 }], bat: [{ mouth: [240, 156], float: 8, flap: 0.09, cloth: [] }],
-  octopus: [{ mouth: [240, 246], swing: 0.6, float: 2, cloth: [] }, { head: [240, 270], hat: [240, 270], armL: [166, 262], armR: [314, 262], back: [240, 290] }],
+  knight: [{ eyes: [0x38d9ff, 120, 14], mouth: [240, 150] }], merchant: [{ eyes: [0xffe08a, 118, 15], mouth: [240, 156], swing: 0.8 }], keymaster: [{ eyes: [0xff8a2c, 114, 0], mouth: [240, 130] }], squatter: [{ eyes: [0x5cffe4, 123, 19], mouth: [240, 152], swing: 1.2 }],
+  forger: [{ eyes: [0xff4d6d, 121, 16], mouth: [240, 156] }], thief: [{ eyes: [0xff4d6d, 116, 17], mouth: [240, 140], swing: 1.2 }], counter: [{ eyes: [0x5cd0ff, 126, 13], mouth: [240, 160], swing: 0.8 }], courier: [{ eyes: [0x3cf2b0, 112, 16], mouth: [200, 180], cloth: [] }],
+  echo: [{ eyes: [0x5cffd0, 119, 17], mouth: [240, 160], spin: true, float: 5, cloth: [] }], clock: [{ eyes: [0xff5a3a, 103, 18], mouth: [240, 140] }],
+  mimic: [{ eyes: [0xffc21e, 152, 50], mouth: [240, 214], swing: 0.7, gape: 9 }, { head: [240, 200], armL: [134, 312], armR: [346, 312] }],
+  ice: [{ eyes: [0xff8a2c, 120, 18], mouth: [240, 156], swing: 1.1 }], judge: [{ eyes: [0xff5f6a, 122, 15], mouth: [240, 154], swing: 1.2 }], scribe: [{ eyes: [0x6fc8ff, 117, 16], mouth: [240, 150] }], king: [{ eyes: [0x3cf2b0, 127, 15], mouth: [240, 158] }], lamp: [{ eyes: [0xff6a7a, 67, 8], mouth: [240, 120] }],
+  ghost: [{ eyes: [0xff7a2a, 115, 11], mouth: [240, 142], float: 7, swing: 1.1 }], tailor: [{ eyes: [0xff7bd5, 122, 15], mouth: [240, 152], swing: 1.2 }], bat: [{ eyes: [0xff4fa8, 111, 20], mouth: [240, 156], float: 8, flap: 0.09, cloth: [] }],
+  octopus: [{ eyes: [0xffb020, 194, 38], mouth: [240, 246], swing: 0.6, float: 2, cloth: [] }, { head: [240, 270], hat: [240, 270], armL: [166, 262], armR: [314, 262], back: [240, 290] }],
 }
 export function makeRig(name: string, stage: Stage3D): Rig3D {
   if (name === 'sphinx') return new Sphinx(stage)

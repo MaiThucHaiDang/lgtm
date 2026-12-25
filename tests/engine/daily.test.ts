@@ -59,3 +59,9 @@ describe('kẻ thù cũ', () => {
     expect(Object.keys(many)).toHaveLength(40)
   })
 })
+
+test('nghỉ dài rồi học lại thì chuỗi lên đều từng ngày, không kẹt ở 1', () => {
+  const run = (days: number[]) => { let d: Daily | undefined; const out: number[] = []; for (const x of days) { d = stamp(d, x); out.push(d.streak) } return out }
+  expect(run([100, 101, 102, 103, 120, 121, 122, 123, 124])).toEqual([1, 2, 3, 4, 1, 2, 3, 4, 5])
+  expect(run([1, 2, 3, 7, 8, 9])).toEqual([1, 2, 3, 1, 2, 3])
+})

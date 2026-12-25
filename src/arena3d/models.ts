@@ -97,7 +97,7 @@ export function loadModel(name: string, cloth: readonly string[] = []): Promise<
 }
 /** Rời trận thì chỉ giữ hai mô hình gần nhất, để điện thoại không đầy bộ nhớ ảnh. */
 export async function trimModels(keep: readonly string[]) {
-  for (const [name, m] of [...cache]) {
+  for (const [name, m] of cache) {
     if (keep.includes(name)) continue
     cache.delete(name)
     const { parts, skin } = await m

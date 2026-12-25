@@ -18,13 +18,17 @@ const restsUsed = (stamps: readonly number[], from: number, to: number) => {
   return gaps
 }
 
+/** Ngày đầu tiên của chuỗi đang chạy. */
+export const streakStart = (d: Pick<Daily, 'stamps' | 'streak'>, day: number) => d.stamps.at(-Math.max(1, d.streak)) ?? d.stamps[0] ?? day
+
 /** Chuỗi còn sống không khi mở game vào ngày `day`. Đồng hồ bị chỉnh lùi thì giữ nguyên mọi thứ. */
 export function today(old: Daily | undefined, day: number): Daily {
   if (!old) return emptyDaily(day)
   if (day <= old.day) return old
   const last = old.stamps.at(-1)
   const missed = last === undefined ? 0 : day - last - 1
-  const alive = missed <= RESTS && restsUsed(old.stamps, Math.max(day - 7, old.stamps[0] ?? day), day) <= RESTS
+  // Chỉ soi những ngày trống trong chuỗi đang chạy: ngày nghỉ của chuỗi cũ thì đã trả giá rồi.
+  const alive = missed <= RESTS && restsUsed(old.stamps, Math.max(day - 7, streakStart(old, day)), day) <= RESTS
   return { ...old, day, streak: alive ? old.streak : 0 }
 }
 

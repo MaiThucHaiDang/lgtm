@@ -73,6 +73,9 @@ function Game() {
 
   useEffect(() => watchTaps(), [])
   useEffect(() => { void wireBack() }, [])
+  // Chơi 3D thì nhờ service worker tải sẵn mô hình, để mất mạng vẫn đánh được.
+  const graphics = save.settings.graphics
+  useEffect(() => { if (graphics === '3d' && 'serviceWorker' in navigator) void navigator.serviceWorker.ready.then((r) => r.active?.postMessage('3d')) }, [graphics])
   useEffect(() => {
     const onHide = () => suspendAudio(document.hidden)
     document.addEventListener('visibilitychange', onHide)

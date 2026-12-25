@@ -115,6 +115,8 @@ small { font-size: 0.8125rem; color: var(--soft); }
 .od-ready { margin-left: auto; min-height: 44px; padding: 0 13px; border-radius: 12px; background: var(--gold); color: #2b1c00; font-weight: 800; animation: beat 0.9s infinite alternate ease-in-out; }
 .hint-btn { white-space: nowrap; display: flex; align-items: center; gap: 5px; min-height: 48px; padding: 0 4px 0 8px; color: var(--tip); font-weight: 600; }
 .panel-head:has(.od-ready) { gap: 6px; } .panel-head:has(.od-ready) .kind svg { display: none; }
+.panel-head { min-width: 0; } .panel-head > .hint-btn:last-child { flex: none; margin-left: auto; } .panel-head .again { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; } .panel-head .again + .hint-btn { margin-left: 0; } @media (max-width: 420px) { .panel-head:has(.again) .kind svg { display: none; } .panel-head .again { font-size: 0.9375rem; } }
+@media (max-width: 350px) { .panel-head:has(.again) .kind { display: none; } }
 .hint-btn:disabled { opacity: 0.35; }
 .panel-body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-direction: column; padding: 2px var(--pad) 14px; animation: slide 0.32s var(--out); scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .ready { flex: 1; display: grid; place-content: center; text-align: center; padding: 20px; color: var(--soft); font-size: 1.125rem; }
@@ -197,7 +199,7 @@ kbd { display: none; font-size: 0.8125rem; color: var(--soft); }
 .oral-steps .now button { color: var(--ink); border-color: var(--a1); } .oral-steps .done button { color: var(--good); border-color: var(--good); }
 .oral-sum { display: grid; gap: 8px; }
 .oral-sum li { padding-left: 26px; position: relative; font-size: 0.9375rem; } .oral-sum b { display: block; font-size: 0.8125rem; color: var(--soft); font-weight: 600; }
-.oral-sum li::before { content: '✓'; position: absolute; left: 2px; top: 14px; font-weight: 800; color: var(--good); } .oral-sum .said-bad::before { content: '✕'; color: var(--bad); }
+.oral-sum li::before { content: '✓'; position: absolute; left: 2px; top: 14px; font-weight: 800; color: var(--good); } .oral-sum s { display: block; margin-left: -26px; padding-left: 26px; color: #ff9db0; text-decoration: none; position: relative; } .oral-sum s::before { content: '✕'; position: absolute; left: 2px; font-weight: 800; color: var(--bad); } .oral-sum .said-bad::before { top: auto; bottom: 0; }
 
 .verdict { display: flex; flex-direction: column; gap: 9px; flex: 1 0 auto; margin: 12px calc(-1 * var(--pad)) -14px; padding: 12px var(--pad) 14px; animation: rise 0.35s var(--out); }
 .verdict h3 { font-size: 1.375rem; }

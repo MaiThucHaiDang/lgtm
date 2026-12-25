@@ -18,12 +18,12 @@ export class Post {
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1)
   private readonly down = pass(`uniform float first; void main() {
     vec3 c = texture(a, uv).rgb * 4.; c += texture(a, uv + px * vec2(1.,1.)).rgb + texture(a, uv + px * vec2(-1.,1.)).rgb + texture(a, uv + px * vec2(1.,-1.)).rgb + texture(a, uv - px).rgb; c /= 8.;
-    if (first > .5) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(.75, 2.2, l); c = min(c, 12.); } o = vec4(c, 1.); }`, { first: { value: 0 } })
+    if (first > .5) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(.95, 2.6, l); c = min(c, 12.); } o = vec4(c, 1.); }`, { first: { value: 0 } })
   private readonly up = pass(`uniform sampler2D b; uniform float mixIn; void main() {
     vec3 c = texture(a, uv + px * vec2(-1.,0.)).rgb + texture(a, uv + px * vec2(1.,0.)).rgb + texture(a, uv + px * vec2(0.,1.)).rgb + texture(a, uv + px * vec2(0.,-1.)).rgb;
     c = c * 2. + texture(a, uv + px).rgb + texture(a, uv - px).rgb + texture(a, uv + px * vec2(1.,-1.)).rgb + texture(a, uv + px * vec2(-1.,1.)).rgb; o = vec4(texture(b, uv).rgb + c / 12. * mixIn, 1.); }`, { b: { value: null }, mixIn: { value: 0.9 } })
   readonly u = {
-    bloomTex: { value: null as unknown }, bloom: { value: 0.32 }, split: { value: 0 }, veil: { value: 0 }, flash: { value: new Color(0) }, exposure: { value: 1 }, sat: { value: 1.08 }, time: { value: 0 }, blur: { value: 0 }, focus: { value: new Vector2(0.6, 0.5) },
+    bloomTex: { value: null as unknown }, bloom: { value: 0.24 }, split: { value: 0 }, veil: { value: 0 }, flash: { value: new Color(0) }, exposure: { value: 1 }, sat: { value: 1.12 }, time: { value: 0 }, blur: { value: 0 }, focus: { value: new Vector2(0.6, 0.5) },
   }
   private readonly last = pass(`uniform sampler2D bloomTex; uniform float bloom, split, veil, exposure, sat, time, blur; uniform vec3 flash; uniform vec2 focus; ${TONE}
     vec3 at(vec2 p) { return texture(a, p).rgb; }
@@ -32,7 +32,7 @@ export class Post {
       if (blur > .001) { c = vec3(0.); vec2 v = (uv - focus) * blur; for (int i = 0; i < 7; i++) c += at(uv - v * float(i) / 7.); c /= 7.; } else c = at(uv);
       if (split > .0004) { vec2 s = d * split * 2.4; c.r = at(uv + s).r; c.b = at(uv - s).b; }
       c += texture(bloomTex, uv).rgb * bloom;
-      c = tone(c * exposure + flash);
+      c = tone(c * exposure + flash); c = mix(c, c * c * (3. - 2. * c), .4);
       float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, sat);
       c *= 1. - smoothstep(.35, .95, length(d * vec2(1., 1.1))) * .55; c *= 1. - veil;
       c = mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031308)), vec3(1. / 2.4)) - .055, step(vec3(.0031308), c));

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { today } from '../engine/daily'
+import { streakStart, today } from '../engine/daily'
 import { dayOf } from '../save/calendar'
 import { play } from '../audio'
+import { bonusOf } from '../content/shop'
 import { Coin } from './art'
 import { useStore } from './store'
 
@@ -30,7 +31,7 @@ export function StreakSheet({ onClose }: { onClose: () => void }) {
   const d = today(save.daily, day)
   const did = d.stamps.includes(day)
   const monday = day - ((day + 3) % 7)
-  const first = d.stamps[0] ?? day
+  const first = d.streak > 0 ? streakStart(d, day) : day
   const missed = Array.from({ length: 7 }, (_, i) => day - 1 - i).filter((x) => x >= first && !d.stamps.includes(x)).length
   const rests = Math.max(0, 2 - missed)
   return (
@@ -49,7 +50,7 @@ export function StreakSheet({ onClose }: { onClose: () => void }) {
               const key = `streak:${n}`
               const taken = key in save.wallet.income
               const ready = !taken && d.best >= n
-              return <li key={n} className={taken ? 'mark-done' : ready ? 'mark-ready' : ''}><Flame days={n} size={24} on={ready || taken} /><b>{n}</b>{ready ? <button type="button" className="go" onClick={() => { play('win'); gain({ pays: [{ key, amount: coins, label: `Chuỗi ${n} ngày` }] }) }}>Nhận {coins}</button> : <small>{taken ? 'Đã nhận' : <><Coin />{coins}</>}</small>}</li>
+              return <li key={n} className={taken ? 'mark-done' : ready ? 'mark-ready' : ''}><Flame days={n} size={24} on={ready || taken} /><b>{n}</b>{ready ? <button type="button" className="go" onClick={() => { play('win'); gain({ pays: [{ key, amount: coins, label: `Chuỗi ${n} ngày` }] }) }}>Nhận {Math.round(coins * (1 + bonusOf(save.worn) / 100))}</button> : <small>{taken ? 'Đã nhận' : <><Coin />{coins}</>}</small>}</li>
             })}
           </ul>
         </div>

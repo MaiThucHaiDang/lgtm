@@ -25,28 +25,34 @@ export function startOverdrive(line: string, rng: Rng): Overdrive {
   return {
     line,
     chunks: rng.shuffle(chunk(line)).map((text) => ({ text, used: false })),
-    pos: 0,
+    pos: skipSpace(line, 0),
     timeLeft: OVERDRIVE_SECONDS,
     misses: 0,
   }
 }
 
-const skipSpace = (line: string, pos: number) => (line[pos] === ' ' ? pos + 1 : pos)
+/** Chữ có dấu thì gõ không dấu cũng được; ký hiệu không có trên bàn phím thì tự nhảy qua. */
+const plain = (c: string) => c.normalize('NFD').replace(/\p{M}/gu, '').replace('đ', 'd').replace('Đ', 'D').toLowerCase()
+const typeable = (c: string) => /^[!-~]$/.test(plain(c))
+const skipSpace = (line: string, pos: number) => { while (pos < line.length && (line[pos] === ' ' || !typeable(line[pos]!))) pos++; return pos }
 const miss = (od: Overdrive): Overdrive => ({ ...od, misses: od.misses + 1, timeLeft: od.timeLeft - PENALTY })
 
 export function pickChunk(od: Overdrive, index: number): { od: Overdrive; hit: boolean } {
   const c = od.chunks[index]
   if (!c || c.used) return { od, hit: false }
   // Mảnh phải khớp trọn vẹn tới dấu cách, để `$1` không ăn nhầm chỗ của `$10`.
-  const end = od.pos + c.text.length
-  if (!od.line.startsWith(c.text, od.pos) || (end < od.line.length && od.line[end] !== ' ')) return { od: miss(od), hit: false }
+  // Đang gõ dở một mảnh mà chạm đúng mảnh đó thì coi như ghép nốt.
+  let from = 0
+  for (const text of chunk(od.line)) { if (od.pos < from + text.length + 1) break; from += text.length + 1 }
+  const end = from + c.text.length
+  if (!od.line.startsWith(c.text, from) || (end < od.line.length && od.line[end] !== ' ')) return { od: miss(od), hit: false }
   const chunks = od.chunks.map((x, i) => (i === index ? { ...x, used: true } : x))
   return { od: { ...od, chunks, pos: skipSpace(od.line, end) }, hit: true }
 }
 
 export function typeChar(od: Overdrive, char: string): { od: Overdrive; hit: boolean } {
   if (char === ' ') return { od, hit: true }
-  if (od.line[od.pos]?.toLowerCase() !== char.toLowerCase()) return { od: miss(od), hit: false }
+  if (plain(od.line[od.pos] ?? '') !== plain(char)) return { od: miss(od), hit: false }
   const pos = skipSpace(od.line, od.pos + 1)
   // Mảnh nào đã được gõ hết thì tắt đi, để hai cách chơi không lệch nhau.
   let start = 0

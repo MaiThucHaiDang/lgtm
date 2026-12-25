@@ -16,16 +16,16 @@ const WALL = -3.4
 
 export interface Mood { key: number; keyPower: number; rimL: number; rimR: number; rim: number; sky: number; ground: number; fill: number; floor: number; rough: number; metal: number; glow: number; fog: number; carpet?: number }
 export const MOODS: Record<Scene, Mood> = {
-  castle: { key: 0xfff0e2, keyPower: 2.3, rimL: 0xb58cff, rimR: 0xff7ac8, rim: 6, sky: 0x8d78e6, ground: 0x2a1240, fill: 0.55, floor: 0x8f84c4, rough: 0.55, metal: 0, glow: 0xb98cff, fog: 0x2a1460, carpet: 0x3a0418 },
-  reactor: { key: 0xffead2, keyPower: 2.4, rimL: 0x58b0ff, rimR: 0xff7a2a, rim: 6.5, sky: 0x9a6a52, ground: 0x3a1408, fill: 0.5, floor: 0x9c8a86, rough: 0.6, metal: 0.75, glow: 0xff7a2a, fog: 0x4a1a10 },
-  cavern: { key: 0xfff0f4, keyPower: 2.2, rimL: 0x3ff0dc, rimR: 0xff4fa0, rim: 6.5, sky: 0x9a5aa8, ground: 0x0c2a30, fill: 0.55, floor: 0x8a6aa6, rough: 0.5, metal: 0, glow: 0xff3f94, fog: 0x3a0c38 },
+  castle: { key: 0xfff0e2, keyPower: 1.75, rimL: 0xb58cff, rimR: 0xff7ac8, rim: 4.6, sky: 0x8d78e6, ground: 0x2a1240, fill: 0.4, floor: 0x8f84c4, rough: 0.55, metal: 0, glow: 0xb98cff, fog: 0x2a1460, carpet: 0x3a0418 },
+  reactor: { key: 0xffead2, keyPower: 1.7, rimL: 0x58b0ff, rimR: 0xff7a2a, rim: 5, sky: 0x9a6a52, ground: 0x3a1408, fill: 0.38, floor: 0x9c8a86, rough: 0.6, metal: 0.75, glow: 0xff7a2a, fog: 0x4a1a10 },
+  cavern: { key: 0xfff0f4, keyPower: 1.7, rimL: 0x3ff0dc, rimR: 0xff4fa0, rim: 5, sky: 0x9a5aa8, ground: 0x0c2a30, fill: 0.4, floor: 0x8a6aa6, rough: 0.5, metal: 0, glow: 0xff3f94, fog: 0x3a0c38 },
 }
 
-const VERT = `uniform vec3 eye; uniform vec4 fit; varying vec2 vUv; varying vec3 vPos; varying vec3 vN;
+const VERT = `uniform vec3 eye; uniform vec4 fit; uniform float wide; varying vec2 vUv; varying vec3 vPos; varying vec3 vN;
 void main() {
   vUv = vec2(position.x / 10., 1. + position.y / 9.);
   // Chỗ của điểm này trên ảnh lúc máy đứng yên, rồi kéo ra xa dọc theo tia nhìn: đứng yên thì y như ảnh, máy động thì có chiều sâu thật.
-  vec3 flat3 = vec3((position.x - fit.z) * fit.x, (position.y - fit.w) * fit.x + fit.y, 0.);
+  vec3 flat3 = vec3((5. + (position.x - 5.) * wide - fit.z) * fit.x, (position.y - fit.w) * fit.x + fit.y, 0.);
   float z = position.z * (position.z > 0. ? .6 : 1.3);
   vec3 p = eye + (flat3 - eye) * ((eye.z - z) / eye.z);
   vPos = p; vN = normalize(normal);
@@ -59,7 +59,7 @@ export class Place3D {
     this.textures.push(t)
     return t
   }
-  private material(map: Texture, boost: number) { return new ShaderMaterial({ uniforms: { ...this.u, map: { value: map }, boost: { value: boost } }, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide }) }
+  private material(map: Texture, boost: number, wide: number) { return new ShaderMaterial({ uniforms: { ...this.u, map: { value: map }, boost: { value: boost }, wide: { value: wide } }, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide }) }
 
   async load() {
     const at = (n: number) => layers[`../arena/art/places/${this.scene}-${n}.webp`]!
@@ -68,15 +68,16 @@ export class Place3D {
     // Trời là một tấm phẳng tận cùng, đặt ở toạ độ ảnh như các lớp khác.
     const sky = new PlaneGeometry(10.8, 9.8)
     sky.translate(5, -4.5, -15)
-    const add = (g: Mesh['geometry'], map: Texture, boost: number, order: number) => { const m = new Mesh(g, this.material(map, boost)); m.frustumCulled = false; m.renderOrder = order; this.root.add(m) }
+    const add = (g: Mesh['geometry'], map: Texture, boost: number, order: number, wide = 1) => { const m = new Mesh(g, this.material(map, boost, wide)); m.frustumCulled = false; m.renderOrder = order; this.root.add(m) }
     add(sky, t0, 1.05, -3)
-    for (const [name, map, boost] of [['l1', t1, 1], ['l2', t2, 1], ['l4', t4, 0.8]] as const) {
+    for (const [name, map, boost] of [['l1', t1, 1], ['l2', t2, 1], ['l4', t4, 1.15]] as const) {
       const m = gltf.scene.getObjectByName(name)
       if (!(m instanceof Mesh)) continue
       unpack(m)
       const g = m.geometry as Mesh['geometry']
       if (!g.getAttribute('normal')) g.computeVertexNormals()
-      add(g, map, boost, 0)
+      // Cột, xích ở tiền cảnh dạt ra hai mép để không che boss.
+      add(g, map, boost, 0, name === 'l4' ? 1.16 : 1)
     }
     for (const t of [col, nor, rough]) t.repeat.set(9, 9)
     const M = this.mood

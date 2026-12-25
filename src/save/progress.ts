@@ -12,7 +12,7 @@ export interface Got { label: string; coins: number }
 const CLIMB_MIN = 5
 /** Chỗ nào người chơi đã vào được thì nhiệm vụ mới nhắc tới. */
 export function openDoors(s: Save): Set<Go> {
-  const known = Object.values(s.levels).filter((l) => l.learned || l.wins).length
+  const known = Object.entries(s.levels).filter(([id, l]) => /^\d\d-\d\d$/.test(id) && (l.learned || l.wins)).length
   const open = new Set<Go>(['learn', 'fight', 'viva', 'critique', 'trip', 'listen', 'exam'])
   if (known >= 1) open.add('ambush')
   if (known >= CLIMB_MIN) open.add('climb')
@@ -23,8 +23,11 @@ export function openDoors(s: Save): Set<Go> {
 export function board(s: Save, now: Date) {
   const day = dayOf(now)
   const q = fresh(s.quests, day)
+  // Danh sách chốt từ lúc mở ngày, mở tuần: học thêm một màn không làm nhiệm vụ đang dở bị đổi.
   const open = openDoors(s)
-  return { day: q.day, week: q.week, dayLines: dayQuests(q.day, open), weekLines: weekQuests(q.week, open), dayTally: total(q.byDay), weekTally: total(q.byWeek) }
+  const day0 = q.dayDoors ? new Set(q.dayDoors) : open
+  const week0 = q.weekDoors ? new Set(q.weekDoors) : open
+  return { day: q.day, week: q.week, dayLines: dayQuests(q.day, day0), weekLines: weekQuests(q.week, week0), dayTally: total(q.byDay), weekTally: total(q.byWeek) }
 }
 
 /**
@@ -35,7 +38,7 @@ export function progress(save: Save, now: Date, act: { change?: (s: Save) => Sav
   const day = dayOf(now)
   const more = act.tally ?? {}
   const s = act.change ? act.change(save) : save
-  const next: Save = { ...s, quests: count(s.quests, day, s.device, more), ...(Object.values(more).some((n) => n > 0) ? { daily: stamp(s.daily, day) } : {}) }
+  const next: Save = { ...s, quests: count(s.quests, day, s.device, more, [...openDoors(save)]), ...(Object.values(more).some((n) => n > 0) ? { daily: stamp(s.daily, day) } : {}) }
   const k = 1 + bonusOf(s.worn) / 100
   const boosted = (items: readonly Pay[]) => items.map((i) => ({ ...i, amount: i.amount * k }))
   const a = earnAll(next.wallet, boosted(act.pays ?? []))

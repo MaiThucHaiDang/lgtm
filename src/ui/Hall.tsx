@@ -45,6 +45,8 @@ export function Hall({ onBack, onEnter }: { onBack: () => void; onEnter: (level:
   }, [update])
 
   const fly = async (m: Medal, quick: boolean) => {
+    // Chiếc trước vừa treo xong: đợi khay đổi sang chiếc này rồi mới đo chỗ.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     const slot = room.current?.querySelector(`[data-medal="${m.id}"]`)
     const from = top.current?.firstElementChild
     if (slot && from && !isCalm(save.settings)) {
@@ -58,7 +60,7 @@ export function Hall({ onBack, onEnter }: { onBack: () => void; onEnter: (level:
       Object.assign(ghost.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px` })
       document.body.append(ghost)
       play('swing')
-      const go = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})`
+      const go = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / (a.width || b.width)})`
       const mid = `translate(${(b.left - a.left) * 0.55}px, ${(b.top - a.top) * 0.62 - 40}px) scale(${(b.width / a.width) * 1.5}) rotate(-14deg)`
       await ghost.animate([{ transform: 'none' }, { transform: mid, offset: 0.55, easing: 'ease-in' }, { transform: go }], { duration: quick ? 360 : 620, easing: 'ease-out' }).finished.catch(() => {})
       ghost.remove()
