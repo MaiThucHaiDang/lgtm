@@ -1327,6 +1327,10 @@ for who in ARGS or SUITS:
             o.matrix_world = Matrix.Translation(P(12, -62, 40)) @ Matrix.Rotation(math.radians(-16), 4, "Y")
         draft((-112, -176, 224, 190), 4, name=f"suit-{who}")
         continue
+    if os.environ.get("ART_GLB"):
+        import glb
+        glb.write(f"suit-{who}", {n: (parts[n], BOX[n], PIVOT[n]) for n in ("back", "scarf", "cloak", "stamp", "hood") if n in parts}, budget=26000, size=2048, around=True)
+        continue
     for n in ("back", "scarf", "cloak", "stamp", "hood"):
         if n in parts:
             show({"back", "cloak", "hood"} if n in ("back", "cloak", "hood") else {n})

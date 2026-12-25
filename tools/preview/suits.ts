@@ -1,6 +1,6 @@
 /** Chụp từng bộ trang phục trong trận thật: `URL=… npx tsx tools/preview/suits.ts 360x800 <thư mục> lgtm dragon` */
 import { chromium } from '@playwright/test'
-import { openLevel } from '../../tests/e2e/nav'
+import { enterGame, openLevel } from '../../tests/e2e/nav'
 
 const [size = '360x800', out = '.', ...arts] = process.argv.slice(2)
 const [width, height] = size.split('x').map(Number) as [number, number]
@@ -18,7 +18,7 @@ await Promise.all(arts.map(async (art) => {
     }
   }), `suit-${art}`)
   await page.reload()
-  await page.locator('.title').click()
+  await enterGame(page)
   await openLevel(page, '01-01')
   await page.getByRole('button', { name: 'Đánh thật' }).click()
   await page.getByRole('button', { name: 'Bỏ qua' }).click()

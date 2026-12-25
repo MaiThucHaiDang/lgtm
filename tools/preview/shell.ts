@@ -1,5 +1,6 @@
 /** Chụp năm trang chính, nhiệm vụ, chuỗi: `URL=… npx tsx tools/preview/shell.ts 360x800 <thư mục> [new|mid]` */
 import { chromium } from '@playwright/test'
+import { enterGame } from '../../tests/e2e/nav'
 import { sorted } from '../../src/ui/journey'
 
 const [size = '360x800', out = '.', kind = 'mid'] = process.argv.slice(2)
@@ -30,7 +31,7 @@ if (kind === 'mid') {
   }), learned)
   await page.reload()
 }
-await page.locator('.title').click()
+await enterGame(page)
 await page.locator('.home').waitFor()
 const shot = async (name: string, wait = 900) => { await page.waitForTimeout(wait); await page.screenshot({ path: `${out}/${name}-${width}.png` }) }
 await shot('home', 1300)

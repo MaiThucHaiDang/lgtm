@@ -233,6 +233,11 @@ if DRAFT:
             put(f"minions/{p}-{part}", 170 + i * 150, -70)
     area(400, -260, 420, (330, -60, 0), 90, 60, "#FFF4E6")
     draft((-90, -160, 660, 190), 2.2, name="cast")
+elif os.environ.get("ART_GLB"):
+    import glb
+    rig = ARGS[0]  # player, hoặc minion-castle, minion-reactor, minion-cavern
+    head = "player/" if rig == "player" else f"minions/{rig[7:]}-"
+    glb.write(rig, {n.removeprefix(head): (objs, box, pivot) for n, (objs, box, pivot) in GROUPS.items() if n.startswith(head)}, budget=22000 if rig == "player" else 9000, size=1024, around=rig == "player", spread=rig != "player")
 else:
     # Mũ, áo và khăn đổ bóng lên nhau.
     hero = {"player/cloak", "player/hood", "player/scarf"}

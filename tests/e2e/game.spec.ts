@@ -3,7 +3,7 @@ import { catalog, worlds } from '../../src/content'
 import basics from '../../src/content/basics'
 import { lessonLevel } from '../../src/engine/lesson'
 import { answer, current } from './bot'
-import { openLevel, toLevel, toMap, toRoom } from './nav'
+import { enterGame, openLevel, toLevel, toMap, toRoom } from './nav'
 
 const fresh = '.question:not(:has(+ .verdict))'
 
@@ -13,7 +13,7 @@ const entry = (index: number) => catalog.find((l) => l.id === IDS[index])!
 
 async function enter(page: Page, index: number, way: 'Đánh thật' | 'Học' = 'Đánh thật') {
   await page.goto('./')
-  await page.locator('.title').click()
+  await enterGame(page)
   await openLevel(page, IDS[index])
   await page.locator('.ways').getByRole('button', { name: way }).click()
 }
@@ -51,7 +51,7 @@ test('mở game, thắng một màn, tải lại vẫn còn tiến độ', async
   await expect(page.locator('.tray')).toHaveCount(0, { timeout: 15_000 })
   await expect(page.locator(`[data-medal="boss:${IDS[0]}"]`)).not.toHaveClass(/peg-on/)
   await page.reload()
-  await page.locator('.title').click()
+  await enterGame(page)
   await toLevel(page, IDS[2])
   await expect(page.locator(`[data-level="${IDS[2]}"]`).locator('.mini-stars')).toHaveAttribute('aria-label', '3 sao')
   await expect(page.locator('.purse')).not.toHaveText('0')
@@ -146,7 +146,7 @@ test('bỏ dở giữa chừng thì lần sau học tiếp đúng chương', asy
   // Máy chậm thì chữ hiện ra trước khi bản lưu ghi xong: đợi ghi xong rồi mới tải lại.
   await expect.poll(() => savedChapter(page, IDS[1])).toBe(1)
   await page.reload()
-  await page.locator('.title').click()
+  await enterGame(page)
   await expect(page.locator('.hero-go')).toContainText('Đang học dở')
   await toLevel(page, IDS[1])
   await expect(page.locator(`[data-level="${IDS[1]}"]`)).toContainText('Đang học dở')
@@ -163,7 +163,7 @@ test('vào nhầm thì thoát được: ở màn ra mắt, giữa truyện, gi�
     await expect(page.locator('.home, .map').first()).toBeVisible()
   }
   await page.goto('./')
-  await page.locator('.title').click()
+  await enterGame(page)
   await openLevel(page, IDS[0])
   await page.locator('.stagecard h1').waitFor()
   await out()
@@ -181,12 +181,12 @@ test('vào nhầm thì thoát được: ở màn ra mắt, giữa truyện, gi�
 test('tải thiếu file thì hiện màn cứu hộ chứ không đen màn hình', async ({ page }) => {
   await page.route(/BattleScreen|Meter-/, (r) => r.abort())
   await page.goto('./')
-  await page.locator('.title').click()
+  await enterGame(page)
   await openLevel(page, IDS[2]).catch(() => {})
   // Lần đầu game tự tải lại; bấm vào lần nữa vẫn hỏng thì phải nói rõ.
   await page.locator('.title, .rescue').first().waitFor()
   if (!(await page.locator('.rescue').count())) {
-    await page.locator('.title').click()
+    await enterGame(page)
     await openLevel(page, IDS[2])
   }
   await expect(page.locator('.rescue')).toContainText('Tiến độ của bạn vẫn còn nguyên')
@@ -199,7 +199,7 @@ test.describe('mất mạng', () => {
     await page.evaluate(() => navigator.serviceWorker.ready)
     await context.setOffline(true)
     await page.reload()
-    await page.locator('.title').click()
+    await enterGame(page)
     await openLevel(page, IDS[2])
     await page.locator('.ways').getByRole('button', { name: 'Đánh thật' }).click()
     await page.getByText('Bỏ qua').click()
@@ -209,7 +209,7 @@ test.describe('mất mạng', () => {
 
 test('sao lưu rồi khôi phục tiến độ', async ({ page }) => {
   await page.goto('./')
-  await page.locator('.title').click()
+  await enterGame(page)
   await page.getByRole('button', { name: 'Thiết lập' }).click()
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Sao lưu tiến độ' }).click()])
   const text = await (await import('node:fs/promises')).readFile(await file.path(), 'utf8')
@@ -230,7 +230,7 @@ test('sao lưu rồi khôi phục tiến độ', async ({ page }) => {
 
 test('đề thi thử: làm, nộp, xem điểm, tải lại vẫn còn điểm ở trang Tiến độ', async ({ page }) => {
   await page.goto('/')
-  await page.locator('.title').click()
+  await enterGame(page)
   await toRoom(page, 'exam')
   await page.getByRole('button', { name: 'Bóc đề' }).click()
   await expect(page.locator('.exam-nav button')).toHaveCount(20)
@@ -242,7 +242,7 @@ test('đề thi thử: làm, nộp, xem điểm, tải lại vẫn còn điểm 
   await expect(page.locator('.exam-score')).toBeVisible()
   await page.waitForTimeout(300)
   await page.reload()
-  await page.locator('.title').click()
+  await enterGame(page)
   await toRoom(page, 'progress')
   await expect(page.getByText('đề thi thử gần nhất')).toBeVisible()
   await expect(page.locator('.prog-list > li')).toHaveCount(worlds.length)
@@ -252,7 +252,7 @@ test('các phòng trong tháp đều mở được và quay về được', asyn
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('./')
-  await page.locator('.title').click()
+  await enterGame(page)
   await toRoom(page, 'trip')
   await page.locator('.trip-list button').first().click()
   await expect(page.locator('.trip-next > button')).toHaveCount(3)
@@ -275,7 +275,7 @@ test('các phòng trong tháp đều mở được và quay về được', asyn
 
 test('trang chính hiện ba màn lớn, bản đồ có dãy chấm bấm, kéo và phím mũi tên', async ({ page }) => {
   await page.goto('./')
-  await page.locator('.title').click()
+  await enterGame(page)
   await expect(page.locator('.stop-no')).toHaveText(['1', '2', '3'])
   await expect(page.locator('[data-level]')).toHaveCount(0)
   await page.locator('[data-stop="2"]').click()
@@ -301,7 +301,7 @@ test('trang chính hiện ba màn lớn, bản đồ có dãy chấm bấm, kéo
 
 test('thị trấn: lăn chuột chạy ngang, kéo chuột không vào nhầm nhà, mũi tên qua khúc', async ({ page }) => {
   await page.goto('./')
-  await page.locator('.title').click()
+  await enterGame(page)
   const town = page.locator('.town-map')
   await town.scrollIntoViewIfNeeded()
   await page.waitForTimeout(700)
@@ -331,14 +331,14 @@ test('thị trấn: lăn chuột chạy ngang, kéo chuột không vào nhầm n
 
 test('đổi tên không cần đăng nhập, tải lại vẫn còn', async ({ page }) => {
   await page.goto('./')
-  await page.locator('.title').click()
+  await enterGame(page)
   await page.locator('.me .name-tag').click()
   await page.getByLabel('Tên của bạn').fill('  Cú   Đêm ')
   await page.getByRole('button', { name: 'Lưu' }).click()
   await expect(page.locator('.me .name-tag')).toHaveText('Cú Đêm')
   await expect.poll(() => savedName(page)).toBe('Cú Đêm')
   await page.reload()
-  await page.locator('.title').click()
+  await enterGame(page)
   await page.locator('.tabs button', { hasText: 'Hạng' }).click()
   await expect(page.locator('.rank-hero .name-tag')).toHaveText('Cú Đêm')
 })

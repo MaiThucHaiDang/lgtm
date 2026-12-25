@@ -15,6 +15,7 @@ import { Account } from './Account'
 import { TuTin } from './art'
 import logo from './art/logo-word.webp'
 import type { Start } from './BattleScreen'
+import { loadEngine } from '../arena'
 import { Codex } from './Codex'
 import { Critique } from './Critique'
 import { Exam } from './Exam'
@@ -23,6 +24,7 @@ import { Home } from './Home'
 import { isLearned, knownLevels, nextLevel, stopOf, stops } from './journey'
 import { swap, watchTaps, type Move } from './motion'
 import { NameTag } from './NameTag'
+import { Pick } from './Pick'
 import { Progress } from './Progress'
 import { QuestsPage } from './Quests'
 import { Rank } from './Rank'
@@ -47,7 +49,7 @@ const Climb = lazy(() => import('./Climb').then((m) => ({ default: m.Climb })))
 const Listen = lazy(() => import('./Listen').then((m) => ({ default: m.Listen })))
 
 type Screen =
-  | { name: 'title' }
+  | { name: 'title' | 'pick' }
   | { name: 'tab' }
   | { name: 'quests' | 'codex' | 'climb' | 'critique' | 'trip' | 'exam' | 'progress' | 'medals' }
   | { name: 'viva'; short: boolean }
@@ -57,7 +59,7 @@ type Screen =
 const FULL = new Set<Screen['name']>(['battle', 'climb', 'listen'])
 
 function Game() {
-  const { save, live } = useStore()
+  const { save, live, setSettings } = useStore()
   const [screen, setScreen] = useState<Screen>({ name: 'title' })
   const [tab, setTab] = useState<Tab>('home')
   const [stop, setStop] = useState<number | null>(null)
@@ -121,7 +123,7 @@ function Game() {
   }
 
   // Nút Back của điện thoại: đang đánh thì tạm dừng, đang ở trang con thì lùi một bước, ở trang Nhà thì ra khỏi game.
-  const home = screen.name === 'title' || (screen.name === 'tab' && tab === 'home' && !sheet)
+  const home = screen.name === 'title' || screen.name === 'pick' || (screen.name === 'tab' && tab === 'home' && !sheet)
   const onBack = useRef(() => {})
   useEffect(() => {
     onBack.current = () => {
@@ -156,7 +158,7 @@ function Game() {
   return (
     <>
       {screen.name === 'title' && (
-        <button type="button" className="title" onClick={() => { unlockAudio(); askPersist(); play('stamp'); playMusic('menu'); setIntensity(1); show('iris', { name: 'tab' }); void loadBattle() }}>
+        <button type="button" className="title" onClick={() => { unlockAudio(); askPersist(); play('stamp'); playMusic('menu'); setIntensity(1); show('iris', { name: save.settings.graphics ? 'tab' : 'pick' }); void loadBattle(); if (save.settings.graphics) void loadEngine(save.settings.graphics) }}>
           <Town />
           <img className="title-logo" src={logo} alt="LGTM" />
           <span className="title-sub">Code trông ổn. Chạy được.<br />Và sai một cách im lặng.</span>
@@ -164,6 +166,7 @@ function Game() {
           <span className="title-tap">Chạm để bắt đầu</span>
         </button>
       )}
+      {screen.name === 'pick' && <Pick onPick={(graphics) => { setSettings({ graphics }); void loadEngine(graphics); show('iris', { name: 'tab' }) }} />}
       {!full && screen.name !== 'title' && !(screen.name === 'tab' && tab === 'map') && <Town quiet />}
       {screen.name === 'tab' && (
         <>
@@ -191,7 +194,7 @@ function Game() {
       {screen.name === 'listen' && (
         <Suspense fallback={<main className="battle battle-cinema" />}><Listen key={screen.attempt} level={screen.level} onLeave={back} onRetry={() => show('fade', { ...screen, attempt: screen.attempt + 1 })} /></Suspense>
       )}
-      <Toasts quiet={full || screen.name === 'exam' || screen.name === 'title' || screen.name === 'medals'} onMedals={medals} />
+      <Toasts quiet={full || screen.name === 'exam' || screen.name === 'title' || screen.name === 'pick' || screen.name === 'medals'} onMedals={medals} />
       <Update quiet={full || screen.name === 'exam'} />
       {sheet === 'streak' && <StreakSheet onClose={() => setSheet(null)} />}
       {sheet === 'settings' && (

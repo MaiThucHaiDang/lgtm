@@ -1,5 +1,5 @@
 /** Leo 5 tầng rồi cố tình thua: tsx tools/preview/climb.ts 360x800 out/ */
-import { toRoom } from '../../tests/e2e/nav'
+import { enterGame, toRoom } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import { answer, current } from '../../tests/e2e/bot'
@@ -20,7 +20,7 @@ await page.locator('.title').waitFor()
 await page.waitForTimeout(400)
 await page.evaluate(`new Promise((done) => { const r = indexedDB.open('lgtm', 1); r.onsuccess = () => { const t = r.result.transaction('save', 'readwrite'); const rec = { stars: 2, wins: 1, lossStreak: 0, bestCombo: 3, seconds: 9, learned: 1 }; t.objectStore('save').put({ version: 1, coins: 10, basics: true, cards: {}, seen: [], settings: {}, levels: Object.fromEntries(${JSON.stringify(IDS)}.map((i) => [i, rec])) }, 'main'); t.oncomplete = () => done(null) } })`)
 await page.reload()
-await page.locator('.title').click()
+await enterGame(page)
 await toRoom(page, 'climb')
 let floor = 1
 for (let i = 0; i < 90; i++) {

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000}#a{position:absolute;inset:0}</style><div id="a"></div>
+<script type="module">
+import { Arena3D } from '/src/arena3d/Arena3D.ts'
+import { worlds } from '/src/content/index.ts'
+import { lookOf } from '/src/content/shop.ts'
+const q = new URLSearchParams(location.search)
+const world = worlds.find((w) => w.scene === (q.get('place') ?? 'castle'))
+const a = new Arena3D(document.getElementById('a'), { level: { boss: { rig: q.get('rig') ?? 'knight' } }, world, calm: false, shake: true, look: lookOf(q.get('suit') ? { suit: 'suit-' + q.get('suit') } : undefined), cue: () => {} })
+window.arena = a
+a.ready.then(() => { window.ready = true }).catch((e) => { console.error(e); window.failed = String(e) })
+</script>

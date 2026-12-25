@@ -1,5 +1,6 @@
 /** Soi Phòng Huy Chương với một bản lưu có sẵn tiến độ: `URL=… npx tsx tools/preview/hall.ts <thư mục> [cỡ…]` */
 import { chromium } from '@playwright/test'
+import { enterGame } from '../../tests/e2e/nav'
 import { stops } from '../../src/ui/journey'
 
 const [out = '.', ...only] = process.argv.slice(2)
@@ -20,7 +21,7 @@ await Promise.all(SIZES.map(async (size) => {
     r.onsuccess = () => { const t = r.result.transaction('save', 'readwrite'); t.objectStore('save').put(v, 'main'); t.oncomplete = () => { r.result.close(); done() } }
   }), save)
   await page.reload()
-  await page.locator('.title').click()
+  await enterGame(page)
   await page.locator('.tabs button', { hasText: 'Phòng' }).click()
   await shot('0-cua')
   await page.locator('[data-room="medals"]').click()

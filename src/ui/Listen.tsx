@@ -186,7 +186,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
     setIntensity(0)
     warmVoices(level.pairs.flatMap((p) => p.hear))
     // Đấu trường chỉ đọc tên rig của boss, nên không cần dựng cả một màn đầy đủ.
-    const { arena: a, ready } = mountArena(host.current!, { level: { boss: { rig: level.rig } } as Level, world: ENGLISH, look: lookOf(setup.worn), calm: isCalm(setup.settings), shake: setup.settings.shake, cue: (name, step) => { if (isSfx(name)) play(name, step) } })
+    const { arena: a, ready } = mountArena(host.current!, setup.settings.graphics ?? '2d', { level: { boss: { rig: level.rig } } as Level, world: ENGLISH, look: lookOf(setup.worn), calm: isCalm(setup.settings), shake: setup.settings.shake, cue: (name, step) => { if (isSfx(name)) play(name, step) } })
     arena.current = a
     let alive = true
     void ready.then(() => {

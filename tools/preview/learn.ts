@@ -1,5 +1,5 @@
 /** Chơi thật phần "Học rồi đánh" và chụp từng bước: tsx tools/preview/learn.ts 13-05 360x800 out/ [sai=2] */
-import { openLevel } from '../../tests/e2e/nav'
+import { enterGame, openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import basics from '../../src/content/basics'
@@ -18,7 +18,7 @@ page.on('pageerror', (e) => console.log('LỖI', e.message, e.stack?.split('\n')
 let n = 0
 const shot = (name: string) => page.screenshot({ path: `${out}/hoc-${id}-${width}-${String(n++).padStart(2, '0')}-${name}.png` })
 await page.goto(process.env.URL ?? 'http://localhost:5199/')
-await page.locator('.title').click()
+await enterGame(page)
 await openLevel(page, id)
 await page.getByRole('button', { name: 'Học rồi đánh' }).click()
 const t0 = Date.now()

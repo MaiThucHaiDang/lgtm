@@ -16,6 +16,8 @@ export interface Settings {
   calm: boolean
   bigText: boolean
   untimed: boolean
+  /** Kiểu hình trong trận. Chưa chọn thì hỏi trước khi vào game. */
+  graphics?: '2d' | '3d'
 }
 
 export interface LevelRecord {

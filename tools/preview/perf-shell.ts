@@ -1,11 +1,12 @@
 /** Đo khung hình của năm trang chính trên máy yếu giả lập (CPU chậm 4 lần): `URL=… npx tsx tools/preview/perf-shell.ts` */
 import { chromium } from '@playwright/test'
+import { enterGame } from '../../tests/e2e/nav'
 
 const browser = await chromium.launch({ args: ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, hasTouch: true })
 await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })
 await page.goto(process.env['URL'] ?? 'http://localhost:5173/')
-page.on("pageerror", (e) => console.log("ERR", e.message)); await page.locator(".title").click()
+page.on("pageerror", (e) => console.log("ERR", e.message)); await enterGame(page)
 await page.locator('.home').waitFor()
 await page.waitForTimeout(2500)
 const measure = async (name: string, act: () => Promise<unknown>, ms = 1200) => {

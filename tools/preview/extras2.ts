@@ -1,5 +1,5 @@
 /** Chụp tháp có nhiệm vụ ngày, bảng truy nã, tiệm, và một trận có phản đòn, đồ dùng, di vật: tsx tools/preview/extras2.ts 360x800 out/ */
-import { openLevel } from '../../tests/e2e/nav'
+import { enterGame, openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import { answer, current } from '../../tests/e2e/bot'
@@ -18,7 +18,7 @@ await page.locator('.title').waitFor()
 await page.waitForTimeout(500)
 await page.evaluate(`new Promise((done) => { const r = indexedDB.open('lgtm', 1); r.onsuccess = () => { const t = r.result.transaction('save', 'readwrite'); const rec = { stars: 3, wins: 1, lossStreak: 0, bestCombo: 3, seconds: 9, learned: 1 }; const day = Math.floor((Date.now() + 7 * 3600e3 - 4 * 3600e3) / 864e5); t.objectStore('save').put({ version: 1, coins: 1234, basics: true, cards: {}, seen: [], settings: {}, examDate: new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), daily: { day, done: ['learn'], streak: 3, best: 4, total: 6, stamps: [day - 2, day - 1, day] }, wanted: { '${id}-p1a': { misses: 2, caught: 0, at: 0 }, '09-02-p1a': { misses: 1, caught: 0, at: 0 }, '11-02-p2a': { misses: 1, caught: 0, at: Date.now() } }, items: { linter: 2, coffee: 1, rollback: 1 }, bag: ['linter', 'rollback'], relics: ['abort'], owned: ['cloak-500'], worn: { cloak: 'cloak-link', bolt: 'bolt-pink', stamp: 'stamp-gold' }, levels: { '13-05': rec, '09-02': rec, '06-07': rec, '${id}': rec } }, 'main'); t.oncomplete = () => done(null) } })`)
 await page.reload()
-await page.locator('.title').click()
+await enterGame(page)
 await shot('thap')
 await page.locator('.wanted').scrollIntoViewIfNeeded()
 await shot('truy-na')

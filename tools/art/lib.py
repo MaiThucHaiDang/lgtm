@@ -668,6 +668,9 @@ def crop(px, box, scale, pad=2):
 
 def export(rig, parts, scale=2.4, only=None, glow_amount=0.9, behind=None):
     """`parts`: tên → (vật thể, hộp, điểm xoay[, hàm hậu kỳ]). Ghi ảnh webp và bảng kích thước."""
+    if os.environ.get("ART_GLB"):
+        import glb
+        return glb.write(rig, parts)
     folder = OUT / rig
     meta = folder / "parts.json"
     info = {}

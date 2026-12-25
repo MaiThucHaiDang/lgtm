@@ -256,7 +256,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
   useEffect(() => {
     playMusic(world.scene)
     setIntensity(0)
-    const { arena: a, ready } = mountArena(host.current!, {
+    const { arena: a, ready } = mountArena(host.current!, setup.settings.graphics ?? '2d', {
       level, world, look: setup.look,
       calm: isCalm(setup.settings),
       shake: setup.settings.shake,

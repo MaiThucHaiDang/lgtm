@@ -174,6 +174,9 @@ if DRAFT:
     lap("dựng xong")
     draft((60, -60, 760, 540), 1.7, name="leech")
     lap("chụp xong")
+elif os.environ.get("ART_GLB"):
+    import glb
+    glb.write("leech", {n: (objs, box, (0, 0)) for n, (objs, box) in GROUPS.items()}, spread=True)
 else:
     for n, (objs, box) in GROUPS.items():
         if ARGS and n not in ARGS:

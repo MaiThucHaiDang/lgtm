@@ -339,7 +339,10 @@ def cavern():
 posts = {"castle": castle, "reactor": reactor, "cavern": cavern}[PLACE]()
 lap("dựng xong")
 SCALE = {"0": 1.0, "1": 1.0, "2": 1.4, "3": 1.4, "4": 1.2}
-if DRAFT:
+if os.environ.get("ART_GLB"):
+    import glb
+    glb.shapes(f"place-{PLACE}", {f"l{n}": layers[n] for n in "124"}, 15000)
+elif DRAFT:
     k = 0.7
     total = None
     for n in "01234":

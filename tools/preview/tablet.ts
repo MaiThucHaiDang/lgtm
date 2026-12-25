@@ -1,6 +1,6 @@
 /** Soi mọi trang ở các cỡ máy tính bảng, dọc và ngang; báo chỗ tràn ngang: `URL=… npx tsx tools/preview/tablet.ts <thư mục> [cỡ…]` */
 import { chromium } from '@playwright/test'
-import { openLevel, toMap } from '../../tests/e2e/nav'
+import { enterGame, openLevel, toMap } from '../../tests/e2e/nav'
 
 const [out = '.', ...only] = process.argv.slice(2)
 const SIZES = only.length ? only : ['800x1280', '1280x752', '600x960', '960x552', '768x1024', '1024x768']
@@ -16,7 +16,7 @@ await Promise.all(SIZES.map(async (size) => {
     if (wide.length) console.log(size, name, 'tràn ngang:', wide.join(' | '))
   }
   await page.goto(process.env['URL'] ?? 'http://localhost:5173/')
-  await page.locator('.title').click()
+  await enterGame(page)
   await page.locator('.home').waitFor()
   await shot('nha', 1400)
   await toMap(page, 10)

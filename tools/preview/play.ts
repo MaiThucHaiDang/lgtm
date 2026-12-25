@@ -1,5 +1,5 @@
 /** Chơi thật một màn bằng trình duyệt và chụp ảnh từng khoảnh khắc: tsx tools/preview/play.ts 13-05 360x800 out/ [sai=1,5] [calm] */
-import { openLevel } from '../../tests/e2e/nav'
+import { enterGame, openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 import { catalog } from '../../src/content'
 import { answer, current } from '../../tests/e2e/bot'
@@ -20,7 +20,7 @@ await page.goto(process.env.URL ?? 'http://localhost:5199/')
 await page.locator('.title').waitFor()
 await page.waitForTimeout(900)
 await shot('title')
-await page.locator('.title').click()
+await enterGame(page)
 await page.waitForTimeout(1200)
 await shot('tower')
 await openLevel(page, id)

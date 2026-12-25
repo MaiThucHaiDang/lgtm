@@ -1,55 +1,79 @@
-import Phaser from 'phaser'
-import { lookOf, type Look } from '../content/shop'
-import type { PipeItem } from '../content/schema'
+import type { Level, PipeItem, World } from '../content/schema'
+import type { Look } from '../content/shop'
 import type { BattleFx } from '../engine/battle'
 import type { PipeRun } from '../engine/pipeline'
-import { ArenaScene, type ArenaOptions } from './ArenaScene'
 
+export type Graphics = '2d' | '3d'
+export interface MountOptions {
+  level: Level
+  world: World
+  calm: boolean
+  shake: boolean
+  look?: Look
+  cue: (name: string, step?: number) => void
+}
+/** Những gì giao diện được ra lệnh cho sân khấu. Bản 2D (Phaser) và bản 3D (three.js) đều nhận đủ. */
+export interface ArenaStage {
+  aside(on: boolean): void
+  playIntro(): Promise<void>
+  skipIntro(): void
+  setCombo(value: number): void
+  throwChar(char: string, crit: boolean): void
+  returnChar(char: string): void
+  nextRound(index: number): void
+  fall(): void
+  playVictory(line: string): Promise<void>
+}
 export interface Arena {
-  scene: ArenaScene
+  scene: ArenaStage
   play(fx: BattleFx, run: PipeRun | null, kind: string): void
   setTension(value: number): void
   previewOrder(items: PipeItem[] | null): void
   destroy(): void
 }
+type Mounted = { arena: Arena; ready: Promise<void> }
+type Engine = { mount: (parent: HTMLElement, options: MountOptions) => Mounted }
 
-/** Dựng đấu trường vào một thẻ div và giữ nó khớp kích thước, nét theo mật độ điểm ảnh của máy. */
-export function mountArena(parent: HTMLElement, options: Omit<ArenaOptions, 'onReady' | 'look'> & { look?: Look }): { arena: Arena; ready: Promise<void> } {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  let onReady = () => {}
-  const ready = new Promise<void>((r) => (onReady = r))
-  const scene = new ArenaScene({ ...options, look: options.look ?? lookOf(undefined), onReady })
-  const size = () => ({ width: Math.max(1, Math.round(parent.clientWidth * dpr)), height: Math.max(1, Math.round(parent.clientHeight * dpr)) })
-  const game = new Phaser.Game({
-    type: Phaser.WEBGL,
-    parent,
-    scale: { mode: Phaser.Scale.NONE, ...size(), zoom: 1 / dpr, expandParent: false },
-    backgroundColor: '#070A14',
-    banner: false,
-    audio: { noAudio: true },
-    input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    render: { powerPreference: 'high-performance' },
-    scene,
+/** Chỉ tải đúng bộ máy đang dùng: chơi 3D thì khỏi tải Phaser, chơi 2D thì khỏi tải three.js. */
+export const loadEngine = (g: Graphics): Promise<Engine> => (g === '3d' ? import('../arena3d') : import('./phaser'))
+
+/** Dựng sân khấu. `ready` xong thì mới ra lệnh được. Máy không chạy nổi 3D thì tự về 2D, trận vẫn đánh được. */
+export function mountArena(parent: HTMLElement, graphics: Graphics, options: MountOptions): { arena: Arena; ready: Promise<void> } {
+  let real: Arena | null = null
+  let gone = false
+  const start = async (g: Graphics) => {
+    const { mount } = await loadEngine(g)
+    if (gone) return
+    const m = mount(parent, options)
+    real = m.arena
+    await m.ready
+  }
+  const ready = start(graphics).catch((e: unknown) => {
+    if (graphics === '2d' || gone) throw e
+    console.warn('không chạy được 3D, chuyển về 2D', e)
+    real?.destroy()
+    real = null
+    return start('2d')
   })
-  const observer = new ResizeObserver(() => {
-    const { width, height } = size()
-    if (width > 1 && height > 1 && game.isBooted) game.scale.resize(width, height)
-  })
-  observer.observe(parent)
+  const scene: ArenaStage = {
+    aside: (on) => real?.scene.aside(on),
+    playIntro: async () => real?.scene.playIntro(),
+    skipIntro: () => real?.scene.skipIntro(),
+    setCombo: (v) => real?.scene.setCombo(v),
+    throwChar: (c, crit) => real?.scene.throwChar(c, crit),
+    returnChar: (c) => real?.scene.returnChar(c),
+    nextRound: (i) => real?.scene.nextRound(i),
+    fall: () => real?.scene.fall(),
+    playVictory: async (line) => real?.scene.playVictory(line),
+  }
   return {
     ready,
     arena: {
       scene,
-      play(fx, run, kind) {
-        if (fx.type === 'ask' || fx.type === 'hit') scene.currentKind = kind
-        scene.play(fx, run)
-      },
-      setTension: (v) => scene.setTension(v),
-      previewOrder: (items) => scene.previewOrder(items),
-      destroy() {
-        observer.disconnect()
-        game.destroy(true)
-      },
+      play: (fx, run, kind) => real?.play(fx, run, kind),
+      setTension: (v) => real?.setTension(v),
+      previewOrder: (items) => real?.previewOrder(items),
+      destroy() { gone = true; real?.destroy(); real = null },
     },
   }
 }

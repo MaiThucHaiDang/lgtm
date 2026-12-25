@@ -1,5 +1,5 @@
 /** Chụp phòng vấn đáp và trận phục kích: tsx tools/preview/viva.ts 360x800 out/ */
-import { toRoom } from '../../tests/e2e/nav'
+import { enterGame, toRoom } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 
 const [size = '360x800', out = '.'] = process.argv.slice(2)
@@ -14,7 +14,7 @@ await page.locator('.title').waitFor()
 await page.waitForTimeout(500)
 await page.evaluate(`new Promise((done) => { const r = indexedDB.open('lgtm', 1); r.onsuccess = () => { const t = r.result.transaction('save', 'readwrite'); const rec = { stars: 2, wins: 1, lossStreak: 0, bestCombo: 3, seconds: 9, learned: 1 }; t.objectStore('save').put({ version: 1, coins: 120, basics: true, cards: { 'auth.roles': { box: 1, due: 0, seen: 3, wrong: 2 } }, seen: [], settings: {}, levels: { '13-05': rec, '09-02': rec } }, 'main'); t.oncomplete = () => done(null) } })`)
 await page.reload()
-await page.locator('.title').click()
+await enterGame(page)
 await page.waitForTimeout(600)
 await shot('0-thap')
 await toRoom(page, 'viva')

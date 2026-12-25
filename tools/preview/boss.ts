@@ -1,5 +1,5 @@
 /** Chụp đấu trường của một màn, không cần chơi: tsx tools/preview/boss.ts 13-05 1280x800 out/ */
-import { openLevel } from '../../tests/e2e/nav'
+import { enterGame, openLevel } from '../../tests/e2e/nav'
 import { chromium } from '@playwright/test'
 
 const [id = '13-05', size = '1280x800', out = '.'] = process.argv.slice(2)
@@ -9,7 +9,7 @@ const page = await browser.newPage({ viewport: { width, height }, hasTouch: widt
 page.on('pageerror', (e) => console.log('LỖI', e.message))
 const shot = (name: string) => page.screenshot({ path: `${out}/b-${id}-${width}-${name}.png` })
 await page.goto(process.env.URL ?? 'http://localhost:5199/')
-await page.locator('.title').click()
+await enterGame(page)
 await page.waitForTimeout(600)
 if (id === '13-05') await shot('0-thap')
 await openLevel(page, id)

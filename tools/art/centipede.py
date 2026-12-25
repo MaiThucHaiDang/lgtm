@@ -194,6 +194,9 @@ if DRAFT:
     lap("dựng xong")
     draft((0, -20, 820, 480), 1.7, name="centipede")
     lap("chụp xong")
+elif os.environ.get("ART_GLB"):
+    import glb
+    glb.write("centipede", {n: (objs, box, (-18, 0) if n == "tail" else (40, 0) if n == "head" else (0, 0)) for n, (objs, box) in GROUPS.items()}, spread=True)
 else:
     for n, (objs, box) in GROUPS.items():
         if ARGS and n not in ARGS:

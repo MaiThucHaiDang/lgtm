@@ -34,8 +34,10 @@ export function SettingsPanel() {
     setNote('Đã khôi phục tiến độ.')
   }
   const { settings } = save
+  const graphics = settings.graphics ?? '2d'
   return (
     <div className="settings">
+      <div className="gfx"><b>Hình trong trận</b><div className="seg" data-at={graphics === '2d' ? 0 : 1}>{(['2d', '3d'] as const).map((g) => <button key={g} type="button" aria-pressed={graphics === g} onClick={() => { play('tap'); setSettings({ graphics: g }) }}>{g.toUpperCase()}</button>)}</div><small>{graphics === '3d' ? 'Boss có khối thật, bóng đổ, máy quay chuyển động. Máy yếu thì tự hạ độ nét.' : 'Tranh dựng sẵn, nhẹ máy, đỡ tốn pin.'}</small></div>
       {([['music', 'Nhạc nền'], ['sfx', 'Tiếng động']] as const).map(([key, label]) => (
         <label key={key} className="slider"><span>{label}</span>
           <input type="range" min="0" max="1" step="0.05" value={settings[key]} onChange={(e) => setSettings({ [key]: Number(e.target.value) })} onPointerUp={() => play('pick', 3)} />
