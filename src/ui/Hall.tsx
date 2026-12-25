@@ -5,6 +5,7 @@ import { Icon } from './bits'
 import { accentStyle } from './journey'
 import { MedalPic } from './Medal'
 import { isCalm, useStore } from './store'
+import { useBack } from './useBack'
 
 const GOLD = ['#ffc857', '#b98cff'] as const
 /** Treo cả khay thì chỉ mấy chiếc đầu bay từng chiếc, còn lại lên cùng lúc cho khỏi chờ. */
@@ -85,6 +86,7 @@ export function Hall({ onBack, onEnter }: { onBack: () => void; onEnter: (level:
   const count = (t: number) => all.filter((m) => m.hung === t).length
   const shown = all.find((m) => m.id === open)
   const first = tray[0]
+  useBack(shown ? () => setOpen(null) : null)
   return (
     <main className={`codex hall ${first ? 'hall-tray' : ''}`} ref={room}>
       <header className="top">

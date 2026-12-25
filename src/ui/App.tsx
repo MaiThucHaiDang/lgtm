@@ -120,7 +120,7 @@ function Game() {
   const doQuest = (g: Go) => {
     const next = nextLevel(save)
     if (g === 'learn') return next ? go(next.id) : goMap(0)
-    if (g === 'fight') return goMap(next ? stopOf((isLearned(save, next.id) ? next : knownLevels(save).at(-1) ?? next).id) : 0)
+    if (g === 'fight' || g === 'newfight') return goMap(next ? stopOf((isLearned(save, next.id) ? next : knownLevels(save).at(-1) ?? next).id) : 0)
     if (g === 'viva') return show('in', { name: 'viva', short: true })
     open(g)
   }

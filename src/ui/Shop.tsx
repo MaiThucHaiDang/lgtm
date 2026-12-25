@@ -26,12 +26,15 @@ export function Shop({ onStreak }: { onStreak: () => void }) {
   const bonus = bonusOf(save.worn)
   const owned = (w: Wear) => w.price === 0 || (save.owned ?? []).includes(w.id)
   const worn = (w: Wear) => (save.worn?.[w.slot] ?? `${w.slot}-0`) === w.id
-  const look = lookOf(trying ? { ...save.worn, [trying.slot]: trying.id } : save.worn)
+  // Trọn bộ che hết món lẻ, nên xem món lẻ thì mặc thử trên áo thường.
+  const dressed = (w: Wear) => lookOf({ ...save.worn, ...(w.slot === 'suit' ? {} : { suit: 'suit-0' }), [w.slot]: w.id })
+  const covered = (w: Wear) => w.slot !== 'suit' && w.slot !== 'bolt' && (save.worn?.suit ?? 'suit-0') !== 'suit-0'
+  const look = trying ? dressed(trying) : lookOf(save.worn)
 
   const wear = (w: Wear) => {
     play('pick', 3)
     setTrying(null)
-    setSay(`Hợp lắm! ${w.say}`)
+    setSay(covered(w) ? 'Mặc rồi đó, mà trọn bộ đang che mất. Đổi trọn bộ về Áo Choàng Review là thấy.' : `Hợp lắm! ${w.say}`)
     update((v) => ({ ...v, worn: { ...v.worn, [w.slot]: w.id } }))
   }
   const short = (price: number) => { play('miss'); setSay(`Còn thiếu ${price - coins} xu. Làm thêm nhiệm vụ là đủ!`) }
@@ -71,9 +74,9 @@ export function Shop({ onStreak }: { onStreak: () => void }) {
       <section className="shop-stage">
         <Hero key={trying?.id ?? 'me'} look={look} />
         <div className="shop-side">
-          <p className="shop-say"><TuTin size={54} mood="happy" /><q>{trying ? trying.say : say}</q></p>
+          <p className="shop-say"><TuTin size={54} mood="happy" /><q>{say}</q></p>
           {trying && !worn(trying) ? (
-            <button type="button" className="go" onClick={() => (owned(trying) ? wear(trying) : buy(trying))}>{owned(trying) ? 'Mặc bộ này' : <><Coin />{trying.price}</>}</button>
+            <button type="button" className="go" onClick={() => (owned(trying) ? wear(trying) : buy(trying))}>{owned(trying) ? 'Mặc bộ này' : <><Coin />{trying.price.toLocaleString('vi-VN')}</>}</button>
           ) : <p className="shop-bonus">{bonus > 0 ? <>Đang được thêm <b>+{bonus}%</b> xu mọi phần thưởng</> : 'Đồ càng đẹp, xu nhận về càng nhiều'}</p>}
         </div>
       </section>
@@ -85,7 +88,7 @@ export function Shop({ onStreak }: { onStreak: () => void }) {
           <ul className={`shop-grid ${slot === 'suit' ? 'shop-suits' : ''}`} key={slot}>
             {wears.filter((w) => w.slot === slot).map((w, i) => (
               <li key={w.id} className={worn(w) ? 'shop-worn' : ''} style={{ '--i': i } as React.CSSProperties}>
-                <button type="button" className="shop-try" aria-pressed={trying?.id === w.id} onClick={() => { play('tap'); setTrying(w) }}><Hero look={lookOf({ ...save.worn, [w.slot]: w.id })} /><b>{w.name}</b>{w.bonus > 0 && <em className="shop-plus">+{w.bonus}% xu</em>}</button>
+                <button type="button" className="shop-try" aria-pressed={trying?.id === w.id} onClick={() => { play('tap'); setTrying(w); setSay(w.say) }}><Hero look={dressed(w)} /><b>{w.name}</b>{w.bonus > 0 && <em className="shop-plus">+{w.bonus}% xu</em>}</button>
                 {worn(w) ? <span className="shop-on">Đang mặc</span> : owned(w) ? <button type="button" className="ghost" onClick={() => wear(w)}>Mặc</button> : <button type="button" className="ghost shop-buy" onClick={() => buy(w)}><Coin />{w.price.toLocaleString('vi-VN')}</button>}
               </li>
             ))}

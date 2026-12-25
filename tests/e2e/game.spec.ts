@@ -236,6 +236,13 @@ test('đề thi thử: làm, nộp, xem điểm, tải lại vẫn còn điểm 
   await expect(page.locator('.exam-nav button')).toHaveCount(20)
   await page.locator('.choice').first().click()
   await expect(page.locator('.exam-did')).toHaveCount(1)
+  // Lỡ bấm Back thì được hỏi lại; lỡ tải lại trang thì đề và câu đã làm vẫn còn.
+  await page.goBack()
+  await page.getByRole('button', { name: 'Làm tiếp' }).click()
+  await page.reload()
+  await enterGame(page)
+  await toRoom(page, 'exam')
+  await expect(page.locator('.exam-did')).toHaveCount(1)
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click()
   await expect(page.getByText('Còn 19 câu trống')).toBeVisible()
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click()

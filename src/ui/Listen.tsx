@@ -164,6 +164,8 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
       }
       case 'lost':
         stop()
+        // Thua vẫn là đã học: chữ gõ đúng vẫn được đếm cho nhiệm vụ và chuỗi ngày.
+        if (d.right > 0) gain({ tally: { keys: d.right } })
         play('lose')
         a?.fall()
         window.setTimeout(() => setScene('done'), 1500)

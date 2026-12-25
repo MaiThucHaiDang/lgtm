@@ -10,10 +10,28 @@ import { review } from '../engine/srs'
 import { TuTin } from './art'
 import { Code } from './Code'
 import { QuestionPanel, wrapLine } from './QuestionPanel'
+import { Leave } from './Leave'
 import { useStore } from './store'
+import { useBack } from './useBack'
 import { Say } from './Words'
 
 interface Sheet { items: ExamItem[]; shown: Presented[]; ends: number }
+
+/** Đề đang làm dở: lỡ tải lại trang hay máy tắt app thì vào lại vẫn còn. Cùng hạt giống thì ra cùng một đề. */
+const DRAFT = 'lgtm-exam'
+interface Draft { seed: number; levels: string[]; ends: number; answers: (Answer | null)[] }
+const readDraft = (): Draft | null => {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT) ?? 'null') as Draft | null
+    return d && d.ends > Date.now() && Array.isArray(d.levels) && Array.isArray(d.answers) ? d : null
+  } catch { return null }
+}
+async function deal(d: Pick<Draft, 'seed' | 'levels'>): Promise<Omit<Sheet, 'ends'>> {
+  const levels = await Promise.all(d.levels.flatMap((id) => catalog.find((l) => l.id === id) ?? []).map((l) => l.load()))
+  const rng = new Rng(d.seed)
+  const items = buildExam(levels, rng)
+  return { items, shown: items.map((x) => present(x.q, rng)) }
+}
 
 /** Đề thi thử: 20 câu, 30 phút, không gợi ý, nộp bài rồi mới biết đúng sai. */
 export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level: string) => void }) {
@@ -28,29 +46,54 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
   const [done, setDone] = useState(false)
   const [asking, setAsking] = useState(false)
   const [left, setLeft] = useState(EXAM_MINUTES * 60)
+  const [draft, setDraft] = useState<Omit<Draft, 'answers'> | null>(null)
   const [crash, setCrash] = useState<Error | null>(null)
   if (crash) throw crash
 
   const start = async () => {
     play('swing')
     setLoading(true)
-    const levels = await Promise.all((wide ? catalog : learned).map((l) => l.load()))
-    const rng = new Rng(Math.floor(Math.random() * 2 ** 31))
-    const items = buildExam(levels, rng)
-    setAnswers(items.map(() => null))
+    const d = { seed: Math.floor(Math.random() * 2 ** 31), levels: (wide ? catalog : learned).map((l) => l.id) }
+    const paper = await deal(d)
+    const ends = Date.now() + EXAM_MINUTES * 60_000
+    setDraft({ ...d, ends })
+    setAnswers(paper.items.map(() => null))
     setAt(0)
     setDone(false)
     setAsking(false)
     setLeft(EXAM_MINUTES * 60)
-    setSheet({ items, shown: items.map((x) => present(x.q, rng)), ends: Date.now() + EXAM_MINUTES * 60_000 })
+    setSheet({ ...paper, ends })
     setLoading(false)
   }
+
+  // Vào lại mà còn đề dở thì mở tiếp đúng đề đó.
+  useEffect(() => {
+    const d = readDraft()
+    if (!d) return
+    let alive = true
+    void deal(d).then((paper) => {
+      if (!alive || paper.items.length !== d.answers.length) return
+      setAnswers(d.answers)
+      setAt(Math.max(0, d.answers.findIndex((a) => !a)))
+      setLeft(Math.ceil((d.ends - Date.now()) / 1000))
+      setDraft(d)
+      setSheet({ ...paper, ends: d.ends })
+    }).catch(() => localStorage.removeItem(DRAFT))
+    return () => { alive = false }
+  }, [])
+  const live = sheet !== null && !done
+  useEffect(() => { if (live && draft) localStorage.setItem(DRAFT, JSON.stringify({ ...draft, answers })) }, [live, draft, answers])
+  const [leaving, setLeaving] = useState(false)
+  const ask = () => { play('tap'); setLeaving(true) }
+  useBack(leaving ? () => setLeaving(false) : live ? ask : null)
 
   const root = useRef<HTMLElement>(null)
 
   const finish = useCallback(() => {
     if (!sheet || done) return
     play('win')
+    localStorage.removeItem(DRAFT)
+    setLeaving(false)
     const now = Date.now()
     const right = sheet.items.map((x, i) => !!answers[i] && judge(x.q, answers[i]).correct)
     const { score } = examScore(sheet.items, right)
@@ -93,11 +136,12 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
   return (
     <main ref={root} className="codex viva exam">
       <header className="top">
-        <button type="button" className="icon" aria-label="Quay lại" onClick={onBack}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
+        <button type="button" className="icon" aria-label="Quay lại" onClick={live ? ask : onBack}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
         <h1>Đề thi thử</h1>
         {sheet && !done && <span className={`count exam-clock ${left < 300 ? 'exam-late' : ''}`}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>}
       </header>
 
+      {leaving && <Leave title="Bỏ đề đang làm?" say="Bài làm tới đây sẽ mất, không tính điểm." stay="Làm tiếp" onStay={() => setLeaving(false)} onLeave={() => { localStorage.removeItem(DRAFT); onBack() }} />}
       {!sheet && (
         <section className="viva-card">
           <TuTin mood="think" size={84} />

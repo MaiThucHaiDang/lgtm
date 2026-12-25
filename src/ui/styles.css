@@ -542,7 +542,7 @@ blockquote { font-size: 1.125rem; line-height: 1.45; }
 .exam-score { display: flex; align-items: center; gap: 16px; } .exam-score b { font: 800 3.5rem/1 var(--mono); color: var(--gold); }
 .exam-bars { display: grid; gap: 12px; } .exam-bars span { display: flex; justify-content: space-between; margin-bottom: 5px; } .exam-bars i { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--good) calc(var(--v) * 100%), #26325a 0); }
 .exam-h { max-width: 720px; margin: 22px auto 0; font-size: 1.1875rem; text-shadow: 0 1px 8px #000; }
-.exam-wrong { display: block; } .exam-wrong > * + * { margin-top: 12px; } .exam-wrong summary { display: flex; gap: 12px; cursor: pointer; line-height: 1.45; } .exam-wrong summary b { flex: none; color: var(--gold); } .exam-wrong summary::after { content: '+'; margin-left: auto; font-weight: 800; color: var(--soft); } .exam-wrong[open] summary::after { content: '−'; }
+.exam-wrong { display: block; } .exam-wrong > * + * { margin-top: 12px; } .exam-wrong summary { display: flex; gap: 12px; cursor: pointer; line-height: 1.45; } .exam-wrong summary span { min-width: 0; overflow-wrap: anywhere; } .exam-wrong summary b { flex: none; color: var(--gold); } .exam-wrong summary::after { content: '+'; margin-left: auto; font-weight: 800; color: var(--soft); } .exam-wrong[open] summary::after { content: '−'; }
 .exam-said { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: #18223f; } .exam-said code { white-space: pre-wrap; overflow-wrap: anywhere; } .exam-no b { color: #ff8097; } .exam-yes b { color: var(--good); }
 
 

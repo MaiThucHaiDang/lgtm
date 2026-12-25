@@ -1,3 +1,4 @@
+import { catalog } from '../content'
 import { bonusOf } from '../content/shop'
 import { stamp } from '../engine/daily'
 import { DAY_CHEST, dayQuests, rewards, WEEK_CHEST, weekQuests, type Go, type Tally } from '../engine/quests'
@@ -10,12 +11,15 @@ export interface Pay { key: string; amount: number; label: string }
 export interface Got { label: string; coins: number }
 
 const CLIMB_MIN = 5
+const NEW_LEFT = 12
 /** Chỗ nào người chơi đã vào được thì nhiệm vụ mới nhắc tới. */
 export function openDoors(s: Save): Set<Go> {
   const known = Object.entries(s.levels).filter(([id, l]) => /^\d\d-\d\d$/.test(id) && (l.learned || l.wins)).length
   const open = new Set<Go>(['learn', 'fight', 'viva', 'critique', 'trip', 'listen', 'exam'])
   if (known >= 1) open.add('ambush')
   if (known >= CLIMB_MIN) open.add('climb')
+  // Còn đủ boss chưa hạ thì tuần này mới giao việc hạ boss mới, để rương tuần lúc nào cũng mở được.
+  if (catalog.filter((l) => !s.levels[l.id]?.wins).length >= NEW_LEFT) open.add('newfight')
   return open
 }
 

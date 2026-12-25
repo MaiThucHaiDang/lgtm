@@ -12,7 +12,7 @@ export function useRoom(body: RefObject<HTMLElement | null>, question: string | 
   useLayoutEffect(() => {
     const el = body.current
     const stage = el?.closest<HTMLElement>('.battle')
-    if (!el || !stage) return
+    if (!el || !stage || !question) return
     const pic = el.querySelector<SVGElement | HTMLElement>('.question > .scene')
     const fit = () => {
       stage.style.gridTemplateRows = ''

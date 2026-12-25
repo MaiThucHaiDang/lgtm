@@ -110,3 +110,13 @@ describe('gộp bản lưu của hai máy', () => {
     expect(mergeSave(a, b)).toMatchObject({ worn: { cloak: 'cloak-500' }, settings: { music: 0 }, touched: 9 })
   })
 })
+
+it('file sao lưu hỏng ruột thì từ chối, file lành thì vào với mã máy mới', () => {
+  const s = emptySave()
+  expect(importSave(JSON.stringify({ game: 'lgtm', ...s, levels: null }))).toBeNull()
+  expect(importSave(JSON.stringify({ game: 'lgtm', ...s, cards: null }))).toBeNull()
+  expect(importSave(JSON.stringify({ game: 'lgtm', ...s, wallet: {} }))).toBeNull()
+  const ok = importSave(exportSave(s))!
+  expect(ok.device).not.toBe(s.device)
+  expect(ok.levels).toEqual(s.levels)
+})

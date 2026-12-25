@@ -41,7 +41,7 @@ export function TripRoom({ onBack }: { onBack: () => void }) {
 }
 
 function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
-  const { gain } = useStore()
+  const { save, gain } = useStore()
   const [rng] = useState(() => new Rng(Math.floor(Math.random() * 2 ** 31)))
   const [at, setAt] = useState(0)
   const [offer, setOffer] = useState(() => choices(trip, 0, rng))
@@ -52,6 +52,7 @@ function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
   const [tried, setTried] = useState<number[]>([])
   const [wrong, setWrong] = useState(0)
   const [earned, setEarned] = useState(0)
+  const [paid] = useState(() => `trip:${trip.id}` in save.wallet.income)
   const road = at < trip.stops.length
   const b = hunt >= 0 ? hunts[hunt] : undefined
   const solved = !!b && tried.includes(b.at)
@@ -91,7 +92,7 @@ function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
     return (
       <section className="viva-card">
         <p className="exam-score"><b>{score.toFixed(1).replace('.', ',')}</b><span>trên 10. {score >= 8 ? 'Thầy chỉ trạm nào bạn cũng kể được.' : 'Đi lại lần nữa là thuộc đường.'}</span></p>
-        <p className="loot"><Coin /><b>+{earned}</b>{earned === 0 && <span>Chuyến này nhận thưởng rồi</span>}</p>
+        <p className="loot"><Coin /><b>+{earned}</b>{earned === 0 && <span>{paid ? 'Chuyến này nhận thưởng rồi' : 'Làm đúng thêm vài chỗ là có xu'}</span>}</p>
         <h2>Kể lại cho thầy nghe</h2>
         <p className="viva-dim">Nhìn từng trạm, nói thành tiếng: ở đâu, làm gì, sai thì trả gì.</p>
         <ol className="road">{trip.stops.map((s, i) => <li key={i} className={`lane-${s.lane}`}><span><b>{s.place}</b><code>{highlight(s.code)}</code><small>{s.does}</small></span></li>)}</ol>

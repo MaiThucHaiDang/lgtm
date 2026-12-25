@@ -4,7 +4,9 @@ import { FLAWS, specCases, type FlawKind, type SpecCase } from '../content/specs
 import { critiqueScore, markLines } from '../engine/critique'
 import { review } from '../engine/srs'
 import { Coin, poster, TuTin } from './art'
+import { Leave } from './Leave'
 import { useStore } from './store'
+import { useBack } from './useBack'
 import { Say } from './Words'
 
 const CHECKS = ['Có quyết định rõ', 'Có con số hoặc mã trả lời', 'Có ví dụ gửi và nhận'] as const
@@ -22,14 +24,20 @@ export function Critique({ onBack }: { onBack: () => void }) {
   const [run, setRun] = useState(0)
   const best = (id: string) => save.critique?.[id]
   const next = specCases.find((c) => best(c.id) === undefined) ?? specCases.toSorted((a, b) => best(a.id)! - best(b.id)!)[0]!
-  const open = (c: SpecCase) => { play('swing'); setRun(run + 1); setSpec(c) }
+  const [ended, setEnded] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const ask = () => { play('tap'); setLeaving(true) }
+  const busy = spec !== null && !ended
+  useBack(leaving ? () => setLeaving(false) : busy ? ask : spec ? () => setSpec(null) : null)
+  const open = (c: SpecCase) => { play('swing'); setRun(run + 1); setEnded(false); setSpec(c) }
   return (
     <main className="codex viva critique">
       <header className="top">
-        <button type="button" className="icon" aria-label="Quay lại" onClick={() => { play('tap'); if (spec) setSpec(null); else onBack() }}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
+        <button type="button" className="icon" aria-label="Quay lại" onClick={() => { if (busy) ask(); else if (spec) setSpec(null); else { play('tap'); onBack() } }}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
         <h1>Phòng Phản Biện</h1>
       </header>
-      {spec ? <Trial key={run} spec={spec} onDone={() => setSpec(null)} /> : (
+      {leaving && <Leave title="Bỏ đề đang làm?" say="Chỗ đã gạch và câu đang viết sẽ mất." stay="Làm tiếp" onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); setSpec(null) }} />}
+      {spec ? <Trial key={run} spec={spec} onEnd={() => setEnded(true)} onDone={() => setSpec(null)} /> : (
         <>
           <section className="viva-card">
             <TuTin mood="think" size={76} />
@@ -45,8 +53,8 @@ export function Critique({ onBack }: { onBack: () => void }) {
   )
 }
 
-function Trial({ spec, onDone }: { spec: SpecCase; onDone: () => void }) {
-  const { gain } = useStore()
+function Trial({ spec, onEnd, onDone }: { spec: SpecCase; onEnd: () => void; onDone: () => void }) {
+  const { save, gain } = useStore()
   const [step, setStep] = useState<Step>('find')
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set())
   const [kinds, setKinds] = useState<Record<number, FlawKind>>({})
@@ -86,8 +94,10 @@ function Trial({ spec, onDone }: { spec: SpecCase; onDone: () => void }) {
     } })
     setEarned(got.reduce((n, g) => n + g.coins, 0))
     go('end')
+    onEnd()
   }
   const [earned, setEarned] = useState(0)
+  const [paid] = useState(() => `spec:${spec.id}` in save.wallet.income)
 
   const line = step === 'name' ? flawed[at]! : step === 'write' ? targets[at]! : 0
   const flaw = spec.lines[line]?.flaw
@@ -167,7 +177,7 @@ function Trial({ spec, onDone }: { spec: SpecCase; onDone: () => void }) {
       {step === 'end' && (
         <section className="viva-card">
           <p className="exam-score"><b>{critiqueScore(spec, result).toFixed(1).replace('.', ',')}</b><span>trên 10. {critiqueScore(spec, result) >= 8 ? 'Quan Toà gấp hồ sơ, chịu thua.' : 'Làm lại đề này sau vài hôm sẽ thấy khác.'}</span></p>
-          <p className="loot"><Coin /><b>+{earned}</b>{earned === 0 && <span>Đề này nhận thưởng rồi</span>}</p>
+          <p className="loot"><Coin /><b>+{earned}</b>{earned === 0 && <span>{paid ? 'Đề này nhận thưởng rồi' : 'Làm đúng thêm vài chỗ là có xu'}</span>}</p>
           <h2>Bản mẫu của cả đề</h2>
           <ol className="spec spec-models">{flawed.map((i) => <li key={i}><p><b>Câu {i + 1} · {FLAWS[spec.lines[i]!.flaw!.kind].name}</b><Say>{spec.lines[i]!.flaw!.model}</Say></p></li>)}</ol>
           <button type="button" className="go" onClick={() => { play('tap'); onDone() }}>Chọn đề khác</button>

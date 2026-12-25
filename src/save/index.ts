@@ -201,10 +201,16 @@ export async function loadSave(): Promise<Save> {
 
 /** Bản sao lưu: đúng nội dung bản lưu, thêm một dấu để nhận ra file của game. */
 export const exportSave = (save: Save) => JSON.stringify({ game: 'lgtm', ...save }, null, 1)
+const isBox = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 export function importSave(text: string): Save | null {
   try {
     const raw = JSON.parse(text) as { game?: string; levels?: unknown }
-    return raw.game === 'lgtm' && typeof raw.levels === 'object' ? migrate(raw) : null
+    if (raw.game !== 'lgtm' || !isBox(raw.levels)) return null
+    const s = migrate(raw)
+    // File bị sửa tay hay hỏng một mảng thì từ chối luôn, đừng để game vỡ sau khi đã nhận.
+    const sound = [s.levels, s.cards, s.gifts, s.used, s.wallet, s.wallet.income, s.wallet.spend].every(isBox) && Object.values(s.levels).every(isBox) && Object.values(s.cards).every(isBox) && Array.isArray(s.seen)
+    // Máy nhận file là một máy khác: mã riêng thì hai bên đếm việc và đồ dùng mới không đè nhau.
+    return sound ? { ...s, device: newDevice() } : null
   } catch {
     return null
   }

@@ -5,6 +5,7 @@ import { items, type relics } from '../content/shop'
 import { TIER_NAMES, type Medal } from '../save/medals'
 import type { Got } from '../save/progress'
 import type { Level } from '../content/schema'
+import { AMBUSH_ID } from '../engine/ambush'
 import type { BattleState, ItemId, LogEntry } from '../engine/battle'
 import { accuracy, type Tally } from '../engine/economy'
 import { Coin, Star } from './art'
@@ -133,7 +134,7 @@ export function Defeat({ level, reward, state, learned, onAgain, onLearn, onLeav
       <p className="moral">{state.stage === 'boss' ? `Bạn đã tới pha ${state.index + 1}. Vào lại là gặp boss ngay, với câu hỏi khác.` : 'Vào lại, bạn sẽ gặp thẳng boss.'}</p>
       {weakest && <section className="new-cards"><h2>Chỗ vấp nhiều nhất</h2><ConceptCard concept={conceptById.get(weakest)!} card={save.cards[weakest]} /></section>}
       <div className="row row-end">
-        <button type="button" className="ghost" onClick={onLearn}>{learned ? 'Ôn phần nối với code' : 'Học bằng truyện tranh'}</button>
+        {level.id !== AMBUSH_ID && <button type="button" className="ghost" onClick={onLearn}>{learned ? 'Ôn phần nối với code' : 'Học bằng truyện tranh'}</button>}
         <button type="button" className="go" onClick={onAgain}>Đánh lại boss</button>
       </div>
       <button type="button" className="link" onClick={onLeave}>Về bản đồ</button>

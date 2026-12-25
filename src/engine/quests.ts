@@ -24,7 +24,7 @@ export type Tally = Partial<Record<Stat, number>>
 
 export interface Quest { id: string; stat: Stat; goal: number; coins: number; text: string; go: Go }
 /** Bấm vào nhiệm vụ thì dẫn tới đâu. */
-export type Go = 'learn' | 'fight' | 'ambush' | 'viva' | 'critique' | 'trip' | 'listen' | 'climb' | 'exam'
+export type Go = 'learn' | 'fight' | 'newfight' | 'ambush' | 'viva' | 'critique' | 'trip' | 'listen' | 'climb' | 'exam'
 
 interface Line { stat: Stat; go: Go; steps: readonly [goal: number, coins: number][]; text: (n: number) => string }
 
@@ -48,7 +48,7 @@ const EXTRA: Record<string, Line> = {
 }
 const WEEK: Record<string, Line> = {
   lessons: { stat: 'lesson', go: 'learn', steps: [[5, 80], [10, 140], [15, 200]], text: (n) => `Học xong ${n} màn` },
-  wins: { stat: 'newWin', go: 'fight', steps: [[4, 80], [8, 140], [12, 200]], text: (n) => `Hạ ${n} boss lần đầu` },
+  wins: { stat: 'newWin', go: 'newfight', steps: [[4, 80], [8, 140], [12, 200]], text: (n) => `Hạ ${n} boss lần đầu` },
   right: { stat: 'right', go: 'fight', steps: [[200, 70], [500, 150], [800, 220]], text: (n) => `Trả lời đúng ${n} câu` },
   oral: { stat: 'good', go: 'viva', steps: [[10, 80], [25, 160]], text: (n) => `Tự chấm mức A hoặc B ${n} câu nói to` },
   hunt: { stat: 'caught', go: 'ambush', steps: [[5, 60], [15, 130]], text: (n) => `Bắt ${n} kẻ thù cũ` },
