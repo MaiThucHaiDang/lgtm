@@ -43,6 +43,7 @@ interface Props {
   world: World
   start: Start
   onLeave: () => void
+  onMedals?: () => void
   onRetry: (start: Start) => void
   /** Leo Tháp Đêm: một tầng trong chuỗi. Xong tầng thì báo ra ngoài thay vì hiện bảng kết quả. */
   climb?: { floor: number; hearts: number; meter: number; items: readonly ItemId[]; pace: number; onDone: (s: BattleState) => void }
@@ -61,7 +62,7 @@ const KIND_ICONS = {
 /** Rung điện thoại theo khoảnh khắc trên đấu trường. */
 const BUZZ: Record<string, number | number[]> = { hurt: [50, 40, 90], crit: 35, hit: 14, break: [30, 30, 70], stamp: [90], slam: 60, death: [40, 40, 40, 40, 120] }
 
-export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: Props) {
+export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave, onRetry, climb }: Props) {
   const { save, update, gain } = useStore()
   const { settings } = save
   // Những thứ chốt lúc vào trận; đổi thiết lập giữa trận thì trận sau mới áp dụng.
@@ -122,7 +123,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
       { key: `win:${level.id}`, amount: winCoins(s.tally, level.isWorldBoss), label: level.isWorldBoss ? 'Hạ trùm lần đầu' : 'Hạ boss lần đầu' },
       ...(hard ? [{ key: `hard:${level.id}`, amount: HARD_COINS, label: 'Chế độ Khó lần đầu' }] : []),
     ]
-    const { got, done } = gain({
+    const { got, done, medals } = gain({
       pays,
       tally: { ...work, ...(s.gentle ? { lesson: 1 } : ambush ? { ambush: 1 } : won ? { win: 1, ...(newWin ? { newWin: 1 } : {}), ...(earned === 3 ? { perfect: 1 } : {}) } : {}) },
       change: (v) => {
@@ -156,7 +157,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
         }
       },
     }, won)
-    setReward({ got, done, relic, gift, hard, tally: s.tally, stars: earned, seconds: s.elapsed, log: s.log, first, lesson: s.gentle, again: won && !ambush && got.length === 0 })
+    setReward({ got, done, medals, relic, gift, hard, tally: s.tally, stars: earned, seconds: s.elapsed, log: s.log, first, lesson: s.gentle, again: won && !ambush && got.length === 0 })
   }, [climb, gain, hard, level.id, level.isWorldBoss, level.teaches, setup])
 
   const onFx = useCallback((fx: BattleFx, s: BattleState) => {
@@ -484,7 +485,7 @@ export function BattleScreen({ level, world, start, onLeave, onRetry, climb }: P
       {scene === 'done' && reward && (
         <section className="panel stagecard results">
           {s.status === 'won' ? (
-            <Victory level={level} reward={reward} onAgain={() => onRetry(null)} onFight={() => onRetry({ mode: 'fight', at: 'minions' })} onLeave={onLeave} />
+            <Victory level={level} reward={reward} onAgain={() => onRetry(null)} onFight={() => onRetry({ mode: 'fight', at: 'minions' })} onLeave={onLeave} onMedals={onMedals} />
           ) : (
             <Defeat level={level} reward={reward} state={s} onAgain={() => onRetry({ mode: 'fight', at: 'boss', hard, phase: setup.relics.includes('commit') && s.stage === 'boss' ? s.index : undefined })} learned={setup.learned} onLearn={() => onRetry({ mode: 'learn', at: 'boss', bridge: setup.learned })} onLeave={onLeave} />
           )}

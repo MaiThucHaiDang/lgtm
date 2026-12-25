@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { play } from '../audio'
 import { conceptById } from '../content/concepts'
 import { items, type relics } from '../content/shop'
+import { TIER_NAMES, type Medal } from '../save/medals'
 import type { Got } from '../save/progress'
 import type { Level } from '../content/schema'
 import type { BattleState, ItemId, LogEntry } from '../engine/battle'
 import { accuracy, type Tally } from '../engine/economy'
 import { Coin, Star } from './art'
 import { ConceptCard } from './ConceptCard'
+import { MedalPic } from './Medal'
 import { Roll } from './Roll'
 import { useStore } from './store'
 
@@ -16,6 +18,7 @@ export interface Reward {
   stars: number
   got: Got[]
   done: Got[]
+  medals: Medal[]
   /** Màn này đã nhận thưởng từ trước. */
   again: boolean
   gift?: ItemId
@@ -38,7 +41,7 @@ function nextStar(t: Tally): string | null {
   return accuracy(t) < 0.9 ? 'Đúng từ 90% số câu để được 3 sao.' : null
 }
 
-export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: Level; reward: Reward; onAgain: () => void; onFight: () => void; onLeave: () => void }) {
+export function Victory({ level, reward, onAgain, onFight, onLeave, onMedals }: { level: Level; reward: Reward; onAgain: () => void; onFight: () => void; onLeave: () => void; onMedals: () => void }) {
   const [shown, setShown] = useState(0)
   const { tally } = reward
   useEffect(() => {
@@ -61,6 +64,12 @@ export function Victory({ level, reward, onAgain, onFight, onLeave }: { level: L
         <div><dt>{reward.lesson ? 'Số câu' : 'Chí mạng'}</dt><dd>{reward.lesson ? tally.answered : tally.crits}</dd></div>
         <div><dt>Thời gian</dt><dd>{clock(reward.seconds)}</dd></div>
       </dl>
+      {reward.medals.length > 0 && (
+        <section className="won-medals" aria-label="Huy chương mới">
+          <ul>{reward.medals.toSorted((a, b) => Number(!!b.level) - Number(!!a.level)).map((m, i) => <li key={m.id} style={{ '--i': i } as React.CSSProperties}><MedalPic medal={m} /><span><small>Huy chương {TIER_NAMES[m.tier]}</small><b>{m.name}</b></span></li>)}</ul>
+          <button type="button" className="ghost" onClick={onMedals}>Treo vào phòng</button>
+        </section>
+      )}
       <Chest reward={reward} />
       {tip && <p className="chest-tip">{tip}</p>}
       {reward.again && <p className="chest-tip">Màn này bạn nhận thưởng rồi. Đánh lại để lấy thêm sao và làm nhiệm vụ.</p>}

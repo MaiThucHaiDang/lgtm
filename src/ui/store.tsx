@@ -1,16 +1,19 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { setVolumes } from '../audio'
 import { progress, type Got } from '../save/progress'
+import { award, type Medal } from '../save/medals'
 import { emptySave, loadSave, storeSave, type Save, type Settings } from '../save'
+
+export type Toast = Got | { medal: Medal }
 
 interface Store {
   save: Save
   update: (change: (s: Save) => Save) => void
   setSettings: (change: Partial<Settings>) => void
   /** Vừa làm được một việc: ghi lại, nhận thưởng, báo nhiệm vụ vừa xong. Trả về những khoản thật sự nhận được. */
-  gain: (act: Parameters<typeof progress>[2], /** Màn hình này tự hiện nhiệm vụ vừa xong rồi, khỏi báo lần nữa. */ shown?: boolean) => { got: Got[]; done: Got[] }
-  /** Nhiệm vụ vừa xong, đang chờ hiện lên. */
-  toasts: Got[]
+  gain: (act: Parameters<typeof progress>[2], /** Màn hình này tự hiện nhiệm vụ vừa xong rồi, khỏi báo lần nữa. */ shown?: boolean) => { got: Got[]; done: Got[]; medals: Medal[] }
+  /** Nhiệm vụ vừa xong và huy chương vừa được, đang chờ hiện lên. */
+  toasts: Toast[]
   shiftToast: () => void
   /** Bản mới nhất ngay lúc này, và cách thay nó bằng bản vừa gộp với mạng (không tính là người chơi vừa đổi gì). */
   live: () => Save
@@ -41,22 +44,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void storeSave(save)
   }, [save])
 
-  const put = useCallback((next: Save) => {
-    live.current = { ...next, touched: Date.now() }
+  const [toasts, setToasts] = useState<Toast[]>([])
+  /** Mọi thay đổi của người chơi đi qua đây, nên huy chương được ở đâu cũng thấy: đánh boss, mua áo hay leo tháp. */
+  const put = useCallback((next: Save, shown?: boolean) => {
+    const at = Date.now()
+    const { save: saved, won } = award(live.current ?? emptySave(), next, at)
+    live.current = { ...saved, touched: at }
     setSave(live.current)
+    // Nhập bản sao lưu là được cả đống một lúc: báo vài cái thôi, còn lại chờ sẵn trong khay.
+    if (won.length > 0 && !shown) setToasts((t) => [...t, ...won.slice(0, 3).map((medal) => ({ medal }))])
+    return won
   }, [])
   const now = useCallback(() => live.current ?? emptySave(), [])
   const adopt = useCallback((change: (s: Save) => Save) => {
     live.current = change(live.current ?? emptySave())
     setSave(live.current)
   }, [])
-  const update = useCallback((change: (s: Save) => Save) => put(change(live.current ?? emptySave())), [put])
-  const [toasts, setToasts] = useState<Got[]>([])
+  const update = useCallback((change: (s: Save) => Save) => { put(change(live.current ?? emptySave())) }, [put])
   const gain = useCallback<Store['gain']>((act, shown) => {
     const { save: next, got, done } = progress(live.current ?? emptySave(), new Date(), act)
-    put(next)
     if (done.length > 0 && !shown) setToasts((t) => [...t, ...done])
-    return { got, done }
+    return { got, done, medals: put(next, shown) }
   }, [put])
   const shiftToast = useCallback(() => setToasts((t) => t.slice(1)), [])
 

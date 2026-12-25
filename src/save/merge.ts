@@ -9,6 +9,7 @@ const record = <T>(a: Record<string, T>, b: Record<string, T>, pick: (x: T, y: T
   for (const [k, v] of Object.entries(b)) out[k] = k in out ? pick(out[k]!, v) : v
   return out
 }
+type Medal = NonNullable<Save['medals']>[string]
 const max = (x: number, y: number) => Math.max(x, y)
 
 function level(x: LevelRecord, y: LevelRecord): LevelRecord {
@@ -19,6 +20,11 @@ function level(x: LevelRecord, y: LevelRecord): LevelRecord {
     ...(x.learned || y.learned ? { learned: max(x.learned ?? 0, y.learned ?? 0) } : {}),
     ...(x.hard || y.hard ? { hard: true } : {}),
   }
+}
+const medal = (x: Medal, y: Medal): Medal => {
+  // Hai máy cùng được một bậc thì lấy lúc sớm hơn; 0 là không rõ ngày.
+  const at = x.tier === y.tier ? Math.min(x.at || y.at, y.at || x.at) : x.tier > y.tier ? x.at : y.at
+  return { tier: max(x.tier, y.tier), at, hung: max(x.hung, y.hung) }
 }
 /** Thẻ ôn nhiều lần hơn là thẻ mới hơn. */
 const card = (x: Card, y: Card) => (y.seen > x.seen || (y.seen === x.seen && y.due > x.due) ? y : x)
@@ -43,6 +49,7 @@ export function mergeSave(mine: Save, cloud: Save): Save {
     exams: [...new Map([...(mine.exams ?? []), ...(cloud.exams ?? [])].map((e) => [e.at, e])).values()].sort((a, b) => a.at - b.at).slice(-20),
     critique: record(mine.critique ?? {}, cloud.critique ?? {}, max),
     trips: record(mine.trips ?? {}, cloud.trips ?? {}, max),
+    medals: record(mine.medals ?? {}, cloud.medals ?? {}, medal),
     wanted: record(mine.wanted ?? {}, cloud.wanted ?? {}, (x, y) => (y.at > x.at ? y : x)),
   }
   const daily = mergeDaily(mine.daily, cloud.daily)

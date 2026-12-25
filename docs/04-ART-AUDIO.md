@@ -10,7 +10,7 @@ Vẫn vẽ bằng SVG: đốm sáng đổi màu lúc chạy (mắt, lõi, khiên
 
 ### Dựng hình
 
-Mã dựng ở `tools/art/`, ảnh ra ở `src/arena/art/` (có vào git, cả bộ khoảng 2 MB). Chỉ cần Blender khi sửa hình.
+Mã dựng ở `tools/art/`, ảnh ra ở `src/arena/art/` (có vào git, cả bộ vài MB). Chỉ cần Blender khi sửa hình.
 
 1. Tải Blender 5.2 LTS bản Linux từ blender.org, giải nén vào thư mục nháp. Kiểm sha256.
 2. `python3 tools/art/fetch.py <nháp>/assets` tải mô hình và chất liệu CC0 của Poly Haven.
@@ -25,6 +25,7 @@ Mã dựng ở `tools/art/`, ảnh ra ở `src/arena/art/` (có vào git, cả b
 | `cast.py` | Người chơi, ba loại lính |
 | `places.py` | Ba cảnh, mỗi cảnh năm lớp thị sai |
 | `humans.py` | Boss dáng người, mỗi con một khối `elif WHO == …` |
+| `medals.ts` | Đúc huy chương, không cần Blender: lấy ảnh boss và icon làm bản đồ độ cao, tính ánh sáng kim loại trong trình duyệt. Ảnh ra màu bạc, `hall.css` nhuộm thành đồng, vàng, pha lê hay đen |
 | `logo.py`, `icons.ts` | Logo: chữ ngọc viền vàng, dấu sáp xanh có dấu tích đè bẹp con bọ. `icons.ts` ghép biểu tượng cài ứng dụng |
 
 Toạ độ trong mã dựng là toạ độ của rig, nên mảnh mới ghép vào là khớp. Mảnh khác vẫn đổ bóng lên mảnh đang chụp. Khối nặn lâu được nhớ lại trong `assets/cache`.

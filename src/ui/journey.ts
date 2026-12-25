@@ -42,6 +42,9 @@ export const hueOf = (s: Stop) => {
   return Math.round(h - BASE[s.scene])
 }
 export const stopOf = (level: string) => stops.findIndex((s) => s.levels.some((l) => l.id === level))
+const levelIds = stops.flatMap((s) => s.levels.map((l) => l.id))
+/** Đếm số màn, kể cả màn nghe, thoả một điều kiện. */
+export const doneBy = (s: Save, ok: (s: Save, id: string) => boolean) => levelIds.filter((id) => ok(s, id)).length
 export const doneIn = (s: Save, stop: Stop) => stop.levels.filter((l) => isLearned(s, l.id)).length
 /** Ba màn lớn hiện ở trang chính: bắt đầu từ màn lớn đầu tiên chưa xong. Người mới thấy đúng 1, 2, 3. */
 export const frontThree = (s: Save): readonly Stop[] => {

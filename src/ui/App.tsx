@@ -10,6 +10,7 @@ import { affordable } from '../engine/rank'
 import { Rng } from '../engine/rng'
 import { wireBack } from '../native'
 import { askPersist } from '../save'
+import { allMedals, waiting } from '../save/medals'
 import { Account } from './Account'
 import { TuTin } from './art'
 import logo from './art/logo-word.webp'
@@ -17,6 +18,7 @@ import type { Start } from './BattleScreen'
 import { Codex } from './Codex'
 import { Critique } from './Critique'
 import { Exam } from './Exam'
+import { Hall } from './Hall'
 import { Home } from './Home'
 import { isLearned, knownLevels, nextLevel, stopOf, stops } from './journey'
 import { swap, watchTaps, type Move } from './motion'
@@ -46,7 +48,7 @@ const Listen = lazy(() => import('./Listen').then((m) => ({ default: m.Listen })
 type Screen =
   | { name: 'title' }
   | { name: 'tab' }
-  | { name: 'quests' | 'codex' | 'climb' | 'critique' | 'trip' | 'exam' | 'progress' }
+  | { name: 'quests' | 'codex' | 'climb' | 'critique' | 'trip' | 'exam' | 'progress' | 'medals' }
   | { name: 'viva'; short: boolean }
   | { name: 'battle'; level: Level; start: Start; attempt: number }
   | { name: 'listen'; level: ListenLevel; attempt: number }
@@ -145,6 +147,7 @@ function Game() {
   }, [])
 
   const streak = () => { play('tap'); setSheet('streak') }
+  const medals = () => { playMusic('menu'); setIntensity(1); show('in', { name: 'medals' }) }
   const shop = () => { play('coin'); goTab('shop') }
   const full = FULL.has(screen.name)
   const next = nextLevel(save)
@@ -168,7 +171,7 @@ function Game() {
           {tab === 'rooms' && <Rooms onOpen={open} onEnter={go} onStreak={streak} onShop={shop} />}
           {tab === 'shop' && <Shop onStreak={streak} />}
           {tab === 'rank' && <Rank onStreak={streak} onShop={shop} />}
-          <TabBar at={tab} dot={{ rank: affordable(save.wallet).count > 0 }} onGo={goTab} />
+          <TabBar at={tab} dot={{ rank: affordable(save.wallet).count > 0, rooms: waiting(allMedals(save)).length > 0 }} onGo={goTab} />
         </>
       )}
       {screen.name === 'quests' && <QuestsPage onBack={tapBack} onGo={doQuest} />}
@@ -178,15 +181,16 @@ function Game() {
       {screen.name === 'critique' && <Critique onBack={back} />}
       {screen.name === 'trip' && <TripRoom onBack={back} />}
       {screen.name === 'codex' && <Codex onBack={tapBack} />}
+      {screen.name === 'medals' && <Hall onBack={tapBack} onEnter={go} />}
       {screen.name === 'battle' && (
-        <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={screen.attempt} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={back}
+        <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={screen.attempt} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={back} onMedals={medals}
           onRetry={(start) => show('fade', { ...screen, start, attempt: screen.attempt + 1 })} /></Suspense>
       )}
       {screen.name === 'climb' && <Suspense fallback={<main className="battle battle-cinema" />}><Climb onLeave={back} /></Suspense>}
       {screen.name === 'listen' && (
         <Suspense fallback={<main className="battle battle-cinema" />}><Listen key={screen.attempt} level={screen.level} onLeave={back} onRetry={() => show('fade', { ...screen, attempt: screen.attempt + 1 })} /></Suspense>
       )}
-      <Toasts quiet={full || screen.name === 'exam' || screen.name === 'title'} />
+      <Toasts quiet={full || screen.name === 'exam' || screen.name === 'title' || screen.name === 'medals'} onMedals={medals} />
       <Update quiet={full || screen.name === 'exam'} />
       {sheet === 'streak' && <StreakSheet onClose={() => setSheet(null)} />}
       {sheet === 'settings' && (

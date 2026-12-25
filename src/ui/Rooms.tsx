@@ -7,9 +7,11 @@ import { catalog } from '../content'
 import { play } from '../audio'
 import { Icon, TopBar } from './bits'
 import { knownLevels } from './journey'
+import { allMedals, waiting } from '../save/medals'
+import { MedalPic } from './Medal'
 import { useStore } from './store'
 
-export type Room = 'viva' | 'ambush' | 'climb' | 'exam' | 'critique' | 'trip' | 'listen' | 'progress' | 'codex'
+export type Room = 'viva' | 'ambush' | 'climb' | 'exam' | 'critique' | 'trip' | 'listen' | 'progress' | 'codex' | 'medals'
 
 /** Những chỗ chơi ngoài bản đồ. Mỗi phòng một màu, để nhìn là nhớ. */
 export function Rooms({ onOpen, onEnter, onStreak, onShop }: { onOpen: (room: Room) => void; onEnter: (id: string) => void; onStreak: () => void; onShop: () => void }) {
@@ -35,6 +37,7 @@ export function Rooms({ onOpen, onEnter, onStreak, onShop }: { onOpen: (room: Ro
     <main className="screen rooms">
       <TopBar title="Phòng chơi" onStreak={onStreak} onShop={onShop} />
       <ul className="room-grid">
+        <li className="room-big room-wide"><HallDoor onOpen={() => { play('tap'); onOpen('medals') }} /></li>
         {list.map((r, i) => (
           <li key={r.id} className={r.big ? 'room-big' : ''} style={{ '--c': r.color, '--i': i } as React.CSSProperties}>
             <button type="button" className={`room ${r.hot ? 'room-hot' : ''}`} data-room={r.id} disabled={r.off} onClick={() => { play('tap'); onOpen(r.id) }}><Icon d={r.d} /><b>{r.name}</b><small>{r.note}</small></button>
@@ -43,6 +46,23 @@ export function Rooms({ onOpen, onEnter, onStreak, onShop }: { onOpen: (room: Ro
       </ul>
       <WantedBoard onEnter={onEnter} />
     </main>
+  )
+}
+
+/** Cửa vào Phòng Huy Chương: ba chiếc quý nhất treo ngay ngoài cửa. */
+function HallDoor({ onOpen }: { onOpen: () => void }) {
+  const { save } = useStore()
+  const all = allMedals(save)
+  const have = all.filter((m) => m.tier > 0)
+  const best = [...have.toSorted((a, b) => b.tier - a.tier || b.at - a.at), ...all.filter((m) => m.tier === 0 && m.level)].slice(0, 3)
+  const fresh = waiting(all).length
+  return (
+    <button type="button" className="room room-hall" data-room="medals" onClick={onOpen}>
+      <span aria-hidden />
+      <em aria-hidden>{best.map((m) => <MedalPic key={m.id} medal={m} />)}</em>
+      {fresh > 0 && <i className="room-hall-new">{fresh} chiếc mới</i>}
+      <div><b>Phòng Huy Chương</b><small>Đã có <b>{have.length}</b>/{all.length} chiếc</small></div>
+    </button>
   )
 }
 

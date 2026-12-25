@@ -108,7 +108,7 @@ Thanh dưới cùng, trong tầm ngón cái: **Nhà, Màn, Phòng, Tiệm, Hạn
 
 - **Nhà** (`Home.tsx`): ô học tiếp, đúng **ba màn lớn** (từ màn lớn đầu tiên chưa xong; người mới thấy 1, 2, 3), nhiệm vụ hôm nay, ngày thi, thị trấn. Không liệt kê màn nhỏ ở đây.
 - **Màn** (`WorldMap.tsx`): mỗi màn lớn một trang có đường đi 1.1, 1.2…. Trên cùng là dãy chấm, mỗi chấm một màn lớn, màu là đã học tới đâu. Sang trang bằng cách vuốt, kéo chấm, chạm chấm, bấm `<` `>` hai bên, hay phím mũi tên. Đài Nghe Đêm là trang cuối. Tên và số lấy từ nội dung (`journey.ts`) nên thêm thế giới là tự có trang.
-- **Phòng** (`Rooms.tsx`): vấn đáp, phục kích, leo tháp, đề thi thử, phản biện, Đường Thư, Đài Nghe Đêm, tiến độ, Codex, bảng truy nã.
+- **Phòng** (`Rooms.tsx`): Phòng Huy Chương, vấn đáp, phục kích, leo tháp, đề thi thử, phản biện, Đường Thư, Đài Nghe Đêm, tiến độ, Codex, bảng truy nã.
 - **Tiệm** và **Hạng**: mục dưới.
 
 Đổi trang dùng View Transitions (`motion.ts`): đổi tab trượt ngang, vào sâu thì phóng từ chỗ vừa chạm, vào trận thì mở ra như ống kính. Mọi nút lún khi bấm, nảy khi nhả. Phản hồi nút dưới 200 ms, đổi cảnh dưới 400 ms (vào trận 520 ms). "Giảm chuyển động" tắt hết.
@@ -123,6 +123,17 @@ Tiền chỉ kiếm bằng cách chơi. Không có quảng cáo, không có ti�
 - **Xếp hạng** (`src/engine/rank.ts`): dùng tiền mua sao hạng, giá tăng dần 5, 8, 15, 26, 41…. Đủ sao thì lên bậc, tám bậc từ Tập Sự tới Thần LGTM. Trên bảng: nhiều sao đứng trên, bằng sao thì ai tới trước đứng trước. Sao tính ở máy người chơi nên sửa được nếu cố tình; bảng này để vui, không có giải thưởng.
 - **Đồ dùng**, mang tối đa 2 món mỗi trận: *Linter*, *Cà phê*, *Rollback*. Dùng đồ thì tối đa 2 sao, để 3 sao luôn có nghĩa là thật sự hiểu.
 - **Di vật** nhận khi hạ trùm thế giới, tác dụng khớp với khái niệm.
+
+## Phòng Huy Chương (25/12/2026)
+
+`src/ui/Hall.tsx`, luật ở `src/save/medals.ts`. Mỗi màn (cả màn nghe) một huy chương mang mặt boss của màn đó, mỗi màn lớn một tủ; thêm một tủ 16 huy chương **thành tích** khai ở `src/content/feats.ts`.
+
+- **Chưa đánh thì ô đen thui**, vẫn lờ mờ thấy hình để đoán. Chỉ học xong chưa tính, phải thắng trận thật.
+- Bậc theo kết quả tốt nhất: 1 sao **Đồng**, 2 sao **Bạc**, 3 sao **Vàng**, hạ ở chế độ Khó là **Pha Lê**. Thành tích có ba bậc theo số đếm.
+- Được huy chương thì nó nằm trong **khay**. Người chơi tự bấm "Treo lên": huy chương bay vào đúng ô trống, đèn của ô đó bật sáng. Lên bậc thì vào khay lại. Treo đủ một tủ thì khung gỗ hoá vàng.
+- Chạm vào ô để cầm lên xem, kéo ngón tay thì nghiêng theo, và thấy từng bậc cần làm gì.
+- Huy chương đã được thì không bao giờ mất, kể cả khi số đếm tụt lại (quên bớt khái niệm). Không kèm tiền: đây là chỗ để ngắm.
+- Thêm màn mới thì tủ tự có thêm ô. Boss mới thì chạy `npx tsx tools/art/medals.ts` để đúc mặt; quên thì test báo.
 
 ## Nhiệm vụ và chuỗi ngày
 

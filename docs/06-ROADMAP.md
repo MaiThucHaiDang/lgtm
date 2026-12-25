@@ -63,6 +63,7 @@ Làm xong thế giới nào deploy thế giới đó. Nếu thiếu thời gian:
 - [x] Năm trang chính, trang Nhà chỉ ba màn lớn, bản đồ có dãy chấm kéo qua lại, chuyển cảnh
 - [x] Ví theo sổ, thưởng lần đầu, nhiệm vụ ngày và tuần nhiều bậc, chuỗi ngày, xếp hạng mua sao, bảy bộ trang phục 3D
 - [x] App Android đóng gói bằng Capacitor, CI tự ký và đưa lên Releases
+- [x] Phòng Huy Chương: mỗi boss một huy chương, 16 huy chương thành tích, tự tay treo vào ô trống
 - [ ] **CẦN NGƯỜI DÙNG** đăng nhập Firebase một lần để bật đăng nhập Google, đồng bộ và bảng xếp hạng (mã đã viết xong)
 
 ## M6. Đánh bóng và đưa vào CV

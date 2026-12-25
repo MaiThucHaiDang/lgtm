@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import { play } from '../audio'
 import { Coin } from './art'
+import { TIER_NAMES } from '../save/medals'
+import { Disc } from './Medal'
 import { useStore } from './store'
 
-/** Nhiệm vụ vừa xong thì trượt xuống từ trên, từng cái một. */
-export function Toasts({ quiet }: { quiet: boolean }) {
+/** Nhiệm vụ vừa xong, huy chương vừa được thì trượt xuống từ trên, từng cái một. */
+export function Toasts({ quiet, onMedals }: { quiet: boolean; onMedals: () => void }) {
   const { toasts, shiftToast } = useStore()
   const top = quiet ? undefined : toasts[0]
   useEffect(() => {
@@ -14,6 +16,14 @@ export function Toasts({ quiet }: { quiet: boolean }) {
     return () => window.clearTimeout(timer)
   }, [top, shiftToast])
   if (!top) return null
+  if ('medal' in top) {
+    const m = top.medal
+    return (
+      <button type="button" className="toast toast-medal" key={`${m.id}${toasts.length}`} onClick={() => { shiftToast(); onMedals() }} aria-live="polite">
+        <Disc art={m.art} tier={m.tier} /><span><small>Huy chương {TIER_NAMES[m.tier]}</small><b>{m.name}</b></span><em>Treo lên</em>
+      </button>
+    )
+  }
   const chest = top.label.startsWith('Rương')
   return (
     <button type="button" className={`toast ${chest ? 'toast-chest' : ''}`} key={`${top.label}${toasts.length}`} onClick={shiftToast} aria-live="polite">
