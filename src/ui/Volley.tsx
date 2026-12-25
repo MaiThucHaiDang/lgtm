@@ -1,10 +1,11 @@
 import { useEffect, type ReactNode } from 'react'
 import type { BattleState } from '../engine/battle'
 import { highlight } from './Code'
+import { HintButton } from './Stamp'
 import { Say } from './Words'
 
 /** Chiêu riêng của boss: gói bay tới, ném vào đúng rổ. Phím số cũng được. */
-export function VolleyPanel({ s, onThrow, onNext, bar, friends }: { s: BattleState; onThrow: (bin: number) => void; onNext: () => void; bar: ReactNode; friends: ReactNode }) {
+export function VolleyPanel({ s, onThrow, onNext, onHint, bar, friends }: { s: BattleState; onThrow: (bin: number) => void; onNext: () => void; onHint: () => void; bar: ReactNode; friends: ReactNode }) {
   const v = s.volley!
   const card = v.cards[v.at]!
   const done = v.picked.length > v.at
@@ -22,7 +23,7 @@ export function VolleyPanel({ s, onThrow, onNext, bar, friends }: { s: BattleSta
     <>
       {bar}
       <div className="panel-body volley">
-        <header><p className="counter-tag">Chiêu riêng: {v.trick.name}</p><p className="volley-dots" role="img" aria-label={`Gói ${v.at + 1} trên ${v.cards.length}`}>{v.cards.map((c, i) => <i key={c.text} className={i >= v.picked.length ? (i === v.at ? 'now' : '') : v.picked[i] === c.bin ? 'ok' : 'no'} />)}</p></header>
+        <header><p className="counter-tag">Chiêu riêng: {v.trick.name}</p><p className="volley-dots" role="img" aria-label={`Gói ${v.at + 1} trên ${v.cards.length}`}>{v.cards.map((c, i) => <i key={c.text} className={i >= v.picked.length ? (i === v.at ? 'now' : '') : v.picked[i] === c.bin ? 'ok' : 'no'} />)}</p><HintButton onClick={onHint} disabled={done} /></header>
         <p className="prompt">{v.trick.task}</p>
         <div className={`packet ${done ? (mine === card.bin ? 'packet-ok' : 'packet-no') : ''}`} key={v.at} style={{ '--to': `${((mine ?? 0) - (v.trick.bins.length - 1) / 2) * 34}%` } as React.CSSProperties}>
           <i aria-hidden />

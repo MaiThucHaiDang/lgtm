@@ -38,7 +38,7 @@ function Compare({ demo }: { demo: Demo<'compare'> }) {
         {(['a', 'b'] as const).map((k) => (
           <button key={k} type="button" className="compare-side" aria-pressed={seen.has(k)} onClick={() => { play('pick', seen.size * 3); setSeen(new Set([...seen, k])) }}>
             <b>{demo[k].label}</b>
-            {seen.has(k) ? demo[k].rows.map((r) => <code key={r}>{r}</code>) : <span className="tapme">Hỏi thử</span>}
+            {seen.has(k) ? demo[k].rows.map((r, i) => <code key={i}>{r}</code>) : <span className="tapme">Hỏi thử</span>}
           </button>
         ))}
         {both && <span className="compare-eq" aria-hidden>{same ? '=' : '≠'}</span>}

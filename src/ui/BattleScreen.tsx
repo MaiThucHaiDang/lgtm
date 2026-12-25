@@ -23,6 +23,7 @@ import { hasRelic } from './Shop'
 import './extras.css'
 import { Friends } from './Friends'
 import { Hint } from './Hint'
+import { Peek, StampPanel } from './Stamp'
 import { Hud, MenuButton } from './Hud'
 import { Meter } from './Meter'
 import { Overdrive } from './Overdrive'
@@ -90,7 +91,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
   const [story, setStory] = useState<{ index: number; replay: boolean } | null>(null)
   const { term } = useWords()
   const [scene, setScene] = useState<Scene>('loading')
-  const [overlay, setOverlay] = useState<'pause' | 'hint' | null>(null)
+  const [overlay, setOverlay] = useState<'pause' | 'hint' | 'peek' | null>(null)
   const [taunt, setTaunt] = useState<string | null>(null)
   const [reward, setReward] = useState<Reward | null>(null)
 
@@ -245,7 +246,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
       ? { seed: setup.seed, gentle: true, from: bridge ? setup.lesson.school.findIndex((c) => c.bridge) : (setup.record.chapter ?? 0) }
       : {
           seed: setup.seed, recent: (setup.record.recent ?? []).filter((id) => !(id in setup.wanted)), first: setup.first, startAt: at, startPhase: start?.phase,
-          timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, trick: tricks[level.id], ...(hard ? hardOptions : {}),
+          timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, trick: tricks[level.id], stamps: true, ...(hard ? hardOptions : {}),
           ...(climb ? { carry: { hearts: climb.hearts, meter: climb.meter }, timeScale: climb.pace } : {}),
         }
   const { state: s, live, send, restart } = useBattle(
@@ -387,7 +388,9 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
 
   const q = s.current?.q
   const asked = q ? `${q.id}-${s.tally.answered - (s.resolution ? 1 : 0)}` : null
-  useRoom(body, story || !inFight ? null : asked)
+  useRoom(body, story || !inFight ? null : s.status === 'trick' && s.volley?.slips ? `phieu-${s.volley.at}` : asked)
+  const volleyBar = <Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const v = live.current.volley; return !v || v.picked.length > v.at ? 0 : v.timeLeft / v.timeTotal }} />
+  const peek = () => { play('hint'); setOverlay('peek') }
   const wide = scene === 'loading' || scene === 'intro' || scene === 'finale' || scene === 'done'
   return (
     <main className={`battle ${wide ? 'battle-cinema' : ''} battle-${scene === 'battle' && story ? 'briefing' : scene} ${isTall(q) && !story ? 'battle-tall' : ''} ${scene !== 'battle' ? '' : s.gentle ? 'battle-learn' : q && 'pic' in q && q.pic && !story ? 'battle-pic' : ''}`} style={{ '--a1': world.accent[0], '--a2': world.accent[1] } as React.CSSProperties}>
@@ -443,8 +446,10 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
         <section className={`panel fight ${s.status === 'overdrive' ? 'fight-od' : ''}`}>
           {s.status === 'overdrive' && s.overdrive ? (
             <Overdrive od={s.overdrive} onPick={(index) => send({ type: 'od-pick', index })} onType={typeOverdrive} bar={<Meter className="meter-gold" read={() => (live.current.overdrive?.timeLeft ?? 0) / OVERDRIVE_SECONDS} />} />
+          ) : s.status === 'trick' && s.volley?.slips ? (
+            <StampPanel s={s} body={body} onThrow={throwAt} onNext={next} onHint={peek} bar={volleyBar} />
           ) : s.status === 'trick' && s.volley ? (
-            <VolleyPanel s={s} onThrow={throwAt} onNext={next} friends={<Friends scene={world.scene} mood="hurry" />} bar={<Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const v = live.current.volley; return !v || v.picked.length > v.at ? 0 : v.timeLeft / v.timeTotal }} />} />
+            <VolleyPanel s={s} onThrow={throwAt} onNext={next} onHint={peek} friends={<Friends scene={world.scene} mood="hurry" />} bar={volleyBar} />
           ) : s.status === 'counter' && s.counter ? (
             <CounterPanel friends={<Friends scene={world.scene} mood={!s.counter.done ? 'hurry' : s.counter.picked === s.counter.answer ? 'happy' : 'oops'} />} s={s} onPick={pickCounter} onNext={next} bar={<Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const c = live.current.counter; return !c || c.done ? 0 : c.timeLeft / c.timeTotal }} />} />
           ) : s.current && q && inFight ? (
@@ -497,6 +502,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
       )}
 
       {overlay === 'hint' && q && <Hint q={q} gentle={s.gentle} used={s.hint} cards={save.cards} onUse={(l) => send({ type: 'hint', level: l })} onClose={() => { play('tap'); setOverlay(null) }} />}
+      {overlay === 'peek' && s.volley && <Peek slip={s.volley.slips?.[s.volley.at]?.q ?? null} task={s.volley.trick.task} teaches={level.teaches} cards={save.cards} onClose={() => { play('tap'); setOverlay(null) }} />}
       {overlay === 'pause' && (
         <div className="sheet-back">
           <div className="sheet" role="dialog" aria-label="Tạm dừng">

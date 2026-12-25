@@ -7,6 +7,7 @@ import { overdriveDone, pickChunk, startOverdrive, typeChar, type Overdrive } fr
 import { draw, newDeck, present, variedDeck, type Deck, type Presented } from './picker'
 import { answerTime, words } from './reading'
 import { Rng } from './rng'
+import { slipTime, stampTrick, type Slip } from './stamp'
 
 export const MAX_HEARTS = 5
 export const MINIONS_PER_BATTLE = 3
@@ -25,6 +26,8 @@ export const TRICK_CARDS = 5
 const TRICK_SECONDS = 9
 const TRICK_DAMAGE = 3
 const TRICK_PERFECT = 5
+const STAMP_DAMAGE = 2
+const STAMP_PERFECT = 2
 
 /** Di vật đang mang và đồ dùng trong túi. Lời tả nằm ở `content/shop.ts`. */
 export type RelicId = 'idempotency-key' | 'red-green' | 'commit' | 'abort' | 'submit-lock' | 'recheck'
@@ -56,6 +59,8 @@ export interface BattleOptions {
   startPhase?: number
   /** Chiêu riêng của boss, tung ở đầu pha 2. */
   trick?: Trick
+  /** Pha cuối mở đầu bằng một chồng phiếu Tự Tin nộp, chờ đóng dấu. */
+  stamps?: boolean
 }
 
 export interface Resolution {
@@ -126,7 +131,8 @@ export interface BattleState {
   countersUsed: number
   /** Chiêu còn để dành; null là không có hoặc đã tung. */
   trick: Trick | null
-  volley: { trick: Trick; cards: Trick['cards']; at: number; picked: (number | null)[]; timeLeft: number; timeTotal: number; pause: number } | null
+  stamps: boolean
+  volley: { trick: Trick; slips?: Slip[]; cards: Trick['cards']; at: number; picked: (number | null)[]; timeLeft: number; timeTotal: number; pause: number } | null
   counter: (Counter & { timeLeft: number; timeTotal: number; picked: string | null; done: boolean; auto: number }) | null
 }
 
@@ -216,6 +222,7 @@ export function createBattle(level: Level, options: BattleOptions): Step {
     countersUsed: 0,
     counter: null,
     trick: options.gentle ? null : (options.trick ?? null),
+    stamps: !options.gentle && (options.stamps ?? false),
     volley: null,
   }
   return options.gentle ? enter(base, 'boss', options.from ?? 0) : enter(base, options.startAt ?? 'minions', options.startAt === 'boss' ? Math.min(options.startPhase ?? 0, level.phases.length - 1) : 0)
@@ -239,6 +246,16 @@ function enter(s: BattleState, stage: BattleState['stage'], index: number): Step
 
 /** Hết lời dẫn của pha: boss tung chiêu nếu còn, không thì hỏi câu đầu. */
 function begin(s: BattleState): Step {
+  if (s.stamps && s.index > 0 && isFinalPhase(s)) {
+    const rng = new Rng(s.rng)
+    const pile = stampTrick(s.level, new Set(s.log.map((e) => e.questionId)), rng)
+    if (!pile) return ask({ ...s, stamps: false })
+    const time = slipTime(pile.slips[0]!) * s.timeScale
+    return {
+      state: { ...s, rng: rng.state, status: 'trick', stamps: false, volley: { ...pile, cards: pile.trick.cards, at: 0, picked: [], timeLeft: time, timeTotal: time, pause: 0 } },
+      fx: [{ type: 'trick' }],
+    }
+  }
   if (!s.trick || s.stage !== 'boss' || s.index !== 1) return ask(s)
   const rng = new Rng(s.rng)
   const time = TRICK_SECONDS * s.timeScale
@@ -253,14 +270,18 @@ function toss(s: BattleState, bin: number | null): Step {
   const v = s.volley!
   if (v.picked.length > v.at || v.at >= v.cards.length) return { state: s, fx: [] }
   const ok = v.cards[v.at]!.bin === bin
-  return { state: { ...s, tally: { ...s.tally, packets: (s.tally.packets ?? 0) + (ok ? 1 : 0) }, volley: { ...v, picked: [...v.picked, bin], pause: ok ? 0.9 : Infinity } }, fx: [{ type: 'thrown', ok, index: v.at }] }
+  return { state: { ...s, tally: { ...s.tally, packets: (s.tally.packets ?? 0) + (ok ? 1 : 0) }, volley: { ...v, picked: [...v.picked, bin], pause: !ok ? Infinity : v.slips ? 1.4 + words(v.cards[v.at]!.why) / 5 : 0.9 } }, fx: [{ type: 'thrown', ok, index: v.at }] }
 }
 
 function nextPacket(s: BattleState): Step {
   const v = s.volley!
-  if (v.at + 1 < v.cards.length) return { state: { ...s, volley: { ...v, at: v.at + 1, timeLeft: v.timeTotal, pause: 0 } }, fx: [] }
+  if (v.at + 1 < v.cards.length) {
+    const time = v.slips ? slipTime(v.slips[v.at + 1]!) * s.timeScale : v.timeTotal
+    return { state: { ...s, volley: { ...v, at: v.at + 1, timeLeft: time, timeTotal: time, pause: 0 } }, fx: [] }
+  }
   const right = v.picked.filter((p, i) => p === v.cards[i]!.bin).length
-  const damage = right * TRICK_DAMAGE + (right === v.cards.length ? TRICK_PERFECT : 0)
+  const [each, perfect] = v.slips ? [STAMP_DAMAGE, STAMP_PERFECT] : [TRICK_DAMAGE, TRICK_PERFECT]
+  const damage = right * each + (right === v.cards.length ? perfect : 0)
   // Chiêu không kết liễu được boss: đòn cuối phải là một câu trả lời.
   const hp = Math.max(HIT, s.hp - damage)
   const done = ask({ ...s, hp, volley: null })

@@ -568,6 +568,7 @@ blockquote { font-size: 1.125rem; line-height: 1.45; }
 }
 @media (orientation: landscape) and (min-width: 640px) and (max-height: 480px) {
   .battle:not(.battle-cinema) { grid-template-columns: minmax(0, 1fr) 62vw; }
+  .foe b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; } .foe { min-width: 0; } .heart { width: 17px; } .hud-top { gap: 8px; } .combo { bottom: 6px; } .combo b { font-size: 1.75rem; } .combo span { font-size: 0.75rem; } .intent, .taunt { top: 44px; left: 12px; font-size: 0.875rem; max-width: 62%; }
   .friends { display: none; } .panel-head { padding-top: 0; } .bag { position: absolute; z-index: 3; right: 100%; bottom: 8px; margin: 0 8px; flex-direction: column; }
   .panel.fight { overflow: visible; }
   .prompt, .question:not(:has(.code, .pipes)) .prompt { font-size: 1rem; line-height: 1.28; }

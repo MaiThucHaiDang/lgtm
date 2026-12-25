@@ -1,0 +1,43 @@
+import type { Trick } from '../content/tricks'
+import type { Level, Question } from '../content/schema'
+import { words } from './reading'
+import type { Rng } from './rng'
+
+/** Đóng Dấu: Tự Tin đưa bài đã làm, người chơi duyệt. Rổ 0 là LGTM, rổ 1 là Đòi sửa. */
+export const LGTM = 0
+export const CHANGES = 1
+export const SLIPS = 4
+/** Code dài hơn thì một tờ phiếu không chứa nổi trên điện thoại. */
+const MAX_LINES = 7
+const LONG_LINES = 10
+
+/** Một tờ phiếu: đề bài, và câu trả lời chắc nịch của Tự Tin. */
+export interface Slip { q: Question & { kind: 'parry' | 'trace' }; claim: string }
+
+const SHOUTS = ['Em làm xong hết rồi! Sếp đóng dấu cho em nha!', 'Chạy ngon lành! Khỏi đọc, đóng dấu đi sếp!', 'Bài này em chắc chín mươi chín phần trăm!']
+
+/** Dựng chồng phiếu từ câu chưa gặp trong trận. Không đủ câu thì thôi, pha chạy như thường. */
+export function stampTrick(level: Level, met: ReadonlySet<string>, rng: Rng): { trick: Trick; slips: Slip[] } | null {
+  const all = [...level.minions, ...level.phases.flatMap((p) => p.pool)].filter((q): q is Slip['q'] => (q.kind === 'parry' || q.kind === 'trace') && !met.has(q.id))
+  // Phiếu không in tranh, nên câu bắt nhìn tranh thì thôi; thiếu câu gọn mới lấy tới câu dài.
+  const plain = rng.shuffle(all.filter((q) => !q.pic || !/tranh|hình/i.test(q.prompt)))
+  const lines = (q: Slip['q']) => q.code?.length ?? 0
+  const pool = [...plain.filter((q) => lines(q) <= MAX_LINES), ...plain.filter((q) => lines(q) > MAX_LINES && lines(q) <= LONG_LINES)].slice(0, SLIPS)
+  if (pool.length < SLIPS) return null
+  // Luôn có cả bài đúng lẫn bài sai, không bao giờ đóng dấu bừa một kiểu mà ăn hết.
+  const truth = rng.shuffle([true, false, false, rng.next() < 0.5])
+  const slips = pool.map((q, i): Slip => {
+    const wrong = q.options.filter((o) => o !== q.answer && q.whyWrong[o])
+    return { q, claim: truth[i] || wrong.length === 0 ? q.answer : rng.pick(wrong) }
+  })
+  return {
+    slips,
+    trick: {
+      name: 'Đóng Dấu', task: 'Tự Tin làm bài này. Duyệt được chưa?', shout: rng.pick(SHOUTS), bins: ['LGTM', 'Đòi sửa'],
+      cards: slips.map(({ q, claim }) => (claim === q.answer ? { text: claim, bin: LGTM, why: q.explain } : { text: claim, bin: CHANGES, why: q.whyWrong[claim]! })),
+    },
+  }
+}
+
+/** Phiếu phải đọc cả đề lẫn code nên thời gian tính theo độ dài. */
+export const slipTime = ({ q, claim }: Slip) => 7 + (words(q.prompt) + words(claim)) / 3 + (q.code?.length ?? 0) * 1.5
