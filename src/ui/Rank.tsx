@@ -74,7 +74,7 @@ function Board() {
   return (
     <section className="rank-board">
       <h2>Bảng xếp hạng{at >= 0 && <small>Bạn đứng thứ {at + 1}</small>}</h2>
-      {failed ? <p className="viva-dim">Đang không có mạng, có mạng lại thì bảng hiện ra.</p> : rows === null ? <ol aria-label="Đang tải">{[0, 1, 2, 3].map((i) => <li key={i} className="board-wait" />)}</ol> : (
+      {failed ? <p className="viva-dim">{navigator.onLine ? 'Chưa tải được bảng, lát nữa quay lại nha.' : 'Đang không có mạng, có mạng lại thì bảng hiện ra.'}</p> : rows === null ? <ol aria-label="Đang tải">{[0, 1, 2, 3].map((i) => <li key={i} className="board-wait" />)}</ol> : (
         <ol>
           {list.slice(0, 50).map((r, i) => <li key={r.id} className={`${r.id === user.uid ? 'board-me' : ''} board-${i + 1}`} style={{ '--c': tierOf(r.stars).color, '--i': Math.min(i, 12) } as React.CSSProperties}><b>{i + 1}</b><Badge tier={tierOf(r.stars)} size={40} /><span>{r.name}<small>{tierOf(r.stars).name}</small></span><em><Star on />{r.stars}</em></li>)}
           {list.length === 0 && <p className="viva-dim">Chưa có ai. Mua một sao là bạn đứng đầu!</p>}

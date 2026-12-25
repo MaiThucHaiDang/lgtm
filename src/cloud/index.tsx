@@ -16,6 +16,8 @@ interface User { uid: string; email: string | null }
 interface Cloud {
   on: boolean
   user: User | null
+  /** Lần trước đã đăng nhập, đang chờ Google nhận lại (hoặc đang mất mạng). */
+  pending: boolean
   sync: Sync
   syncedAt: number
   warm: () => void
@@ -120,12 +122,12 @@ export function CloudProvider({ children }: { children: ReactNode }) {
 
   const cloud = useMemo<Cloud>(() => ({
     on: !!config,
-    user, sync, syncedAt, syncNow,
+    user, pending: wanted && !user, sync, syncedAt, syncNow,
     warm: () => { if (config) void firebase().catch(() => {}) },
     signIn: async () => { const f = await firebase(); await f.signIn(); setWanted(true) },
     signOut: async () => { await syncNow(); const f = await firebase(); await f.leave(); localStorage.removeItem(FLAG); setUser(null); setWanted(false); setSync('idle') },
     erase: async () => { const f = await firebase(); await f.erase(user!.uid); localStorage.removeItem(FLAG); setUser(null); setWanted(false); setSync('idle') },
     board,
-  }), [user, sync, syncedAt, syncNow])
+  }), [user, wanted, sync, syncedAt, syncNow])
   return <CloudContext value={cloud}>{children}</CloudContext>
 }

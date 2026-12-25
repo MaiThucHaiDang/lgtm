@@ -12,3 +12,9 @@ __pycache__/
 .firebase-tam.json
 .firebaserc
 .firebase/
+
+# Đồ nghề riêng trên máy, trong đó có khoá ký app: không bao giờ đưa lên
+.xuong/
+*.p12
+*.jks
+*.keystore

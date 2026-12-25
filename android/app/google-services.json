@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "468430369482",
+    "project_id": "lgtm-game-2e284d",
+    "storage_bucket": "lgtm-game-2e284d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:468430369482:android:9b2d425934585b38c27a33",
+        "android_client_info": {
+          "package_name": "io.github.maithuchaidang.lgtm"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "468430369482-q79d9p0lipnnsvip7unkja7cktdn48pf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.maithuchaidang.lgtm",
+            "certificate_hash": "f4e14c438d888fce7741a3f8184196e6b8a23293"
+          }
+        },
+        {
+          "client_id": "468430369482-s62t2cn5ap0deibto9spe7tqpjcfj2ag.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNI6uIUPFf74SsfEdzCyra9bHSzlGDxlQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "468430369482-s62t2cn5ap0deibto9spe7tqpjcfj2ag.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

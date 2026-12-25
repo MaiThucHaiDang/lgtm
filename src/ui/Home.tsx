@@ -7,6 +7,7 @@ import { rankStars, tierOf } from '../engine/rank'
 import { bonusOf } from '../content/shop'
 import { daysLeft } from '../save/calendar'
 import { allMedals, waiting } from '../save/medals'
+import { Account } from './Account'
 import { poster } from './art'
 import { Badge } from './Badge'
 import logo from './art/logo-word.webp'
@@ -67,6 +68,8 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
         <div><NameTag /><small>{tier.name}</small></div>
         <button type="button" className="me-medals" aria-label={`Có ${medals.length} huy chương, mở Phòng Huy Chương`} onClick={onMedals}><Disc art={medals[0]?.art ?? 'feat-perfect'} tier={medals[0]?.tier ?? 0} /><b>{medals.length}</b>{waiting(medals).length > 0 && <i />}</button>
       </section>
+
+      <Account slim />
 
       {next && (
         <section className="hero-card" style={accentStyle(at!.accent)}>
