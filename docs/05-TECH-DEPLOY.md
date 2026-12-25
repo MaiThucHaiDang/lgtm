@@ -118,4 +118,6 @@ Trước khi có link, chơi trên điện thoại qua `npm run dev -- --host`.
 
 **App:** tải [`lgtm.apk`](https://github.com/MaiThucHaiDang/lgtm/releases/latest/download/lgtm.apk) rồi mở để cài. Job `apk` trong CI đóng gói bản web vừa qua hết bài kiểm, ký bằng khoá trong secret của repo (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`) và đưa lên Releases. App có bản mới thì hiện nút tải ở trang Nhà; cài đè thì tiến độ còn nguyên. **Mất khoá ký là không cập nhật được app cũ**, nên giữ bản sao ngoài git. Sửa phần native thì sửa trong `android/`, còn `capacitor.config.ts` là cấu hình chung.
 
+**Máy tính bảng** dùng chung APK và giao diện: dựng dọc thì chữ to hơn, cầm ngang mà màn hình thấp thì thanh trang chuyển sang cạnh trái. `npx tsx tools/preview/tablet.ts <thư mục>` chụp mọi trang ở sáu cỡ và báo chỗ tràn ngang. iPad chưa có app riêng (cần tài khoản Apple Developer): mở link bằng Safari → Chia sẻ → **Thêm vào Màn hình chính**.
+
 **Web:** mở link bằng Chrome → menu → **Cài đặt ứng dụng**. Manifest cần `display: standalone`, `orientation: portrait`, icon 192 và 512 kèm bản maskable. Kiểm trên điện thoại thật: chơi được khi bật chế độ máy bay, nút Back không thoát game giữa trận, chuyển sang ứng dụng khác thì trận tự dừng và nhạc tắt.

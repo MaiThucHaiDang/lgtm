@@ -181,3 +181,30 @@ a.update { text-decoration: none; }
 .prize-rain { position: absolute; left: 31px; top: 20px; } .prize-rain i { position: absolute; width: 18px; opacity: 0; animation: coinUp 0.9s calc(0.62s + var(--i) * 45ms) cubic-bezier(0.2, 0.7, 0.5, 1); --x: calc((var(--i) - 3) * 24px + 20px); } .prize-rain .coin { width: 18px; } @keyframes coinUp { 0% { opacity: 1; transform: scale(0.4); } 55% { opacity: 1; transform: translate(calc(var(--x) * 0.7), -52px) rotate(180deg); } 100% { opacity: 0; transform: translate(var(--x), 26px) rotate(360deg); } }
 .prize ul { display: grid; gap: 5px; margin-top: 8px; } .prize li { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 5px 12px; border-radius: 12px; background: #0a102480; animation: rise 0.4s calc(0.75s + var(--i) * 0.11s) var(--spring) backwards; } .prize li span { flex: 1; line-height: 1.25; } .prize li b { color: var(--gold); font-variant-numeric: tabular-nums; } .prize li .coin { width: 19px; } .prize-gift svg { width: 22px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .calm .prize-rain { display: none; }
+
+/* ───────── Máy tính bảng ───────── */
+@media (min-width: 900px) {
+  .hero-go { height: clamp(190px, 34dvh, 290px); } .stop { height: clamp(176px, 31dvh, 280px); }
+  .trail { height: calc(var(--rows) * clamp(196px, 28.5dvh, 248px)); } .node-art { width: clamp(92px, 15dvh, 124px); height: clamp(92px, 15dvh, 124px); } .node-boss .node-art { width: clamp(104px, 17dvh, 142px); height: clamp(104px, 17dvh, 142px); margin-top: -8px; }
+}
+/* Dựng dọc máy to: chữ và nút to theo, vì máy đặt xa mắt hơn điện thoại */
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  :root { font-size: 19px; --pad: 24px; --tabs: calc(78px + env(safe-area-inset-bottom)); } :root.big-text { font-size: 22px; }
+  .tabs { justify-content: center; grid-template-columns: repeat(5, minmax(0, 150px)); } .tabs::before { height: 66px; width: min(150px, (100% - 16px) / 5); left: max(8px, 50% - 375px); } .tabs button { height: 66px; } .tabs svg { width: 30px; }
+  .hero-go { height: 300px; } .stop { height: 136px; } .stop-no { min-width: 60px; font-size: 4.25rem; }
+  .trail { max-width: 640px !important; height: calc(var(--n) * 158px); } .node-art { width: 122px; height: 122px; } .node-boss .node-art { width: 140px; height: 140px; } .node button { padding-left: calc(20% - 61px); } .node-right button { padding: 0 calc(20% - 61px) 0 0; }
+  .room { min-height: 168px; } .room svg { width: 56px; } .rank-ladder ol { grid-template-columns: repeat(4, 1fr); }
+}
+/* Cầm ngang mà màn hình thấp: thanh trang chuyển sang bên trái, chiều cao để dành cho nội dung */
+@media (orientation: landscape) and (max-height: 640px) {
+  :root { --tabs: 0px; --rail: calc(78px + env(safe-area-inset-left)); }
+  .tabs { inset: 0 auto 0 0; width: var(--rail); height: 100dvh; margin: 0; padding: 8px 6px 8px calc(6px + env(safe-area-inset-left)); grid-template: repeat(5, 1fr) / 1fr; border-radius: 0; box-shadow: 1px 0 0 #ffffff1f; }
+  .tabs::before { top: 8px; left: calc(6px + env(safe-area-inset-left)); right: 6px; width: auto; height: calc((100% - 16px) / 5); translate: 0 calc(var(--at) * 100%); } .tabs button { height: 100%; }
+  .screen:has(+ .tabs) { padding-left: calc(var(--rail) + 14px); } .map:has(+ .tabs) { padding-left: 0; } .map > .bar { padding-left: calc(var(--rail) + 14px); } .scrub { padding-left: calc(var(--rail) + 6px); max-width: none !important; } .page-body { padding-left: calc(var(--rail) + 14px); }
+  .hero-go { height: 190px; } .hero-text { padding: 18px 22px; } .hero-text > b { font-size: 2rem; }
+}
+@media (orientation: landscape) and (max-height: 640px) and (min-width: 900px) {
+  .page-body { padding-left: calc(var(--rail) + 60px); padding-right: 76px; } .page-body > * { max-width: none; } .trail { max-width: none !important; } .scrub-prev { left: calc(var(--rail) + 8px); } .scrub-next { right: 10px; } .scrub .icon { width: 52px; height: 52px; top: 50dvh; } .page-head { margin-bottom: 6px; } .page-no { font-size: 4rem; }
+  .shop-stage .hero { max-width: 210px; justify-self: center; }
+  .stop-no { font-size: 3.25rem; } .stop-text > b { font-size: 1.125rem; } .node { width: 150px; } .node-text b { font-size: 0.9375rem; } .trail { height: calc(var(--rows) * 206px); }
+}
