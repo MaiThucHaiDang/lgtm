@@ -8,6 +8,7 @@ import { ambushLevel } from '../engine/ambush'
 import type { Go } from '../engine/quests'
 import { affordable } from '../engine/rank'
 import { Rng } from '../engine/rng'
+import { wireBack } from '../native'
 import { askPersist } from '../save'
 import { Account } from './Account'
 import { TuTin } from './art'
@@ -66,6 +67,7 @@ function Game() {
   if (crash) throw crash
 
   useEffect(() => watchTaps(), [])
+  useEffect(() => { void wireBack() }, [])
   useEffect(() => {
     const onHide = () => suspendAudio(document.hidden)
     document.addEventListener('visibilitychange', onHide)

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://maithuchaidang.github.io/lgtm/"><b>▶ Play in your browser</b></a> · works offline, installs on Android<br>
+  <a href="https://maithuchaidang.github.io/lgtm/"><b>▶ Play in your browser</b></a> · <a href="https://github.com/MaiThucHaiDang/lgtm/releases/latest/download/lgtm.apk"><b>Android app</b></a> · works offline<br>
   <a href="https://github.com/MaiThucHaiDang/lgtm/actions/workflows/ci.yml"><img src="https://github.com/MaiThucHaiDang/lgtm/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
@@ -23,7 +23,7 @@ The game is in Vietnamese; terms and code stay in English.
 
 <img src="docs/img/play.webp" alt="One level, from the tower to the results screen" width="260">
 
-There are 101 web levels in 17 worlds (HTTP, Git, CSS, DOM, async, React, Express, SQL, auth, payments and more), 3,000+ questions, timed mock exams, a room for critiquing specifications, request-tracing puzzles, daily tasks, an endless boss climb, a town that lights up as you learn, an oral-exam room that can quiz you on **your own repository** (files are read in the browser and never leave it), and a listening mode where you type what you hear from eight voices from around the world.
+There are 101 web levels in 17 worlds (HTTP, Git, CSS, DOM, async, React, Express, SQL, auth, payments and more), 3,000+ questions, timed mock exams, a room for critiquing specifications, request-tracing puzzles, daily and weekly quests, streaks, a star ranking, an endless boss climb, a town that lights up as you learn, an oral-exam room that can quiz you on **your own repository** (files are read in the browser and never leave it), and a listening mode where you type what you hear from eight voices from around the world.
 
 ![Mock exam, results, progress and a phone battle](docs/img/modes.webp)
 
@@ -35,7 +35,8 @@ There are 101 web levels in 17 worlds (HTTP, Git, CSS, DOM, async, React, Expres
 | Arena | Phaser 4, with bosses modelled and rendered in Blender by scripts in `tools/art` |
 | Interface | React 19 |
 | Content | Data only, in `src/content`. Adding a boss needs no engine change. |
-| Offline | A small hand-written service worker generated at build time |
+| Offline | A small hand-written service worker generated at build time. On Android the same build ships as an app (Capacitor), signed and released by CI. |
+| Wallet | A ledger of keyed entries instead of a balance, so two devices that played offline merge to the right amount |
 
 ### Checking the content, not only the code
 

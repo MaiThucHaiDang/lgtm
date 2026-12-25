@@ -1,12 +1,11 @@
-import { Capacitor } from '@capacitor/core'
 import { deleteApp, initializeApp } from 'firebase/app'
 import { browserPopupRedirectResolver, deleteUser, GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut, type User } from 'firebase/auth'
 import { collection, deleteDoc, doc, getDocs, getFirestore, limit, orderBy, query, runTransaction, serverTimestamp, type Timestamp } from 'firebase/firestore/lite'
 import type { Row } from '../engine/rank'
+import { native } from '../native'
 import { config } from './config'
 
 const app = initializeApp(config!)
-const native = Capacitor.isNativePlatform()
 // Trong app thì không dùng cửa sổ popup, nên bỏ luôn phần đó: để lại là lúc mở app phải chờ một iframe không bao giờ tới.
 const auth = initializeAuth(app, { persistence: indexedDBLocalPersistence, ...(native ? {} : { popupRedirectResolver: browserPopupRedirectResolver }) })
 const db = getFirestore(app)

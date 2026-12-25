@@ -14,7 +14,10 @@ Phiên bản mới nhất trên npm ngày 23/12/2026; kiểm lại lúc cài.
 | Test | Vitest, Playwright | |
 | Chơi offline, cài lên Android | service worker tự viết, `tools/build/offline.ts` | lúc build ghi ra `sw.js` kèm danh sách mọi file; không cần thêm gói |
 
-Không cần backend. Chưa thêm thư viện quản lý state hay thư viện giao diện. Tô màu code bằng một regex ngắn trong `src/ui/Code.tsx`, không cần thư viện. Hình đấu trường dựng sẵn bằng Blender (webp trong `src/arena/art/`, xem `04-ART-AUDIO.md`), phần còn lại là SVG viết trong code; cả hai được nướng thành texture đúng độ nét lúc vào trận; âm thanh tổng hợp bằng Web Audio.
+| App Android | Capacitor 9, thư mục `android/` | Đóng gói đúng bản web thành APK, chơi được khi mất mạng |
+| Tài khoản, đồng bộ, bảng xếp hạng | Firebase Auth và Firestore, `src/cloud/` | Không phải tự nuôi server; chỉ tải khi người chơi đăng nhập |
+
+Chưa thêm thư viện quản lý state hay thư viện giao diện. Tô màu code bằng một regex ngắn trong `src/ui/Code.tsx`, không cần thư viện. Hình đấu trường dựng sẵn bằng Blender (webp trong `src/arena/art/`, xem `04-ART-AUDIO.md`), phần còn lại là SVG viết trong code; cả hai được nướng thành texture đúng độ nét lúc vào trận; âm thanh tổng hợp bằng Web Audio.
 
 ## Kiến trúc
 
@@ -32,6 +35,7 @@ src/
 ├── arena/       # Phaser: cảnh, rig, hiệu ứng; nghe sự kiện từ engine
 ├── ui/          # React: bảng tương tác, bản đồ, cửa hàng, Codex
 ├── audio/
+├── cloud/       # đăng nhập Google, đồng bộ, bảng xếp hạng; tải riêng, ai không đăng nhập thì không tốn gì
 └── save/        # đọc, ghi, nâng cấp bản lưu
 ```
 
@@ -47,7 +51,10 @@ Bốn luật giữ cho dự án lớn mà không rối:
 - IndexedDB, có số `version` và hàm nâng cấp giữa các phiên bản. Cập nhật thêm màn **không bao giờ** được làm mất tiến độ.
 - Gọi `navigator.storage.persist()` để giảm khả năng trình duyệt dọn mất dữ liệu.
 - Xuất và nhập bản lưu bằng file, để chuyển giữa máy tính và điện thoại. Mỗi thế giới xong thì nhắc sao lưu một lần.
-- Đồng bộ qua tài khoản để sau, chỉ làm nếu người dùng thấy chuyển file phiền.
+- **Đồng bộ** (`src/cloud/`, `src/save/merge.ts`): chơi luôn ghi vào máy trước. Đã đăng nhập thì gộp với bản trên mạng lúc mở game, lúc có mạng lại, lúc rời game, và sau 20 giây yên. Gộp không bao giờ làm mất tiến độ của bên nào, gộp lại lần nữa thì không đổi gì.
+- Hai người dùng chung một máy thì tiến độ của ai cất riêng của người đó.
+- Tên trên bảng xếp hạng do người chơi tự đặt, không lấy tên thật từ Google.
+- `src/cloud/config.ts` để `null` thì game ẩn hết phần đăng nhập. Luật ở `firestore.rules`: ai cũng chỉ đọc, ghi được tiến độ của chính mình.
 
 ## Test
 
@@ -67,6 +74,7 @@ Soi giao diện bằng mắt, khi `npm run dev -- --port 5199` đang chạy:
 - `npx tsx tools/preview/scroll.ts 360x800`: đo nhanh mọi trang truyện, trang nào dài quá màn hình
 - `npx tsx tools/preview/exam.ts 360x800 <thư mục>`: làm hết một đề thi thử, chụp cả trang Tiến độ
 - `npx tsx tools/preview/extras2.ts`, `climb.ts`, `repo.ts` (cùng cách gọi): tiệm và phản đòn, leo tháp, thầy mở repo
+- `npx tsx tools/preview/shell.ts 360x800 <thư mục>`: năm trang chính, nhiệm vụ, chuỗi; `suits.ts … lgtm dragon` chụp trang phục trong trận; `perf-shell.ts` đo khung hình các trang trên CPU chậm 4 lần
 - `npx tsx tools/preview/extras.ts 360x800 <thư mục>`: gợi ý, tạm dừng, thua, Codex, thiết lập
 - `npx tsx tools/preview/layout.ts`: mọi câu ở mọi trạng thái và ba cỡ màn hình, báo chỗ tràn chữ
 - `http://localhost:5199/#lab/13-05/13-05-p1a/wrong`: vẽ riêng một câu (`ask`, `right`, `wrong`)
@@ -108,4 +116,6 @@ Trước khi có link, chơi trên điện thoại qua `npm run dev -- --host`.
 
 ## Trên Android
 
-Mở link bằng Chrome → menu → **Cài đặt ứng dụng**. Manifest cần `display: standalone`, `orientation: portrait`, icon 192 và 512 kèm bản maskable. Kiểm trên điện thoại thật: chơi được khi bật chế độ máy bay, nút Back không thoát game giữa trận, chuyển sang ứng dụng khác thì trận tự dừng và nhạc tắt.
+**App:** tải [`lgtm.apk`](https://github.com/MaiThucHaiDang/lgtm/releases/latest/download/lgtm.apk) rồi mở để cài. Job `apk` trong CI đóng gói bản web vừa qua hết bài kiểm, ký bằng khoá trong secret của repo (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`) và đưa lên Releases. App có bản mới thì hiện nút tải ở trang Nhà; cài đè thì tiến độ còn nguyên. **Mất khoá ký là không cập nhật được app cũ**, nên giữ bản sao ngoài git. Sửa phần native thì sửa trong `android/`, còn `capacitor.config.ts` là cấu hình chung.
+
+**Web:** mở link bằng Chrome → menu → **Cài đặt ứng dụng**. Manifest cần `display: standalone`, `orientation: portrait`, icon 192 và 512 kèm bản maskable. Kiểm trên điện thoại thật: chơi được khi bật chế độ máy bay, nút Back không thoát game giữa trận, chuyển sang ứng dụng khác thì trận tự dừng và nhạc tắt.

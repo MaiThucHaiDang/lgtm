@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { exportSave, importSave, type Settings } from '../save'
 import { play } from '../audio'
+import { APK, native } from '../native'
 import { balance } from '../engine/wallet'
 import { useStore } from './store'
 
@@ -45,7 +46,8 @@ export function SettingsPanel() {
           <input type="checkbox" role="switch" checked={settings[key] as boolean} onChange={(e) => { setSettings({ [key]: e.target.checked }); play('tap') }} />
         </label>
       ))}
-      <div className="backup"><button type="button" className="token" onClick={backup}>Sao lưu tiến độ</button><label className="token">Khôi phục từ file<input type="file" accept="application/json,.json" hidden onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} /></label></div>
+      {!native && <div className="backup"><button type="button" className="token" onClick={backup}>Sao lưu tiến độ</button><label className="token">Khôi phục từ file<input type="file" accept="application/json,.json" hidden onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} /></label></div>}
+      {!native && /Android/.test(navigator.userAgent) && <a className="token app-link" href={APK}>Tải app Android</a>}
       {note && <p className="settings-note" role="status">{note}</p>}
       <p className="settings-note">Giảm chuyển động, rung màn hình và không tính giờ áp dụng từ trận sau.</p>
     </div>

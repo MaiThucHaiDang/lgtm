@@ -58,6 +58,13 @@ Làm xong thế giới nào deploy thế giới đó. Nếu thiếu thời gian:
 - [x] Chiêu riêng cho từng boss (`src/content/tricks/`), Phòng Phản Biện, Đường Thư, thế giới 17 đọc báo lỗi tiếng Anh
 - [ ] Bảng phủ không còn ô trống
 
+## M5b. Chơi mỗi ngày (25/12/2026)
+
+- [x] Năm trang chính, trang Nhà chỉ ba màn lớn, bản đồ có dãy chấm kéo qua lại, chuyển cảnh
+- [x] Ví theo sổ, thưởng lần đầu, nhiệm vụ ngày và tuần nhiều bậc, chuỗi ngày, xếp hạng mua sao, bảy bộ trang phục 3D
+- [x] App Android đóng gói bằng Capacitor, CI tự ký và đưa lên Releases
+- [ ] **CẦN NGƯỜI DÙNG** đăng nhập Firebase một lần để bật đăng nhập Google, đồng bộ và bảng xếp hạng (mã đã viết xong)
+
 ## M6. Đánh bóng và đưa vào CV
 
 - [ ] Chỉnh độ khó theo thời gian chơi thật, nhắm tổng khoảng 24 giờ

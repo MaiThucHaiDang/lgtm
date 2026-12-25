@@ -1,0 +1,33 @@
+rules_version = '2';
+// Ai cũng chỉ đọc, ghi được tiến độ của chính mình. Bảng xếp hạng thì người đã đăng nhập đều xem được.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /saves/{uid} {
+      allow get, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['data', 'at'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.at == request.time;
+    }
+
+    match /ranks/{uid} {
+      function ok(r) {
+        return r.keys().hasOnly(['name', 'stars', 'suit', 'at']) && r.keys().hasAll(['name', 'stars', 'suit', 'at'])
+          && r.name is string && r.name.size() > 0 && r.name.size() <= 20
+          && r.stars is int && r.stars >= 0 && r.stars <= 2000
+          && (r.suit == null || (r.suit is string && r.suit.size() <= 40));
+      }
+      allow get: if me(uid);
+      allow list: if request.auth != null && request.query.limit <= 100;
+      allow delete: if me(uid);
+      allow create: if me(uid) && ok(request.resource.data) && request.resource.data.at == request.time;
+      // Giờ lên hạng do máy chủ ghi: không ai tự khai là mình tới trước.
+      allow update: if me(uid) && ok(request.resource.data)
+        && ((request.resource.data.stars != resource.data.stars && request.resource.data.at == request.time)
+          || (request.resource.data.stars == resource.data.stars && request.resource.data.at == resource.data.at));
+    }
+  }
+}

@@ -65,3 +65,47 @@ jobs:
       - uses: actions/configure-pages@v6
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # App Android: đóng gói đúng bản web vừa qua hết bài kiểm, ký, rồi đưa lên trang Releases.
+  apk:
+    needs: [check, play]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+      VITE_BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Đóng gói và ký
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_FILE: ${{ runner.temp }}/lgtm.p12
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon -q
+          rm "$KEYSTORE_FILE"
+          mv app/build/outputs/apk/release/app-release.apk ../lgtm.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs ../lgtm.apk
+      - name: Đưa lên Releases, giữ ba bản gần nhất
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "app-$BUILD_NUMBER" lgtm.apk --target "$GITHUB_SHA" --title "LGTM cho Android, bản $BUILD_NUMBER" --notes "Tải lgtm.apk về điện thoại rồi mở để cài. Cài đè lên bản cũ thì tiến độ vẫn còn."
+          gh release list --limit 30 --json tagName --jq '.[].tagName | select(startswith("app-"))' | tail -n +4 | xargs -rI{} gh release delete {} --yes --cleanup-tag

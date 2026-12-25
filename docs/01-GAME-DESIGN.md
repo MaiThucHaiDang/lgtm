@@ -20,7 +20,7 @@ Người chơi bắt đầu từ số 0, nên màn nào cũng có hai cửa:
 
 Lần học đầu tiên của cả game có thêm chương vỡ lòng *Thư đi, thư về*: điện thoại hỏi, server trả lời, thư trả lời mang một con số. Mọi màn sau đều dựa vào đó.
 
-Tháp chỉ rõ nên bắt đầu ở đâu: 13.5 → 9.2 → 11.2.
+Trang Nhà chỉ rõ nên học màn nào tiếp. Đi từ đầu thì 1.1 → 1.2 → …; chọn "Ôn vấn đáp trước" thì 13.5 → 9.2 → 11.2 rồi tới phần server.
 
 **Từ khó** ở mọi nơi đều gạch chân và chạm vào được: hiện nghĩa bằng lời của trẻ con, đồng hồ dừng khi đang đọc.
 
@@ -88,7 +88,7 @@ Mỗi câu khai báo `needs: [conceptId]`, nên game luôn biết phải mở th
 
 ## Tiến trình
 
-- Bản đồ dạng tháp, mỗi thế giới một tầng với cảnh riêng. **Mọi tầng đều vào được ngay**, vì thứ tự ôn thi khác thứ tự học. Trong một tầng thì đi lần lượt.
+- **Mọi màn đều vào được ngay**, vì thứ tự ôn thi khác thứ tự học.
 - Sao: 1 sao khi học xong hoặc thắng; 2 sao khi còn từ 3 tim; 3 sao khi không xem lời giải và chính xác từ 90%.
 - Phá đảo: hạ boss cuối ở thế giới 15. Hoàn hảo: 3 sao toàn bộ và chế độ Khó.
 
@@ -102,18 +102,32 @@ Mỗi câu khai báo `needs: [conceptId]`, nên game luôn biết phải mở th
 
 Đây là ước lượng trên giấy. Từ M1 trở đi, ghi thời gian chơi thật của từng màn vào save và chỉnh theo đó.
 
-## Tiền và cửa hàng
+## Năm trang chính (25/12/2026)
+
+Thanh dưới cùng, trong tầm ngón cái: **Nhà, Màn, Phòng, Tiệm, Hạng** (`src/ui/TabBar.tsx`).
+
+- **Nhà** (`Home.tsx`): ô học tiếp, đúng **ba màn lớn** (từ màn lớn đầu tiên chưa xong; người mới thấy 1, 2, 3), nhiệm vụ hôm nay, ngày thi, thị trấn. Không liệt kê màn nhỏ ở đây.
+- **Màn** (`WorldMap.tsx`): mỗi màn lớn một trang có đường đi 1.1, 1.2…. Trên cùng là dãy chấm, mỗi chấm một màn lớn, màu là đã học tới đâu. Sang trang bằng cách vuốt, kéo chấm, chạm chấm, bấm `<` `>` hai bên, hay phím mũi tên. Đài Nghe Đêm là trang cuối. Tên và số lấy từ nội dung (`journey.ts`) nên thêm thế giới là tự có trang.
+- **Phòng** (`Rooms.tsx`): vấn đáp, phục kích, leo tháp, đề thi thử, phản biện, Đường Thư, Đài Nghe Đêm, tiến độ, Codex, bảng truy nã.
+- **Tiệm** và **Hạng**: mục dưới.
+
+Đổi trang dùng View Transitions (`motion.ts`): đổi tab trượt ngang, vào sâu thì phóng từ chỗ vừa chạm, vào trận thì mở ra như ống kính. Mọi nút lún khi bấm, nảy khi nhả. Phản hồi nút dưới 200 ms, đổi cảnh dưới 400 ms (vào trận 520 ms). "Giảm chuyển động" tắt hết.
+
+## Tiền, tiệm và xếp hạng
 
 Tiền chỉ kiếm bằng cách chơi. Không có quảng cáo, không có tiền thật, không có thanh năng lượng.
 
-- **Đồ dùng**, mang tối đa 2 món mỗi trận: *Linter* (loại một phương án sai hoặc khoanh nửa đoạn code có lỗi), *Unit test* (cho xem triệu chứng khi chạy), *Cà phê* (đòn chậm 40% trong 15 s), *Rollback* (hồi sinh một lần).
-- **Trang phục**: áo choàng, con dấu, hiệu ứng đòn đánh, giao diện bảng code, bộ lời thoại của Tự Tin.
-- **Di vật** nhận khi hạ trùm thế giới: thay đổi cách chơi nhẹ, ví dụ *Idempotency Key: đòn sai đầu tiên bị lặp lại không mất máu*. Tên và tác dụng của di vật phải khớp với khái niệm.
-- Dùng đồ thì vẫn qua màn nhưng tối đa 2 sao, để 3 sao luôn có nghĩa là thật sự hiểu.
+- **Học hay thắng một màn chỉ có tiền ở lần đầu.** Đánh lại thì được sao, thẻ nhớ và nhiệm vụ, không được thêm tiền. Các mức ở `src/engine/economy.ts`.
+- **Ví là một cuốn sổ** (`src/engine/wallet.ts`): mỗi khoản thu, chi có mã riêng và chỉ ghi một lần. Hai máy chơi offline rồi gộp sổ vẫn ra đúng số tiền.
+- **Trang phục** (`src/content/shop.ts`): món nhỏ đổi màu áo, khăn, con dấu, tia đòn; bảy **trọn bộ** dựng 3D riêng (`tools/art/suits.py`), từ 400 tới 10.000 xu. Đồ càng đắt càng nhiều chi tiết và càng tăng tiền nhận về (+12% tới +100%).
+- **Xếp hạng** (`src/engine/rank.ts`): dùng tiền mua sao hạng, giá tăng dần 5, 8, 15, 26, 41…. Đủ sao thì lên bậc, tám bậc từ Tập Sự tới Thần LGTM. Trên bảng: nhiều sao đứng trên, bằng sao thì ai tới trước đứng trước. Sao tính ở máy người chơi nên sửa được nếu cố tình; bảng này để vui, không có giải thưởng.
+- **Đồ dùng**, mang tối đa 2 món mỗi trận: *Linter*, *Cà phê*, *Rollback*. Dùng đồ thì tối đa 2 sao, để 3 sao luôn có nghĩa là thật sự hiểu.
+- **Di vật** nhận khi hạ trùm thế giới, tác dụng khớp với khái niệm.
 
-## Nghiện nhưng không phí thời gian
+## Nhiệm vụ và chuỗi ngày
 
-- Nhiệm vụ ngày dài khoảng 10–15 phút: 1 màn mới và 1 trận ôn. Chuỗi ngày có 2 lượt nghỉ mỗi tuần, đứt chuỗi không mất đồ.
+- **Nhiệm vụ ngày** (`src/engine/quests.ts`): bốn nhánh cố định (trả lời đúng, học màn mới, phục kích, nói to) và ba nhánh bốc ngẫu nhiên theo ngày. Mỗi nhánh có nhiều bậc, bậc sau khó hơn. Xong hết thì mở rương. **Nhiệm vụ tuần** cũng vậy, tính từ thứ Hai. Làm hết một ngày mất khoảng một tiếng, nhưng **không ghi con số đó ra màn hình**.
+- **Chuỗi ngày** (`src/engine/daily.ts`): có 2 lượt nghỉ trong 7 ngày, đứt chuỗi không mất đồ. Mốc 3, 7, 14, 30, 60, 100 ngày có thưởng một lần.
 - Sau 45 phút chơi liên tục, màn kết gợi ý nghỉ và cho xem hôm nay đã thuộc thêm những gì.
 - Trang **Tiến độ** (`src/ui/Progress.tsx`) cho biết theo từng chủ đề của đề thi: thuộc bao nhiêu, yếu chỗ nào, nên đánh màn nào tiếp.
 
@@ -131,8 +145,7 @@ Tiền chỉ kiếm bằng cách chơi. Không có quảng cáo, không có ti�
 - **Chiêu riêng** (`src/content/tricks/wNN.ts`): đầu pha 2 boss tung 5 gói, người chơi ném từng gói vào đúng rổ. Rổ phải là quyết định mà màn đó dạy (401, 403 hay 404; ghi hay bỏ vì trùng), không phải "đúng, sai" chung chung. Mỗi gói trúng 3 sát thương, trúng hết thêm 5; ném sai không mất tim, và chiêu không kết liễu được boss. Màn mới nên có một chiêu; `tests/content/tricks.test.ts` kiểm luật viết.
 - **Phản đòn** (`src/engine/counter.ts`): cứ 3 câu chọn đáp án đúng thì boss cãi "sao không phải X?". Lời bẻ lấy từ `whyWrong` có sẵn nên không phải soạn gì; lời nào nhắc lại chính đáp án hay con số trong đó thì tự bị loại. Bẻ đúng thêm 5 sát thương, sai không mất gì. Vì vậy `whyWrong` càng cụ thể càng hay.
 - **Kẻ thù cũ** (`src/engine/wanted.ts`): câu trả lời sai lên bảng truy nã, để ít nhất 20 giờ rồi được chen lên đầu trận. Bắt đúng ở hai ngày khác nhau thì gỡ.
-- **Hôm nay** (`src/engine/daily.ts`): học một màn, một trận Phục kích, nói to 3 câu. Chuỗi ngày chịu được hai hôm nghỉ mỗi tuần. Ngày thi do người chơi tự đặt, không ghi trong code. Chọn "Ôn vấn đáp trước" thì tháp xếp phần server lên đầu.
-- **Tiệm Tự Tin** (`src/content/shop.ts`): trang phục chỉ đổi màu ảnh dựng sẵn bằng `filter`, nên giữ được nếp vải. Đồ dùng xài trong trận thì trận đó tối đa 2 sao. Di vật rơi ra khi hạ trùm, tác dụng phải khớp với bài học của thế giới đó.
+- **Ngày thi** do người chơi tự đặt, không ghi trong code.
 - **Chế độ Khó** (`src/engine/hard.ts`): mở khi màn đã 2 sao. 3 tim, bỏ câu dễ, giấu tranh và lời báo đòn, câu chọn nào đúng cũng bị cãi.
 - **Thị trấn sáng đèn** (`src/ui/TownMap.tsx`): mỗi thế giới một toà nhà, mỗi màn một tầng. Học xong thì sáng, hạ trùm thì lên đèn màu, sắp quên thì cửa sổ nhấp nháy và có bọ. Nghỉ chơi không làm mất gì.
 
@@ -150,4 +163,4 @@ Người dùng tự nghĩ ra: thi listening đọc chữ cái và số rất nha
 
 ## Lối thoát (24/12/2026)
 
-Nút bánh răng luôn nằm góc trên bên phải đấu trường ở mọi màn: ra mắt, thẻ hướng dẫn, truyện, câu học, trận đánh. Mở ra là cài đặt và **Thoát về tháp**. Thoát giữa phần học thì lần sau học tiếp đúng chương. Nút Back của điện thoại và phím Esc cũng mở bảng này.
+Nút bánh răng luôn nằm góc trên bên phải đấu trường ở mọi màn: ra mắt, thẻ hướng dẫn, truyện, câu học, trận đánh. Mở ra là cài đặt và **Thoát**. Thoát giữa phần học thì lần sau học tiếp đúng chương. Nút Back của điện thoại và phím Esc cũng mở bảng này.

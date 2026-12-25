@@ -1,0 +1,15 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "ranks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "stars", "order": "DESCENDING" },
+        { "fieldPath": "at", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "saves", "fieldPath": "data", "indexes": [] }
+  ]
+}

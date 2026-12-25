@@ -15,7 +15,7 @@ Mã dựng ở `tools/art/`, ảnh ra ở `src/arena/art/` (có vào git, cả b
 1. Tải Blender 5.2 LTS bản Linux từ blender.org, giải nén vào thư mục nháp. Kiểm sha256.
 2. `python3 tools/art/fetch.py <nháp>/assets` tải mô hình và chất liệu CC0 của Poly Haven.
 3. Xem thử: `ART_ASSETS=<nháp>/assets ART_DRAFT=<nháp>/draft blender -b --factory-startup -P tools/art/sphinx.py`. Bỏ `ART_DRAFT` là xuất thật. Thêm `-- tên-mảnh …` để chỉ xuất vài mảnh; `places.py` thì `-- castle 0 1`.
-4. `npx tsx tools/art/poster.ts <nháp>/draft` ghép lại tranh ở tháp, sau khi đã chụp nháp cả ba boss.
+4. `npx tsx tools/art/poster.ts <nháp>/draft` ghép lại tranh ở bản đồ, sau khi đã chụp nháp cả ba boss.
 5. Soi trong game: `npx tsx tools/preview/boss.ts 13-05 1280x800 <nháp>`.
 
 | File | Dựng gì |
@@ -90,7 +90,7 @@ Mỗi thế giới thêm 2 màu nhấn riêng. Đúng và sai luôn khác nhau c
 
 Người chơi chê nền trống sau lần chơi đầu (23/12/2026). Chỗ nào không có chữ để đọc thì phải có thứ sống động để nhìn:
 
-- **Thị trấn KickOff** (`src/ui/Town.tsx`): nền động của màn mở đầu, tháp và Codex.
+- **Thị trấn KickOff** (`src/ui/Town.tsx`): nền động của màn mở đầu và các trang chính, trừ Bản đồ (Bản đồ dùng cảnh đấu trường xoay sắc độ theo màu của từng màn lớn).
 - **Sinh vật nhỏ** (`src/arena/life.ts`): thư, bọ và một loài riêng của mỗi thế giới bay sau lưng boss; Tự Tin bay cạnh người chơi, mừng khi trúng đòn, hoảng khi dính đòn.
 - **Đám bạn** (`src/ui/Friends.tsx`): lấp khoảng trống của bảng câu hỏi, chật dưới 108 px thì tự ẩn để nhường chữ.
 - **Tranh truyện** (`src/ui/Scene.tsx`): hoạt hình phẳng, viền đậm, màu tươi, đối lập có chủ ý với boss neon. Truyện là thế giới vui của người dùng, đấu trường là nơi bug sống.
