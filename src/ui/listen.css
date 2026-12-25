@@ -1,5 +1,5 @@
 /* Đài Nghe Đêm: câu có chỗ trống, nghĩa sau khi gõ xong, và tên dài. */
-.slot-word { --w: clamp(18px, calc((100vw - 48px) / var(--n, 8) - 5px), clamp(25px, 7.4vw, 44px)); }
+.slot-word { --w: clamp(18px, calc((100cqw - 48px) / var(--n, 8) - 5px), clamp(25px, 7.4cqw, 44px)); }
 .slots .slot-word b { width: var(--w); height: clamp(32px, calc(var(--w) * 1.4), 56px); font-size: clamp(1.05rem, calc(var(--w) * 0.72), 2rem); }
 .slot-word i { flex: none; }
 .ask { position: relative; margin: 0 var(--pad); padding: 14px 16px 13px; border-radius: 16px 16px 16px 5px; background: linear-gradient(150deg, #1c2a50, #151d3a 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--a1) 38%, transparent), 0 5px 0 #0a1022; font-size: 1.1875rem; line-height: 1.5; font-weight: 600; text-align: center; text-wrap: balance; animation: ask-in 0.32s var(--out); }

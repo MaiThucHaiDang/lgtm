@@ -27,6 +27,7 @@ import { Hud, MenuButton } from './Hud'
 import { Meter } from './Meter'
 import { Overdrive } from './Overdrive'
 import { KIND_NAMES, QuestionPanel, Verdict, isTall } from './QuestionPanel'
+import { useRoom } from './useRoom'
 import { Defeat, Victory, type Reward } from './Results'
 import { SettingsPanel } from './Settings'
 import { isCalm, useStore } from './store'
@@ -94,6 +95,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
   const [reward, setReward] = useState<Reward | null>(null)
 
   const host = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
   const arena = useRef<Arena | null>(null)
   const vibrate = useRef(settings.vibrate)
   useEffect(() => {
@@ -384,6 +386,8 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
   }
 
   const q = s.current?.q
+  const asked = q ? `${q.id}-${s.tally.answered - (s.resolution ? 1 : 0)}` : null
+  useRoom(body, story || !inFight ? null : asked)
   const wide = scene === 'loading' || scene === 'intro' || scene === 'finale' || scene === 'done'
   return (
     <main className={`battle ${wide ? 'battle-cinema' : ''} battle-${scene === 'battle' && story ? 'briefing' : scene} ${isTall(q) && !story ? 'battle-tall' : ''} ${scene !== 'battle' ? '' : s.gentle ? 'battle-learn' : q && 'pic' in q && q.pic && !story ? 'battle-pic' : ''}`} style={{ '--a1': world.accent[0], '--a2': world.accent[1] } as React.CSSProperties}>
@@ -466,7 +470,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
                   {canAbort(s) && <button type="button" onClick={() => { play('swing'); send({ type: 'abort' }) }}><svg viewBox="0 0 24 24" aria-hidden><path d={relicList.find((x) => x.id === 'abort')!.icon} /></svg>Đổi câu</button>}
                 </div>
               )}
-              <div className="panel-body" key={`${q.id}-${s.tally.answered - (s.resolution ? 1 : 0)}`}>
+              <div className="panel-body" ref={body} key={asked}>
                 <QuestionPanel shown={s.current} resolution={s.resolution} onAnswer={(answer) => send({ type: 'answer', answer })} onPreview={preview} friends={s.resolution ? null : <Friends scene={world.scene} mood={s.untimed ? 'calm' : 'hurry'} />} />
                 {s.status === 'resolved' && s.resolution && (
                   <Verdict shown={s.current} resolution={s.resolution} gentle={s.gentle} onNext={next} friends={<Friends scene={world.scene} mood={s.resolution.correct ? 'happy' : 'oops'} />}

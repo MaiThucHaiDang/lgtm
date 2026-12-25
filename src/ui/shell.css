@@ -47,7 +47,7 @@ button:not(:disabled):active { scale: 0.955; transition-duration: 0.07s; transit
 .hero-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 5px; padding: 16px; background: linear-gradient(78deg, #070a14ee 8%, #070a1499 46%, transparent 72%); }
 .hero-text small { font-weight: 700; color: color-mix(in srgb, var(--a1) 55%, white); } .hero-text > b { max-width: 70%; font-size: 1.75rem; font-weight: 800; line-height: 1.12; text-wrap: balance; }
 .hero-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 9px 18px 9px 13px; border-radius: 13px; background: var(--good); color: #04251a; font-weight: 800; box-shadow: 0 3px 0 #14906a; } .hero-cta svg { width: 20px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.hero-card .path { margin: 9px 0 0; display: flex; } .hero-card .path button { flex: 1; }
+.hero-card .path { margin: 9px 0 0; display: flex; } .hero-card .path button { flex: 1; white-space: nowrap; }
 
 .home h2, .rank h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 1.1875rem; text-shadow: 0 1px 8px #000; } .home h2 .link { font-size: 0.9375rem; font-weight: 600; color: #c3cdf0; }
 .home-stops { margin-bottom: 16px; } .home-stops ol { display: grid; gap: 11px; } .home-stops li:nth-child(2) { --i: 2; } .home-stops li:nth-child(3) { --i: 4; }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { catalog, worldById } from '../content'
 import basics from '../content/basics'
 import type { Level } from '../content/schema'
@@ -11,6 +11,7 @@ import { Friends } from './Friends'
 import { Scene } from './Scene'
 import { Story } from './Story'
 import { QuestionPanel, Verdict, isTall } from './QuestionPanel'
+import { useRoom } from './useRoom'
 
 /** `#lab/13-05/13-05-p1a/wrong`: vẽ một câu trong đúng khung bảng, chưa trả lời, trả lời đúng hoặc sai. `#lab/13-05/brief`: thẻ hướng dẫn. */
 export function Lab() {
@@ -23,6 +24,8 @@ export function Lab() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   const [, levelId, questionId, mode = 'ask'] = hash.split('/')
+  const body = useRef<HTMLDivElement>(null)
+  useRoom(body, levels.length ? hash : null)
   const level = levels.find((l) => l.id === levelId)
   if (!level) return <p>…</p>
   const world = worldById(level.world)
@@ -56,7 +59,8 @@ export function Lab() {
       <section className="panel fight">
         <span className="meter meter-time"><i /></span>
         <header className="panel-head"><span className="kind">Thử</span><span className="od-meter"><i /></span><button type="button" className="hint-btn">Gợi ý</button></header>
-        <div className="panel-body">
+        {mode === 'ask' && !hash.endsWith('/tron') && <div className="bag"><button type="button">Linter</button><button type="button">Cà phê</button></div>}
+        <div className="panel-body" ref={body}>
           <QuestionPanel shown={shown} resolution={resolution} onAnswer={() => {}} friends={mode === 'ask' ? <Friends scene={world.scene} mood="calm" /> : null} />
           {resolution && <Verdict shown={shown} resolution={resolution} onNext={() => {}} friends={<Friends scene={world.scene} mood={mode === 'right' ? 'happy' : 'oops'} />} />}
         </div>
