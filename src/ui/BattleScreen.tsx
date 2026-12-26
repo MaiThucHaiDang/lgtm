@@ -98,6 +98,9 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
   const [taunt, setTaunt] = useState<string | null>(null)
   const [reward, setReward] = useState<Reward | null>(null)
 
+  // Máy không vẽ được cả 2D lẫn 3D thì ra màn cứu hộ, đừng đứng mãi ở chữ "đang thắp đèn".
+  const [crash, setCrash] = useState<Error | null>(null)
+  if (crash) throw crash
   const host = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const arena = useRef<Arena | null>(null)
@@ -285,7 +288,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
         a.scene.aside(true)
         void a.scene.playIntro()
       }
-    })
+    }).catch((e: unknown) => { if (alive) setCrash(e instanceof Error ? e : new Error(String(e))) })
     return () => {
       alive = false
       arena.current = null

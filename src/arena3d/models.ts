@@ -95,17 +95,18 @@ export function loadModel(name: string, cloth: readonly string[] = []): Promise<
   }
   return m
 }
-/** Rời trận thì chỉ giữ mô hình vừa dùng, để điện thoại không đầy bộ nhớ ảnh sau vài trận. */
+const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'] as const
+/** Rời trận: trả mọi thứ đang nằm trên GPU, và chỉ giữ lại trong máy những mô hình vừa dùng, để điện thoại không đầy bộ nhớ sau vài trận. */
 export function trimModels(keep: readonly string[]) {
   // Gỡ khỏi sổ ngay lập tức: trận kế tiếp nạp lại từ đầu chứ không cầm phải mô hình sắp bị xoá.
-  const old = [...cache].filter(([name]) => !keep.includes(name))
-  for (const [name] of old) cache.delete(name)
-  for (const [, m] of old) {
+  for (const [name, m] of cache) {
+    const gone = !keep.includes(name)
+    if (gone) cache.delete(name)
     void m.then(({ parts, skin }) => {
-      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'] as const) {
+      for (const k of MAPS) {
         const t = skin.material[k]
-        ;(t?.image as Partial<ImageBitmap> | undefined)?.close?.()
         t?.dispose()
+        if (gone) (t?.image as Partial<ImageBitmap> | undefined)?.close?.()
       }
       skin.material.dispose()
       for (const p of Object.values(parts)) p.geometry.dispose()

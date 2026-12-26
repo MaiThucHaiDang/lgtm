@@ -20,6 +20,7 @@ export class Hero3D {
   readonly pose = { swing: 0, hurt: 0, kneel: 0 }
   private parts: Record<string, Mesh> = {}
   private skins: Skin[] = []
+  private readonly dyed: MeshStandardMaterial[] = []
   private readonly body = new Group()
   readonly aura: Sprite
   constructor(private readonly look: Look, private readonly fx: Fx) {
@@ -44,6 +45,7 @@ export class Hero3D {
         mat.onBeforeCompile = old.onBeforeCompile
         mat.color = tint(this.look[k === 'hood' ? 'cloak' : (k as 'cloak' | 'scarf' | 'stamp')])
         m.material = mat
+        this.dyed.push(mat)
       }
       this.parts[k] = m
       this.body.add(m)
@@ -78,7 +80,7 @@ export class Hero3D {
     this.aura.scale.setScalar(2.4 + tier * 0.9 + Math.sin(t * 5) * 0.1)
     if (combo >= 5 && !calm && Math.random() < dt * 16) this.fx.burst(this.root.localToWorld(new Vector3((Math.random() - 0.5) * 0.7, Math.random() * 0.9, 0)), combo >= 10 ? 0xffc857 : this.look.bolt, 1, { speed: 0.4, up: 1.4, gravity: 0, life: 0.9 })
   }
-  dispose() { this.aura.material.dispose() }
+  dispose() { this.aura.material.dispose(); for (const m of this.dyed) m.dispose() }
 }
 
 /** Lính bay: tượng đá có cánh, máy chuồn chuồn, tinh thể. */

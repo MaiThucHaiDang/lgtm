@@ -1,4 +1,4 @@
-import { CanvasTexture, Color, DoubleSide, Group, type IUniform, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, MirroredRepeatWrapping, PlaneGeometry, RepeatWrapping, ShaderMaterial, SRGBColorSpace, type Texture, TextureLoader, Vector2, Vector3 } from 'three'
+import { CanvasTexture, Color, DoubleSide, Group, type IUniform, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, MirroredRepeatWrapping, PlaneGeometry, RepeatWrapping, ShaderMaterial, SRGBColorSpace, Texture, Vector2, Vector3 } from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { World } from '../content/schema'
@@ -56,7 +56,10 @@ export class Place3D {
     this.u = { eye: { value: new Vector3(0, 2, 14) }, fit: { value: { x: 0.7, y: 0, z: 6, w: -7.7 } }, mood: { value: new Color(1, 1, 1) }, boltAt: { value: new Vector3() }, boltColor: { value: new Color(0) }, dim: { value: 1 } }
   }
   private async texture(url: string, repeat = false, color = true) {
-    const t = await new TextureLoader().loadAsync(url)
+    // Giải nén ảnh ở luồng khác, không chặn hoạt cảnh.
+    const t = new Texture(await createImageBitmap(await (await fetch(url)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+    t.flipY = false
+    t.needsUpdate = true
     if (color) t.colorSpace = SRGBColorSpace
     t.anisotropy = 4
     if (repeat) { t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter } else t.wrapS = t.wrapT = MirroredRepeatWrapping // khối ở ngoài mép ảnh thì soi gương, không kéo vệt

@@ -161,7 +161,7 @@ function Game() {
   return (
     <>
       {screen.name === 'title' && (
-        <button type="button" className="title" onClick={() => { unlockAudio(); askPersist(); play('stamp'); playMusic('menu'); setIntensity(1); show('iris', { name: save.settings.graphics ? 'tab' : 'pick' }); void loadBattle(); if (save.settings.graphics) void loadEngine(save.settings.graphics) }}>
+        <button type="button" className="title" onClick={() => { unlockAudio(); askPersist(); play('stamp'); playMusic('menu'); setIntensity(1); show('iris', { name: save.settings.graphics ? 'tab' : 'pick' }); window.setTimeout(() => { void loadBattle(); if (save.settings.graphics) void loadEngine(save.settings.graphics) }, 1200) }}>
           <Town />
           <img className="title-logo" src={logo} alt="LGTM" />
           <span className="title-sub">Code trông ổn. Chạy được.<br />Và sai một cách im lặng.</span>

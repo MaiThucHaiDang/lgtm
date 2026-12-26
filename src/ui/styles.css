@@ -360,8 +360,9 @@ blockquote { font-size: 1.125rem; line-height: 1.45; }
 .sc-hop { animation: sc-hop 1s infinite; }
 .sc-blink { animation: sc-blink 4.2s infinite; }
 .sc-blink, .sc-flap { transform-box: fill-box !important; transform-origin: center; }
-.sc-lamp { animation: sc-lamp 1.1s infinite alternate; }
-.sc-twinkle { animation: sc-lamp 1.9s infinite alternate ease-in-out; }
+/* Đèn nháy theo nấc chứ không mờ dần từng khung: hàng trăm đèn mà mờ dần thì máy yếu bận suốt. */
+.sc-lamp { animation: sc-lamp 1.1s infinite alternate steps(3, jump-none); }
+.sc-twinkle { animation: sc-lamp 1.9s infinite alternate steps(3, jump-none); }
 .sc-late { animation-delay: -0.9s; }
 .sc-wave { animation: sc-wave 1.1s infinite alternate ease-in-out; transform-origin: 13px -34px; }
 .sc-look { animation: sc-look 3.2s infinite; }

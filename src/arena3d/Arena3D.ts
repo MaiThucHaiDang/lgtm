@@ -1,4 +1,4 @@
-import { Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PointLight, Scene, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer, type WebGLRenderTarget } from 'three'
+import { Color, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PointLight, Scene, SphereGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer, type WebGLRenderTarget } from 'three'
 import { lookOf, type Look } from '../content/shop'
 import type { Level, PipeItem, World } from '../content/schema'
 import type { BattleFx } from '../engine/battle'
@@ -141,8 +141,13 @@ export class Arena3D {
     this.resize()
     // Dịch shader và đẩy ảnh lên GPU trước, để cảnh ra mắt không khựng.
     this.boss.root.visible = this.minion.root.visible = this.bolt.visible = true
-    await this.gl.compileAsync(this.scene, this.camera)
+    // Dịch đúng bản shader cho ảnh đích của hậu kỳ, không phải cho màn hình; ảnh thì mỗi khung đẩy một tấm.
+    this.gl.setRenderTarget(this.post.target3d)
+    const compiled = this.gl.compileAsync(this.scene, this.camera)
+    this.gl.setRenderTarget(null)
+    await compiled
     if (!this.alive) return
+    for (const t of this.maps()) { this.gl.initTexture(t); await new Promise(requestAnimationFrame); if (!this.alive) return }
     this.frame(16)
     this.boss.root.visible = this.minion.root.visible = this.bolt.visible = false
     this.raf = requestAnimationFrame(this.loop)
@@ -192,10 +197,23 @@ export class Arena3D {
     this.watch(gap)
     this.frame(gap)
   }
+  /** Mọi tấm ảnh các chất liệu trong cảnh đang dùng. */
+  private maps(): Set<Texture> {
+    const out = new Set<Texture>()
+    const add = (v: unknown) => { if (v instanceof Texture && v.image) out.add(v) }
+    this.scene.traverse((o) => {
+      const m = o instanceof Mesh ? (o.material as Material & { uniforms?: Record<string, { value: unknown }> }) : null
+      if (!m) return
+      Object.values(m).forEach(add)
+      for (const u of Object.values(m.uniforms ?? {})) add(u.value)
+    })
+    return out
+  }
   /** Chậm liền một giây rưỡi thì hạ một mức; nhớ lại cho lần sau. */
   private watch(gap: number) {
-    if (gap > 250) return
-    if (gap > 24) this.slowFrames += gap; else this.slowFrames = Math.max(0, this.slowFrames - gap * 1.5)
+    // Khoảng nghỉ dài là do ẩn tab; còn khung vài trăm mili giây là máy quá yếu, càng phải hạ.
+    if (gap > 3000) return
+    if (gap > 24) this.slowFrames += Math.min(gap, 400); else this.slowFrames = Math.max(0, this.slowFrames - gap * 1.5)
     if (this.slowFrames > 1500 && this.level < LEVELS.length - 1) {
       this.level++
       this.slowFrames = 0

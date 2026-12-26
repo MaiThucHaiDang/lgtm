@@ -43,6 +43,7 @@ export class Post {
     this.scene = this.target(4, 4, true)
     this.quad.frustumCulled = false
   }
+  get target3d() { return this.scene }
   private target(w: number, h: number, depth = false) {
     return new WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, wrapS: ClampToEdgeWrapping, wrapT: ClampToEdgeWrapping, depthBuffer: depth, samples: depth ? this.samples : 0, generateMipmaps: false })
   }
