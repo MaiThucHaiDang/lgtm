@@ -269,7 +269,10 @@ test('các phòng trong tháp đều mở được và quay về được', asyn
   await page.locator('.spec button').first().click()
   await page.getByRole('button', { name: /^Đập búa/ }).click()
   await expect(page.getByRole('button', { name: 'Gọi tên từng chỗ hở' })).toBeVisible()
-  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Quay lại' }).click()
+  // Đang làm dở thì hỏi lại trước khi bỏ.
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  await page.getByRole('button', { name: 'Thoát' }).click()
+  await page.getByRole('button', { name: 'Quay lại' }).click()
   await expect(page.locator('[data-room="climb"]')).toBeDisabled()
   await page.locator('.purse').click()
   await page.locator('.shop-try').nth(1).click()
