@@ -49,7 +49,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Cửa sổ kia vừa đổi sang tài khoản khác: đừng trộn tiến độ của hai người.
       if (!mine || (mine.owner && e.data.owner && mine.owner !== e.data.owner)) return
       // Cùng một máy nên thiết lập cũng theo bên vừa đổi, không thì lần ghi sau của bên này xoá mất.
-      live.current = { ...mergeSave(mine, e.data), settings: e.data.settings }
+      // Mã máy khác nhau nghĩa là bên kia vừa khôi phục file sao lưu: theo hẳn bản đó, gộp thì tiến độ cũ sống lại.
+      live.current = e.data.device !== mine.device ? e.data : { ...mergeSave(mine, e.data), settings: e.data.settings }
       setSave(live.current)
     }
     wire.current = c

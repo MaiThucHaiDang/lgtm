@@ -469,6 +469,9 @@ export class ArenaScene extends Phaser.Scene {
         }
         break
       case 'ask':
+        // Đòn của câu cũ còn đang diễn thì bỏ, đừng để nó giật mất đòn của câu mới.
+        this.asked++
+        this.tweens.killTweensOf(this.bolt)
         this.setTension(0)
         if (this.boss.pose.away === 1) this.spawnMinion()
         this.previewOrder(null)
@@ -559,9 +562,11 @@ export class ArenaScene extends Phaser.Scene {
 
   private async strikeBack(fx: Extract<BattleFx, { type: 'hit' }>, choice: string | null, run: PipeRun | null) {
     this.charging = false
+    const me = this.asked
     if (run) {
       this.bolt.setVisible(false)
       await this.boss.runPipeline(run, this.playerHeart())
+      if (me !== this.asked) return
     }
     this.tweens.add({ targets: this.playerPose, swing: 1, duration: 130, ease: 'Back.In', yoyo: true, hold: 60 })
     this.cue('swing')
@@ -587,6 +592,7 @@ export class ArenaScene extends Phaser.Scene {
 
   /** Kiểu câu đang hỏi, để boss biết phải phô diễn cơ chế nào. */
   currentKind = 'parry'
+  private asked = 0
 
   private impact(x: number, y: number, damage: number, crit: boolean, combo: number) {
     const color = crit ? GOLD : this.o.look.bolt
@@ -616,10 +622,12 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   private async takeHit(run: PipeRun | null) {
+    const me = this.asked
     this.charging = false
     if (run) {
       this.bolt.setVisible(false)
       await this.boss.runPipeline(run, this.playerHeart())
+      if (me !== this.asked) return
       const [x, y] = this.source()
       this.bolt.setPosition(x, y).setVisible(true)
     }
