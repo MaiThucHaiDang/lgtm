@@ -21,13 +21,13 @@ export default [
       {
         id: '11-05-s1a', kind: 'parry', difficulty: 1, intent: 'Bắt vác cả cuốn',
         prompt: 'Sổ có một nghìn dòng, điện thoại hiện được mười dòng. Nên xin robot thế nào?',
-        options: ['Mỗi lần một trang mười dòng', 'Vác cả cuốn tới rồi tự tìm', 'Xé bớt sổ cho nhẹ'], answer: 'Mỗi lần một trang mười dòng',
+        options: ['Mỗi lần một trang mười dòng', 'Vác cả cuốn tới rồi mình tự tìm', 'Xé bớt sổ cho nhẹ'], answer: 'Mỗi lần một trang mười dòng',
         pic: pic('vault', at('robot', 80, 168), at('book', 160, 130, { size: 1.8 }), at('phone', 254, 166, { size: 1.3 }), at('big', 254, 50, { text: '?' })),
         needs: ['sql.paging'],
         hint: 'Xem tới đâu thì xin tới đó.',
         explain: 'Xin từng trang thì robot nhẹ tay, mà màn hình hiện ra cũng nhanh.',
         whyWrong: {
-          'Vác cả cuốn tới rồi tự tìm': 'Robot mệt, mạng chậm, mà bạn chỉ nhìn được mười dòng.',
+          'Vác cả cuốn tới rồi mình tự tìm': 'Robot mệt, mạng chậm, mà bạn chỉ nhìn được mười dòng.',
           'Xé bớt sổ cho nhẹ': 'Xé thì mất lượt đặt của khách. Họ giận lắm đó!',
         },
         source: ['S10 §22'], verified: 'slide',
@@ -96,13 +96,13 @@ export default [
       {
         id: '11-05-s2b', kind: 'parry', difficulty: 1, intent: 'Xin đúng vạch',
         prompt: 'Bảng ghi: từ 1 tới 50 dòng. Hà xin đúng 50 dòng. Có được không?',
-        options: ['Được, 50 vẫn trong khoảng', 'Không, 50 là quá nhiều', 'Chỉ được 49 dòng thôi'], answer: 'Được, 50 vẫn trong khoảng',
+        options: ['Được, 50 vẫn trong khoảng', 'Không, 50 dòng là quá nhiều', 'Chỉ được 49 dòng thôi'], answer: 'Được, 50 vẫn trong khoảng',
         pic: pic('vault', at('ha', 60, 168), at('bubble', 80, 42, { text: '50 dòng nhé!' }), at('robot', 190, 168), at('sign', 260, 60, { text: 'từ 1 tới 50' })),
         needs: ['sql.page-contract'],
         hint: 'Chữ “tới 50” có tính số 50 không?',
         explain: 'Từ 1 tới 50 thì tính cả 1 và cả 50. Số 51 mới bị từ chối.',
         whyWrong: {
-          'Không, 50 là quá nhiều': 'Bảng ghi rõ “tới 50” mà. 51 mới là quá.',
+          'Không, 50 dòng là quá nhiều': 'Bảng ghi rõ “tới 50” mà. 51 mới là quá.',
           'Chỉ được 49 dòng thôi': 'Đừng ăn bớt của Hà một dòng chứ!',
         },
         source: ['S10 §22'], verified: 'run',

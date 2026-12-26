@@ -48,13 +48,13 @@ export default [
       {
         id: '17-02-s1c', kind: 'parry', difficulty: 1, intent: 'Đổ oan cho robot',
         prompt: 'Muốn biết ai đã nhờ robot đi lấy thuốc thì xem tờ nào?',
-        options: ['Tờ dưới cùng', 'Vứt cả chồng đi', 'Tờ ngay dưới tờ của robot'], answer: 'Tờ ngay dưới tờ của robot',
+        options: ['Tờ dưới cùng', 'Không tờ nào, vứt cả chồng đi', 'Tờ ngay dưới tờ của robot'], answer: 'Tờ ngay dưới tờ của robot',
         needs: ['err.first-mine'],
         hint: 'Mỗi tờ nằm ngay trên tờ của người đã nhờ nó.',
         explain: 'Ngay dưới là người vừa nhờ. Lật thêm một tờ là người nhờ trước đó nữa.',
         whyWrong: {
           'Tờ dưới cùng': 'Đó là việc đầu tiên trong ngày, còn xa lắm.',
-          'Vứt cả chồng đi': 'Vứt dấu vết thì thám tử thất nghiệp mất!',
+          'Không tờ nào, vứt cả chồng đi': 'Vứt dấu vết thì thám tử thất nghiệp mất!',
         },
         source: ['§6'], verified: 'run',
       },
@@ -93,12 +93,12 @@ export default [
       {
         id: '17-02-s2b', kind: 'parry', difficulty: 1, intent: 'Xúi sửa đồ lạ',
         prompt: 'Vì sao không mở máy của hãng robot ra sửa?',
-        options: ['Vì mình đưa nhầm đồ cho nó', 'Vì máy của hãng rất nặng', 'Vì hãng robot ở xa'], answer: 'Vì mình đưa nhầm đồ cho nó',
+        options: ['Vì mình đưa nhầm đồ cho nó', 'Vì máy của hãng robot rất nặng', 'Vì hãng robot ở xa'], answer: 'Vì mình đưa nhầm đồ cho nó',
         needs: ['err.first-mine'],
         hint: 'Robot kẹt vì tờ giấy trắng. Ai đưa tờ giấy đó?',
         explain: 'Máy của hãng nhiều người dùng, chạy tốt. Cái sai nằm ở thứ mình đưa vào.',
         whyWrong: {
-          'Vì máy của hãng rất nặng': 'Nhẹ như lông thì cũng không phải chỗ cần sửa.',
+          'Vì máy của hãng robot rất nặng': 'Nhẹ như lông thì cũng không phải chỗ cần sửa.',
           'Vì hãng robot ở xa': 'Có ở ngay cạnh thì lỗi vẫn là của mình.',
         },
         source: ['§6'], verified: 'slide',
@@ -106,12 +106,12 @@ export default [
       {
         id: '17-02-s2c', kind: 'parry', difficulty: 1, intent: 'Doạ bằng chồng cao',
         prompt: 'Chồng phiếu có tới hai mươi tờ. Có phải đọc hết không?',
-        options: ['Đọc hết, từ dưới lên', 'Không, tìm tờ đầu tiên của mình', 'Không, chỉ đọc tờ cuối'], answer: 'Không, tìm tờ đầu tiên của mình',
+        options: ['Đọc hết, lần lượt từ dưới lên trên', 'Không, tìm tờ đầu tiên của mình', 'Không, chỉ đọc tờ cuối'], answer: 'Không, tìm tờ đầu tiên của mình',
         needs: ['err.first-mine'],
         hint: 'Lật từ trên xuống và dừng ở đâu?',
         explain: 'Dài mấy cũng chỉ cần một tờ: tờ đầu tiên của nhà mình.',
         whyWrong: {
-          'Đọc hết, từ dưới lên': 'Tờ dưới cùng xa chỗ ngã nhất. Đọc vậy thì tối mất.',
+          'Đọc hết, lần lượt từ dưới lên trên': 'Tờ dưới cùng xa chỗ ngã nhất. Đọc vậy thì tối mất.',
           'Không, chỉ đọc tờ cuối': 'Tờ cuối là lúc mới bắt đầu, chưa có gì hỏng.',
         },
         source: ['§6'], verified: 'slide',
@@ -223,12 +223,12 @@ export default [
       {
         id: '17-02-s4c', kind: 'parry', difficulty: 1, intent: 'Trộn hai lời kêu',
         prompt: 'Máy kêu Unexpected khi nào?',
-        options: ['Khi gặp thứ không ngờ tới', 'Khi chạy quá chậm', 'Khi mọi thứ đều ổn'], answer: 'Khi gặp thứ không ngờ tới',
+        options: ['Khi gặp thứ không ngờ tới', 'Khi code chạy quá chậm chạp', 'Khi mọi thứ đều ổn'], answer: 'Khi gặp thứ không ngờ tới',
         needs: ['err.syntax-before'],
         hint: 'expect là mong đợi. un là không.',
         explain: 'Đang mong một thứ mà lại gặp thứ khác, nên máy kêu unexpected.',
         whyWrong: {
-          'Khi chạy quá chậm': 'Chữ này nói về cách viết, không nói về tốc độ.',
+          'Khi code chạy quá chậm chạp': 'Chữ này nói về cách viết, không nói về tốc độ.',
           'Khi mọi thứ đều ổn': 'Ổn thì máy im lặng làm việc.',
         },
         source: ['§4'], verified: 'slide',

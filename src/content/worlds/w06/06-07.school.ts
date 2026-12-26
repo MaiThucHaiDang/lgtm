@@ -21,12 +21,12 @@ export default [
       {
         id: '06-07-s1a', kind: 'parry', difficulty: 1, intent: 'Nằm im thin thít',
         prompt: 'Vì sao con rắn này khó bắt?',
-        options: ['Nó phá mà không kêu', 'Nó chạy quá nhanh', 'Nó to như toà nhà'], answer: 'Nó phá mà không kêu',
+        options: ['Nó phá mà không kêu', 'Nó chạy nhanh quá mắt', 'Nó to như toà nhà'], answer: 'Nó phá mà không kêu',
         pic: pic('pitch', at('leech', 160, 130, { size: 1.5 }), at('bubble', 160, 44, { text: 'Suỵt…' })),
         needs: ['react.four-readers'],
         hint: 'Chuông báo động có reo không?',
         explain: 'Không ai nghe thấy gì, nên không ai đi tìm. Bug im lặng cũng vậy.',
-        whyWrong: { 'Nó chạy quá nhanh': 'Nó nằm im một chỗ mà bày trò thôi.', 'Nó to như toà nhà': 'To vậy thì ai cũng thấy rồi!' },
+        whyWrong: { 'Nó chạy nhanh quá mắt': 'Nó nằm im một chỗ mà bày trò thôi.', 'Nó to như toà nhà': 'To vậy thì ai cũng thấy rồi!' },
         source: ['S06 §3b'], verified: 'slide',
       },
       {
@@ -188,12 +188,12 @@ export default [
       {
         id: '06-07-s4b', kind: 'parry', difficulty: 1, intent: 'Xoá tấm ảnh',
         prompt: 'Nhờ đâu cô biết đáp án đã bị sửa?',
-        options: ['Có tấm ảnh chụp từ trước', 'Cậu học trò tự nói ra', 'Cô đoán đại'], answer: 'Có tấm ảnh chụp từ trước',
+        options: ['Có tấm ảnh chụp từ trước', 'Cậu học trò tự kể cho cô nghe', 'Cô đoán đại'], answer: 'Có tấm ảnh chụp từ trước',
         pic: pic('pitch', at('ha', 70, 168), at('phone', 130, 130, { size: 1.1, move: 'pulse' }), at('book', 230, 120)),
         needs: ['react.keep-the-checks', 'react.four-readers'],
         hint: 'Phải có bản cũ thì mới so được.',
         explain: 'Chụp trước khi giao bài, sau đó so lại là thấy. Trong git, tấm ảnh đó là một commit.',
-        whyWrong: { 'Cậu học trò tự nói ra': 'Cậu đang mải khoe điểm mà.', 'Cô đoán đại': 'Đoán trúng một lần, lần sau thì sao?' },
+        whyWrong: { 'Cậu học trò tự kể cho cô nghe': 'Cậu đang mải khoe điểm mà.', 'Cô đoán đại': 'Đoán trúng một lần, lần sau thì sao?' },
         source: ['S06 §27'], verified: 'slide',
       },
       {

@@ -25,13 +25,13 @@ export default [
       {
         id: '11-02-s1a', kind: 'parry', difficulty: 1, intent: 'Giấu cuốn sổ',
         prompt: 'Server cất danh sách các đội bóng ở đâu?',
-        options: ['Trong database, cuốn sổ lớn', 'Trong điện thoại của Minh', 'Trong trái bóng'], answer: 'Trong database, cuốn sổ lớn',
+        options: ['Trong database, cuốn sổ lớn', 'Trong điện thoại của mỗi bạn', 'Trong trái bóng'], answer: 'Trong database, cuốn sổ lớn',
         pic: pic('vault', at('server', 62, 168), at('book', 170, 164, { size: 1.3 }), at('phone', 250, 164), at('ball', 296, 156, { move: 'hop' })),
         needs: ['sql.table'],
         hint: 'Cuốn sổ khổng lồ của server tên là gì?',
         explain: 'Database là nơi server ghi nhớ mọi thứ, tắt máy đi vẫn còn.',
         whyWrong: {
-          'Trong điện thoại của Minh': 'Vậy Hà mở app lên sẽ chẳng thấy gì cả. Phải cất ở chỗ chung.',
+          'Trong điện thoại của mỗi bạn': 'Vậy Hà mở app lên sẽ chẳng thấy gì cả. Phải cất ở chỗ chung.',
           'Trong trái bóng': 'Đá một phát là bay mất sổ!',
         },
         source: ['S10 §19'], verified: 'slide',
@@ -103,13 +103,13 @@ export default [
       {
         id: '11-02-s2b', kind: 'parry', difficulty: 1, intent: 'Gọi đội lạ',
         prompt: "Tìm đội Neil thì được. Tìm đội O'Neil thì app báo 500. Vì sao?",
-        options: ['Dấu nháy trong tên làm vỡ tờ lệnh', 'Tên dài quá, robot đọc mỏi', "Đội O'Neil bị cấm"], answer: 'Dấu nháy trong tên làm vỡ tờ lệnh',
+        options: ['Dấu nháy trong tên làm vỡ tờ lệnh', 'Tên dài quá nên robot đọc bị mỏi mắt', "Đội O'Neil bị cấm"], answer: 'Dấu nháy trong tên làm vỡ tờ lệnh',
         pic: pic('vault', at('paper', 116, 70, { text: "name = 'O'Neil'", size: 1.2, color: 'bad', move: 'shake' }), at('robot', 256, 168, { size: 1.1 }), at('reply', 60, 138, { text: '500', size: 0.9 })),
         needs: ['sql.quote-smell'],
         hint: 'Hai cái tên khác nhau ở ký tự nào?',
         explain: 'Bức tường bị đóng quá sớm, phần còn lại thành lệnh vô nghĩa.',
         whyWrong: {
-          'Tên dài quá, robot đọc mỏi': 'Tên chỉ có sáu ký tự. Robot đọc cả triệu dòng còn được.',
+          'Tên dài quá nên robot đọc bị mỏi mắt': 'Tên chỉ có sáu ký tự. Robot đọc cả triệu dòng còn được.',
           "Đội O'Neil bị cấm": 'Không ai cấm cả. Chỉ là dấu nháy trong tên gây rắc rối.',
         },
         source: ['S11 §21'], verified: 'run',
@@ -228,13 +228,13 @@ export default [
       {
         id: '11-02-s4a', kind: 'parry', difficulty: 1, intent: 'Đập hộp kính',
         prompt: "Trong hộp kính có dòng độc ' OR 1=1 --. Robot làm gì?",
-        options: ['Tìm đội có đúng cái tên kỳ cục đó', 'Làm theo, mang ra cả cuốn sổ', 'Nổ tung, báo 500'], answer: 'Tìm đội có đúng cái tên kỳ cục đó',
+        options: ['Tìm đội có đúng cái tên kỳ cục đó', 'Làm theo lệnh, mang ra cả cuốn sổ', 'Nổ tung, báo 500'], answer: 'Tìm đội có đúng cái tên kỳ cục đó',
         pic: pic('vault', at('capsule', 110, 84, { text: "' OR 1=1 --", size: 1.4, move: 'shake' }), at('robot', 252, 168, { size: 1.15 }), at('leech', 60, 168, { size: 0.8 })),
         needs: ['sql.placeholder'],
         hint: 'Robot được làm theo chữ trong hộp, hay chỉ được nhìn để so tên?',
         explain: 'Chữ trong hộp chỉ là chữ. Không đội nào tên thế, nên robot về tay không.',
         whyWrong: {
-          'Làm theo, mang ra cả cuốn sổ': 'Chỉ khi chữ nằm trên tờ lệnh. Trong hộp kính thì robot không làm theo.',
+          'Làm theo lệnh, mang ra cả cuốn sổ': 'Chỉ khi chữ nằm trên tờ lệnh. Trong hộp kính thì robot không làm theo.',
           'Nổ tung, báo 500': 'Dấu nháy trong hộp không chạm vào bức tường nào cả, nên chẳng có gì vỡ.',
         },
         source: ['S11 §22'], verified: 'run',

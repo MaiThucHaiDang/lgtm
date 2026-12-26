@@ -84,13 +84,13 @@ export default [
       {
         id: '13-01-s2a', kind: 'parry', difficulty: 1, intent: 'Xoá chữ trên thẻ',
         prompt: 'Trên thẻ chỉ có số 27. Làm sao bác biết đó là Minh?',
-        options: ['Bác tra số 27 trong sổ', 'Bác nhìn mặt là nhớ', 'Thẻ tự nói tên'], answer: 'Bác tra số 27 trong sổ',
+        options: ['Bác tra số 27 trong sổ', 'Bác nhìn mặt là nhớ tên', 'Thẻ tự nói tên'], answer: 'Bác tra số 27 trong sổ',
         pic: pic('gate', at('minh', 56, 168), at('sign', 112, 92, { text: 'Số 27', color: 'gold' }), at('guard', 196, 168), at('book', 276, 150)),
         needs: ['auth.session-lookup'],
         hint: 'Lúc phát thẻ, bác đã ghi vào đâu?',
         explain: 'Thẻ chỉ có số. Tên nằm trong sổ, nên lần nào bác cũng phải tra.',
         whyWrong: {
-          'Bác nhìn mặt là nhớ': 'Bác quên mặt mọi người mà.',
+          'Bác nhìn mặt là nhớ tên': 'Bác quên mặt mọi người mà.',
           'Thẻ tự nói tên': 'Thẻ mà biết nói thì bác nghỉ hưu mất!',
         },
         source: ['S11 §6b'], verified: 'slide',
@@ -98,13 +98,13 @@ export default [
       {
         id: '13-01-s2b', kind: 'parry', difficulty: 1, intent: 'Ở lì trong sân',
         prompt: 'Con bọ có thẻ số 13. Bác muốn đuổi nó ngay. Bác làm gì?',
-        options: ['Gạch dòng số 13 trong sổ', 'In thêm một thẻ số 13', 'Chờ bọ tự chán'], answer: 'Gạch dòng số 13 trong sổ',
+        options: ['Gạch dòng số 13 trong sổ', 'In thêm một thẻ số 13 nữa', 'Chờ bọ tự chán'], answer: 'Gạch dòng số 13 trong sổ',
         pic: pic('gate', at('bug', 70, 120, { move: 'hop' }), at('sign', 122, 74, { text: 'Số 13' }), at('guard', 210, 168), at('book', 284, 150)),
         needs: ['auth.session-lookup'],
         hint: 'Thẻ có giá trị là nhờ thứ gì?',
         explain: 'Không còn dòng trong sổ thì số 13 chẳng là ai cả. Thẻ hỏng ngay lập tức.',
         whyWrong: {
-          'In thêm một thẻ số 13': 'Vậy là có tới hai con bọ vào được!',
+          'In thêm một thẻ số 13 nữa': 'Vậy là có tới hai con bọ vào được!',
           'Chờ bọ tự chán': 'Bọ mê phá lắm, không chán đâu.',
         },
         source: ['S11 §6d'], verified: 'run',
@@ -159,13 +159,13 @@ export default [
       {
         id: '13-01-s3b', kind: 'parry', difficulty: 1, intent: 'Đổi chỗ cái tên',
         prompt: 'Với vòng tay token, cái tên “Minh” nằm ở đâu?',
-        options: ['Ngay trên vòng tay', 'Trong sổ của bác', 'Trong đầu của bác'], answer: 'Ngay trên vòng tay',
+        options: ['Ngay trên vòng tay', 'Trong sổ của bác gác', 'Trong đầu của bác'], answer: 'Ngay trên vòng tay',
         pic: pic('gate', at('band', 80, 100, { size: 1.5, move: 'bob' }), at('book', 180, 150), at('guard', 270, 168)),
         needs: ['auth.session-vs-token'],
         hint: 'Cách này bác có cần lật sổ không?',
         explain: 'Token mang sẵn câu trả lời. Còn thẻ số thì câu trả lời nằm trong sổ.',
         whyWrong: {
-          'Trong sổ của bác': 'Đó là session: thẻ số và cuốn sổ.',
+          'Trong sổ của bác gác': 'Đó là session: thẻ số và cuốn sổ.',
           'Trong đầu của bác': 'Bác hay quên, để trong đầu là mất liền!',
         },
         source: ['S11 §6c'], verified: 'slide',

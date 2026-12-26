@@ -84,12 +84,12 @@ export default [
       {
         id: '06-04-s2b', kind: 'parry', difficulty: 1, intent: 'Chen tay vào giỏ',
         prompt: 'Giỏ chung ở phòng khách. Tùng hái được một trái thì làm gì?',
-        options: ['Gọi bà để bà bỏ vào giỏ', 'Giấu trong túi áo', 'Làm một cái giỏ mới'], answer: 'Gọi bà để bà bỏ vào giỏ',
+        options: ['Gọi bà để bà bỏ vào giỏ', 'Giấu trong túi áo', 'Làm một cái giỏ mới cho mình'], answer: 'Gọi bà để bà bỏ vào giỏ',
         pic: pic('gate', at('tung', 70, 168), at('ball', 120, 120, { color: 'good' }), at('tray', 220, 150, { size: 1.3 }), at('server', 280, 160)),
         needs: ['react.lift-state'],
         hint: 'Người giữ giỏ là ai?',
         explain: 'Con báo lên, người giữ giỏ ghi nhận. Chỉ một cái giỏ nên không lẫn.',
-        whyWrong: { 'Giấu trong túi áo': 'Bà không biết, và ổi thì dập hết.', 'Làm một cái giỏ mới': 'Lại quay về nhiều giỏ, không ai đếm được tổng.' },
+        whyWrong: { 'Giấu trong túi áo': 'Bà không biết, và ổi thì dập hết.', 'Làm một cái giỏ mới cho mình': 'Lại quay về nhiều giỏ, không ai đếm được tổng.' },
         source: ['S06 §19', 'S06 §10'], verified: 'slide',
       },
       {
@@ -125,12 +125,12 @@ export default [
       {
         id: '06-04-s3a', kind: 'parry', difficulty: 1, intent: 'Bật một, sáng mười',
         prompt: 'Bật đèn phòng này mà mọi phòng cùng sáng. Công tắc đang ở đâu?',
-        options: ['Một cái chung cho cả nhà', 'Mỗi phòng một cái', 'Nhà không có công tắc'], answer: 'Một cái chung cho cả nhà',
+        options: ['Một cái chung cho cả nhà', 'Mỗi phòng có riêng một cái', 'Nhà không có công tắc'], answer: 'Một cái chung cho cả nhà',
         pic: pic('gate', at('station', 160, 140, { text: 'công tắc' }), at('sign', 70, 60, { text: 'sáng' }), at('sign', 160, 60, { text: 'sáng' }), at('sign', 250, 60, { text: 'sáng' })),
         needs: ['react.state-home'],
         hint: 'Các phòng cùng nghe theo mấy công tắc?',
         explain: 'Dùng chung một công tắc thì sáng cùng sáng, tắt cùng tắt.',
-        whyWrong: { 'Mỗi phòng một cái': 'Vậy thì phòng nào bật phòng đó thôi.', 'Nhà không có công tắc': 'Không có thì lấy gì mà bật?' },
+        whyWrong: { 'Mỗi phòng có riêng một cái': 'Vậy thì phòng nào bật phòng đó thôi.', 'Nhà không có công tắc': 'Không có thì lấy gì mà bật?' },
         source: ['S06 §19'], verified: 'slide',
       },
       {

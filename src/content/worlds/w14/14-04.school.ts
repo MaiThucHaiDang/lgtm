@@ -82,13 +82,13 @@ export default [
       {
         id: '14-04-s2a', kind: 'parry', difficulty: 1, intent: 'Tẩy chữ trên phiếu',
         prompt: 'Phiếu ghi “trả hỏng”. Bọ sửa thành “đã trả”. Cô quầy nhận ra nhờ đâu?',
-        options: ['Dấu sáp không khớp nữa', 'Chữ viết hơi xấu', 'Phiếu nhẹ hơn trước'], answer: 'Dấu sáp không khớp nữa',
+        options: ['Dấu sáp không khớp nữa', 'Chữ trên phiếu hơi xấu', 'Phiếu nhẹ hơn trước'], answer: 'Dấu sáp không khớp nữa',
         pic: pic('gate', at('bug', 60, 120, { move: 'hop' }), at('paper', 160, 84, { text: 'đã trả', color: 'bad', size: 1.4 }), at('guard', 262, 168)),
         needs: ['pay.hop-checks'],
         hint: 'Ngân hàng đóng gì lên phiếu trước khi đưa cho khách?',
         explain: 'Dấu được đóng theo đúng những chữ trên phiếu. Đổi chữ thì dấu không khớp.',
         whyWrong: {
-          'Chữ viết hơi xấu': 'Trên mạng chữ nào cũng đẹp như nhau.',
+          'Chữ trên phiếu hơi xấu': 'Trên mạng chữ nào cũng đẹp như nhau.',
           'Phiếu nhẹ hơn trước': 'Phiếu trên mạng không có cân nặng.',
         },
         source: ['S11 §30', 'S11 §31'], verified: 'slide',
@@ -96,13 +96,13 @@ export default [
       {
         id: '14-04-s2b', kind: 'parry', difficulty: 1, intent: 'Khoe dấu thật',
         prompt: 'Dấu thật, phiếu ghi 1.000đ. Cọc là 60.000đ. Cô quầy nên làm gì?',
-        options: ['Không nhận, vì lệch tiền', 'Nhận, vì dấu là thật', 'Nhận, rồi quên luôn'], answer: 'Không nhận, vì lệch tiền',
+        options: ['Không nhận, vì lệch tiền', 'Nhận, vì con dấu là thật', 'Nhận, rồi quên luôn'], answer: 'Không nhận, vì lệch tiền',
         pic: pic('gate', at('paper', 90, 80, { text: '1.000đ', size: 1.4 }), at('check', 90, 136), at('book', 220, 164, { size: 1.7, text: '60.000đ' })),
         needs: ['pay.hop-checks'],
         hint: 'Dấu thật cho biết ai viết phiếu. Nó có cho biết đủ tiền không?',
         explain: 'Dấu thật và đủ tiền là hai câu hỏi khác nhau. Phải hỏi cả hai.',
         whyWrong: {
-          'Nhận, vì dấu là thật': 'Dấu chỉ nói phiếu từ ngân hàng. Tiền vẫn thiếu.',
+          'Nhận, vì con dấu là thật': 'Dấu chỉ nói phiếu từ ngân hàng. Tiền vẫn thiếu.',
           'Nhận, rồi quên luôn': 'Sân sẽ lỗ 59.000đ cho mỗi phiếu như vậy.',
         },
         source: ['S11 §33'], verified: 'slide',

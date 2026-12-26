@@ -9,6 +9,8 @@ import { words } from '../src/engine/reading'
 
 const errors: string[] = []
 const warnings: string[] = []
+/** Đáng xem lại nhưng không làm trượt. */
+const nags: string[] = []
 const fail = (where: string, what: string) => errors.push(`${where}: ${what}`)
 
 // Mục § có thật trong slide không. Chỉ kiểm được trên máy có reference/, CI thì bỏ qua.
@@ -182,6 +184,9 @@ for (const entry of catalog) {
   const flags = questions.flatMap(longestIsRight)
   const share = flags.filter(Boolean).length / Math.max(flags.length, 1)
   if (share > 0.5) fail(at, `đáp án đúng là phương án dài nhất trong ${Math.round(share * 100)}% số câu`)
+  const lessonFlags = lessons.flatMap(longestIsRight)
+  const lessonShare = lessonFlags.filter(Boolean).length / Math.max(lessonFlags.length, 1)
+  if (lessonShare > 0.5) nags.push(`${at}: phần học có ${Math.round(lessonShare * 100)}% số câu mà đáp án đúng dài nhất, người học chỉ cần chọn câu dài`)
   const kinds = new Map<string, number>()
   for (const q of questions) kinds.set(q.kind, (kinds.get(q.kind) ?? 0) + 1)
   console.log(
@@ -195,6 +200,7 @@ for (const [k, v] of [...seenSources].sort(([a], [b]) => a.localeCompare(b, 'vi'
   console.log(`  ${k.padEnd(5)} ${String(v.concepts.size).padStart(3)} khái niệm  ${String(v.questions).padStart(3)} câu`)
 }
 if (warnings.length) console.log(`\nChưa xây tới:\n  ${warnings.join('\n  ')}`)
+if (nags.length) console.warn(`\n⚠ ${nags.length} chỗ nên xem lại\n  ${nags.join('\n  ')}`)
 if (errors.length) {
   console.error(`\n✖ ${errors.length} lỗi\n  ${errors.join('\n  ')}`)
   process.exit(1)
