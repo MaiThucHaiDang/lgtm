@@ -3,6 +3,7 @@ import type { Look } from '../content/shop'
 import { Hero3D } from './actors'
 import { Clock } from './clock'
 import { Fx } from './fx'
+import { trimModels } from './models'
 import { MOODS } from './place'
 import { damp } from './rigs'
 import { studio } from './studio'
@@ -55,16 +56,21 @@ export class Showcase {
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
   }
-  async wear(look: Look) {
+  private turnNo = 0
+  /** Trả về `false` nếu trong lúc tải đã có món khác được chọn. */
+  async wear(look: Look): Promise<boolean> {
+    const me = ++this.turnNo
     const next = new Hero3D(look, this.fx)
     await next.load()
-    if (!this.alive) return next.dispose()
+    // Bấm lướt nhiều món: món bấm trước mà tải xong sau thì bỏ, không đè lên món đang xem.
+    if (!this.alive || me !== this.turnNo) { next.dispose(); return false }
     if (this.hero) { this.hero.root.removeFromParent(); this.hero.dispose() }
     this.hero = next
     this.winged = next.winged
     this.scene.add(next.root)
     if (!this.calm) { next.pose.swing = 1; void this.clock.tween(next.pose, { swing: 0 }, 520) }
     if (!this.raf) this.raf = requestAnimationFrame(this.loop)
+    return true
   }
   /** `v` từ -1 (kéo hết sang trái) tới 1. */
   drag(v: number) { this.want = Math.max(-1, Math.min(1, v)) * TURN }
@@ -96,5 +102,7 @@ export class Showcase {
     this.gl.dispose()
     this.gl.forceContextLoss()
     this.gl.domElement.remove()
+    // Xem thử cả chục bộ thì chừng ấy mô hình nằm lại trong máy: rời Tiệm là bỏ, chỉ giữ người thường.
+    trimModels(['player'])
   }
 }

@@ -11,7 +11,7 @@ export function HeroStage({ look, solid, calm }: { look: Look; solid: boolean; c
   const latest = useRef(look)
   useEffect(() => {
     latest.current = look
-    void stage.current?.wear(look).catch(() => setReady(false))
+    void stage.current?.wear(look).then((on) => { if (on) setReady(true) }).catch(() => setReady(false))
   }, [look])
   useEffect(() => {
     if (!solid) return
@@ -20,8 +20,8 @@ export function HeroStage({ look, solid, calm }: { look: Look; solid: boolean; c
       const { Showcase } = await import('../arena3d/showcase')
       if (!alive) return
       stage.current = new Showcase(host.current!, calm)
-      await stage.current.wear(latest.current)
-      if (alive) setReady(true)
+      const on = await stage.current.wear(latest.current)
+      if (alive && on) setReady(true)
     })().catch(() => { stage.current?.destroy(); stage.current = null })
     return () => { alive = false; stage.current?.destroy(); stage.current = null; setReady(false) }
   }, [solid, calm])
