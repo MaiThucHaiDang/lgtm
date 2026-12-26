@@ -178,6 +178,28 @@ test('vào nhầm thì thoát được: ở màn ra mắt, giữa truyện, gi�
   await out()
 })
 
+test('bản 3D: vào trận, đang đánh thì thoát, vào lại được, không lỗi', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('./')
+  await enterGame(page, '3d')
+  const leave = async () => {
+    await page.getByRole('button', { name: 'Cài đặt và thoát' }).click()
+    await page.getByRole('button', { name: 'Thoát', exact: true }).click()
+    await expect(page.locator('.home, .map').first()).toBeVisible()
+  }
+  await openLevel(page, IDS[1])
+  await page.locator('.stagecard h1').waitFor({ timeout: 90_000 })
+  await expect(page.locator('.canvas canvas')).toHaveAttribute('data-engine', /three/)
+  await leave()
+  await openLevel(page, IDS[1])
+  await page.locator('.ways').getByRole('button', { name: 'Đánh thật' }).click({ timeout: 90_000 })
+  while (await page.locator('.briefing > .go').count()) await page.locator('.briefing > .go').click()
+  await page.locator(fresh).waitFor({ timeout: 60_000 })
+  await leave()
+  expect(errors).toEqual([])
+})
+
 test('tải thiếu file thì hiện màn cứu hộ chứ không đen màn hình', async ({ page }) => {
   await page.route(/BattleScreen|Meter-/, (r) => r.abort())
   await page.goto('./')

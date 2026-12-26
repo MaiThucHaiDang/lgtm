@@ -269,7 +269,10 @@ export class Fx {
     for (const t of this.tags) if (t.at) { t.at.getWorldPosition(t.sprite.position); t.sprite.position.y -= 0.62; t.sprite.position.z += 0.8 }
   }
   dispose() {
-    this.root.traverse((o) => { if (o instanceof Sprite) this.drop(o) })
+    // Gom ra trước: vừa duyệt vừa gỡ thì danh sách con ngắn lại giữa chừng.
+    const sprites: Sprite[] = []
+    this.root.traverse((o) => { if (o instanceof Sprite) sprites.push(o) })
+    for (const s of sprites) this.drop(s)
     this.points.geometry.dispose()
     this.points.material.dispose()
     this.bits.dispose()
