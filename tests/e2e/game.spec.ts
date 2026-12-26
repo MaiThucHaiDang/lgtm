@@ -16,6 +16,8 @@ async function enter(page: Page, index: number, way: 'Đánh thật' | 'Học' =
   await enterGame(page)
   await openLevel(page, IDS[index])
   await page.locator('.ways').getByRole('button', { name: way }).click()
+  // Bấm liền trong 350 ms ở cùng một chỗ là chạm đúp, game cố ý bỏ qua: chờ như tay người.
+  await page.waitForTimeout(400)
 }
 
 /** Đi tiếp sau lời giải thích. Đúng thì game có thể tự sang câu trước khi kịp bấm; máy chậm thì phải bấm lại. */

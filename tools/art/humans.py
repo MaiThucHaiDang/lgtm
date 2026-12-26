@@ -178,7 +178,7 @@ def pole(x, y, up, down, mat, r=5.5, lean=0, d=52):
 EYES = None
 
 if WHO == "knight":
-    put("body", torso(steel, au2))
+    put("body", torso(steel, au2), [ellipsoid(CX + k * 74, 196, 6, 25, 25, 24, 0, black, 32) for k in (-1, 1)])
     put("back", [draped(lambda u, v: (CX + (u - 0.5) * (120 + 150 * v), 178 + v * 226 + math.sin(u * 21) * 3 * v, -46 + math.sin(u * 19 + v * 2) * 8 * v - v * 20), 160, 70, cloth("cape", "#4A0A12", "#A81C2C", "#E8B45A", 0.94, 0.975, "#FF9A8A"), 3)])
     # Mũ trụ, khe mắt tối, mí sắt sụp xuống vì buồn ngủ
     put("head", [blob([(CX, 116, 0, 38, 44, 40), (CX, 138, 10, 30, 26, 32)], steel, voxel=2.0, smooth=8), prism([(CX - 32, 112), (CX + 32, 112), (CX + 30, 126), (CX, 130), (CX - 30, 126)], 28, 41, metal("slit", "#020204", 0.8), 2)])
@@ -203,7 +203,16 @@ if WHO == "knight":
 
 elif WHO == "merchant":
     silk = cloth("silk", "#3A0A3E", "#8E1F6A", "#FFC857", 0.93, 0.975, "#FFA0E0")
-    put("body", [robe(silk, 168, 66, 132, 0.7)], [ellipsoid(CX, 284, 44, 62, 58, 46, 0, cloth("vest", "#5A3A08", "#D9962A", "#FFF0C0", 2, 2.1, "#FFE2A0"), 48)], belt(300, 98, leather))
+    put("body", [robe(silk, 168, 66, 132, 0.7)], belt(300, 98, leather))
+    # Túi tiền: đáy phệ, cổ thắt dây, vải xếp nếp dồn về chỗ thắt, xu tràn ra miệng túi
+    sack = cloth("sack", "#7A4A12", "#E8B45A", "#FFF0C0", 2, 2.1, "#FFE2A0")
+    def pouch(u, v):
+        q = u * 6.2832
+        w = 20 + 44 * math.sin(min(1, v / 0.72) * 1.5708) ** 1.3 * (1 if v < 0.72 else math.cos((v - 0.72) / 0.28 * 1.5) ** 0.7) if v > 0.12 else 20 + (0.12 - v) * 95
+        w += math.sin(q * 13) * 2.6 * max(0, 1 - v * 1.5)
+        return CX + math.cos(q) * w, 232 + v * 104, 58 + math.sin(q) * w * 0.74
+    put("body", [draped(pouch, 160, 60, sack, 2.4)], [tube([(CX + math.cos(i / 24 * 6.2832) * 21, 245 + math.sin(i / 24 * 6.2832) * 2, 58 + math.sin(i / 24 * 6.2832) * 16) for i in range(25)], 3, leather, seg=10, res=2)], [text("$", CX, 296, 106, 40, glow("cash", "#FFE07A", 1.8), 1.4, 0.2)])
+    put("body", [ellipsoid(CX + x, 229 - h, 58 + z, 10, 4, 9, t, au, 18) for x, h, z, t in ((-14, 0, 8, 20), (12, 1, 10, -18), (0, 5, 12, 6), (-6, 4, -4, -30), (18, -2, -2, 34), (-22, -3, 0, -12), (4, 10, 4, 40))])
     put("body", [tube([(CX - 40, 204, 60), (CX - 16, 236, 88), (CX + 16, 236, 88), (CX + 40, 204, 60)], 3, au), ellipsoid(CX, 240, 92, 10, 12, 6, 0, gem("ruby", "#FF1F5A", 1.6))])
     for i in range(46):
         a, r = random.uniform(0, 6.28), random.uniform(60, 150)
@@ -217,7 +226,7 @@ elif WHO == "merchant":
     a, h = sleeve(-1, silk, fmat)
     put("armL", a)
     x, y = h[0] - 12, h[1] - 52
-    put("armL", [prism([(x + math.cos(i / 40 * 6.2832) * 46, y + math.sin(i / 40 * 6.2832) * 46) for i in range(40)], 62, 74, au, 3), ring(x, y, 75, 38, 2.4, au2), text("1", x, y, 75, 62, metal("num", "#5A2A06", 0.4), 3, 0.6)])
+    put("armL", [prism([(x + math.cos(i / 40 * 6.2832) * 46, y + math.sin(i / 40 * 6.2832) * 46) for i in range(40)], 62, 74, au, 3), ring(x, y, 75, 38, 2.4, au2), text("1", x, y, 76, 62, glow("num", "#FFF2B8", 2.4), 3, 0.2)])
     a, h = sleeve(1, silk, fmat)
     put("armR", a, [tube([(h[0], h[1] - 22, 60), (h[0], h[1] - 66, 60)], 3, au), tube([(h[0] - 48, h[1] - 60, 60), (h[0], h[1] - 72, 60), (h[0] + 48, h[1] - 48, 60)], 3.4, au)])
     for dx, dy in ((-48, -60), (48, -48)):
@@ -290,32 +299,36 @@ elif WHO == "forger":
     put("armL", [tube([(x + dx, y + 82, 58 + dd), (x + dx, y + 82 + ln * 0.5, 59 + dd), (x + dx, y + 82 + ln * 0.8, 60 + dd)], [4.4, 3.2, 4.2], wax, seg=14) for dx, dd, ln in ((-32, 24, 16), (-14, 38, 26), (6, 42, 12), (26, 30, 22))])
     a, h = sleeve(1, c, bone)
     x, y = h
-    put("armR", a, [sheet(lambda u, v: (x - 34 + u * 72, y - 124 + v * 150 + math.sin(u * 5) * 3, 64 + math.sin(v * 7) * 5), 30, 40, paper, thick=1.2), tube([(x - 38, y - 124, 64), (x + 42, y - 124, 64)], 6, paper), tube([(x - 38, y + 26, 62), (x + 42, y + 26, 62)], 6, paper)])
+    put("armR", a, [sheet(lambda u, v: (x - 48 + u * 98, y - 168 + v * 172 + math.sin(u * 5) * 3, 72 + math.sin(v * 7) * 4), 30, 40, paper, thick=1.2), tube([(x - 53, y - 168, 72), (x + 55, y - 168, 72)], 7, paper), tube([(x - 53, y + 4, 72), (x + 55, y + 4, 72)], 7, paper)])
     ink = metal("ink", "#1A0A20", 0.7)
-    put("armR", [text(t, x + 2, y - 100 + i * 22, 72, 14, ink if i != 1 else glow("fake", "#FF1F3A", 1.6), 0.4, 0) for i, t in enumerate(("header", "admin", "????"))], [ellipsoid(x + 22, y - 26, 74, 14, 14, 5, 0, wax, 24), ring(x + 22, y - 26, 78, 8, 1.6, wax)])
+    put("armR", [text(t, x + 1, y - 138 + i * 33, 81, 22, ink if i != 1 else glow("fake", "#FF1F3A", 0.9), 0.8, 0) for i, t in enumerate(("header", "admin", "????"))], [ellipsoid(x + 28, y - 24, 82, 16, 16, 5, 0, wax, 24), ring(x + 28, y - 24, 86, 9, 1.8, wax)])
     for k, _, pad in sides:
         cd = [tube([(CX + k * (70 + j * 13), 178, 14), (CX + k * (70 + j * 13), 178 - ln, 14)], 5.4, bone, seg=18, res=2) for j, ln in ((0, 24), (1, 14))]
         put(pad, pauldron(k, leather, au2, 0, 32), cd, [ellipsoid(CX + k * (70 + j * 13), 170 - ln, 14, 2.6, 6.6, 2.6, 0, glow("flame", "#FF8A1E", 7), 16) for j, ln in ((0, 24), (1, 14))])
     EYES = ("#FF4D6D", 122, 15)
 
 elif WHO == "thief":
-    c = cloth("cloak", "#07060F", "#25203F", "#6A4AC0", 0.95, 0.965, "#8A7AFF")
+    c = cloth("cloak", "#120E28", "#46398A", "#A98CFF", 0.94, 0.97, "#B8A8FF")
+    edge = glow("edge", "#8A5CFF", 1.1)
     put("back", [draped(lambda u, v: (CX + (u - 0.5) * (130 + 190 * v), 172 + v * (226 + 18 * math.sin(u * 31)), -50 + math.sin(u * 23 + v * 3) * 9 * v), 200, 70, c, 3)])
     put("body", [robe(c, 168, 54, 104, 0.6, 13)], belt(262, 66, leather, steel), [tube([(CX - 52, 196, 40), (CX, 250, 66), (CX + 46, 296, 50)], 6, leather)], [tube([(CX - 30 + i * 20, 226 + i * 18, 64), (CX - 24 + i * 20, 250 + i * 18, 66)], [4, 0.6], steel, res=2) for i in range(4)])
-    put("head", hood(c, metal("trim", "#6A4AC0", 0.3)), [draped(lambda u, v: (CX + math.sin((u - 0.5) * 2.4) * 37, 128 + v * 34, math.cos((u - 0.5) * 2.4) * 36 - v * 6 + math.sin(v * 12) * 1.4), 40, 24, cloth("mask", "#200A18", "#7A1A3A", "#FFFFFF", 2, 2.1, "#FF9AB0"), 2)])
+    put("body", [tube([(CX + k * 20, 176, 40), (CX + k * 17, 240, 72), (CX + k * 24, 330, 84), (CX + k * 30, 414, 80)], 2, edge, seg=8) for k in (-1, 1)])
+    put("head", hood(c, edge), [draped(lambda u, v: (CX + math.sin((u - 0.5) * 2.4) * 37, 128 + v * 34, math.cos((u - 0.5) * 2.4) * 36 - v * 6 + math.sin(v * 12) * 1.4), 40, 24, cloth("mask", "#200A18", "#7A1A3A", "#FFFFFF", 2, 2.1, "#FF9AB0"), 2)])
     put("head", eyes("#FF2F5A", 118, 16, 11, 3, 36, 0.7, 8))
     a, h = sleeve(-1, c, leather)
     x, y = h[0] - 4, h[1] - 44
     put("armL", a, [prism([(x - 62, y - 40), (x, y - 32), (x + 62, y - 40), (x + 62, y + 44), (x, y + 52), (x - 62, y + 44)], 60, 66, surface("cover", "velour_velvet", 1.6, "#7A1030", 0.95, bump=(0.4, 1), gain=2, rough=0.7), 3)])
     for k in (-1, 1):
         put("armL", [sheet(lambda u, v, k=k: (x + k * u * 57, y - 34 + v * 76 + (1 - u) * 7, 68 + math.sin(u * 2.9) * 9), 24, 8, paper, thick=3)])
-        put("armL", [tube([(x + k * 10, y - 16 + i * 14, 79), (x + k * (30 + (i * 7) % 17), y - 19 + i * 14, 80)], 1.7, metal("inkl", "#241018", 0.8), res=2, seg=8) for i in range(4)])
-    put("armL", [text("***", x + 30, y + 14, 79, 20, glow("pw", "#FF2F5A", 2), 0.6, 0)])
+    # Sổ chép trộm: tên bên trái, mật khẩu bên phải
+    ink = metal("inkl", "#241018", 0.8)
+    put("armL", [text(t, x - 30, y - 12 + i * 24, 80, 17, ink, 0.8, 0) for i, t in enumerate(("user", "pass"))])
+    put("armL", [text(t, x + 30, y - 12 + i * 24, 80, 17, m, 0.8, 0) for i, (t, m) in enumerate((("minh", ink), ("****", glow("pw", "#FF2F5A", 1))))])
     a, h = sleeve(1, c, leather)
     x, y = h
     put("armR", a, [pole(x, y, 26, 22, leather, 5, 0, 58), prism([(x - 8, y - 26), (x + 8, y - 26), (x + 10, y - 100), (x - 2, y - 146), (x - 11, y - 96)], 55, 61, steel, 2.4), tube([(x - 22, y - 24, 58), (x + 22, y - 28, 58)], [3, 4], au2, res=2), ellipsoid(x, y + 26, 58, 7, 7, 7, 0, gem("pom", "#FF1F5A", 1.4))])
     for k, _, pad in sides:
-        put(pad, pauldron(k, black, metal("trim2", "#6A4AC0", 0.3), 2, 30))
+        put(pad, pauldron(k, black, metal("trim2", "#9A7AFF", 0.3), 2, 30))
     EYES = ("#FF4D6D", 118, 16)
 
 elif WHO == "counter":
@@ -467,10 +480,10 @@ elif WHO == "judge":
     put("armL", a, [pole(x, y, 90, 60, wood, 6, 0, 58), tube([(x - 44, y - 104, 58), (x + 44, y - 104, 58)], 25, wood, seg=36, res=2), tube([(x - 47, y - 104, 58), (x - 36, y - 104, 58)], 28, au2, seg=36, res=1), tube([(x + 36, y - 104, 58), (x + 47, y - 104, 58)], 28, au2, seg=36, res=1)])
     a, h = sleeve(1, c, fm)
     x, y = h
-    put("armR", a, [sheet(lambda u, v: (x - 34 + u * 70, y - 118 + v * 156 + math.sin(u * 4) * 3, 64 + math.sin(v * 6) * 6), 24, 40, paper, thick=1.4), tube([(x - 38, y - 118, 64), (x + 40, y - 118, 64)], 6.5, wood)])
+    put("armR", a, [sheet(lambda u, v: (x - 42 + u * 86, y - 146 + v * 152 + math.sin(u * 4) * 3, 72 + math.sin(v * 6) * 5), 24, 40, paper, thick=1.4), tube([(x - 47, y - 146, 72), (x + 49, y - 146, 72)], 6.5, wood)])
     ink = metal("ink", "#241018", 0.8)
-    for i, (w, m) in enumerate((("what?", ink), ("why?", ink), ("test?", glow("red", "#FF1F3A", 1.6)))):
-        put("armR", [text(w, x + 1, y - 90 + i * 27, 72, 17, m, 0.5, 0)])
+    for i, (w, m) in enumerate((("what?", ink), ("why?", ink), ("test?", glow("red", "#FF1F3A", 0.9)))):
+        put("armR", [text(w, x + 1, y - 112 + i * 37, 82, 23, m, 0.8, 0)])
     for k, _, pad in sides:
         put(pad, [draped(lambda u, v, k=k: (CX + k * 74 + math.cos(u * 6.28) * 42 * math.sin(v * 1.6) + math.sin(u * 44) * 1.6 * v, 182 - math.cos(v * 1.6) * 26 + v * 10, 8 + math.sin(u * 6.28) * 38 * math.sin(v * 1.6)), 90, 24, cloth(f"ermine{k}", "#B8B0A4", "#FFFFFF", "#1A1010", 0.8, 0.86), 3)])
     EYES = ("#FF5F6A", 122, 15)
@@ -485,7 +498,7 @@ elif WHO == "scribe":
     put("armL", a, [tube([(x + 8, y + 40, 62), (x - 4, y - 20, 60), (x - 22, y - 90, 58)], [1, 3, 2], bone)], [draped(lambda u, v: (x - 4 - u * 34 + (v - 0.5) * 44 * math.sin(min(1, u * 0.9 + 0.1) * 3) ** 0.6, y - 20 - u * 150 + (v - 0.5) * 16, 60 + math.sin(v * 3.1) * 5), 40, 14, cloth("quill", "#2A4A8E", "#9AD0FF", "#FFFFFF", 2, 2.1), 1.6)])
     a, h = sleeve(1, c, bone)
     x, y = h
-    put("armR", a, [prism([(x - 46, y - 50), (x + 40, y - 50), (x + 40, y + 34), (x - 46, y + 34)], 58, 74, surface("cover", "velour_velvet", 1.6, "#4A2A8E", 0.95, bump=(0.4, 1), gain=2, rough=0.7), 4), prism([(x - 42, y - 46), (x + 44, y - 46), (x + 44, y + 30), (x - 42, y + 30)], 61, 71, paper, 1), text("COPY", x - 3, y - 8, 76, 20, au, 1, 0.2), *[ellipsoid(x + sx, y + sy, 74, 7, 7, 4, 0, au2, 16) for sx in (-38, 32) for sy in (-42, 26)]])
+    put("armR", a, [prism([(x - 46, y - 50), (x + 40, y - 50), (x + 40, y + 34), (x - 46, y + 34)], 58, 74, surface("cover", "velour_velvet", 1.6, "#4A2A8E", 0.95, bump=(0.4, 1), gain=2, rough=0.7), 4), prism([(x - 42, y - 46), (x + 44, y - 46), (x + 44, y + 30), (x - 42, y + 30)], 61, 71, paper, 1), text("COPY", x - 3, y - 8, 77, 24, glow("copy", "#FFE08A", 2), 1, 0.2), *[ellipsoid(x + sx, y + sy, 74, 7, 7, 4, 0, au2, 16) for sx in (-38, 32) for sy in (-42, 26)]])
     for k, _, pad in sides:
         put(pad, pauldron(k, leather, au2, 0, 31), [tube([(CX + k * (66 + i * 12), 176, 18), (CX + k * (68 + i * 14), 142 - i * 6, 20)], [7, 7], paper, seg=18, res=2) for i in range(3)])
     EYES = ("#6FC8FF", 117, 16)
@@ -493,21 +506,27 @@ elif WHO == "scribe":
 elif WHO == "king":
     c = cloth("mantle", "#3A0610", "#B0182E", "#FFC857", 0.93, 0.975, "#FFA0B0")
     put("back", [draped(lambda u, v: (CX + (u - 0.5) * (140 + 200 * v), 176 + v * 236 + math.sin(u * 25) * 4 * v, -48 + math.sin(u * 21 + v * 2) * 9 * v), 200, 70, c, 4)])
-    put("body", torso(gold("plate", "#B9772A", "#FFE0A0", "#2A1206", 0.28), au), [ellipsoid(CX, 224, 62, 14, 14, 7, 0, glow("fake", "#2FFF8A", 1.8), 28), ring(CX, 224, 63, 16, 3, au), text("OK", CX, 224, 70, 14, metal("okk", "#04200E", 0.5), 0.6, 0)])
-    fm = metal("mask", "#B08A5A", 0.5)
-    fm.set(Metallic=0.0, Subsurface_Weight=0.2)
-    put("head", [bust_face(fm, 4.7, 13, 70, -2)], eyes("#3CF2B0", 128, 14, 8, 2.8, 66, 0.6, 6), [tube([(CX + x, 158, 58), (CX + x * 1.3, 184 + 8 * math.cos(x * 0.1), 58), (CX + x * 0.8, 214 - abs(x) * 0.8, 52)], [6, 7, 0.6], cloth(f"beard{x}", "#1A0A06", "#5A3216", "#FFFFFF", 2, 2.1), seg=12) for x in range(-30, 31, 6)])
+    put("body", torso(royal := surface("royal", "metal_plate_02", 0.6, "#8E0F22", 0.97, metallic=0.35, bump=(0.35, 1.6), edge="#FFC48A", edge_amount=0.75, dirt="#120206", rough=0.26, gain=1.6), au), [ellipsoid(CX, 224, 62, 14, 14, 7, 0, glow("fake", "#2FFF8A", 1.8), 28), ring(CX, 224, 63, 16, 3, au), text("OK", CX, 224, 70, 14, metal("okk", "#04200E", 0.5), 0.6, 0)])
+    fm = flesh("skin", "#4A2416", "#8A4E32", "#C98A62", 0.55, 0.8)
+    beard = [cloth(f"beard{i}", a, b, "#FFFFFF", 2, 2.1) for i, (a, b) in enumerate((("#2A1008", "#7A3A16"), ("#3A180A", "#9A5220"), ("#20100A", "#5E2C12")))]
+    put("head", [bust_face(fm, 4.7, 13, 70, -2)], eyes("#3CF2B0", 128, 14, 8, 2.8, 66, 0.6, 6))
+    # Râu quai nón ba lớp từ mang tai xuống ngực, thêm ria vểnh và lông mày
+    for layer, (n, y0, ln, d0, w) in enumerate(((15, 146, 58, 40, 45), (13, 152, 66, 52, 38), (11, 156, 58, 62, 29))):
+        put("head", [tube([(CX + w * t, y0 - 22 * abs(t) ** 2, d0 - 30 * abs(t) ** 2), (CX + w * t * 1.16 + math.sin(i * 2.4) * 2, y0 + ln * 0.45 - 12 * t * t, d0 + 7 - 24 * t * t), (CX + w * t * 0.72 + math.sin(i * 1.7) * 4, y0 + ln * (1 - 0.5 * t * t), d0 + 2 - 18 * t * t)], [6.4, 7.6, 0.6], beard[(i + layer) % 3], seg=12) for i, t in enumerate((j / (n - 1) * 2 - 1) for j in range(n))])
+    put("head", [tube([(CX + k * 2, 150, 72), (CX + k * 15, 153, 72), (CX + k * 29, 147, 64), (CX + k * 38, 134, 56)], [4.5, 6, 3.6, 0.5], beard[1], seg=12) for k in (-1, 1)], [tube([(CX + k * 6, 119, 66), (CX + k * 17, 113, 66), (CX + k * 28, 118, 58)], [2.6, 3.6, 0.8], beard[0], seg=10) for k in (-1, 1)])
+    put("body", [ellipsoid(CX + k * 74, 196, 6, 25, 25, 24, 0, au2, 32) for k in (-1, 1)])
     # Vương miện tự cắt bằng giấy bìa, dán băng keo
     tape = metal("tape", "#C8D8E8", 0.2)
     put("hat", [sheet(lambda u, v: (CX + math.cos(u * 6.2832) * (43 + v * 6), 92 - v * (22 + 26 * abs(math.sin(u * 6.2832 * 3.5))), 6 + math.sin(u * 6.2832) * (39 + v * 6)), 140, 14, gold("card", "#D9A02A", "#FFE9A0", "#4A2A06", 0.5), thick=3), prism([(CX - 12, 70), (CX + 16, 64), (CX + 18, 76), (CX - 10, 82)], 47, 51, tape, 1), text("BOSS", CX, 82, 50, 13, metal("mk", "#7A0A16", 0.6), 0.6, 0)], [ellipsoid(CX + math.cos(a) * 49, 46, 6 + math.sin(a) * 45, 5, 5, 5, 0, gem(f"g{i}", ("#FF2F5A", "#2FFFA0", "#4A9AFF")[i % 3], 1.0), 16) for i, a in enumerate(k * 0.9 + 0.45 for k in range(7))])
-    a, h = steel_arm(-1, au2, au)
+    a, h = steel_arm(-1, royal, au)
     x, y = h
     put("armL", a, [pole(x, y, 170, 80, au2, 5, 0, 56), ellipsoid(x, y - 186, 56, 22, 22, 22, 0, glow("orb", "#2FFF8A", 1.5), 36), ring(x, y - 186, 56, 24, 3, au), ring(x, y - 186, 56, 24, 3, au, squash=0.3), tube([(x, y - 208, 56), (x, y - 230, 56)], [4, 1], au, res=2), tube([(x - 9, y - 220, 56), (x + 9, y - 220, 56)], 2.4, au, res=1)])
-    a, h = steel_arm(1, au2, au, (44, 90))
+    a, h = steel_arm(1, royal, au, (44, 90))
     x, y = h
-    put("armR", a, [prism([(x - 34, y - 60), (x + 34, y - 60), (x + 34, y + 30), (x - 34, y + 30)], 60, 68, paper, 3), text("role:", x, y - 38, 70, 15, metal("i1", "#241018", 0.8), 0.5, 0), text("king", x, y - 14, 70, 19, glow("i2", "#FF1F3A", 1.6), 0.6, 0), tube([(x - 24, y + 8, 70), (x + 22, y + 4, 70)], 1.6, metal("i3", "#241018", 0.8), res=2, seg=8)])
+    # Tờ giấy đứng trước bàn tay, tay chỉ giữ mép dưới nên không ngón nào xuyên qua chữ
+    put("armR", a, [prism([(x - 44, y - 104), (x + 44, y - 104), (x + 44, y - 6), (x - 44, y - 6)], 70, 77, paper, 3), text("role:", x, y - 80, 79, 21, metal("i1", "#241018", 0.8), 0.8, 0), text("king", x, y - 49, 79, 27, glow("i2", "#FF1F3A", 0.9), 0.9, 0), tube([(x - 30, y - 24, 79), (x + 28, y - 28, 79)], 1.9, metal("i3", "#241018", 0.8), res=2, seg=8)])
     for k, _, pad in sides:
-        put(pad, pauldron(k, au2, au, 3, 38))
+        put(pad, pauldron(k, royal, au, 3, 40))
     EYES = ("#3CF2B0", 127, 15)
 
 elif WHO == "lamp":
@@ -587,6 +606,13 @@ elif WHO == "bat":
         put("back", [tube([(*root, -36), ((root[0] + x) / 2 + k * 6, (root[1] + y) / 2 - 16, -26), (x, y, -38)], [8, 6, 1], fur, seg=14) for x, y in tips], [tube([(x, y, -36), (x + k * 8, y + 16, -30)], [3.4, 0.3], bone, res=3) for x, y in tips])
     put("body", [blob([(CX, 236, 4, 66, 62, 50), (CX, 306, 0, 54, 60, 44), (CX - 34, 368, 10, 22, 34, 24), (CX + 34, 368, 10, 22, 34, 24)], fur, voxel=3, smooth=5, rough=6, freq=0.09)])
     put("body", [tube([(CX + k * 34 + (i - 1) * 14, 396, 24), (CX + k * 34 + (i - 1) * 17, 410, 44), (CX + k * 34 + (i - 1) * 18, 420, 42)], [7, 5, 0.6], bone, res=4) for k in (-1, 1) for i in range(3)])
+    # Cổ lông nối đầu vào thân, bờm tua tủa phủ chỗ nối
+    put("body", [blob([(CX, 176, 4, 40, 34, 34), (CX, 200, 8, 54, 26, 42)], fur, voxel=2.6, smooth=4, rough=4, freq=0.09)])
+    put("body", [tube([(CX + math.cos(a) * 34, 172 + (i % 3) * 6, 8 + math.sin(a) * 32), (CX + math.cos(a) * (50 + i % 2 * 8), 196 + (i % 3) * 8, 10 + math.sin(a) * (46 + i % 2 * 6)), (CX + math.cos(a) * (56 + i % 2 * 10), 216 + (i % 4) * 7, 8 + math.sin(a) * 50)], [9, 6, 0.5], fur, seg=10, res=4) for i, a in enumerate(k * 0.262 for k in range(24))])
+    # Đàn dơi con: mỗi con một số, bay chưa theo hàng nào
+    for j, (x, y, sc, ro, t) in enumerate(((118, 26, 1.0, -12, "3"), (366, 14, 0.86, 14, "1"), (250, -8, 0.7, 4, "2"))):
+        put("hat", [ellipsoid(x, y, 20, 13 * sc, 12 * sc, 11 * sc, 0, fur, 20)], [ellipsoid(x + k * 5 * sc, y - 3 * sc, 30 * sc + 1, 2.4 * sc, 2.8 * sc, 2, 0, glow(f"be{j}{k}", "#FF4FA8", 6), 12) for k in (-1, 1)], [tube([(x + k * 6 * sc, y - 9 * sc, 20), (x + k * 9 * sc, y - 21 * sc, 18)], [4 * sc, 0.4], skin, seg=8, res=3) for k in (-1, 1)])
+        put("hat", [sheet(lambda u, v, x=x, y=y, sc=sc, k=k, ro=ro: (x + k * (9 + u * 34) * sc, y + (-12 * math.sin(u * 2.7) + (v - 0.3) * 24 * (1 - u * 0.75) + abs(math.sin(u * 9.4)) * 5 * v + k * u * ro * 0.5) * sc, 16 - u * 6), 20, 8, skin, thick=1.4) for k in (-1, 1)], [text(t, x, y + 5 * sc, 33 * sc, 15 * sc, glow(f"bn{t}", "#FFC857", 2), 0.8, 0)])
     # Số áo lộn xộn trên ngực: chưa ai xếp hàng
     put("body", [text(t, CX + x, 226 + y, 60 - abs(x) * 0.3, 27, glow(f"no{t}", "#FFC857", 1.8), 1, 0, rot=ro) for t, x, y, ro in (("7", -26, 0, -14), ("2", 4, 12, 8), ("9", 30, -4, 20))])
     put("head", [blob([(CX, 122, 8, 45, 41, 38), (CX, 140, 32, 24, 17, 20)], fur, voxel=2.4, smooth=5, rough=3, freq=0.09), ellipsoid(CX, 130, 54, 9, 7, 7, 0, skin, 20)], eyes("#FF4FA8", 114, 19, 10, 4.4, 44, 0.6, 7), [tube([(CX + k * 9, 148, 48), (CX + k * 9.6, 170, 52)], [4.4, 0.4], bone, res=3) for k in (-1, 1)], [tube([(CX + x, 149, 48), (CX + x, 157, 50)], [2.4, 0.4], bone, res=2) for x in (-3, 3, -17, 17)])
@@ -671,7 +697,7 @@ if WHO == "mimic":
     BOX |= {"body": (90, 180, 300, 250), "head": (90, 80, 300, 180), "armL": (20, 140, 150, 220), "armR": (310, 140, 150, 220)}
     PIV |= {"head": (240, 200), "armL": (134, 312), "armR": (346, 312)}
 if WHO == "bat":
-    BOX |= {"back": (-70, -10, 620, 400)}
+    BOX |= {"back": (-70, -10, 620, 400), "hat": (60, -50, 370, 120)}
 if not DRAFT and EYES:
     OUT.mkdir(parents=True, exist_ok=True)
 if DRAFT:
