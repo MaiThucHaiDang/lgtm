@@ -33,6 +33,7 @@ There are 101 web levels in 17 worlds (HTTP, Git, CSS, DOM, async, React, Expres
 |---|---|
 | Rules | Pure TypeScript in `src/engine`: `(state, event) → state`, seeded randomness, no DOM. Any battle can be replayed. |
 | Arena | Phaser 4, with bosses modelled and rendered in Blender by scripts in `tools/art` |
+| 3D arena | Optional: the same Blender bosses, baked to compressed glTF and fought in real time with three.js. Quality steps down by itself on slow devices. |
 | Interface | React 19 |
 | Content | Data only, in `src/content`. Adding a boss needs no engine change. |
 | Offline | A small hand-written service worker generated at build time. On Android the same build ships as an app (Capacitor), signed and released by CI. |

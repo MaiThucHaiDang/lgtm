@@ -66,6 +66,13 @@ Làm xong thế giới nào deploy thế giới đó. Nếu thiếu thời gian:
 - [x] Phòng Huy Chương: mỗi boss một huy chương, 16 huy chương thành tích, tự tay treo vào ô trống
 - [x] Đăng nhập Google, đồng bộ nhiều máy và bảng xếp hạng (dự án Firebase `lgtm-game-2e284d`)
 
+## M5c. Bản 3D và nhịp trận (26/12/2026)
+
+- [x] Đấu trường 3D thời gian thực, 23 boss, 7 bộ đồ, 3 cảnh; màn chọn 2D hay 3D
+- [x] Đóng Dấu, rương ba nấc, nút Màn tiếp, câu nói sau trận thắng, lịch ôn theo ngày thi
+- [x] Đáp án nằm trọn khung ở điện thoại dọc, ngang và máy tính bảng
+- [ ] Đo khung hình bản 3D trên điện thoại và máy tính bảng thật
+
 ## M6. Đánh bóng và đưa vào CV
 
 - [ ] Chỉnh độ khó theo thời gian chơi thật, nhắm tổng khoảng 24 giờ
@@ -105,3 +112,9 @@ Mỗi mốc ghi 3–5 dòng: đã làm gì, quyết định nào khác tài li�
 - Tháp chia theo thế giới, có ô "Học tiếp ở đây".
 - Danh sách màn đã có: `src/content/index.ts`. Dòng còn `//` là chưa làm.
 - **Chưa kiểm:** điện thoại thật; chất lượng câu chữ của từng màn mới bởi người chơi.
+
+### Bản 3D và lượt thử của tám subagent (đêm 25/12, sáng 26/12/2026)
+
+- Người dùng muốn hình đẹp hơn nữa và cho toàn quyền chọn cách làm. Bản 2D đã tới hạn nên thêm bản 3D bằng three.js, dùng lại mô hình Blender; bản 2D giữ nguyên cho máy yếu.
+- Năm người thử và ba người góp ý (đều là subagent) tìm ra chuỗi ngày kẹt ở 1, Leo Tháp mất thưởng, trang Nhiệm vụ không cuộn, đáp án khuất dưới mép và vài chục lỗi nhỏ; đã sửa gần hết.
+- **Chưa kiểm:** độ mượt bản 3D trên máy thật của người chơi.

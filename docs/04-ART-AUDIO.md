@@ -30,6 +30,17 @@ Mã dựng ở `tools/art/`, ảnh ra ở `src/arena/art/` (có vào git, cả b
 
 Toạ độ trong mã dựng là toạ độ của rig, nên mảnh mới ghép vào là khớp. Mảnh khác vẫn đổ bóng lên mảnh đang chụp. Khối nặn lâu được nhớ lại trong `assets/cache`.
 
+## Bản 3D thật (26/12/2026)
+
+Người chơi chọn 2D hay 3D ở màn chọn sau tiêu đề (`src/ui/Pick.tsx`), đổi trong Thiết lập, nhớ theo từng máy. Hai bản dùng chung luật, câu hỏi và mọi lệnh gọi (`src/arena/index.ts`), chỉ khác phần diễn.
+
+- **Mô hình** là chính các boss Blender ở trên. Chạy script với `ART_GLB=<thư mục>` thì `tools/art/glb.py` gộp từng bộ phận, nướng màu, độ nhám, kim loại, mặt lồi lõm và chỗ phát sáng vào một ảnh 2048, bỏ các mặt không bao giờ thấy. Sau đó `npx tsx tools/art/glb.ts <thư mục>` nén ra `src/arena3d/models/` (khoảng 1 MB mỗi boss).
+- **Cảnh** (`src/arena3d/place.ts`): khối của `places.py`, màu chiếu từ ảnh dựng sẵn; sàn là vật liệu thật để nhận bóng và ánh sáng của đòn.
+- **Chuyển động** nằm hết ở `src/arena3d/rigs.ts`, tính bằng code theo tên bộ phận. Boss mới dáng người chỉ cần đúng tên bộ phận.
+- **Hậu kỳ** (`post.ts`): quầng sáng, tông màu, mờ rìa. Máy chậm thì tự hạ bốn mức và nhớ mức đó.
+- Soi nhanh: `npx tsx tools/preview/arena3d.ts <thư mục> <rig> <cảnh> <cỡ> dung,don,trung,dau,vo,linh,mo,chet [bộ đồ]`.
+- Thêm boss mới phải có đủ hai bản hình. Thiếu mô hình 3D hay máy không có WebGL2 thì game tự về 2D.
+
 ## Học gì từ game hay
 
 Lấy cảm hứng về **cách làm**, tự vẽ hình của mình:

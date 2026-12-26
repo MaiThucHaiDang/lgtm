@@ -9,6 +9,7 @@ Phiên bản mới nhất trên npm ngày 23/12/2026; kiểm lại lúc cài.
 | Ngôn ngữ, build | TypeScript 7, Vite 8 | |
 | Giao diện, chữ, code | React 19 | Trùng với môn học: code của chính game cũng là bài đọc thêm |
 | Đấu trường | Phaser 4 | Hạt, camera, shader, tween có sẵn. API khác Phaser 3: **đọc tài liệu v4, đừng viết theo trí nhớ** |
+| Đấu trường 3D | three.js 0.188 | Bản 3D cho ai chọn; tải riêng, người chơi 2D không tải gì của nó |
 | Kiểm nội dung | Zod 4 | |
 | Lint | oxlint | typescript-eslint chưa chạy được với TypeScript 7 |
 | Test | Vitest, Playwright | |
@@ -33,6 +34,7 @@ src/
 │   └── rng.ts           # ngẫu nhiên có seed, để tái hiện được mọi trận
 ├── content/     # chỉ dữ liệu
 ├── arena/       # Phaser: cảnh, rig, hiệu ứng; nghe sự kiện từ engine
+├── arena3d/     # three.js: bản 3D, cùng các hàm với arena/
 ├── ui/          # React: bảng tương tác, bản đồ, cửa hàng, Codex
 ├── audio/
 ├── cloud/       # đăng nhập Google, đồng bộ, bảng xếp hạng; tải riêng, ai không đăng nhập thì không tốn gì
@@ -83,6 +85,8 @@ Soi giao diện bằng mắt, khi `npm run dev -- --port 5199` đang chạy:
 
 - Lần tải đầu tối đa 2 MB (chưa tính nhạc). Mỗi thế giới tối đa 3 MB.
 - Gộp texture, tái dùng hạt, giới hạn độ phân giải canvas ở `devicePixelRatio` 2.
+- Mô hình và mã 3D (khoảng 30 MB) nằm ngoài danh sách tải sẵn; chọn 3D rồi service worker mới tải (`EXTRA` trong `tools/build/offline.ts`).
+- `tools/preview/layout.ts` đo mọi câu ở nhiều cỡ màn hình: câu nào phải cuộn mới thấy hết đáp án. `src/ui/useRoom.ts` thu đấu trường lại cho đủ chỗ.
 - Máy yếu thì tự giảm số hạt và tắt bloom trước, không giảm tốc độ đọc.
 
 ## CI/CD

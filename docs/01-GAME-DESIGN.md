@@ -34,6 +34,10 @@ Trang Nhà chỉ rõ nên học màn nào tiếp. Đi từ đầu thì 1.1 → 1
 | 4. Boss | 2–4 phút | 2–3 pha, mỗi pha đổi cách đánh, không chỉ tăng tốc |
 | 5. Kết | 15–20 s | Bug nổ tung, nhận thưởng, một câu chốt đáng nhớ, thẻ vào Codex |
 
+Độ dài đổi theo chỗ của màn: màn mở đầu thế giới 3+4+3 máu, màn thường 4+4+3, trùm 4+4+4.
+
+Thắng xong thì nút chính là **Màn tiếp**, học xong thì là **Đánh thật luôn**. Trên bảng kết có một câu cho người chơi **nói to** rồi so với đáp án (`src/ui/SpeakSeal.tsx`), tính vào nhiệm vụ nói. Chơi liền hơn 45 phút thì nhắc nghỉ mắt.
+
 Thua thì vào lại boss ngay, không phải xem lại hướng dẫn. Không bao giờ bắt làm lại cả thế giới.
 
 ## Chiến đấu
@@ -82,7 +86,7 @@ Mỗi câu khai báo `needs: [conceptId]`, nên game luôn biết phải mở th
 
 ## Ôn lại đan vào trận đánh
 
-- Mỗi khái niệm nằm trong một hộp Leitner: 1, 2, 4, 7, 15 ngày. Đúng không gợi ý thì lên hộp; sai hoặc xem lời giải thì về hộp 1.
+- Mỗi khái niệm nằm trong một hộp Leitner: 1, 2, 4, 7, 15 ngày. Đúng không gợi ý thì lên hộp; phải mở thẻ mới đúng thì giữ nguyên hộp; sai hoặc xem lời giải thì về hộp 1. Người chơi đặt ngày thi thì khoảng cách không quá một phần tư số ngày còn lại (`spacing` trong `src/engine/srs.ts`), thi xong lại theo lịch thường.
 - **Phục kích đêm** (đã có, `src/engine/ambush.ts`): một trận 5 phút gom câu của mọi màn đã học, ưu tiên khái niệm đến hạn và hay sai. Nút nằm ngay dưới ô "Học tiếp". Khác bản gốc (trộn 20–30% câu cũ vào mỗi trận) vì người chơi đang học lần đầu, trộn vào trận chính dễ rối.
 - **Codex**: bộ sưu tập thẻ khái niệm có hình, mỗi thẻ gồm *nói dễ hiểu · là gì · vì sao · dấu hiệu khi sai · test nào bắt*. Thẻ đổi viền theo độ thuộc. Tìm kiếm được, tra cứu độc lập được trước kỳ thi.
 
@@ -137,7 +141,7 @@ Tiền chỉ kiếm bằng cách chơi. Không có quảng cáo, không có ti�
 
 ## Nhiệm vụ và chuỗi ngày
 
-- **Nhiệm vụ ngày** (`src/engine/quests.ts`): bốn nhánh cố định (trả lời đúng, học màn mới, phục kích, nói to) và ba nhánh bốc ngẫu nhiên theo ngày. Mỗi nhánh có nhiều bậc, bậc sau khó hơn. Xong hết thì mở rương. **Nhiệm vụ tuần** cũng vậy, tính từ thứ Hai. Làm hết một ngày mất khoảng một tiếng, nhưng **không ghi con số đó ra màn hình**.
+- **Nhiệm vụ ngày** (`src/engine/quests.ts`): bốn nhánh cố định (trả lời đúng, học màn mới, phục kích, nói to) và ba nhánh bốc ngẫu nhiên theo ngày. Mỗi nhánh có nhiều bậc, bậc sau khó hơn. Có ba rương Gỗ, Bạc, Vàng nằm dọc đường: 3 bậc, hơn nửa số bậc, và đủ hết. **Nhiệm vụ tuần** cũng vậy, tính từ thứ Hai. Làm hết một ngày mất khoảng một tiếng, nhưng **không ghi con số đó ra màn hình**.
 - **Chuỗi ngày** (`src/engine/daily.ts`): có 2 lượt nghỉ trong 7 ngày, đứt chuỗi không mất đồ. Mốc 3, 7, 14, 30, 60, 100 ngày có thưởng một lần.
 - Sau 45 phút chơi liên tục, màn kết gợi ý nghỉ và cho xem hôm nay đã thuộc thêm những gì.
 - Trang **Tiến độ** (`src/ui/Progress.tsx`) cho biết theo từng chủ đề của đề thi: thuộc bao nhiêu, yếu chỗ nào, nên đánh màn nào tiếp.
@@ -154,6 +158,7 @@ Tiền chỉ kiếm bằng cách chơi. Không có quảng cáo, không có ti�
 ## Lớp vui (24/12/2026)
 
 - **Chiêu riêng** (`src/content/tricks/wNN.ts`): đầu pha 2 boss tung 5 gói, người chơi ném từng gói vào đúng rổ. Rổ phải là quyết định mà màn đó dạy (401, 403 hay 404; ghi hay bỏ vì trùng), không phải "đúng, sai" chung chung. Mỗi gói trúng 3 sát thương, trúng hết thêm 5; ném sai không mất tim, và chiêu không kết liễu được boss. Màn mới nên có một chiêu; `tests/content/tricks.test.ts` kiểm luật viết.
+- **Đóng Dấu** (`src/engine/stamp.ts`, `src/ui/Stamp.tsx`, 26/12/2026): đầu pha cuối, Tự Tin nộp 4 tờ phiếu, mỗi tờ một đề và một câu trả lời chắc nịch. Kéo phải là LGTM, kéo trái là Đòi sửa. Phiếu dựng từ câu `parry` và `trace` chưa gặp trong trận, phiếu sai dùng lời `whyWrong` có sẵn, nên màn mới không phải soạn gì. Đúng mỗi tờ 2 sát thương, đúng hết thêm 2; sai không mất tim. Cả chiêu riêng lẫn Đóng Dấu đều có nút Gợi ý, mở ra thì giờ dừng.
 - **Phản đòn** (`src/engine/counter.ts`): cứ 3 câu chọn đáp án đúng thì boss cãi "sao không phải X?". Lời bẻ lấy từ `whyWrong` có sẵn nên không phải soạn gì; lời nào nhắc lại chính đáp án hay con số trong đó thì tự bị loại. Bẻ đúng thêm 5 sát thương, sai không mất gì. Vì vậy `whyWrong` càng cụ thể càng hay.
 - **Kẻ thù cũ** (`src/engine/wanted.ts`): câu trả lời sai lên bảng truy nã, để ít nhất 20 giờ rồi được chen lên đầu trận. Bắt đúng ở hai ngày khác nhau thì gỡ.
 - **Ngày thi** do người chơi tự đặt, không ghi trong code.
