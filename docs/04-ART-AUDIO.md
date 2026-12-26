@@ -6,7 +6,7 @@ Boss, cảnh nền, người chơi và lính lác dựng bằng **Blender**, ch�
 
 Vì sao đổi (24/12/2026): bản neon vector vẽ bằng SVG bị người dùng chê "nhựa". Vẫn giữ web, Phaser và React, vì hình xấu không phải do engine, còn chữ nét, code DOM thật và PWA là nhờ web. Đừng quay lại vẽ boss bằng SVG.
 
-Vẫn vẽ bằng SVG: đốm sáng đổi màu lúc chạy (mắt, lõi, khiên, đòn đánh, con dấu), icon, tranh truyện, thị trấn, sinh vật nhỏ.
+Vẫn vẽ bằng SVG: đốm sáng đổi màu lúc chạy (mắt, lõi, khiên, đòn đánh, con dấu), icon, tranh truyện, thị trấn, đám bạn trong bảng câu hỏi.
 
 ### Dựng hình
 
@@ -25,6 +25,7 @@ Mã dựng ở `tools/art/`, ảnh ra ở `src/arena/art/` (có vào git, cả b
 | `cast.py` | Người chơi, ba loại lính |
 | `places.py` | Ba cảnh, mỗi cảnh năm lớp thị sai |
 | `humans.py` | Boss dáng người, mỗi con một khối `elif WHO == …` |
+| `props.py` | Đồ nhỏ. `-- chests`: ba rương thưởng, đóng và mở, ra `src/ui/art/chest-*.webp`. `-- life`: sinh vật bay và Tự Tin của đấu trường 2D, ra `src/arena/art/life/` |
 | `medals.ts` | Đúc huy chương, không cần Blender: lấy ảnh boss và icon làm bản đồ độ cao, tính ánh sáng kim loại trong trình duyệt. Ảnh ra màu bạc, `hall.css` nhuộm thành đồng, vàng, pha lê hay đen |
 | `logo.py`, `icons.ts` | Logo: chữ ngọc viền vàng, dấu sáp xanh có dấu tích đè bẹp con bọ. `icons.ts` ghép biểu tượng cài ứng dụng |
 
@@ -103,7 +104,7 @@ Mỗi thế giới thêm 2 màu nhấn riêng. Đúng và sai luôn khác nhau c
 Người chơi chê nền trống sau lần chơi đầu (23/12/2026). Chỗ nào không có chữ để đọc thì phải có thứ sống động để nhìn:
 
 - **Thị trấn KickOff** (`src/ui/Town.tsx`): nền động của màn mở đầu và các trang chính, trừ Bản đồ (Bản đồ dùng cảnh đấu trường xoay sắc độ theo màu của từng màn lớn).
-- **Sinh vật nhỏ** (`src/arena/life.ts`): thư, bọ và một loài riêng của mỗi thế giới bay sau lưng boss; Tự Tin bay cạnh người chơi, mừng khi trúng đòn, hoảng khi dính đòn.
+- **Sinh vật nhỏ** (`src/arena/life.ts`): thư, bọ và một loài riêng của mỗi thế giới bay sau lưng boss; Tự Tin bay cạnh người chơi, mừng khi trúng đòn, hoảng khi dính đòn. Cả nhóm dựng 3D (`props.py -- life`) cho cùng chất với cảnh; ra màn hình chỉ vài chục px nên mắt miệng phải to và đậm.
 - **Đám bạn** (`src/ui/Friends.tsx`): lấp khoảng trống của bảng câu hỏi, chật dưới 108 px thì tự ẩn để nhường chữ.
 - **Tranh truyện** (`src/ui/Scene.tsx`): hoạt hình phẳng, viền đậm, màu tươi, đối lập có chủ ý với boss neon. Truyện là thế giới vui của người dùng, đấu trường là nơi bug sống.
 
