@@ -96,7 +96,10 @@ export function CloudProvider({ children }: { children: ReactNode }) {
       if (gone) return
       stop = f.watch((u) => {
         setUser(u && { uid: u.uid, email: u.email })
-        if (u) localStorage.setItem(FLAG, '1')
+        if (u) return localStorage.setItem(FLAG, '1')
+        // Google trả lời là không còn phiên nào (hết hạn, xoá dữ liệu trang…): thôi chờ, để nút đăng nhập hiện lại.
+        localStorage.removeItem(FLAG)
+        setWanted(false)
       })
     }).catch(() => setSync('offline'))
     return () => { gone = true; stop() }

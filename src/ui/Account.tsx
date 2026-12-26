@@ -5,7 +5,7 @@ import { useCloud } from '../cloud'
 const SAY = { idle: '', busy: 'Đang đồng bộ…', ok: 'Đã lưu lên tài khoản Google', offline: 'Chưa có mạng. Cứ chơi, có mạng là tự lưu.' } as const
 
 /** Đăng nhập Google, đồng bộ, đăng xuất, xoá tài khoản. */
-export function Account({ full = false, slim = false }: { full?: boolean; /** Ở trang Nhà: chỉ cái nút, đăng nhập rồi thì ẩn. */ slim?: boolean }) {
+export function Account({ full = false, slim = false }: { full?: boolean; /** Ở trang Nhà: chỉ cái nút; đăng nhập rồi thì là một dòng cho biết đang được lưu. */ slim?: boolean }) {
   const cloud = useCloud()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
@@ -13,7 +13,8 @@ export function Account({ full = false, slim = false }: { full?: boolean; /** �
   const { warm, user, on } = cloud
   // Tải sẵn thư viện: bấm nút là cửa sổ Google mở ngay, trình duyệt khỏi chặn.
   useEffect(() => { if (on && !user) warm() }, [on, user, warm])
-  if (!on || (slim && (user || cloud.pending))) return null
+  if (!on) return null
+  if (slim && (user || cloud.pending)) return <p className="account-on" role="status"><i className={`account-dot account-${user ? cloud.sync : 'busy'}`} aria-hidden />{user ? <span><b>Đã đăng nhập Google</b>{SAY[cloud.sync] || 'Tiến độ được tự lưu'}</span> : <span><b>Đang kết nối lại tài khoản Google…</b>Cứ chơi, nối xong là tự lưu</span>}</p>
   const run = (job: () => Promise<void>, failed: string) => {
     play('tap')
     setBusy(true)

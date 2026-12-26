@@ -376,3 +376,15 @@ test('đổi tên không cần đăng nhập, tải lại vẫn còn', async ({ 
   await page.locator('.tabs button', { hasText: 'Hạng' }).click()
   await expect(page.locator('.rank-hero .name-tag')).toHaveText('Cú Đêm')
 })
+
+test('mất phiên Google thì nút đăng nhập hiện lại, ở màn đăng nhập lẫn trang Nhà', async ({ page }) => {
+  // Máy còn dấu đã từng đăng nhập nhưng Google không còn nhận: trước đây nút bị giấu mãi mãi.
+  await page.addInitScript(() => { if (!sessionStorage.getItem('da-dat')) { sessionStorage.setItem('da-dat', '1'); localStorage.setItem('lgtm-signed-in', '1') } })
+  await page.goto('./')
+  await page.locator('.title').click()
+  await expect(page.locator('.signin .google')).toBeVisible()
+  await page.locator('.signin-skip').click()
+  await page.locator('[data-pick="2d"]').click()
+  await expect(page.locator('.home .google')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('lgtm-signed-in'))).toBeNull()
+})
