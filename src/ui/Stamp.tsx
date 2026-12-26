@@ -64,7 +64,7 @@ export function StampPanel({ s, body, onThrow, onNext, onHint, bar }: { s: Battl
         <HintButton onClick={onHint} disabled={done} />
       </header>
       <div className="panel-body" ref={body} key={v.at}>
-        <article className={`slip ${done ? 'slip-done' : ''} ${from.current?.go ? 'slip-drag' : ''}`} style={{ '--dx': `${drag}px`, '--lean': lean } as React.CSSProperties}
+        <article className={`slip ${done ? 'slip-done' : ''} ${drag !== 0 ? 'slip-drag' : ''}`} style={{ '--dx': `${drag}px`, '--lean': lean } as React.CSSProperties}
           onPointerDown={(e) => { if (!done) from.current = { x: e.clientX, y: e.clientY, go: false } }} onPointerMove={move} onPointerUp={drop} onPointerCancel={() => { from.current = null; setDrag(0) }}>
           <p className="slip-ask"><Say>{q.prompt}</Say></p>
           {q.code && <Code lines={q.code} />}
