@@ -54,7 +54,7 @@ export function Lab() {
   const answer = mode === 'right' ? solution(q) : wrong
   const resolution = mode === 'ask' ? null : { ...judge(q, answer), answer, timedOut: false, crit: false, damage: 10, auto: null, autoTotal: words(q.explain) }
   return (
-    <main className={`battle ${isTall(q) ? 'battle-tall' : ''} ${chapters.some((c) => c.questions.includes(q)) ? 'battle-learn' : q.pic ? 'battle-pic' : ''}`} key={hash} style={style}>
+    <main className={`battle ${isTall(q) ? 'battle-tall' : ''} ${chapters.some((c) => c.questions.includes(q)) ? 'battle-learn' : q.pic ? 'battle-pic' : ''}`} key={hash} data-scene={world.scene} style={style}>
       <section className="arena" />
       <section className="panel fight">
         <span className="meter meter-time"><i /></span>

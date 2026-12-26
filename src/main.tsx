@@ -16,6 +16,7 @@ import './ui/styles.css'
 import './ui/extras.css'
 import './ui/shell.css'
 import './ui/hall.css'
+import './ui/shine.css'
 
 const root = createRoot(document.getElementById('root')!)
 

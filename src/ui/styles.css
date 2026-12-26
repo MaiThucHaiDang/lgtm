@@ -129,8 +129,8 @@ small { font-size: 0.8125rem; color: var(--soft); }
 .question > .choices, .question > .go, .question > .tokens { margin-top: auto; }
 .question > .tokens + .go { margin-top: 0; }
 /* Lớp bóng cuối là nền đặc quanh nút dính đáy, để chữ cuộn qua không lòi ra bên dưới. */
-.question > .go { position: sticky; bottom: 4px; flex: none; box-shadow: inset 0 1px 0 #d5ffef, 0 4px 0 #14906a, 0 8px 0 11px #0c1222; } .question > .go:disabled { box-shadow: 0 8px 0 11px #0c1222; }
-.foot { position: sticky; bottom: -14px; margin: auto calc(-1 * var(--pad)) -14px; padding: 22px var(--pad) 14px; background: linear-gradient(transparent, #0a1120 20px); }
+.question > .go { position: sticky; bottom: 4px; flex: none; box-shadow: inset 0 1px 0 #d5ffef, 0 4px 0 #14906a, 0 8px 0 11px var(--pan, #0c1222); } .question > .go:disabled { box-shadow: 0 8px 0 11px var(--pan, #0c1222); }
+.foot { position: sticky; bottom: -14px; margin: auto calc(-1 * var(--pad)) -14px; padding: 22px var(--pad) 14px; background: linear-gradient(transparent, var(--pan, #0a1120) 20px); }
 .foot .go { width: 100%; }
 
 .code { margin: 0 calc(-1 * var(--pad)); padding: 8px 0; background: var(--board); border-block: 1px solid var(--edge); font: 500 0.875rem/1.6 var(--mono); overflow-x: auto; flex: none; }
@@ -396,7 +396,7 @@ blockquote { font-size: 1.125rem; line-height: 1.45; }
 
 /* Khoảng trống của bảng câu hỏi: có chỗ thì hiện, chật thì tự biến mất. */
 .friends { flex: 1 1 0; min-height: 0; container-type: size; margin: 0 calc(-1 * var(--pad)); order: 1; position: relative; overflow: hidden; }
-.friends::after { content: ''; position: absolute; inset: 0 0 auto; height: 36px; background: linear-gradient(#0b1121, transparent); }
+.friends::after { content: ''; position: absolute; inset: 0 0 auto; height: 36px; background: linear-gradient(var(--pan, #0b1121), transparent); }
 .friends svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @container (max-height: 108px) { .friends { visibility: hidden; } .friends svg { display: none; } }
 .friends-far { opacity: 0.2; }
@@ -537,8 +537,8 @@ blockquote { font-size: 1.125rem; line-height: 1.45; }
 /* Đề thi thử */
 .exam-parts { display: grid; gap: 8px; } .exam-parts li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: #18223f; } .exam-parts span { color: var(--soft); }
 .exam-clock { font: 800 1.25rem/1 var(--mono); color: var(--good); } .exam-late { color: var(--gold); }
-.exam-nav { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 720px; margin: 0 auto; } .exam-nav button { min-height: 40px; border-radius: 10px; background: #18223f; color: var(--soft); font: 700 0.9375rem/1 var(--mono); } .exam-nav .exam-did { background: #1f5a4c; color: var(--ink); } .exam-nav [aria-current='true'] { box-shadow: 0 0 0 2px var(--gold); color: var(--ink); }
-.exam-ask .question { flex: none; } .exam-ask .question > .go { position: static; } .exam-ask .choice { width: 100%; } .exam-ask .row { align-items: center; justify-content: space-between; }
+.exam-nav { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 720px; margin: 0 auto; } .exam-nav button { min-height: 44px; border-radius: 10px; background: #18223f; color: var(--soft); font: 700 0.9375rem/1 var(--mono); } .exam-nav .exam-did { background: #1f5a4c; color: var(--ink); } .exam-nav [aria-current='true'] { box-shadow: 0 0 0 2px var(--gold); color: var(--ink); }
+.exam-ask .question { flex: none; } .exam-ask .question > .go { position: static; box-shadow: inset 0 1px 0 #d5ffef, 0 4px 0 #14906a; } .exam-ask .question > .go:disabled { box-shadow: none; } .exam-ask .choice { width: 100%; } .exam-ask .row { align-items: center; justify-content: space-between; }
 .exam-mine { padding: 10px 14px; border-radius: 12px; background: #1f5a4c66; font-size: 0.9375rem; overflow-wrap: anywhere; }
 .exam-score { display: flex; align-items: center; gap: 16px; } .exam-score b { font: 800 3.5rem/1 var(--mono); color: var(--gold); }
 .exam-bars { display: grid; gap: 12px; } .exam-bars span { display: flex; justify-content: space-between; margin-bottom: 5px; } .exam-bars i { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--good) calc(var(--v) * 100%), #26325a 0); }
@@ -555,7 +555,7 @@ blockquote { font-size: 1.125rem; line-height: 1.45; }
 .prog-sum { display: flex; flex-wrap: wrap; gap: 8px 26px; } .prog-sum b { font: 800 1.625rem/1 var(--mono); color: var(--gold); }
 .prog-list { max-width: 1120px; margin: 14px auto 0; display: grid; gap: 12px; } .prog-list .viva-card { width: 100%; max-width: none; margin: 0; padding: 16px; gap: 10px; align-content: start; box-shadow: inset 0 3px 0 var(--a1), 0 0 0 1px #ffffff1a; } .prog-list h2 { font-size: 1.125rem; } .prog-list h2 small { display: block; font-size: 0.875rem; font-weight: 500; color: var(--soft); } .prog-done { color: var(--good); font-weight: 600; }
 @media (min-width: 700px) { .prog-list { grid-template-columns: 1fr 1fr; } } @media (min-width: 1000px) { .prog-list { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 480px) { .prog-list .viva-card { padding: 14px; } .exam-nav { gap: 5px; } .exam-nav button { min-height: 38px; padding: 0; } }
+@media (max-width: 480px) { .prog-list .viva-card { padding: 14px; } .exam-nav { gap: 4px; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); } .exam-nav button { padding: 0; } }
 
 /* ───────── Máy xoay ngang, máy tính bảng: bảng câu hỏi rộng hơn, mọi thứ gọn lại để đáp án nằm trọn trong khung ───────── */
 @media (orientation: landscape) and (min-width: 640px) and (max-width: 1180px) {
