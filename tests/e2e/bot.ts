@@ -35,6 +35,8 @@ async function exact(page: Page, scope: string, text: string) {
 
 /** Trả lời như người chơi: bấm thật vào nút trên màn hình. */
 export async function answer(page: Page, q: Question, correct = true) {
+  // Máy bấm nhanh hơn người: câu vừa hiện mà chạm ngay chỗ cũ trong 350 ms thì game coi là chạm đúp và bỏ qua.
+  await page.waitForTimeout(380)
   switch (q.kind) {
     case 'parry':
     case 'trace':

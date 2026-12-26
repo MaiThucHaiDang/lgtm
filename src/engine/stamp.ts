@@ -26,7 +26,10 @@ export function stampTrick(level: Level, met: ReadonlySet<string>, rng: Rng): { 
   const usable = (q: Question): q is Slip['q'] => (q.kind === 'parry' || q.kind === 'trace') && !met.has(q.id) && reads(q)
   // Lấy câu của lính và các pha trước; câu của pha cuối để dành cho pha cuối hỏi, chỉ mượn khi thiếu.
   const early = rng.shuffle([...level.minions, ...level.phases.slice(0, last).flatMap((p) => p.pool)].filter(usable))
-  const plain = [...early, ...rng.shuffle(level.phases[last]!.pool.filter(usable))]
+  const late = rng.shuffle(level.phases[last]!.pool.filter(usable))
+  // Vài màn hiếm câu ngắn: đành lấy cả câu có lời giải nhắc tới đáp án khác, vẫn hơn là không có phiếu nào.
+  const spare = rng.shuffle([...level.minions, ...level.phases.flatMap((p) => p.pool)].filter((q): q is Slip['q'] => (q.kind === 'parry' || q.kind === 'trace') && !met.has(q.id) && !q.pic && !early.includes(q as Slip['q']) && !late.includes(q as Slip['q'])))
+  const plain = [...early, ...late, ...spare]
   const lines = (q: Slip['q']) => q.code?.length ?? 0
   const pool = [...plain.filter((q) => lines(q) <= MAX_LINES), ...plain.filter((q) => lines(q) > MAX_LINES && lines(q) <= LONG_LINES)].slice(0, SLIPS)
   if (pool.length < SLIPS) return null

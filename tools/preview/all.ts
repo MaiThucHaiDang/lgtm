@@ -19,7 +19,10 @@ async function run(id: string) {
   const level = await catalog.find((l) => l.id === id)!.load()
   const fresh = '.question:not(:has(+ .verdict))'
   let asked = 0
-  for (const mode of ['Ôn phần nối với code', 'Đánh thật'] as const) {
+  let stamped = false
+  // MODE=fight thì chỉ đánh thật; JOBS là số trang chạy cùng lúc.
+  for (const mode of (process.env.MODE === 'fight' ? ['Đánh thật'] : ['Ôn phần nối với code', 'Đánh thật']) as ('Ôn phần nối với code' | 'Đánh thật')[]) {
+    const began = Date.now()
     await page.goto(url)
     await page.locator('.title').waitFor()
     await page.waitForTimeout(500)
@@ -30,7 +33,16 @@ async function run(id: string) {
     await page.getByRole('button', { name: mode }).click()
     const lv = mode === 'Đánh thật' ? level : lessonLevel(level, null)
     for (let guard = 0; guard < 160; guard++) {
-      await page.locator(`${fresh}, .story, .results, .battle-finale`).first().waitFor({ timeout: 30000 })
+      await page.locator(`${fresh}, .story, .results, .battle-finale, .counter, .volley`).first().waitFor({ timeout: 30000 })
+      if (await page.locator('.counter, .volley').count()) {
+        // Boss cãi, chiêu riêng, Đóng Dấu: bấm đại một ô rồi đi tiếp, trận vẫn phải chạy tới cuối.
+        if (await page.locator('.slip').count()) stamped = true
+        await page.locator('.counter .choice:enabled, .counter .go, .bins button:enabled, .volley .go').first().click({ timeout: 1500 }).catch(() => {})
+        await page.waitForTimeout(60)
+        guard--
+        if (Date.now() - began > 150_000) { notes.add(`${mode}: kẹt ở chiêu`); break }
+        continue
+      }
       if (await page.locator('.story').count()) { await page.locator('.story footer .go').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(120); continue }
       if (!(await page.locator(fresh).count())) break
       const q = await current(page, lv)
@@ -47,10 +59,11 @@ async function run(id: string) {
     }
     if (!(await page.locator('.results, .battle-finale').count())) notes.add(`${mode}: không tới được cuối`)
   }
+  if (!stamped) notes.add('không gặp Đóng Dấu')
   await page.close()
   console.log(`${id} ${asked} câu`, [...notes].join(' · ') || 'ổn')
 }
-await Promise.all(Array.from({ length: 4 }, async () => {
+await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 4) }, async () => {
   for (let l = queue.shift(); l; l = queue.shift()) await run(l.id).catch((e: Error) => console.log(l!.id, 'HỎNG', e.message.split('\n').slice(0, 4).join(' ')))
 }))
 await browser.close()

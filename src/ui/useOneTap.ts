@@ -19,7 +19,8 @@ export function useOneTap(view: string) {
   return useCallback((e: MouseEvent) => {
     // Bấm bằng phím thì không có toạ độ, và không có chuyện chạm nhầm.
     if (e.detail === 0) return
-    const now = performance.now()
+    // Giờ ngón tay chạm, không phải giờ xử lý: máy đang khựng thì hai cú chạm xa nhau vẫn bị xử lý sát nhau.
+    const now = e.timeStamp
     const p = last.current
     if (now - p.t < TWICE && changed.current >= p.t && Math.hypot(e.clientX - p.x, e.clientY - p.y) < NEAR) {
       e.preventDefault()
