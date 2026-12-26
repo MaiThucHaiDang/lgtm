@@ -14,11 +14,11 @@ export default [
       },
       {
         text: 'Tùng kéo bàn dài hết cỡ rồi bày hai mươi món. Tới lúc đẩy bàn ngắn lại, đĩa rơi lộp độp. Mất luôn cả bánh kem!',
-        pic: pic('factory', at('tung', 50, 168, { move: 'shake' }), at('station', 180, 140, { text: 'bàn' }), at('tray', 230, 90, { move: 'drop' }), at('tray', 276, 80, { move: 'drop' }), at('bubble', 80, 36, { text: 'Bánh kem của tôi!' })),
+        pic: pic('factory', at('tung', 50, 168, { move: 'shake' }), at('station', 180, 140, { text: 'bàn' }), at('tray', 230, 90, { text: 'món', move: 'drop' }), at('tray', 276, 80, { text: 'món', move: 'drop' }), at('bubble', 80, 36, { text: 'Bánh kem của tôi!' })),
       },
       {
         text: 'Hà làm ngược lại. Hà để bàn ngắn, bày món quan trọng nhất trước. Rồi kéo bàn ra tới đâu, bày thêm tới đó. Không rơi món nào.',
-        pic: pic('factory', at('ha', 46, 168), at('station', 170, 140, { text: 'bàn' }), at('tray', 170, 96), at('arrow', 230, 110), at('tray', 274, 96, { move: 'bob' }), at('check', 280, 44, { move: 'pulse' })),
+        pic: pic('factory', at('ha', 46, 168), at('station', 170, 140, { text: 'bàn' }), at('tray', 170, 96, { text: 'món' }), at('arrow', 230, 110), at('tray', 274, 96, { text: 'món', move: 'bob' }), at('check', 280, 44, { move: 'pulse' })),
       },
     ],
     questions: [
@@ -60,7 +60,7 @@ export default [
       },
       {
         text: 'Bàn dài 5 gang: chưa tới, cứ một dãy. Bàn dài đúng 6 gang: tới rồi, bày hai dãy. Bàn 9 gang: vẫn hơn 6, cũng hai dãy.',
-        pic: pic('factory', at('sign', 60, 50, { text: '5: chưa' }), at('sign', 160, 50, { text: '6: tới rồi', color: 'good' }), at('sign', 260, 50, { text: '9: vẫn tính', color: 'good' }), at('tray', 60, 120), at('tray', 146, 120), at('tray', 176, 120), at('tray', 246, 120), at('tray', 276, 120)),
+        pic: pic('factory', at('sign', 60, 50, { text: '5: chưa' }), at('sign', 160, 50, { text: '6: tới rồi', color: 'good' }), at('sign', 260, 50, { text: '9: vẫn tính', color: 'good' }), at('tray', 60, 120, { text: 'món' }), at('tray', 146, 120, { text: 'món' }), at('tray', 176, 120, { text: 'món' }), at('tray', 246, 120, { text: 'món' }), at('tray', 276, 120, { text: 'món' })),
       },
       {
         text: 'Còn thẻ ghi “nhiều nhất 6 gang” thì ngược lại. Nó dành cho bàn ngắn, từ 6 gang trở xuống.',
@@ -106,11 +106,11 @@ export default [
       },
       {
         text: 'Bàn dài 12 gang. Đọc: một dãy. Đọc tiếp: hai dãy. Đọc tiếp: bốn dãy. Hết thẻ, vậy là bốn dãy. Đúng ý Hà!',
-        pic: pic('factory', at('robot', 50, 168), at('sign', 170, 60, { text: '1 → 2 → 4', color: 'good', size: 1.2 }), at('check', 280, 60), at('tray', 150, 130), at('tray', 190, 130), at('tray', 230, 130), at('tray', 270, 130)),
+        pic: pic('factory', at('robot', 50, 168), at('sign', 170, 60, { text: '1 → 2 → 4', color: 'good', size: 1.2 }), at('check', 280, 60), at('tray', 150, 130, { text: 'món' }), at('tray', 190, 130, { text: 'món' }), at('tray', 230, 130, { text: 'món' }), at('tray', 270, 130, { text: 'món' })),
       },
       {
         text: 'Tùng làm rơi xấp thẻ rồi nhặt lên lộn xộn. Thẻ “từ 6 gang” nằm cuối cùng. Bàn 12 gang mà chỉ bày hai dãy, trống hoác!',
-        pic: pic('factory', at('tung', 50, 168, { move: 'shake' }), at('sign', 190, 40, { text: 'Từ 10 gang: 4 dãy' }), at('sign', 190, 84, { text: 'Từ 6 gang: 2 dãy', color: 'bad' }), at('bubble', 80, 40, { text: 'Ủa, sao trống vậy?' }), at('tray', 170, 140), at('tray', 220, 140)),
+        pic: pic('factory', at('tung', 50, 168, { move: 'shake' }), at('sign', 190, 40, { text: 'Từ 10 gang: 4 dãy' }), at('sign', 190, 84, { text: 'Từ 6 gang: 2 dãy', color: 'bad' }), at('bubble', 80, 40, { text: 'Ủa, sao trống vậy?' }), at('tray', 170, 140, { text: 'món' }), at('tray', 220, 140, { text: 'món' })),
       },
     ],
     questions: [
@@ -152,7 +152,7 @@ export default [
       },
       {
         text: 'Hà làm khác. Hà kéo bàn ra từ từ và nhìn. Ban đầu đẹp. Tới 6 gang, đĩa bắt đầu nằm thưa, với tay không tới.',
-        pic: pic('factory', at('ha', 40, 168, { move: 'walk' }), at('arrow', 110, 70, { move: 'bob' }), at('tray', 150, 120), at('tray', 280, 120), at('bubble', 100, 36, { text: 'Chỗ này xấu rồi!' })),
+        pic: pic('factory', at('ha', 40, 168, { move: 'walk' }), at('arrow', 110, 70, { move: 'bob' }), at('tray', 150, 120, { text: 'món' }), at('tray', 280, 120, { text: 'món' }), at('bubble', 100, 36, { text: 'Chỗ này xấu rồi!' })),
       },
       {
         text: 'Hà ghi số 6 lên thẻ. Bàn hiệu gì cũng mặc kệ. Cứ dài từ 6 gang là bày lại, nên bàn nào cũng đẹp.',
@@ -218,7 +218,7 @@ export default [
       },
       {
         text: 'Món phụ thì cất đi khi bàn ngắn, bày ra khi bàn dài. Trong CSS, cất đi là none.',
-        pic: pic('factory', at('phone', 60, 160, { size: 1.4 }), at('cross', 60, 50), at('station', 220, 140, { size: 1.5 }), at('tray', 220, 60, { move: 'bob' }), at('check', 280, 50)),
+        pic: pic('factory', at('phone', 60, 160, { size: 1.4 }), at('cross', 60, 50), at('station', 220, 140, { size: 1.5 }), at('tray', 220, 60, { text: 'món', move: 'bob' }), at('check', 280, 50)),
         code: [
           { line: '.ben { display: none }', say: 'Gốc: giấu cột bên đi' },
           { line: '@media (min-width: 1024px) {', say: 'Đủ rộng rồi' },
@@ -305,7 +305,7 @@ export default [
       },
       {
         text: 'Tính mốc cho hai cột: cộng hai thẻ và một khe. Hẹp hơn số đó thì thẻ bị ép, tức là bắt đầu xấu.',
-        pic: pic('factory', at('tray', 80, 110, { size: 1.4 }), at('sign', 160, 60, { text: 'khe' }), at('tray', 240, 110, { size: 1.4 }), at('sign', 160, 150, { text: '200 + 20 + 200 = 420', color: 'gold' })),
+        pic: pic('factory', at('tray', 80, 110, { text: 'món', size: 1.4 }), at('sign', 160, 60, { text: 'khe' }), at('tray', 240, 110, { text: 'món', size: 1.4 }), at('sign', 160, 150, { text: '200 + 20 + 200 = 420', color: 'gold' })),
         code: [
           { line: '/* thẻ cần 200px, khe 20px */', say: 'Bước 1: thẻ cần rộng bao nhiêu' },
           { line: '/* 200 + 20 + 200 = 420 */', say: 'Bước 2: cộng hai thẻ và một khe' },

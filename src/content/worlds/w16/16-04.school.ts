@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Tiệm bánh cạnh sân bóng có ba thợ. Ai cũng tự nặn bánh bằng tay. Mỗi người nặn một kiểu, cái méo cái tròn.',
-        pic: pic('factory', at('ha', 60, 168), at('minh', 160, 168), at('tung', 260, 168), at('capsule', 60, 90, { color: 'gold' }), at('tray', 160, 96), at('capsule', 260, 90, { color: 'bad', move: 'shake' })),
+        pic: pic('factory', at('ha', 60, 168), at('minh', 160, 168), at('tung', 260, 168), at('capsule', 60, 90, { color: 'gold' }), at('tray', 160, 96, { text: 'bánh' }), at('capsule', 260, 90, { color: 'bad', move: 'shake' })),
       },
       {
         text: 'Hà làm ra một cái khuôn. Ai cần thì lấy dùng. Từ nay bánh nào cũng tròn, và không ai phải nghĩ lại cách nặn.',
@@ -14,7 +14,7 @@ export default [
       },
       {
         text: 'Khuôn thì chung, bột thì riêng. Hà đổ bột dâu, Minh đổ bột dừa. Hà ăn mất một cái thì khay của Minh vẫn còn đủ.',
-        pic: pic('factory', at('ha', 60, 168), at('tray', 110, 120), at('sign', 100, 50, { text: 'dâu: 5 cái', color: 'bad' }), at('minh', 260, 168), at('tray', 210, 120), at('sign', 220, 50, { text: 'dừa: 6 cái', color: 'good' })),
+        pic: pic('factory', at('ha', 60, 168), at('tray', 110, 120, { text: 'bánh' }), at('sign', 100, 50, { text: 'dâu: 5 cái', color: 'bad' }), at('minh', 260, 168), at('tray', 210, 120, { text: 'bánh' }), at('sign', 220, 50, { text: 'dừa: 6 cái', color: 'good' })),
       },
     ],
     questions: [
@@ -22,7 +22,7 @@ export default [
         id: '16-04-s1a', kind: 'parry', difficulty: 1, intent: 'Trộn hai khay bánh',
         prompt: 'Hà và Minh dùng chung khuôn. Hà ăn một cái bánh dâu. Khay của Minh thế nào?',
         options: ['Vẫn đủ như cũ', 'Mất một cái', 'Biến thành bánh dâu'], answer: 'Vẫn đủ như cũ',
-        pic: pic('factory', at('ha', 60, 168), at('tray', 110, 120), at('minh', 260, 168), at('tray', 210, 120)),
+        pic: pic('factory', at('ha', 60, 168), at('tray', 110, 120, { text: 'bánh' }), at('minh', 260, 168), at('tray', 210, 120, { text: 'bánh' })),
         needs: ['react.custom-hook'],
         hint: 'Hai bạn chung khuôn, hay chung khay?',
         explain: 'Chung cái khuôn thôi. Mỗi người có khay bánh riêng.',
@@ -132,7 +132,7 @@ export default [
       },
       {
         text: 'Khi có bánh thì cất bảng đi, và mỗi quầy bày theo kiểu của mình. Quầy này xếp tháp, quầy kia xếp hàng. Bảng chung, cách bày riêng.',
-        pic: pic('factory', at('tray', 70, 140, { size: 1.3 }), at('tray', 70, 116), at('tray', 210, 140), at('tray', 260, 140), at('check', 160, 70), at('minh', 160, 168)),
+        pic: pic('factory', at('tray', 70, 140, { text: 'bánh', size: 1.3 }), at('tray', 70, 116, { text: 'bánh' }), at('tray', 210, 140, { text: 'bánh' }), at('tray', 260, 140, { text: 'bánh' }), at('check', 160, 70), at('minh', 160, 168)),
       },
     ],
     questions: [

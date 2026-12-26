@@ -401,7 +401,7 @@ export default [
       },
       {
         text: 'Khay req.body trống vì hai lý do. Hoặc trạm mở thư đứng sau phòng đăng nhập. Hoặc phong bì quên ghi bên trong là JSON.',
-        pic: pic('factory', at('tray', 90, 146), at('big', 90, 90, { text: '?' }), at('station', 210, 140, { text: 'json', color: 'bad' }), at('envelope', 280, 100, { move: 'shake' })),
+        pic: pic('factory', at('tray', 90, 146, { text: '?' }), at('big', 90, 90, { text: '?' }), at('station', 210, 140, { text: 'json', color: 'bad' }), at('envelope', 280, 100, { move: 'shake' })),
         code: [
           { line: "app.use('/api/auth', authRouter);", say: 'Đứng trên thì đọc khay khi chưa ai mở thư' },
           { line: 'app.use(express.json());', say: 'Phải nằm phía trên dòng kia mới đúng' },

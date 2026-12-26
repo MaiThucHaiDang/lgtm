@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Chuông mới mua, đã tin được chưa? Mẹ cố ý nướng khét một lát bánh mì cho có khói. Giờ chuông phải kêu!',
-        pic: pic('factory', at('ha', 60, 168), at('tray', 110, 140), at('bubble', 130, 60, { text: 'khói… khói…', move: 'bob' }), at('station', 240, 140, { text: 'chuông' }), at('big', 240, 40, { text: '?' })),
+        pic: pic('factory', at('ha', 60, 168), at('tray', 110, 140, { text: 'bánh mì' }), at('bubble', 130, 60, { text: 'khói… khói…', move: 'bob' }), at('station', 240, 140, { text: 'chuông' }), at('big', 240, 40, { text: '?' })),
       },
       {
         text: 'Đèn đỏ bật lên, loa nói: “Có khói ở bếp!”. Đỏ mà cả nhà vui. Vì chuông đã nói đúng chỗ có chuyện.',
@@ -36,7 +36,7 @@ export default [
         id: '10-01-s1b', kind: 'parry', difficulty: 1, intent: 'Khoe chuông mới tinh',
         prompt: 'Muốn biết chuông mới có tốt không, nhà Minh làm gì?',
         options: ['Cho có khói, xem nó có kêu không', 'Nhìn vỏ hộp xem có đẹp không', 'Treo lên rồi để đó'], answer: 'Cho có khói, xem nó có kêu không',
-        pic: pic('factory', at('minh', 60, 168), at('tray', 130, 140), at('bubble', 150, 70, { text: 'khói…' }), at('station', 250, 140, { text: 'chuông' })),
+        pic: pic('factory', at('minh', 60, 168), at('tray', 130, 140, { text: 'bánh mì' }), at('bubble', 150, 70, { text: 'khói…' }), at('station', 250, 140, { text: 'chuông' })),
         needs: ['test.red-for-reason'],
         hint: 'Nhớ lát bánh mì khét của mẹ.',
         explain: 'Phải thấy nó kêu một lần, đúng lúc có khói. Vậy mới tin.',
@@ -132,7 +132,7 @@ export default [
       },
       {
         text: 'Hà nhờ robot vừa nấu ăn, vừa tự chế chuông. Robot tưởng món nào cũng phải khét. Nên chuông của nó thấy khét vẫn im.',
-        pic: pic('factory', at('robot', 80, 168, { move: 'bob' }), at('tray', 140, 140), at('bubble', 110, 40, { text: 'Khét là ngon!' }), at('station', 250, 140, { text: 'chuông', color: 'good' })),
+        pic: pic('factory', at('robot', 80, 168, { move: 'bob' }), at('tray', 140, 140, { text: 'món ăn' }), at('bubble', 110, 40, { text: 'Khét là ngon!' }), at('station', 250, 140, { text: 'chuông', color: 'good' })),
       },
       {
         text: 'Minh làm cách khác. Nhà có tờ luật ghi: món ăn không được khét. Minh làm chuông theo tờ luật, trước khi robot vào bếp.',
@@ -158,7 +158,7 @@ export default [
         id: '10-01-s3b', kind: 'parry', difficulty: 1, intent: 'Tự nấu tự khen',
         prompt: 'Robot nấu ăn rồi tự chế chuông để chấm món của nó. Có gì không ổn?',
         options: ['Nó sai chỗ nào, chuông im chỗ đó', 'Robot sẽ mỏi tay', 'Chuông sẽ kêu suốt ngày'], answer: 'Nó sai chỗ nào, chuông im chỗ đó',
-        pic: pic('factory', at('robot', 90, 168, { move: 'hop' }), at('bubble', 120, 40, { text: 'Tôi chấm tôi 10 điểm!' }), at('tray', 230, 140)),
+        pic: pic('factory', at('robot', 90, 168, { move: 'hop' }), at('bubble', 120, 40, { text: 'Tôi chấm tôi 10 điểm!' }), at('tray', 230, 140, { text: 'món ăn' })),
         needs: ['test.before-code'],
         hint: 'Tự ra đề, tự chấm bài thì ai bắt được lỗi?',
         explain: 'Robot hiểu sai thì món ăn và chuông cùng sai. Chẳng ai kêu cả.',
@@ -172,7 +172,7 @@ export default [
         id: '10-01-s3c', kind: 'parry', difficulty: 1, intent: 'Giấu tờ luật nhà',
         prompt: 'Muốn chuông đáng tin thì làm chuông theo cái gì?',
         options: ['Tờ luật của nhà', 'Món robot vừa nấu', 'Màu sơn của bếp'], answer: 'Tờ luật của nhà',
-        pic: pic('factory', at('paper', 70, 90, { text: 'Luật nhà' }), at('tray', 160, 140), at('robot', 200, 168), at('station', 280, 140, { text: 'chuông' })),
+        pic: pic('factory', at('paper', 70, 90, { text: 'Luật nhà' }), at('tray', 160, 140, { text: 'món ăn' }), at('robot', 200, 168), at('station', 280, 140, { text: 'chuông' })),
         needs: ['test.before-code'],
         hint: 'Thứ nào có trước, không đổi theo robot?',
         explain: 'Luật có trước món ăn. Chuông theo luật thì robot làm sai là kêu ngay.',
@@ -193,7 +193,7 @@ export default [
       },
       {
         text: 'Bước 3: viết tờ giấy nhờ robot. Bước 4: robot nấu xong thì thử lại. Lần này đèn chuyển sang xanh.',
-        pic: pic('factory', at('paper', 50, 96, { text: '3. tờ nhờ' }), at('arrow', 104, 110), at('robot', 160, 168, { move: 'bob' }), at('tray', 210, 140), at('station', 274, 140, { text: 'chuông', color: 'good' }), at('check', 274, 50, { move: 'pulse' })),
+        pic: pic('factory', at('paper', 50, 96, { text: '3. tờ nhờ' }), at('arrow', 104, 110), at('robot', 160, 168, { move: 'bob' }), at('tray', 210, 140, { text: 'món ăn' }), at('station', 274, 140, { text: 'chuông', color: 'good' }), at('check', 274, 50, { move: 'pulse' })),
       },
       {
         text: 'Đèn xanh này đáng tin. Vì chính cái chuông đó đã đỏ lúc chưa có món. Đỏ đúng lý do trước, xanh sau.',
@@ -233,7 +233,7 @@ export default [
         id: '10-01-s4c', kind: 'parry', difficulty: 1, intent: 'Xé mất tờ hẹn',
         prompt: 'Trong bốn bước, thứ gì được viết ra đầu tiên?',
         options: ['Tờ hẹn, cùng với chuông', 'Tờ nhờ robot', 'Món ăn của robot'], answer: 'Tờ hẹn, cùng với chuông',
-        pic: pic('factory', at('big', 50, 80, { text: '1' }), at('paper', 120, 96), at('robot', 210, 168), at('tray', 270, 140)),
+        pic: pic('factory', at('big', 50, 80, { text: '1' }), at('paper', 120, 96), at('robot', 210, 168), at('tray', 270, 140, { text: 'món ăn' })),
         needs: ['test.commit-order'],
         hint: 'Phải biết muốn gì trước đã.',
         explain: 'Tờ hẹn nói điều ta muốn. Chuông làm theo tờ hẹn. Robot tới sau.',

@@ -58,7 +58,7 @@ export default [
     scenes: [
       {
         text: 'Bà nhờ các cháu hái ổi bỏ vào giỏ. Mỗi cháu lại dùng một cái giỏ riêng, cất trong phòng mình.',
-        pic: pic('gate', at('minh', 60, 168), at('tray', 100, 150, { color: 'gold' }), at('ha', 160, 168), at('tray', 200, 150, { color: 'gold' }), at('tung', 260, 168), at('tray', 298, 150, { color: 'gold' })),
+        pic: pic('gate', at('minh', 60, 168), at('tray', 100, 150, { text: 'ổi', color: 'gold' }), at('ha', 160, 168), at('tray', 200, 150, { text: 'ổi', color: 'gold' }), at('tung', 260, 168), at('tray', 298, 150, { text: 'ổi', color: 'gold' })),
       },
       {
         text: 'Bà ngồi ở phòng khách, hỏi: “Được mấy trái rồi?”. Trên bàn chẳng có cái giỏ nào. Bà đếm được số không.',
@@ -66,7 +66,7 @@ export default [
       },
       {
         text: 'Đem một cái giỏ duy nhất để ở phòng khách. Cháu nào hái được thì gọi “Bà ơi, một trái!”. Bà bỏ vào giỏ. Đếm là đúng.',
-        pic: pic('gate', at('tung', 60, 168, { move: 'hop' }), at('bubble', 90, 44, { text: 'Bà ơi, một trái!' }), at('tray', 180, 150, { color: 'gold', size: 1.4 }), at('server', 260, 160), at('check', 290, 60)),
+        pic: pic('gate', at('tung', 60, 168, { move: 'hop' }), at('bubble', 90, 44, { text: 'Bà ơi, một trái!' }), at('tray', 180, 150, { text: 'ổi', color: 'gold', size: 1.4 }), at('server', 260, 160), at('check', 290, 60)),
       },
     ],
     questions: [
@@ -85,7 +85,7 @@ export default [
         id: '06-04-s2b', kind: 'parry', difficulty: 1, intent: 'Chen tay vào giỏ',
         prompt: 'Giỏ chung ở phòng khách. Tùng hái được một trái thì làm gì?',
         options: ['Gọi bà để bà bỏ vào giỏ', 'Giấu trong túi áo', 'Làm một cái giỏ mới cho mình'], answer: 'Gọi bà để bà bỏ vào giỏ',
-        pic: pic('gate', at('tung', 70, 168), at('ball', 120, 120, { color: 'good' }), at('tray', 220, 150, { size: 1.3 }), at('server', 280, 160)),
+        pic: pic('gate', at('tung', 70, 168), at('ball', 120, 120, { color: 'good' }), at('tray', 220, 150, { text: 'ổi', size: 1.3 }), at('server', 280, 160)),
         needs: ['react.lift-state'],
         hint: 'Người giữ giỏ là ai?',
         explain: 'Con báo lên, người giữ giỏ ghi nhận. Chỉ một cái giỏ nên không lẫn.',
@@ -137,7 +137,7 @@ export default [
         id: '06-04-s3b', kind: 'parry', difficulty: 1, intent: 'Gom hết ra khách',
         prompt: 'Bé Tùng nói: “Mang hết đồ của mọi người ra phòng khách cho dễ tìm!”. Bà trả lời sao?',
         options: ['Đồ riêng thì để phòng riêng', 'Ý hay, làm ngay đi', 'Vứt hết cho gọn'], answer: 'Đồ riêng thì để phòng riêng',
-        pic: pic('gate', at('tung', 70, 168, { move: 'hop' }), at('ball', 130, 150), at('book', 170, 150), at('tray', 210, 150), at('server', 280, 160)),
+        pic: pic('gate', at('tung', 70, 168, { move: 'hop' }), at('ball', 130, 150), at('book', 170, 150), at('tray', 210, 150, { text: 'ổi' }), at('server', 280, 160)),
         needs: ['react.state-home'],
         hint: 'Bàn chải của Minh thì ai cần?',
         explain: 'Gom hết ra ngoài thì vướng và lẫn. Chỉ đồ dùng chung mới cần ở chỗ chung.',
@@ -162,11 +162,11 @@ export default [
     scenes: [
       {
         text: 'Hũ kẹo để ở phòng khách. Muốn biết còn mấy viên thì mở ra đếm. Lúc nào đếm cũng đúng.',
-        pic: pic('gate', at('ha', 70, 168), at('tray', 170, 140, { color: 'gold', size: 1.4 }), at('big', 250, 80, { text: '5' }), at('check', 290, 80)),
+        pic: pic('gate', at('ha', 70, 168), at('tray', 170, 140, { text: 'kẹo', color: 'gold', size: 1.4 }), at('big', 250, 80, { text: '5' }), at('check', 290, 80)),
       },
       {
         text: 'Tùng ghi luôn số 5 lên nắp cho khỏi đếm. Tối, Minh ăn hai viên mà quên sửa số. Sáng ra, nắp vẫn ghi 5.',
-        pic: pic('gate', at('minh', 60, 168), at('ball', 100, 120, { color: 'bad' }), at('tray', 180, 140, { color: 'gold', size: 1.4 }), at('sign', 180, 70, { text: 'nắp ghi: 5', color: 'bad' }), at('big', 270, 100, { text: '3!' })),
+        pic: pic('gate', at('minh', 60, 168), at('ball', 100, 120, { color: 'bad' }), at('tray', 180, 140, { text: 'kẹo', color: 'gold', size: 1.4 }), at('sign', 180, 70, { text: 'nắp ghi: 5', color: 'bad' }), at('big', 270, 100, { text: '3!' })),
       },
       {
         text: 'Có hai nơi cùng nói về một chuyện thì có ngày chúng cãi nhau. Đếm được thì cứ đếm, đừng ghi thêm bản nào.',
@@ -178,7 +178,7 @@ export default [
         id: '06-04-s4a', kind: 'parry', difficulty: 1, intent: 'Viết số lên nắp',
         prompt: 'Nắp ghi 5, trong hũ có 3 viên. Tin cái nào?',
         options: ['Đếm trong hũ', 'Số trên nắp', 'Cộng lại thành 8'], answer: 'Đếm trong hũ',
-        pic: pic('gate', at('sign', 90, 70, { text: 'nắp: 5' }), at('tray', 200, 140, { color: 'gold', size: 1.4 }), at('big', 270, 80, { text: '3' })),
+        pic: pic('gate', at('sign', 90, 70, { text: 'nắp: 5' }), at('tray', 200, 140, { text: 'kẹo', color: 'gold', size: 1.4 }), at('big', 270, 80, { text: '3' })),
         needs: ['react.compute'],
         hint: 'Cái nào là kẹo thật?',
         explain: 'Kẹo nằm trong hũ. Con số trên nắp chỉ là bản chép, có thể đã cũ.',
@@ -189,7 +189,7 @@ export default [
         id: '06-04-s4b', kind: 'parry', difficulty: 1, intent: 'Dụ ghi thêm bản',
         prompt: 'Làm sao để con số không bao giờ sai với hũ kẹo?',
         options: ['Không ghi, cần thì đếm', 'Ghi bằng mực thật đậm', 'Ghi thêm ở ba chỗ nữa'], answer: 'Không ghi, cần thì đếm',
-        pic: pic('gate', at('tung', 70, 168), at('tray', 170, 140, { color: 'gold', size: 1.4 }), at('big', 260, 80, { text: '?' })),
+        pic: pic('gate', at('tung', 70, 168), at('tray', 170, 140, { text: 'kẹo', color: 'gold', size: 1.4 }), at('big', 260, 80, { text: '?' })),
         needs: ['react.compute'],
         hint: 'Không có bản chép nào thì có gì để sai?',
         explain: 'Chỉ còn một nơi nói về số kẹo, là chính cái hũ.',
@@ -200,7 +200,7 @@ export default [
         id: '06-04-s4c', kind: 'parry', difficulty: 1, intent: 'Lẫn nhớ với đếm',
         prompt: 'Thứ nào phải nhớ, vì không đếm hay tính ra được từ đâu cả?',
         options: ['Khách đã chọn những món nào', 'Có tất cả mấy món', 'Tổng cộng bao nhiêu tiền'], answer: 'Khách đã chọn những món nào',
-        pic: pic('gate', at('minh', 60, 168), at('tray', 130, 150, { color: 'gold' }), at('sign', 230, 60, { text: 'mấy món?' }), at('sign', 230, 110, { text: 'bao nhiêu tiền?' })),
+        pic: pic('gate', at('minh', 60, 168), at('tray', 130, 150, { text: 'kẹo', color: 'gold' }), at('sign', 230, 60, { text: 'mấy món?' }), at('sign', 230, 110, { text: 'bao nhiêu tiền?' })),
         needs: ['react.compute', 'react.state-home'],
         hint: 'Có danh sách món rồi thì hai thứ kia làm sao mà biết?',
         explain: 'Khách chọn gì thì chỉ khách biết, phải ghi lại. Số món và tổng tiền thì tính từ đó.',
@@ -237,7 +237,7 @@ export default [
       },
       {
         text: 'Đếm kẹo trong code là tính ngay trong thân hàm, bằng const thường. Thấy useState cho một con số tính được là thấy Tùng ghi lên nắp hũ.',
-        pic: pic('gate', at('tray', 80, 140, { color: 'gold', size: 1.3 }), at('sign', 80, 60, { text: 'cart.length', color: 'good' }), at('sign', 230, 60, { text: 'useState(0)', color: 'bad' }), at('tung', 230, 168)),
+        pic: pic('gate', at('tray', 80, 140, { text: 'kẹo', color: 'gold', size: 1.3 }), at('sign', 80, 60, { text: 'cart.length', color: 'good' }), at('sign', 230, 60, { text: 'useState(0)', color: 'bad' }), at('tung', 230, 168)),
         code: [
           { line: 'const count = cart.length;', say: 'Đếm: giỏ có mấy món' },
           { line: 'const empty = cart.length === 0;', say: 'Giỏ có rỗng không: đúng hay sai' },

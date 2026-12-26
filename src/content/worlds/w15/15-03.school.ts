@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Tùng về với bốn mươi quả ớt! Mẹ kêu trời. Tùng ngơ ngác: “Ớt cũng là quả mà mẹ?”. Ai sai đây?',
-        pic: pic('pitch', at('tung', 70, 168), at('bubble', 90, 40, { text: 'Ớt cũng là quả mà!' }), at('tray', 170, 140, { size: 1.3 }), at('sign', 170, 80, { text: '40 quả ớt', color: 'bad' }), at('ha', 270, 168)),
+        pic: pic('pitch', at('tung', 70, 168), at('bubble', 90, 40, { text: 'Ớt cũng là quả mà!' }), at('tray', 170, 140, { text: 'ớt', size: 1.3 }), at('sign', 170, 80, { text: '40 quả ớt', color: 'bad' }), at('ha', 270, 168)),
       },
       {
         text: 'Lỗi ở tờ giấy. “Ít” là mấy? “Quả” là quả gì? Chữ như vậy gọi là mơ hồ: mỗi người đọc hiểu một kiểu.',
@@ -22,7 +22,7 @@ export default [
         id: '15-03-s1a', kind: 'parry', difficulty: 1, intent: 'Đổ tội cho Tùng',
         prompt: 'Tùng mang về bốn mươi quả ớt. Vì sao?',
         options: ['Tờ giấy không nói quả gì, mấy quả', 'Tùng cố tình phá mẹ', 'Chợ hôm nay chỉ bán mỗi một thứ là ớt'], answer: 'Tờ giấy không nói quả gì, mấy quả',
-        pic: pic('pitch', at('tung', 80, 168), at('tray', 170, 140), at('sign', 170, 60, { text: '40 quả ớt', color: 'bad' })),
+        pic: pic('pitch', at('tung', 80, 168), at('tray', 170, 140, { text: 'ớt' }), at('sign', 170, 60, { text: '40 quả ớt', color: 'bad' })),
         needs: ['spec.vague-word'],
         hint: 'Đọc lại tờ giấy: “Mua ít quả”. Tùng có làm trái chữ nào không?',
         explain: 'Tùng làm đúng tờ giấy. Chính tờ giấy viết chưa đủ rõ.',
@@ -136,7 +136,7 @@ export default [
       },
       {
         text: 'Hà thêm lý do: “vì bé Na cần trái cây ăn chiều”. Nhờ vậy, chợ hết cả táo thì Tùng biết mua chuối, chứ không mua bánh.',
-        pic: pic('factory', at('sign', 160, 40, { text: 'Vì: bé Na ăn chiều', color: 'gold' }), at('tung', 80, 168), at('bubble', 96, 84, { text: 'À, vậy chuối cũng được!' }), at('tray', 240, 140)),
+        pic: pic('factory', at('sign', 160, 40, { text: 'Vì: bé Na ăn chiều', color: 'gold' }), at('tung', 80, 168), at('bubble', 96, 84, { text: 'À, vậy chuối cũng được!' }), at('tray', 240, 140, { text: 'chuối' })),
       },
     ],
     questions: [
@@ -172,7 +172,7 @@ export default [
         id: '15-03-s3c', kind: 'parry', difficulty: 1, intent: 'Xoá mất chữ vì',
         prompt: 'Vì sao nên ghi cả lý do lên tờ giấy?',
         options: ['Gặp chuyện lạ, người làm biết đường xử', 'Cho tờ giấy dài ra', 'Để mẹ luyện chữ đẹp'], answer: 'Gặp chuyện lạ, người làm biết đường xử',
-        pic: pic('factory', at('sign', 160, 44, { text: 'Vì: bé Na ăn chiều', color: 'gold' }), at('tung', 80, 168), at('tray', 230, 140)),
+        pic: pic('factory', at('sign', 160, 44, { text: 'Vì: bé Na ăn chiều', color: 'gold' }), at('tung', 80, 168), at('tray', 230, 140, { text: 'chuối' })),
         needs: ['spec.rewrite'],
         hint: 'Chợ hết cả cam lẫn táo. Lý do giúp Tùng chọn gì?',
         explain: 'Biết để bé ăn chiều thì chuối cũng ổn, còn bột giặt thì không.',

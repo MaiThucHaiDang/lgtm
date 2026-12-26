@@ -74,11 +74,11 @@ export default [
       },
       {
         text: "Hai bên chữ Cỏ có hai dấu nháy: ' và '. Chúng như hai bức tường. Bên trong tường là cái tên. Bên ngoài tường là lệnh cho robot.",
-        pic: pic('vault', at('wall', 116, 150), at('sign', 160, 116, { text: 'Cỏ', color: 'good' }), at('wall', 204, 150), at('sign', 50, 116, { text: 'lệnh' }), at('sign', 270, 116, { text: 'lệnh' }), at('bubble', 160, 36, { text: 'Trong tường là tên' })),
+        pic: pic('vault', at('wall', 116, 150, { text: "'" }), at('sign', 160, 116, { text: 'Cỏ', color: 'good' }), at('wall', 204, 150, { text: "'" }), at('sign', 50, 116, { text: 'lệnh' }), at('sign', 270, 116, { text: 'lệnh' }), at('bubble', 160, 36, { text: 'Trong tường là tên' })),
       },
       {
         text: "Đội O'Neil thì sao? Ngay trong tên đã có một dấu nháy. Robot tưởng bức tường kết thúc ở đó. Phần Neil' còn lại lọt ra ngoài, thành lệnh vô nghĩa.",
-        pic: pic('vault', at('wall', 48, 150), at('sign', 86, 116, { text: 'O', color: 'good' }), at('wall', 124, 150, { move: 'shake' }), at('sign', 176, 116, { text: "Neil'", color: 'bad', move: 'shake' }), at('robot', 268, 168), at('bubble', 236, 40, { text: 'Hả? “Neil” là lệnh gì?' })),
+        pic: pic('vault', at('wall', 48, 150, { text: "'" }), at('sign', 86, 116, { text: 'O', color: 'good' }), at('wall', 124, 150, { text: "'", move: 'shake' }), at('sign', 176, 116, { text: "Neil'", color: 'bad', move: 'shake' }), at('robot', 268, 168), at('bubble', 236, 40, { text: 'Hả? “Neil” là lệnh gì?' })),
       },
       {
         text: 'Robot không hiểu nên bỏ cuộc, và server đáp số 500. Nhớ mẹo này: gõ thử một dấu nháy mà app báo 500, tức là app đang chép chữ người dùng vào tờ lệnh.',
@@ -90,7 +90,7 @@ export default [
         id: '11-02-s2a', kind: 'parry', difficulty: 1, intent: 'Đục tường',
         prompt: 'Trong tờ lệnh, hai dấu nháy quanh chữ Cỏ dùng để làm gì?',
         options: ['Báo chỗ bắt đầu và kết thúc tên', 'Trang trí cho đẹp', 'Nói rằng đây là tên bí mật'], answer: 'Báo chỗ bắt đầu và kết thúc tên',
-        pic: pic('vault', at('wall', 110, 156), at('sign', 160, 120, { text: 'Cỏ', color: 'good', move: 'bob' }), at('wall', 210, 156), at('robot', 282, 168, { size: 0.85 })),
+        pic: pic('vault', at('wall', 110, 156, { text: "'" }), at('sign', 160, 120, { text: 'Cỏ', color: 'good', move: 'bob' }), at('wall', 210, 156, { text: "'" }), at('robot', 282, 168, { size: 0.85 })),
         needs: ['sql.quote-smell'],
         hint: 'Hai dấu nháy giống như hai thứ gì đứng hai bên?',
         explain: 'Dấu nháy là bức tường: bên trong là chữ, bên ngoài là lệnh.',
@@ -135,7 +135,7 @@ export default [
     scenes: [
       {
         text: 'Con đỉa mừng rỡ: “Dấu nháy phá được tường ư? Vậy ta gõ dấu nháy, rồi viết thêm lệnh của ta ở bên ngoài!”.',
-        pic: pic('vault', at('leech', 84, 164, { size: 1.25, move: 'bob' }), at('wall', 180, 158, { move: 'shake' }), at('sign', 254, 122, { text: 'lệnh của đỉa', color: 'bad' }), at('bubble', 132, 40, { text: 'He he, qua tường rồi!' })),
+        pic: pic('vault', at('leech', 84, 164, { size: 1.25, move: 'bob' }), at('wall', 180, 158, { text: "'", move: 'shake' }), at('sign', 254, 122, { text: 'lệnh của đỉa', color: 'bad' }), at('bubble', 132, 40, { text: 'He he, qua tường rồi!' })),
       },
       {
         text: 'Đỉa gõ vào ô tìm kiếm một dòng lạ. OR nghĩa là “hoặc”. Còn 1=1 thì lúc nào chẳng đúng! Thế là tờ lệnh có nghĩa mới.',
@@ -359,7 +359,7 @@ export default [
       },
       {
         text: 'Bức tường là dấu nháy. Cửa cho đỉa chui vào là ${…}: “chép chữ vào đây”. Dấu + cũng chép y như vậy. Chỗ so với số thì chẳng có bức tường nào.',
-        pic: pic('vault', at('wall', 60, 150), at('sign', 108, 116, { text: '${q}', color: 'bad', move: 'shake' }), at('wall', 156, 150), at('leech', 250, 166, { size: 1.2, move: 'bob' }), at('bubble', 236, 46, { text: 'Cửa của ta đây!' })),
+        pic: pic('vault', at('wall', 60, 150, { text: "'" }), at('sign', 108, 116, { text: '${q}', color: 'bad', move: 'shake' }), at('wall', 156, 150, { text: "'" }), at('leech', 250, 166, { size: 1.2, move: 'bob' }), at('bubble', 236, 46, { text: 'Cửa của ta đây!' })),
         code: [
           { line: "WHERE name = '${q}'", say: 'Chép chữ người lạ vào giữa hai bức tường' },
           { line: "'… WHERE id = ' + id", say: 'Cũng là chép, chỉ viết bằng dấu +' },

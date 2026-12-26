@@ -292,7 +292,7 @@ export default [
         prompt: 'Rút dòng này ra khỏi app. Đặt sân thì chuyện gì xảy ra?',
         code: ['app.use(express.json());'],
         options: ['Khay req.body trống, nổ 500', 'Trang web đổi màu', 'Khách nào cũng bị chặn, nhận 401'], answer: 'Khay req.body trống, nổ 500',
-        pic: pic('factory', at('envelope', 80, 110, { move: 'shake' }), at('arrow', 150, 108), at('tray', 230, 146)),
+        pic: pic('factory', at('envelope', 80, 110, { move: 'shake' }), at('arrow', 150, 108), at('tray', 230, 146, { text: '?' })),
         needs: ['oral.level-a', 'express.body-first'],
         hint: 'Trạm này mở phong bì. Không ai mở thì khay có gì?',
         explain: 'Không ai mở thư thì khay trống. Lấy đồ từ khay trống là nổ.',

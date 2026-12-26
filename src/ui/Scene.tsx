@@ -235,14 +235,14 @@ const DRAW: Record<PropName, (o: Look) => ReactNode> = {
   ),
   tray: ({ text }) => (
     <g>
-      {text ? <g transform="translate(0 -17)"><rect x="-20" y="-16" width="40" height="30" rx="3" fill="#fff" stroke={INK} strokeWidth="2" /><Lines text={text} max={8} size={9.5} y={-1} /></g> : <Lines text="?" max={2} size={22} y={-16} fill="#FF4D6D" />}
+      {text && text !== '?' ? <g transform="translate(0 -17)"><rect x="-20" y="-16" width="40" height="30" rx="3" fill="#fff" stroke={INK} strokeWidth="2" /><Lines text={text} max={8} size={9.5} y={-1} /></g> : text === '?' && <Lines text="?" max={2} size={22} y={-16} fill="#FF4D6D" />}
       <path d="M-28 -4H28L22 5H-22Z" fill="#C9D3EC" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
     </g>
   ),
-  wall: ({ text = "'" }) => (
+  wall: ({ text }) => (
     <g>
       <rect x="-9" y="-52" width="18" height="52" rx="3" fill="#FF9F6E" stroke={INK} strokeWidth="2.2" /><path d="M-9 -39H9M-9 -26H9M-9 -13H9M0 -52V-39M-4 -39V-26M4 -26V-13" stroke="#B4572A" strokeWidth="1.8" />
-      <circle cy="-62" r="10" fill="#fff" stroke={INK} strokeWidth="2" /><Lines text={text} max={3} size={18} y={-59} mono />
+      {text && <><rect x={-Math.max(10, text.length * 5.6 + 3)} y="-72" width={Math.max(20, text.length * 11.2 + 6)} height="20" rx="10" fill="#fff" stroke={INK} strokeWidth="2" /><Lines text={text} max={9} size={18} y={-59} mono /></>}
     </g>
   ),
   bubble: ({ text = '', color }) => {
@@ -282,14 +282,18 @@ export const Cog = ({ x, y, r, fill, back }: { x: number; y: number; r: number; 
   <g transform={`translate(${x} ${y})`}><g className={`sc-cog ${back ? 'sc-cog-back' : ''}`}><path d={cog(r, 9)} fill={fill} /><circle r={r * 0.36} fill="#0004" /></g></g>
 )
 
-/** Khung chữ sát mép thì dời vào trong, để chữ không bị cắt. */
+/** Khung chữ sát mép thì dời vào trong, để chữ không bị cắt. Tự Tin là quả bóng vẽ từ tâm nên không để chìm dưới đáy tranh. */
 const LABELS: Partial<Record<PropName, [max: number, size: number]>> = { bubble: [18, 12], sign: [20, 12.5], paper: [24, 10.5] }
-const inside = (p: Picture['props'][number]) => {
-  const label = LABELS[p.is]
-  if (!label || p.to) return p.x
-  const half = (boxOf(p.text ?? '', ...label).w / 2) * (p.size ?? 1) + 5
-  return Math.min(320 - half, Math.max(half, p.x))
+const halfOf = ({ is, text = '' }: Picture['props'][number]) => {
+  const label = LABELS[is]
+  return label ? boxOf(text, ...label).w / 2 : is === 'big' ? text.length * 13.8 + 4 : 0
 }
+const inside = (p: Picture['props'][number]) => {
+  const half = halfOf(p) * (p.size ?? 1)
+  if (!half || p.to) return p.x
+  return half > 155 ? 160 : Math.min(315 - half, Math.max(half + 5, p.x))
+}
+const above = (p: Picture['props'][number]) => (p.is === 'tutin' && !p.to ? Math.min(p.y, 174 - 26 * (p.size ?? 1)) : p.y)
 
 /** Bốn phông nền. Sáng và tươi, để tranh nổi lên giữa giao diện tối. */
 const PLACE: Record<Picture['place'], ReactNode> = {
@@ -337,17 +341,17 @@ const PLACE: Record<Picture['place'], ReactNode> = {
   ),
 }
 
-const isTalk = (is: PropName) => is === 'sign' || is === 'bubble'
+/** Thứ tự vẽ: băng chuyền, mũi tên, mọi vật, rồi biển và lời nói sau cùng để không ai đứng che chữ. */
+const layer = (is: PropName) => (is === 'belt' ? 0 : is === 'arrow' ? 1 : is === 'sign' || is === 'bubble' ? 3 : 2)
 
 export function Scene({ pic, label }: { pic: Picture; label?: string }) {
   return (
     <svg className="scene" viewBox="0 0 320 180" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {PLACE[pic.place]}
-      {/* Nhãn và bong bóng thoại vẽ sau cùng, để không ai đứng che chữ. */}
-      {pic.props.toSorted((a, b) => Number(isTalk(a.is)) - Number(isTalk(b.is))).map((p, i) => {
+      {pic.props.toSorted((a, b) => layer(a.is) - layer(b.is)).map((p, i) => {
         const go = p.to ? ({ '--dx': `${p.to[0] - p.x}px`, '--dy': `${p.to[1] - p.y}px` } as CSSProperties) : undefined
         return (
-          <g key={i} transform={`translate(${inside(p)} ${p.y})`}>
+          <g key={i} transform={`translate(${inside(p)} ${above(p)})`}>
             <g className={p.to ? 'sc-go' : undefined} style={go}>
               <g className={p.move ? `sc-${p.move}` : undefined} style={{ animationDelay: `${-i * 0.37}s` }}>
                 <g transform={p.size ? `scale(${p.size})` : undefined}>{DRAW[p.is](p)}</g>

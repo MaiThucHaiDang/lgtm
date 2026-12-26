@@ -153,7 +153,7 @@ export default [
     scenes: [
       {
         text: 'Minh dặn: “Rửa chén cho xong nha”. Tự Tin rửa đúng một cái, rồi báo: “Xong rồi ạ!”. Trong bồn còn hai mươi cái.',
-        pic: pic('factory', at('tutin', 70, 112, { move: 'hop' }), at('bubble', 100, 36, { text: 'Xong rồi ạ!' }), at('tray', 180, 140), at('tray', 230, 140), at('tray', 280, 140)),
+        pic: pic('factory', at('tutin', 70, 112, { move: 'hop' }), at('bubble', 100, 36, { text: 'Xong rồi ạ!' }), at('tray', 180, 140, { text: 'chén' }), at('tray', 230, 140, { text: 'chén' }), at('tray', 280, 140, { text: 'chén' })),
       },
       {
         text: 'Minh sửa lại: “Xong là khi bồn trống, và kệ có đủ 21 cái”. Ai nhìn vào cũng biết đã xong hay chưa.',
@@ -169,7 +169,7 @@ export default [
         id: '02-05-s4a', kind: 'parry', difficulty: 1, intent: 'Báo xong thật sớm',
         prompt: 'Câu nào cho biết chắc là đã rửa chén xong?',
         options: ['Bồn trống, kệ đủ 21 cái', 'Rửa cho sạch sẽ', 'Khi nào thấy mệt'], answer: 'Bồn trống, kệ đủ 21 cái',
-        pic: pic('factory', at('tray', 80, 140), at('tray', 130, 140), at('tutin', 230, 112, { move: 'bob' }), at('big', 290, 60, { text: '?' })),
+        pic: pic('factory', at('tray', 80, 140, { text: 'chén' }), at('tray', 130, 140, { text: 'chén' }), at('tutin', 230, 112, { move: 'bob' }), at('big', 290, 60, { text: '?' })),
         needs: ['brief.done'], hint: 'Câu nào nhìn vào là đếm được?',
         explain: 'Đếm được thì không ai cãi. Tự Tin cũng tự biết mình còn thiếu.',
         whyWrong: { 'Rửa cho sạch sẽ': 'Một cái chén sạch bong cũng là “sạch sẽ” rồi!', 'Khi nào thấy mệt': 'Robot thì không mệt, nên nó sẽ rửa cả đêm.' },

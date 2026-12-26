@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Hà và robot làm bánh dự thi. Mỗi lần đổi công thức, Hà chụp một tấm ảnh cái bếp, dán vào sổ, rồi viết một dòng bên dưới.',
-        pic: pic('factory', at('ha', 60, 168), at('robot', 250, 168), at('book', 150, 140, { size: 1.4 }), at('tray', 200, 140), at('bubble', 80, 40, { text: 'Tách! Trang số 5' })),
+        pic: pic('factory', at('ha', 60, 168), at('robot', 250, 168), at('book', 150, 140, { size: 1.4 }), at('tray', 200, 140, { text: 'bánh' }), at('bubble', 80, 40, { text: 'Tách! Trang số 5' })),
       },
       {
         text: 'Cô giám khảo Khủng Long lật bừa một trang: “Trang này kể gì?”. Hà đáp: “Cháu bớt đường. Vì bánh ngọt gắt. Cháu đã cho Tùng nếm lại rồi ạ”.',
@@ -158,7 +158,7 @@ export default [
         id: '15-05-s3b', kind: 'parry', difficulty: 1, intent: 'Tráo nhịp hai và ba',
         prompt: 'Vì sao phải nếm bánh cũ thấy “chưa đạt”, rồi mới sửa công thức?',
         options: ['Để chắc cách nếm bắt được bánh dở', 'Để ăn thêm một cái cho khỏi phí bánh', 'Để robot nghỉ mệt'], answer: 'Để chắc cách nếm bắt được bánh dở',
-        pic: pic('factory', at('tung', 70, 168), at('tray', 140, 140), at('cross', 220, 90, { move: 'pulse' })),
+        pic: pic('factory', at('tung', 70, 168), at('tray', 140, 140, { text: 'bánh' }), at('cross', 220, 90, { move: 'pulse' })),
         needs: ['story.read-log', 'test.red-for-reason'],
         hint: 'Nếu bánh dở mà người nếm vẫn khen thì lần sau tin được không?',
         explain: 'Bánh dở mà nếm ra dở, thì lúc khen ngon mới đáng tin.',
@@ -233,7 +233,7 @@ export default [
         id: '15-05-s4c', kind: 'parry', difficulty: 1, intent: 'Giành cầm con dao',
         prompt: 'Trong bếp này, ai quyết định cho món gì vào bánh?',
         options: ['Hà', 'Robot', 'Ai nhanh tay hơn'], answer: 'Hà',
-        pic: pic('factory', at('ha', 80, 168), at('robot', 240, 168), at('tray', 160, 140)),
+        pic: pic('factory', at('ha', 80, 168), at('robot', 240, 168), at('tray', 160, 140, { text: 'bánh' })),
         needs: ['story.rejected'],
         hint: 'Bánh dở thì cô giám khảo hỏi ai?',
         explain: 'Robot gợi ý và làm giúp. Hà đứng tên dự thi nên Hà quyết, và Hà giải thích.',

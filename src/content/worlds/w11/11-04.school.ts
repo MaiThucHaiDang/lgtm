@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Hà mở quán ăn cạnh sân bóng. Quán có ba món: chè 10 đồng, bánh 20 đồng, phở 30 đồng. Robot trong bếp bày món lên khay.',
-        pic: pic('factory', at('ha', 52, 168), at('sign', 60, 44, { text: 'Quán của Hà' }), at('tray', 170, 150), at('robot', 264, 168, { move: 'bob' })),
+        pic: pic('factory', at('ha', 52, 168), at('sign', 60, 44, { text: 'Quán của Hà' }), at('tray', 170, 150, { text: 'món' }), at('robot', 264, 168, { move: 'bob' })),
       },
       {
         text: 'Khách viết lên phiếu: “Xếp theo giá”. Robot đọc phiếu và bày từ rẻ tới đắt: chè, bánh, phở.',
@@ -22,7 +22,7 @@ export default [
         id: '11-04-s1a', kind: 'trace', difficulty: 1, intent: 'Tráo khay món',
         prompt: 'Bánh 20 đồng, chè 10 đồng, phở 30 đồng. Phiếu ghi “xếp theo giá”. Món nào đứng đầu?',
         options: ['Chè', 'Bánh', 'Phở'], answer: 'Chè',
-        pic: pic('factory', at('paper', 70, 90, { text: 'Xếp theo giá' }), at('tray', 170, 150), at('big', 170, 60, { text: '?' }), at('robot', 270, 168)),
+        pic: pic('factory', at('paper', 70, 90, { text: 'Xếp theo giá' }), at('tray', 170, 150, { text: 'món' }), at('big', 170, 60, { text: '?' }), at('robot', 270, 168)),
         needs: ['sql.name-not-value'],
         hint: 'Robot bày từ rẻ tới đắt. Món nào rẻ nhất?',
         explain: 'Chè chỉ có 10 đồng, rẻ nhất, nên đứng đầu.',
@@ -37,7 +37,7 @@ export default [
         id: '11-04-s1b', kind: 'parry', difficulty: 1, intent: 'Giấu bớt món',
         prompt: 'Khách đổi từ “xếp theo giá” sang “xếp theo tên”. Khay món thay đổi ra sao?',
         options: ['Vẫn ba món đó, khác chỗ đứng', 'Mất bớt một món', 'Vẫn ba món, nhưng khác giá'], answer: 'Vẫn ba món đó, khác chỗ đứng',
-        pic: pic('factory', at('paper', 60, 60, { text: 'theo giá' }), at('paper', 60, 124, { text: 'theo tên', color: 'gold' }), at('tray', 180, 150, { move: 'shake' }), at('robot', 274, 168)),
+        pic: pic('factory', at('paper', 60, 60, { text: 'theo giá' }), at('paper', 60, 124, { text: 'theo tên', color: 'gold' }), at('tray', 180, 150, { text: 'món', move: 'shake' }), at('robot', 274, 168)),
         needs: ['sql.name-not-value'],
         hint: 'Xếp hàng lại thì có ai biến mất không?',
         explain: 'Xếp chỉ đổi thứ tự. Món và giá vẫn y nguyên.',
@@ -51,7 +51,7 @@ export default [
         id: '11-04-s1c', kind: 'parry', difficulty: 1, intent: 'Giành quyền chọn',
         prompt: 'Trong quán, ai chọn kiểu xếp, và ai làm việc xếp?',
         options: ['Khách chọn, robot xếp', 'Robot chọn, khách xếp', 'Không ai chọn cả'], answer: 'Khách chọn, robot xếp',
-        pic: pic('factory', at('minh', 60, 168), at('paper', 120, 96, { move: 'bob' }), at('robot', 250, 168), at('tray', 190, 150)),
+        pic: pic('factory', at('minh', 60, 168), at('paper', 120, 96, { move: 'bob' }), at('robot', 250, 168), at('tray', 190, 150, { text: 'món' })),
         needs: ['sql.allow-list'],
         hint: 'Ai cầm bút viết phiếu?',
         explain: 'Khách viết phiếu, robot làm theo. Vì vậy phải để ý xem khách viết gì!',
@@ -133,7 +133,7 @@ export default [
       },
       {
         text: 'Robot nhìn hộp và thấy một chữ: “giá”. Nó nói: “Chữ đẹp đó”. Rồi nó để yên khay món, không xếp gì cả.',
-        pic: pic('factory', at('capsule', 100, 104, { text: 'giá', size: 1.2 }), at('robot', 240, 168, { size: 1.1 }), at('bubble', 226, 40, { text: 'Một chữ rất đẹp!' }), at('tray', 170, 156)),
+        pic: pic('factory', at('capsule', 100, 104, { text: 'giá', size: 1.2 }), at('robot', 240, 168, { size: 1.1 }), at('bubble', 226, 40, { text: 'Một chữ rất đẹp!' }), at('tray', 170, 156, { text: 'món' })),
       },
       {
         text: 'Hộp kính hợp với thứ để so sánh, như “món dưới 20 đồng”. Còn xếp theo gì là lời dặn, phải ghi ngay trên phiếu.',
@@ -145,7 +145,7 @@ export default [
         id: '11-04-s3a', kind: 'trace', difficulty: 1, intent: 'Khoá chữ vào hộp',
         prompt: 'Chữ “giá” nằm trong hộp kính. Robot có xếp món theo giá không?',
         options: ['Không, khay để nguyên', 'Có, xếp từ rẻ tới đắt', 'Có, từ đắt tới rẻ'], answer: 'Không, khay để nguyên',
-        pic: pic('factory', at('capsule', 90, 104, { text: 'giá', size: 1.2 }), at('tray', 170, 156), at('big', 170, 60, { text: '?' }), at('robot', 264, 168)),
+        pic: pic('factory', at('capsule', 90, 104, { text: 'giá', size: 1.2 }), at('tray', 170, 156, { text: 'món' }), at('big', 170, 60, { text: '?' }), at('robot', 264, 168)),
         needs: ['sql.name-not-value'],
         hint: 'Chữ trong hộp kính thì robot chỉ nhìn, không làm theo.',
         explain: 'Với robot, đó chỉ là một chữ. Lời dặn không nằm trong hộp được.',

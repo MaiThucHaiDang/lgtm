@@ -128,15 +128,15 @@ export default [
     scenes: [
       {
         text: 'Tới quán bánh trong công viên. Robot đứng sẵn trong bếp, hỏi: “Bếp làm được bánh không?”. Được! Thế là đèn “quán mở cửa” xanh.',
-        pic: pic('factory', at('tutin', 90, 120, { move: 'bob' }), at('bubble', 110, 40, { text: 'Trong bếp có bánh!' }), at('tray', 190, 140), at('check', 270, 90, { size: 1.4 })),
+        pic: pic('factory', at('tutin', 90, 120, { move: 'bob' }), at('bubble', 110, 40, { text: 'Trong bếp có bánh!' }), at('tray', 190, 140, { text: 'bánh' }), at('check', 270, 90, { size: 1.4 })),
       },
       {
         text: 'Nhưng Hà đứng ngoài thì không mua được. Cửa quán còn khoá! Robot ở sẵn trong bếp nên đâu có đi qua cửa.',
-        pic: pic('gate', at('ha', 60, 168), at('bubble', 76, 40, { text: 'Cửa khoá mà!' }), at('gate', 170, 168), at('cross', 170, 80, { size: 1.3, move: 'pulse' }), at('tray', 270, 140)),
+        pic: pic('gate', at('ha', 60, 168), at('bubble', 76, 40, { text: 'Cửa khoá mà!' }), at('gate', 170, 168), at('cross', 170, 80, { size: 1.3, move: 'pulse' }), at('tray', 270, 140, { text: 'bánh' })),
       },
       {
         text: 'Cách đúng: ra ngoài, đi qua cửa, xếp hàng, đưa tiền, nhận bánh. Khách đi đường nào thì người kiểm đi đúng đường đó.',
-        pic: pic('gate', at('minh', 50, 168, { move: 'walk' }), at('arrow', 104, 110), at('gate', 164, 168), at('arrow', 218, 110), at('tray', 276, 140), at('sign', 164, 40, { text: 'Đi như khách', color: 'good' })),
+        pic: pic('gate', at('minh', 50, 168, { move: 'walk' }), at('arrow', 104, 110), at('gate', 164, 168), at('arrow', 218, 110), at('tray', 276, 140, { text: 'bánh' }), at('sign', 164, 40, { text: 'Đi như khách', color: 'good' })),
       },
     ],
     questions: [
@@ -158,7 +158,7 @@ export default [
         id: '10-05-s3b', kind: 'parry', difficulty: 1, intent: 'Chỉ đường tắt',
         prompt: 'Muốn biết khách có mua được bánh không, đi đường nào?',
         options: ['Đường của khách, từ cửa vào', 'Đường tắt sau bếp cho nhanh', 'Ngồi nhà gọi điện hỏi đầu bếp'], answer: 'Đường của khách, từ cửa vào',
-        pic: pic('gate', at('minh', 56, 168, { move: 'walk' }), at('gate', 170, 168), at('tray', 276, 140), at('big', 110, 60, { text: '?' })),
+        pic: pic('gate', at('minh', 56, 168, { move: 'walk' }), at('gate', 170, 168), at('tray', 276, 140, { text: 'bánh' }), at('big', 110, 60, { text: '?' })),
         needs: ['test.real-request'],
         hint: 'Cửa, hàng chờ, quầy tiền: chỗ nào cũng có thể hỏng.',
         explain: 'Đi đủ đường của khách thì chỗ nào hỏng cũng lộ ra.',
@@ -197,7 +197,7 @@ export default [
       },
       {
         text: 'Ô 6: bày hàng hai lần thì quầy vẫn y hệt, không thừa món nào. Ô 7: vặn đồng hồ theo giờ Việt Nam, mọi đèn vẫn xanh.',
-        pic: pic('factory', at('sign', 80, 44, { text: '6. Bày 2 lần như 1' }), at('sign', 240, 44, { text: '7. Đúng giờ Việt Nam' }), at('tray', 80, 140), at('tray', 130, 140), at('check', 240, 110, { size: 1.6, move: 'pulse' })),
+        pic: pic('factory', at('sign', 80, 44, { text: '6. Bày 2 lần như 1' }), at('sign', 240, 44, { text: '7. Đúng giờ Việt Nam' }), at('tray', 80, 140, { text: '8 món' }), at('tray', 130, 140, { text: '8 món' }), at('check', 240, 110, { size: 1.6, move: 'pulse' })),
       },
     ],
     questions: [
@@ -219,7 +219,7 @@ export default [
         id: '10-05-s4b', kind: 'parry', difficulty: 1, intent: 'Bày hàng hai lần',
         prompt: 'Quầy cần 8 món. Bày lần đầu có 8. Bày lần nữa thì thành 16. Tích ô số 6 được chưa?',
         options: ['Chưa, bày lại phải vẫn là 8', 'Rồi, nhiều hàng càng vui', 'Rồi, vì lần đầu bày đúng 8 món'], answer: 'Chưa, bày lại phải vẫn là 8',
-        pic: pic('factory', at('tray', 90, 140), at('tray', 140, 140), at('big', 230, 90, { text: '16?' }), at('tung', 280, 168, { size: 0.9 })),
+        pic: pic('factory', at('tray', 90, 140, { text: '8 món' }), at('tray', 140, 140, { text: '8 món' }), at('big', 230, 90, { text: '16?' }), at('tung', 280, 168, { size: 0.9 })),
         needs: ['test.done-means'],
         hint: 'Ô 6 nói bày hai lần thì quầy phải thế nào?',
         explain: 'Bày bao nhiêu lần cũng phải ra đúng một quầy như nhau.',
