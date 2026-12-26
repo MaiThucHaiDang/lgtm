@@ -16,7 +16,7 @@ import { items as itemList, lookOf, relics as relicList } from '../content/shop'
 import { applyLog, emptyRecord, itemCount } from '../save'
 import { TuTin } from './art'
 import { Briefing } from './Briefing'
-import { tricks } from '../content/tricks'
+import { tricks, type Trick } from '../content/tricks'
 import { CounterPanel } from './Counter'
 import { VolleyPanel } from './Volley'
 import { hasRelic } from './Shop'
@@ -46,6 +46,8 @@ interface Props {
   level: Level
   world: World
   start: Start
+  /** Chiêu dựng riêng cho trận này, thay cho chiêu của màn. Trận Phục Kích dùng nó cho Cặp Song Sinh. */
+  trick?: Trick | undefined
   onLeave: () => void
   onMedals?: () => void
   onNext?: (id: string) => void
@@ -67,7 +69,7 @@ const KIND_ICONS = {
 /** Rung điện thoại theo khoảnh khắc trên đấu trường. */
 const BUZZ: Record<string, number | number[]> = { hurt: [50, 40, 90], crit: 35, hit: 14, break: [30, 30, 70], stamp: [90], slam: 60, death: [40, 40, 40, 40, 120] }
 
-export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave, onNext = onLeave, onRetry, climb }: Props) {
+export function BattleScreen({ level, world, start, trick, onLeave, onMedals = onLeave, onNext = onLeave, onRetry, climb }: Props) {
   const { save, update, gain } = useStore()
   const { settings } = save
   // Những thứ chốt lúc vào trận; đổi thiết lập giữa trận thì trận sau mới áp dụng.
@@ -255,7 +257,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
       ? { seed: setup.seed, gentle: true, from: bridge ? setup.lesson.school.findIndex((c) => c.bridge) : (setup.record.chapter ?? 0) }
       : {
           seed: setup.seed, recent: (setup.record.recent ?? []).filter((id) => !setup.wanted[id] || isGone(setup.wanted[id])), first: setup.first, startAt: at, startPhase: start?.phase,
-          timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, trick: tricks[level.id], stamps: true, ...(hard ? hardOptions : {}),
+          timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, trick: trick ?? tricks[level.id], stamps: true, ...(hard ? hardOptions : {}),
           ...(climb ? { carry: { hearts: climb.hearts, meter: climb.meter }, timeScale: climb.pace } : {}),
         }
   const { state: s, live, send, restart } = useBattle(
@@ -512,7 +514,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
       )}
 
       {overlay === 'hint' && q && <Hint q={q} gentle={s.gentle} used={s.hint} cards={save.cards} onUse={(l) => send({ type: 'hint', level: l })} onClose={() => { play('tap'); setOverlay(null) }} />}
-      {overlay === 'peek' && s.volley && <Peek slip={s.volley.slips?.[s.volley.at]?.q ?? null} task={s.volley.trick.task} teaches={level.teaches} cards={save.cards} onClose={() => { play('tap'); setOverlay(null) }} />}
+      {overlay === 'peek' && s.volley && <Peek slip={s.volley.slips?.[s.volley.at]?.q ?? null} task={s.volley.trick.apart ?? s.volley.trick.task} teaches={s.volley.trick.concepts ?? level.teaches} cards={save.cards} onClose={() => { play('tap'); setOverlay(null) }} />}
       {overlay === 'pause' && (
         <div className="sheet-back">
           <div className="sheet" role="dialog" aria-label="Tạm dừng">

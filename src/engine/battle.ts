@@ -273,7 +273,10 @@ function toss(s: BattleState, bin: number | null): Step {
   const v = s.volley!
   if (v.picked.length > v.at || v.at >= v.cards.length) return { state: s, fx: [] }
   const ok = v.cards[v.at]!.bin === bin
-  return { state: { ...s, tally: { ...s.tally, packets: (s.tally.packets ?? 0) + (ok ? 1 : 0) }, volley: { ...v, picked: [...v.picked, bin], pause: !ok ? Infinity : v.slips ? 1.4 + words(v.cards[v.at]!.why) / 5 : 0.9 } }, fx: [{ type: 'thrown', ok, index: v.at }] }
+  // Gói cuối của Cặp Song Sinh hiện câu "khác nhau ở đâu": chừa đủ giờ đọc.
+  const closing = v.at === v.cards.length - 1 ? v.trick.apart : undefined
+  const read = v.slips || closing ? 1.4 + words(`${v.cards[v.at]!.why} ${closing ?? ''}`.trim()) / 5 : 0.9
+  return { state: { ...s, tally: { ...s.tally, packets: (s.tally.packets ?? 0) + (ok ? 1 : 0) }, volley: { ...v, picked: [...v.picked, bin], pause: ok ? read : Infinity } }, fx: [{ type: 'thrown', ok, index: v.at }] }
 }
 
 function nextPacket(s: BattleState): Step {

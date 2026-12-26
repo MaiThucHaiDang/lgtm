@@ -122,6 +122,15 @@ defineChapter({
 - Thuật ngữ mới thì thêm vào `glossary.ts`: nghĩa tối đa vài câu, không dùng thuật ngữ khác để giải thích.
 - `pic(nơi, ...at(vật, x, y, { text, color, size, move, to }))`: khung 320 × 180, vật đứng tính từ chân, vật bay tính từ tâm. Danh sách vật và nơi ở `schema.ts`, hình vẽ ở `src/ui/Scene.tsx`. Tranh không được lộ đáp án.
 
+## Cặp Song Sinh
+
+`src/content/twins.ts`: hai thứ hay lẫn, dùng trong Phục Kích Đêm. Chỉ viết cặp mà cả hai bên đều có màn dạy.
+
+- `task`: câu hỏi trên đầu, tối đa 16 từ. `apart`: hai bên khác nhau ở đâu, tối đa 32 từ, đọc một lần là hiểu.
+- `sides`: đúng hai bên. Mỗi bên có `concept` (id có thật, hai bên khác nhau), `name` trên rổ (tối đa 14 ký tự) và **ba** tình huống. Mỗi trận bốc 5 trên 6 gói nên bên nào cũng có ít nhất hai gói.
+- Tình huống: `text` tối đa 60 ký tự, `why` tối đa 16 từ, có `code: true` nếu là code. Mỗi tình huống chỉ được thuộc **một** bên; nếu cãi được là thuộc bên kia thì viết lại. Đừng để lộ tên rổ khi không cần.
+- `source`: nguồn slide. Thêm cặp mới không phải sửa engine; `tests/content/twins.test.ts` kiểm các luật trên.
+
 ## Màn mẫu: 13.5 Nhân Sư Ba Cửa
 
 Đây là chuẩn chất lượng. Các màn khác phải đạt mức này. Dưới đây là bản rút gọn để thấy hình dạng; bản đầy đủ và đúng schema hiện tại nằm ở `src/content/worlds/w13/13-05.ts`.

@@ -90,6 +90,7 @@
 .packet > i { position: absolute; inset: 0 0 auto; height: 15px; border-radius: 12px 12px 0 0; background: repeating-linear-gradient(-45deg, #e0405c 0 12px, #fff3d6 12px 22px, #3a62c9 22px 34px, #fff3d6 34px 44px); } @keyframes packetIn { from { translate: 60vw -90px; rotate: 24deg; } }
 .packet-ok { animation: packetGo 0.55s 0.1s var(--out) forwards; } @keyframes packetGo { to { translate: var(--to) 130px; scale: 0.3; opacity: 0; rotate: 14deg; } } .packet-no { box-shadow: 0 0 0 3px var(--bad); animation: nope 0.35s; }
 .bins { display: grid; gap: 9px; margin-top: auto; } .bins button { min-height: 74px; padding: 10px 6px; border-radius: 10px 10px 22px 22px; background: linear-gradient(#33448c, #1e2a5c); font-weight: 800; font-size: 1.0625rem; line-height: 1.2; box-shadow: inset 0 6px 0 #0006, 0 4px 0 #0b1130; } .bins kbd { margin-right: 7px; } .volley-why { text-align: center; line-height: 1.45; min-height: 3em; } .calm .packet { animation: none; }
+.twin-apart { align-self: center; max-width: 560px; padding: 10px 14px; border-radius: 12px; background: #ffd35a1f; border: 1.5px solid #ffd35a66; line-height: 1.45; } .twin-apart b { color: var(--gold); display: block; } .volley .volley-why:has(+ .twin-apart) { flex: none; min-height: 0; } .twin-apart + .go { margin-top: auto; }
 .volley .friends, .counter .friends { order: 0; } .volley-why { flex: 1; }
 .volley header { flex-wrap: wrap; gap: 8px 12px; } .volley .counter-tag { flex: none; } .volley-dots { margin-left: auto; }
 .rank-board > .viva-dim { color: #d5ddf8; text-shadow: 0 1px 6px #000; }
