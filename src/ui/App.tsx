@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { playMusic, setIntensity, suspendAudio, unlockAudio, play } from '../audio'
-import { CloudProvider } from '../cloud'
+import { CloudProvider, useCloud } from '../cloud'
 import { catalog, worldById } from '../content'
 import { listenLevels, type ListenLevel } from '../content/english'
 import type { Level } from '../content/schema'
@@ -27,6 +27,7 @@ import { isLearned, knownLevels, nextLevel, stopOf, stops } from './journey'
 import { swap, watchTaps, type Move } from './motion'
 import { NameTag } from './NameTag'
 import { Pick } from './Pick'
+import { SignIn } from './SignIn'
 import { Progress } from './Progress'
 import { QuestsPage } from './Quests'
 import { Rank } from './Rank'
@@ -51,7 +52,7 @@ const Climb = lazy(() => import('./Climb').then((m) => ({ default: m.Climb })))
 const Listen = lazy(() => import('./Listen').then((m) => ({ default: m.Listen })))
 
 type Screen =
-  | { name: 'title' | 'pick' }
+  | { name: 'title' | 'signin' | 'pick' }
   | { name: 'tab' }
   | { name: 'quests' | 'codex' | 'climb' | 'critique' | 'trip' | 'exam' | 'progress' | 'medals' }
   | { name: 'viva'; short: boolean }
@@ -61,6 +62,7 @@ type Screen =
 const FULL = new Set<Screen['name']>(['battle', 'climb', 'listen'])
 
 function Game() {
+  const cloud = useCloud()
   const { save, live, setSettings } = useStore()
   const [screen, setScreen] = useState<Screen>({ name: 'title' })
   const [tab, setTab] = useState<Tab>('home')
@@ -130,7 +132,7 @@ function Game() {
   }
 
   // Nút Back của điện thoại: đang đánh thì tạm dừng, đang ở trang con thì lùi một bước, ở trang Nhà thì ra khỏi game.
-  const home = screen.name === 'title' || screen.name === 'pick' || (screen.name === 'tab' && tab === 'home' && !sheet)
+  const home = screen.name === 'title' || screen.name === 'signin' || screen.name === 'pick' || (screen.name === 'tab' && tab === 'home' && !sheet)
   const onBack = useRef(() => {})
   useEffect(() => {
     onBack.current = () => {
@@ -143,7 +145,8 @@ function Game() {
   useEffect(() => {
     const held = (history.state as { lgtm?: boolean } | null)?.lgtm
     if (!home && !held) history.pushState({ lgtm: true }, '')
-    else if (home && held) { skip.current = true; history.back() }
+    // Đang chờ lần lùi trước thì thôi: lùi hai lần liền là ra khỏi trang (bản dev chạy mỗi effect hai lần).
+    else if (home && held && !skip.current) { skip.current = true; history.back() }
   })
   useEffect(() => {
     const onPop = () => {
@@ -165,7 +168,7 @@ function Game() {
   return (
     <>
       {screen.name === 'title' && (
-        <button type="button" className="title" onClick={() => { unlockAudio(); askPersist(); play('stamp'); playMusic('menu'); setIntensity(1); show('iris', { name: save.settings.graphics ? 'tab' : 'pick' }); window.setTimeout(() => { void loadBattle(); if (save.settings.graphics) void loadEngine(save.settings.graphics) }, 1200) }}>
+        <button type="button" className="title" onClick={() => { unlockAudio(); askPersist(); play('stamp'); playMusic('menu'); setIntensity(1); show('iris', { name: cloud.on && !cloud.user && !cloud.pending ? 'signin' : save.settings.graphics ? 'tab' : 'pick' }); window.setTimeout(() => { void loadBattle(); if (save.settings.graphics) void loadEngine(save.settings.graphics) }, 1200) }}>
           <Town />
           <img className="title-logo" src={logo} alt="LGTM" />
           <span className="title-sub">Code trông ổn. Chạy được.<br />Và sai một cách im lặng.</span>
@@ -173,6 +176,7 @@ function Game() {
           <span className="title-tap">Chạm để bắt đầu</span>
         </button>
       )}
+      {screen.name === 'signin' && <SignIn onDone={() => show('iris', { name: save.settings.graphics ? 'tab' : 'pick' })} />}
       {screen.name === 'pick' && <Pick onPick={(graphics) => { setSettings({ graphics }); void loadEngine(graphics); show('iris', { name: 'tab' }) }} />}
       {!full && screen.name !== 'title' && !(screen.name === 'tab' && tab === 'map') && <Town quiet />}
       {screen.name === 'tab' && (
@@ -201,7 +205,7 @@ function Game() {
       {screen.name === 'listen' && (
         <Suspense fallback={<main className="battle battle-cinema" />}><Listen key={screen.attempt} level={screen.level} onLeave={back} onRetry={() => show('fade', { ...screen, attempt: screen.attempt + 1 })} /></Suspense>
       )}
-      <Toasts quiet={full || screen.name === 'exam' || screen.name === 'title' || screen.name === 'pick' || screen.name === 'medals'} onMedals={medals} />
+      <Toasts quiet={full || screen.name === 'exam' || screen.name === 'title' || screen.name === 'signin' || screen.name === 'pick' || screen.name === 'medals'} onMedals={medals} />
       <Update quiet={full || screen.name === 'exam'} />
       {sheet === 'streak' && <StreakSheet onClose={() => setSheet(null)} />}
       {sheet === 'settings' && (

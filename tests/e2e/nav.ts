@@ -27,10 +27,15 @@ export async function toRoom(page: Page, room: string): Promise<void> {
   await page.locator('.tabs button', { hasText: 'Phòng' }).click()
   await page.locator(`[data-room="${room}"]`).click()
 }
-/** Chạm màn tiêu đề; máy mới thì còn phải chọn 2D hay 3D. */
+/** Chạm màn tiêu đề; chưa có tài khoản thì bấm Để sau, máy mới thì còn phải chọn 2D hay 3D. */
 export async function enterGame(page: Page, kind = process.env['KIND'] ?? '2d'): Promise<void> {
   await page.locator('.title').click()
-  await page.locator('.pick, .tabs').first().waitFor()
+  await page.locator('.signin, .pick, .tabs').first().waitFor()
+  if (await page.locator('.signin').count()) {
+    // Chờ như tay người, kẻo cú bấm rơi vào lúc màn đang chuyển.
+    await page.locator('.signin-skip').click()
+    await page.locator('.pick, .tabs').first().waitFor()
+  }
   if (await page.locator('.pick').count()) await page.locator(`[data-pick="${kind}"]`).click()
   await page.locator('.tabs').waitFor()
 }

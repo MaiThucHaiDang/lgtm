@@ -109,6 +109,8 @@ Mỗi câu khai báo `needs: [conceptId]`, nên game luôn biết phải mở th
 
 ## Năm trang chính (25/12/2026)
 
+**Vào game:** màn tiêu đề → màn đăng nhập (`src/ui/SignIn.tsx`, hiện mỗi lần mở game khi chưa có tài khoản, luôn có nút "Để sau, vào chơi luôn") → lần đầu trên máy thì chọn 2D hay 3D → trang Nhà.
+
 Thanh dưới cùng, trong tầm ngón cái (màn hình nằm ngang thì đứng bên trái, không che thẻ nào): **Nhà, Màn, Phòng, Tiệm, Hạng** (`src/ui/TabBar.tsx`).
 
 - **Nhà** (`Home.tsx`): thẻ người chơi (tên đổi được không cần đăng nhập, `NameTag.tsx`; hạng; số huy chương), ô học tiếp, đúng **ba màn lớn** (từ màn lớn đầu tiên chưa xong; người mới thấy 1, 2, 3), nhiệm vụ hôm nay, ngày thi, thị trấn (dải cuộn ngang: vuốt, lăn chuột, kéo chuột hay bấm mũi tên, `sideways.ts`). Không liệt kê màn nhỏ ở đây.

@@ -1,7 +1,6 @@
 import type { Graphics } from '../arena'
 import { play } from '../audio'
 import { useCloud } from '../cloud'
-import { Account } from './Account'
 import shot2 from './art/pick-2d.webp'
 import shot3 from './art/pick-3d.webp'
 import { NameTag } from './NameTag'
@@ -11,7 +10,7 @@ const KINDS = [
   { id: '2d', shot: shot2, name: '2D', say: 'Tranh dựng sẵn từng lớp, gọn gàng dễ nhìn.', note: 'Nhẹ máy, đỡ tốn pin.' },
 ] as const
 
-/** Trước khi vào game lần đầu trên máy này: đăng nhập (không bắt buộc) rồi chọn kiểu hình. */
+/** Lần đầu trên máy này, sau màn đăng nhập: chọn kiểu hình. */
 export function Pick({ onPick }: { onPick: (g: Graphics) => void }) {
   const { on, user } = useCloud()
   return (
@@ -27,7 +26,7 @@ export function Pick({ onPick }: { onPick: (g: Graphics) => void }) {
       </div>
       <section className="pick-you">
         <div className="name-row"><span>Tên của bạn</span><NameTag /></div>
-        {on && (user ? <p>Đã đăng nhập, tiến độ đang được lưu.</p> : <Account />)}
+        {on && user && <p>Đã đăng nhập, tiến độ đang được lưu.</p>}
       </section>
     </main>
   )
