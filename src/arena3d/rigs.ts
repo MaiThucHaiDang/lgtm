@@ -4,6 +4,7 @@ import type { PipeRun } from '../engine/pipeline'
 import type { Clock } from './clock'
 import type { Fx } from './fx'
 import { loadModel, type Model } from './models'
+import { Limbs, movesOf } from './moves'
 
 /** Px của bản vẽ, y xuống dưới. Mọi con số dáng đứng lấy từ rig 2D để hai bản cùng một con boss. */
 export type Pt = readonly [x: number, y: number]
@@ -12,7 +13,7 @@ export const damp = (a: number, b: number, rate: number, dt: number) => a + (b -
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 export class Pose { enter = 0; telegraph = 0; strike = 0; hurt = 0; jaw = 0; away = 0 }
-export interface Stage3D { clock: Clock; fx: Fx; cue: (name: string, step?: number) => void }
+export interface Stage3D { clock: Clock; fx: Fx; calm: boolean; cue: (name: string, step?: number) => void }
 /** Hướng boss đang nhìn, -1..1. */
 export type Gaze = readonly [x: number, y: number]
 
@@ -55,7 +56,7 @@ export abstract class Rig3D {
   }
   private blink(t: number) {
     const open = t % 4.1 < 0.12 ? 0 : 1
-    for (const s of this.glints) { s.material.opacity = open * (0.5 + this.pose.telegraph * 0.5 + Math.sin(t * 3) * 0.08) * this.pose.enter; s.scale.setScalar((s.userData['size'] as number) * (0.8 + this.pose.telegraph * 1.1)) }
+    for (const s of this.glints) { s.material.opacity = open * (0.5 + this.pose.telegraph * 0.3 + Math.sin(t * 3) * 0.08) * this.pose.enter; s.scale.setScalar((s.userData['size'] as number) * (0.8 + this.pose.telegraph * 0.4)) }
   }
 
   part(name: string) { return this.model.parts[name] }
@@ -100,12 +101,14 @@ export abstract class Rig3D {
     this.flash(0.3, 300)
     void this.stage.clock.run(1300, (k) => { u.melt.value = k; this.root.position.y = k * 0.25 }).then(() => { this.root.visible = false })
   }
+  /** Hiệu ứng nghề lúc ra đòn, bay về phía `to`. Trả về độ rung thêm của sàn. */
+  attack(_to: Vector3): number { return 0 }
   showcase(_kind: string, _choice: string | null): void {}
   pipeline(_items: PipeItem[] | null): void {}
   async runPipeline(_run: PipeRun, _from: Vector3): Promise<void> {}
 }
 
-interface Look { /** Đốm sáng trong mắt: màu, độ cao, khoảng tới giữa mặt. */ eyes: [color: number, y: number, gap: number]; neck?: Pt; mouth: Pt; swing?: number; float?: number; gape?: number; flap?: number; spin?: boolean; cloth?: readonly string[] }
+interface Look { /** Đốm sáng trong mắt: màu, độ cao, khoảng tới giữa mặt. */ eyes: [color: number, y: number, gap: number]; neck?: Pt; mouth: Pt; gape?: number; flap?: number; spin?: boolean; /** Ba bóng đèn trên mặt: xanh lúc rảnh, vàng lúc gồng, đỏ lúc sắp đánh. */ lens?: boolean; cloth?: readonly string[] }
 /** Điểm xoay từng mảnh, chép từ PIV trong tools/art/humans.py. */
 const PIV: Record<string, Pt> = { back: [240, 200], body: [240, 418], head: [240, 172], hat: [240, 172], armL: [164, 194], armR: [316, 194], padL: [170, 190], padR: [310, 190] }
 
@@ -113,8 +116,12 @@ class Human extends Rig3D {
   private readonly top = new Group()
   private readonly torso = new Group()
   private readonly piv: Record<string, Pt>
+  private readonly moves = movesOf(this.name)
+  private readonly limbs: Limbs
+  private bulbs: Sprite[] = []
   constructor(stage: Stage3D, name: string, private readonly look: Look, piv: Partial<Record<string, Pt>> = {}) {
     super(stage, name, [240, 420], look.cloth ?? ['back'])
+    this.limbs = new Limbs(this.moves, stage.calm)
     this.piv = { ...PIV, ...piv } as Record<string, Pt>
   }
   protected build() {
@@ -130,6 +137,12 @@ class Human extends Rig3D {
     const [color, y, gap] = this.look.eyes
     const [, ny] = this.piv['head']!
     this.addEyes(this.top, color, (gap ? [-gap, gap] : [0]).map((g) => [g * U, (ny - y) * U, 0.5] as const), gap > 30 ? 0.7 : 0.42)
+    if (this.look.lens) this.bulbs = [0xff2038, 0xffa810, 0x20ff70].map((c, i) => {
+      const s = new Sprite(new SpriteMaterial({ map: this.stage.fx.dot, color: new Color(c).multiplyScalar(1.7), blending: AdditiveBlending, transparent: true, depthWrite: false }))
+      s.position.set(0, (ny - 68 - i * 40) * U, 0.52)
+      this.top.add(s)
+      return s
+    })
   }
   mouth = () => this.top.localToWorld(new Vector3((this.look.mouth[0] - this.piv['head']![0]) * U, (this.piv['head']![1] - this.look.mouth[1]) * U, 0.5))
   center = () => this.world(240, 230, 0.35)
@@ -141,39 +154,102 @@ class Human extends Rig3D {
     const p = this.model.parts
     return (stage === 0 ? [p['padL'] ?? p['back'], p['padR']] : [p['hat'] ?? p['back']]).filter((x) => x !== undefined)
   }
-  protected animate(t: number, _dt: number, [lx, ly]: Gaze) {
+  /** Đầu vũ khí đang ở đâu trong cảnh. */
+  private tip(): Vector3 {
+    const [at, x, y, z] = this.moves.tip
+    const p = this.model.parts
+    return (at === 'head' ? this.top : (p[at === 'L' ? 'armL' : 'armR'] ?? this.top)).localToWorld(new Vector3(x, y, z))
+  }
+  override attack(to: Vector3): number {
+    const { fx, clock, calm } = this.stage
+    const { boom, color, text = '' } = this.moves
+    const land = 170
+    const tip = this.tip()
+    const toward = to.clone().sub(tip).normalize()
+    switch (boom) {
+      case 'rung':
+        clock.after(land, () => {
+          const feet = this.root.position.clone().add(new Vector3(-0.6, 0.05, 0.9))
+          fx.ring(feet, color, 5, 700, true)
+          fx.shards(feet, color, 16, 3.4)
+          for (const x of [-1, -0.4, 0.4, 1]) fx.burst(feet.clone().add(new Vector3(x, 0, 0)), color, 6, { speed: 1.6, up: 2.6, size: 0.24, life: 0.7 })
+        })
+        return calm ? 0 : 0.3
+      case 'xu':
+        fx.shards(tip, color, 26, 1.6, toward.multiplyScalar(7))
+        for (const [i, c] of ['$', '$', '1'].entries()) clock.after(i * 45, () => void fx.fly(c, tip, to, color, 260))
+        return 0
+      case 'muc':
+        fx.burst(tip, color, 46, { speed: 3.2, cone: toward.multiplyScalar(1.6), gravity: 9, size: 0.26, life: 0.7 })
+        clock.after(land, () => { fx.burst(to, color, 30, { speed: 3, gravity: 9, size: 0.3 }); fx.slash(to, color, 2.4, 0.5, 260) })
+        return 0
+      case 'song':
+        for (const i of calm ? [0] : [0, 1, 2]) clock.after(60 + i * 90, () => fx.ring(this.tip(), color, 1.5 + i * 0.8, 520))
+        return 0
+      case 'chem': clock.after(land, () => fx.slash(to, color, 3.6, -0.7, 280)); return 0
+      case 'keo': clock.after(land - 20, () => { fx.slash(to, color, 3, 0.75, 260); fx.slash(to, color, 3, -0.75, 260) }); return 0
+      case 'chu': for (const [i, c] of [...text].entries()) clock.after(i * 55, () => void fx.fly(c, tip, to, color, 240)); return 0
+      case 'tia': {
+        const mid = tip.clone().lerp(to, 0.5), d = to.clone().sub(tip)
+        clock.after(land - 60, () => { fx.slash(mid, color, d.length() * 1.7, Math.atan2(d.y, d.x), 320); fx.burst(tip, color, 18, { speed: 2, gravity: 0 }) })
+        return 0
+      }
+      case 'dau':
+        clock.after(land, () => { fx.word(to.clone().add(new Vector3(0.2, 1, 0.4)), text, '#FF4D6D', 0.6, 700); fx.ring(to.clone().setY(0), color, 2.6, 500, true) })
+        return calm ? 0 : 0.16
+    }
+  }
+  protected animate(t: number, dt: number, [lx, ly]: Gaze) {
     const { telegraph, strike, hurt, jaw } = this.pose
     const p = this.model.parts
-    const k = this.look.swing ?? 1
+    const { limbs, look } = this
+    limbs.update(t, dt, telegraph, strike, hurt)
+    const m = limbs.now
     const breath = Math.sin(t * 1.6)
-    const lift = (this.look.float ?? 0) * U * 2 * (1 + Math.sin(t * 1.3))
-    const shiver = telegraph > 0.75 ? Math.sin(t * 46) * (telegraph - 0.75) * 0.05 : 0
-    // Cả thân: ngả ra lấy đà, chồm tới khi ra đòn, giật ngửa khi trúng đòn.
-    this.torso.position.set(shiver - strike * 0.75 + hurt * 0.28, lift, strike * 0.75 - telegraph * 0.22 - hurt * 0.3)
-    this.torso.rotation.set(strike * 0.22 - telegraph * 0.09 - hurt * 0.12, Math.sin(t * 0.7) * 0.05 + telegraph * 0.12 - strike * 0.25, strike * 0.16 - hurt * 0.1)
+    this.torso.position.set(m[0]!, m[1]!, m[2]!)
+    this.torso.rotation.set(m[3]!, m[4]!, m[5]!)
     p['body']?.scale.set(1 + breath * 0.004, 1 + breath * 0.008, 1 + breath * 0.012)
     const back = p['back']
     if (back) {
-      const flap = (this.look.flap ?? 0) * Math.sin(t * (5 + telegraph * 7))
-      if (this.look.spin) back.rotation.z = -t * (0.12 + telegraph * 0.8)
-      else { back.rotation.z = Math.sin(t * 1.1) * 0.025; back.rotation.x = strike * 0.25 - telegraph * 0.08 + flap }
+      const flap = (look.flap ?? 0) * Math.sin(t * (5 + telegraph * 7))
+      if (look.spin) back.rotation.z = -t * (0.12 + telegraph * 0.8)
+      // Áo choàng trễ hơn thân một nhịp: thân chồm tới thì áo tạt ra sau.
+      else { back.rotation.z = Math.sin(t * 1.1) * 0.025 - m[5]! * 0.25; back.rotation.x = m[3]! * 0.4 + flap }
       back.scale.set(1 + telegraph * 0.06 + flap, 1 + telegraph * 0.06 - flap * 0.5, 1).multiplyScalar(this.torn)
     }
+    const gape = look.gape ? jaw + telegraph * 0.7 + Math.max(0, strike) : 0
     this.set(this.top, ...this.piv['head']!)
-    this.top.position.y += (breath * 2.2 + telegraph * 6 - strike * 8 - jaw * 4 + (this.look.gape ?? 0) * (jaw + telegraph * 0.7 + strike)) * U
-    this.top.position.z = strike * 0.15
-    this.top.rotation.set(-ly * 0.12 + telegraph * 0.16 - jaw * 0.32 + strike * 0.1 - hurt * 0.35 + (this.look.gape ? -(jaw + telegraph * 0.5 + strike) * 0.35 : 0), lx * 0.42 + Math.sin(t * 0.8) * 0.06, hurt * -0.14 + Math.sin(t * 30) * jaw * 0.03)
-    const arm = (m: Object3D | undefined, side: 1 | -1, phase: number) => {
-      if (!m) return
-      m.rotation.z = Math.sin(t * 1.2 + phase) * 0.03 + side * (telegraph * 0.2 * k - strike * 0.3 * k) + hurt * 0.1 * side
-      m.rotation.x = -telegraph * 0.5 * k + strike * 0.95 * k * (side < 0 ? 1 : 0.45) + Math.sin(t * 1.2 + phase) * 0.03
-      m.rotation.y = side * telegraph * 0.12
+    this.top.position.y += (breath * 2.2 - jaw * 4 + (look.gape ?? 0) * gape) * U
+    this.top.rotation.set(m[6]! - ly * 0.12 - jaw * 0.32 - (look.gape ? gape * 0.35 : 0), m[7]! + lx * 0.42, m[8]! + Math.sin(t * 30) * jaw * 0.03)
+    p['armL']?.rotation.set(m[9]!, m[10]!, m[11]!)
+    p['armR']?.rotation.set(m[12]!, m[13]!, m[14]!)
+    // Miếng vai đi theo tay một phần, nên giơ cao không hở khớp.
+    for (const [i, pad] of [p['padL'], p['padR']].entries()) if (pad) { pad.rotation.z = m[i ? 14 : 11]! * 0.35; pad.position.y = (this.origin[1] - 190 + breath * 1.9) * U }
+    const lit = telegraph > 0.7 || strike > 0.1 ? 0 : telegraph > 0.3 ? 1 : 2
+    for (const [i, b] of this.bulbs.entries()) b.scale.setScalar(damp(b.scale.x, i === lit ? 0.7 + telegraph * 0.2 : 0.001, 14, dt))
+    this.gather(dt, telegraph, strike)
+  }
+  /** Đốm sáng tụ vào đầu vũ khí lúc gồng, kéo thành vệt lúc vung. */
+  private trail: Vector3 | null = null
+  private gather(dt: number, wind: number, hit: number) {
+    const { fx, calm } = this.stage
+    if (hit < 0.15) this.trail = null
+    if (calm || (hit < 0.15 && Math.random() > dt * wind * wind * 34)) return
+    const at = this.tip()
+    TINT.set(this.moves.color)
+    if (hit >= 0.15) {
+      // Nối từ chỗ khung trước, không thì vung nhanh là vệt đứt thành từng chấm.
+      const from = this.trail ?? at, n = Math.min(12, Math.ceil(from.distanceTo(at) / 0.1))
+      TINT.multiplyScalar(0.9)
+      for (let i = 1; i <= n; i++) fx.spark(SPOT.lerpVectors(from, at, i / n), TINT, STILL, 0.2 + (0.1 * i) / n, 0.3)
+      this.trail = at
+      return
     }
-    arm(p['armL'], -1, 0)
-    arm(p['armR'], 1, 0.9)
-    for (const [i, pad] of [p['padL'], p['padR']].entries()) if (pad) { pad.rotation.z = (i ? 1 : -1) * telegraph * 0.12 + breath * 0.01; pad.position.y = (this.origin[1] - 190 + breath * 1.9) * U }
+    const v = new Vector3().randomDirection().multiplyScalar(0.6)
+    fx.spark(at.add(v), TINT.multiplyScalar(2.6), v.multiplyScalar(-1.8), 0.4, 0.15)
   }
 }
+const TINT = new Color(), STILL = new Vector3(), SPOT = new Vector3()
 
 const GATES = [0xff4d6d, 0xffc857, 0x6fa8ff]
 class Sphinx extends Rig3D {
@@ -416,13 +492,13 @@ class Centipede extends Rig3D {
 }
 
 const HUMANS: Record<string, [Look, Partial<Record<string, Pt>>?]> = {
-  knight: [{ eyes: [0x38d9ff, 120, 14], mouth: [240, 150] }], merchant: [{ eyes: [0xffe08a, 118, 15], mouth: [240, 156], swing: 0.8 }], keymaster: [{ eyes: [0xff8a2c, 114, 0], mouth: [240, 130] }], squatter: [{ eyes: [0x5cffe4, 123, 19], mouth: [240, 152], swing: 1.2 }],
-  forger: [{ eyes: [0xff4d6d, 121, 16], mouth: [240, 156] }], thief: [{ eyes: [0xff4d6d, 116, 17], mouth: [240, 140], swing: 1.2 }], counter: [{ eyes: [0x5cd0ff, 126, 13], mouth: [240, 160], swing: 0.8 }], courier: [{ eyes: [0x3cf2b0, 112, 16], mouth: [200, 180], cloth: [] }],
-  echo: [{ eyes: [0x5cffd0, 119, 17], mouth: [240, 160], spin: true, float: 5, cloth: [] }], clock: [{ eyes: [0xff5a3a, 103, 18], mouth: [240, 140] }],
-  mimic: [{ eyes: [0xffc21e, 152, 50], mouth: [240, 214], swing: 0.7, gape: 9 }, { head: [240, 200], armL: [134, 312], armR: [346, 312] }],
-  ice: [{ eyes: [0xff8a2c, 120, 18], mouth: [240, 156], swing: 1.1 }], judge: [{ eyes: [0xff5f6a, 122, 15], mouth: [240, 154], swing: 1.2 }], scribe: [{ eyes: [0x6fc8ff, 117, 16], mouth: [240, 150] }], king: [{ eyes: [0x3cf2b0, 127, 15], mouth: [240, 158] }], lamp: [{ eyes: [0xff6a7a, 67, 8], mouth: [240, 120] }],
-  ghost: [{ eyes: [0xff7a2a, 115, 11], mouth: [240, 142], float: 7, swing: 1.1 }], tailor: [{ eyes: [0xff7bd5, 122, 15], mouth: [240, 152], swing: 1.2 }], bat: [{ eyes: [0xff4fa8, 129, 20], mouth: [240, 174], float: 8, flap: 0.09, cloth: [] }, { head: [240, 190] }],
-  octopus: [{ eyes: [0xffb020, 194, 38], mouth: [240, 246], swing: 0.6, float: 2, cloth: [] }, { head: [240, 270], hat: [240, 270], armL: [166, 262], armR: [314, 262], back: [240, 290] }],
+  knight: [{ eyes: [0x38d9ff, 120, 14], mouth: [240, 150] }], merchant: [{ eyes: [0xffe08a, 118, 15], mouth: [240, 156] }], keymaster: [{ eyes: [0xff8a2c, 114, 0], mouth: [240, 130] }], squatter: [{ eyes: [0x5cffe4, 123, 19], mouth: [240, 152] }],
+  forger: [{ eyes: [0xff4d6d, 121, 16], mouth: [240, 156] }], thief: [{ eyes: [0xff4d6d, 116, 17], mouth: [240, 140] }], counter: [{ eyes: [0x5cd0ff, 126, 13], mouth: [240, 160] }], courier: [{ eyes: [0x3cf2b0, 112, 16], mouth: [200, 180], cloth: [] }],
+  echo: [{ eyes: [0x5cffd0, 119, 17], mouth: [240, 160], spin: true, cloth: [] }], clock: [{ eyes: [0xff5a3a, 103, 18], mouth: [240, 140] }],
+  mimic: [{ eyes: [0xffc21e, 152, 50], mouth: [240, 214], gape: 9 }, { head: [240, 200], armL: [134, 312], armR: [346, 312] }],
+  ice: [{ eyes: [0xff8a2c, 120, 18], mouth: [240, 156] }], judge: [{ eyes: [0xff5f6a, 122, 15], mouth: [240, 154] }], scribe: [{ eyes: [0x6fc8ff, 117, 16], mouth: [240, 150] }], king: [{ eyes: [0x3cf2b0, 127, 15], mouth: [240, 158] }], lamp: [{ eyes: [0xff6a7a, 67, 8], mouth: [240, 120], lens: true }],
+  ghost: [{ eyes: [0xff7a2a, 115, 11], mouth: [240, 142] }], tailor: [{ eyes: [0xff7bd5, 122, 15], mouth: [240, 152] }], bat: [{ eyes: [0xff4fa8, 129, 20], mouth: [240, 174], flap: 0.09, cloth: [] }, { head: [240, 190] }],
+  octopus: [{ eyes: [0xffb020, 194, 38], mouth: [240, 246], cloth: [] }, { head: [240, 270], hat: [240, 270], armL: [166, 262], armR: [314, 262], back: [240, 290] }],
 }
 export function makeRig(name: string, stage: Stage3D): Rig3D {
   if (name === 'sphinx') return new Sphinx(stage)

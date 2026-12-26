@@ -111,7 +111,7 @@ export class Arena3D {
     this.lamp.position.set(0, 2, 2)
 
     const params = import.meta.env.DEV ? new URLSearchParams(location.search).get('rig') : null
-    const stage = { clock: this.clock, fx: this.fx, cue: o.cue }
+    const stage = { clock: this.clock, fx: this.fx, calm: o.calm, cue: o.cue }
     this.boss = makeRig(params ?? o.level.boss.rig, stage)
     this.hero = new Hero3D(o.look ?? lookOf(undefined), this.fx)
     this.minion = new Minion3D(place)
@@ -467,19 +467,20 @@ export class Arena3D {
     if (this.minionOn) return damage > 0 ? this.killMinion() : this.dropMinion()
     if (damage === 0) return
     this.boss.flash(crit ? 0.1 : 0.07)
-    void this.clock.tween(this.boss.pose, { hurt: 1 }, 70, { back: 80 })
+    void this.clock.tween(this.boss.pose, { hurt: 1 }, 70, { back: 140 })
   }
   private async takeHit(run: PipeRun | null) {
     this.charging = false
     if (run) { this.bolt.visible = false; await this.boss.runPipeline(run, this.hero.hand()); this.bolt.position.copy(this.source()); this.bolt.visible = true }
-    if (!this.minionOn) void this.clock.tween(this.boss.pose, { strike: 1 }, 190, { ease: ease.backIn, back: 90 })
+    if (!this.minionOn) void this.clock.tween(this.boss.pose, { strike: 1 }, 170, { ease: ease.backIn, back: 240 })
     if (!this.o.calm) void this.clock.tween(this.cam, { push: 0.07, side: -0.6 }, 210, { back: 160 })
     this.o.cue('launch')
     const to = this.hero.heart()
+    const quake = this.minionOn ? 0 : this.boss.attack(to)
     await this.flyBolt(to, 210)
     this.bolt.visible = false
     this.clock.hold(70)
-    this.shake(0.34)
+    this.shake(0.34 + quake)
     this.post.u.split.value = 0.02
     this.flash(RED, 0.16)
     this.boom(to, RED, 26)

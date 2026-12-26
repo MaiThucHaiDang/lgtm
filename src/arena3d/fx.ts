@@ -90,7 +90,7 @@ export class Fx {
     }
   }
   /** Mảnh vỡ có khối, rơi xuống sàn thì nảy. */
-  shards(at: Vector3, color: number, count: number, power = 4) {
+  shards(at: Vector3, color: number, count: number, power = 4, push?: Vector3) {
     const c = new Color(color)
     for (let i = 0, n = this.calm ? Math.ceil(count / 3) : count; i < n; i++) {
       const b = this.bit[this.bitNext]!
@@ -99,6 +99,7 @@ export class Fx {
       b.p.copy(at)
       b.v.randomDirection().multiplyScalar(power * (0.3 + Math.random()))
       b.v.y += 2.4
+      if (push) b.v.add(push)
       b.v.z += 1
       b.w.randomDirection().multiplyScalar(12)
       b.s = 0.4 + Math.random() * 1.3
@@ -123,6 +124,14 @@ export class Fx {
     if (flat) { m.rotation.x = -Math.PI / 2; m.position.y = 0.03 }
     this.root.add(m)
     void this.clock.run(ms, (k) => { m.scale.setScalar(0.1 + ease.out(k) * size); u.power.value = (1 - k) ** 1.5 * 1.5; u.thin.value = 0.09 - 0.055 * k }).then(() => { m.removeFromParent(); m.geometry.dispose(); m.material.dispose() })
+  }
+  /** Vệt chém: một nét sáng mảnh kéo dài thật nhanh rồi tắt. */
+  slash(at: Vector3, color: number, length: number, angle: number, ms: number) {
+    const s = new Sprite(new SpriteMaterial({ map: this.dot, color: new Color(color).multiplyScalar(3), blending: AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, rotation: angle }))
+    s.position.copy(at)
+    s.renderOrder = 12
+    this.root.add(s)
+    void this.clock.run(ms, (k) => { s.scale.set(length * ease.out(Math.min(1, k * 2.5)), 0.34 * (1 - k), 1); s.material.opacity = 1 - k * k }).then(() => { s.removeFromParent(); s.material.dispose() })
   }
   private sprite(text: string, color: string, stroke = '#070A14') {
     const c = document.createElement('canvas')
