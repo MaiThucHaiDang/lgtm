@@ -508,7 +508,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'fire-request', title: 'Thư xấu ngày càng xấu',
+      hp: 4, gimmick: 'fire-request', title: 'Thư xấu ngày càng xấu',
       pool: [
         {
           id: '09-08-p3a', kind: 'trace', difficulty: 3, intent: 'Đặt áo không có thật',

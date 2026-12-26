@@ -504,7 +504,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'echo-count', title: 'Chặng 4: ghi sổ khi cát cạn',
+      hp: 4, gimmick: 'echo-count', title: 'Chặng 4: ghi sổ khi cát cạn',
       pool: [
         {
           id: '14-04-p3a', kind: 'trace', difficulty: 3, intent: 'Đưa phiếu lúc cát cạn',

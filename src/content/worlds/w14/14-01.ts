@@ -186,7 +186,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'capsule', title: 'Nặn lại con dấu',
+      hp: 3, gimmick: 'capsule', title: 'Nặn lại con dấu',
       pool: [
         {
           id: '14-01-p1a', kind: 'forge', difficulty: 1, intent: 'Đánh tráo khuôn dấu',

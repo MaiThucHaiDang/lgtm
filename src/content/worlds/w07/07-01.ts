@@ -189,7 +189,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'two-counts', title: 'Hai vua đếm mấy?',
+      hp: 3, gimmick: 'two-counts', title: 'Hai vua đếm mấy?',
       pool: [
         {
           id: '07-01-p1a', kind: 'trace', difficulty: 2, intent: 'Vua ngồi trong lòng',

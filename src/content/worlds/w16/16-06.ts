@@ -498,7 +498,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'oral-duel', title: 'Tuyên án hai quan toà',
+      hp: 4, gimmick: 'oral-duel', title: 'Tuyên án hai quan toà',
       pool: [
         {
           id: '16-06-p3a', kind: 'oral', difficulty: 3, intent: 'Cọc hay trả đủ?',

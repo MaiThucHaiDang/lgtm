@@ -341,7 +341,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'last-shrink', title: 'Ép khổng lồ qua cửa',
+      hp: 4, gimmick: 'last-shrink', title: 'Ép khổng lồ qua cửa',
       pool: [
         {
           id: '03-04-p3a', kind: 'forge', difficulty: 2, intent: 'Ném tranh khổng lồ',

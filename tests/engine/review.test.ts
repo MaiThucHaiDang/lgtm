@@ -3,6 +3,7 @@ import { catalog } from '../../src/content'
 import { conceptById } from '../../src/content/concepts'
 import { ambushLevel } from '../../src/engine/ambush'
 import { Rng } from '../../src/engine/rng'
+import { pullIn, review } from '../../src/engine/srs'
 import { gradeOf, pickViva, vivaCards } from '../../src/engine/viva'
 
 const levels = await Promise.all(catalog.slice(0, 5).map((l) => l.load()))
@@ -42,5 +43,14 @@ describe('phục kích đêm', () => {
     const l = ambushLevel(levels, {}, 0, new Rng(4))!
     const asked = [...l.minions, ...l.phases.flatMap((p) => p.pool)].map((q) => q.needs[0])
     expect(new Set(asked).size).toBeGreaterThanOrEqual(Math.min(asked.length, new Set(levels.flatMap((x) => x.teaches)).size) - 2)
+  })
+})
+
+describe('lịch ôn biết ngày thi', () => {
+  test('sắp thi thì hẹn lại sớm hơn, chưa đặt ngày hay thi xong thì như thường', () => {
+    const card = { box: 4, due: 0, seen: 6, wrong: 0 }
+    const days = (left: number | null) => (review(card, true, DAY, left).due - DAY) / DAY
+    expect([days(null), days(0), days(40), days(12), days(2)]).toEqual([15, 15, 10, 3, 1])
+    expect(pullIn({ a: { ...card, due: 30 * DAY }, b: { ...card, due: DAY } }, 0, 12)).toMatchObject({ a: { due: 3 * DAY }, b: { due: DAY } })
   })
 })

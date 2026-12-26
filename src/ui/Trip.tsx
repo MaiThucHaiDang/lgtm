@@ -4,6 +4,7 @@ import { LANES, trips, type Break, type Lane, type Trip } from '../content/trips
 import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
 import { choices, tripScore } from '../engine/trip'
+import { daysLeft } from '../save/calendar'
 import { Coin, TuTin } from './art'
 import { highlight } from './Code'
 import { useStore } from './store'
@@ -81,7 +82,7 @@ function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
     play(score >= 6.5 ? 'win' : 'hint')
     const { got } = gain({ tally: { trip: 1 }, pays: [{ key: `trip:${trip.id}`, amount: score * 8, label: 'Chuyến thư mới' }], change: (v) => ({
       ...v, trips: { ...v.trips, [trip.id]: Math.max(v.trips?.[trip.id] ?? 0, score) },
-      cards: { ...v.cards, ...Object.fromEntries(trip.concepts.map((c) => [c, review(v.cards[c], score >= 7, Date.now())])) },
+      cards: { ...v.cards, ...Object.fromEntries(trip.concepts.map((c) => [c, review(v.cards[c], score >= 7, Date.now(), daysLeft(v.examDate, new Date()))])) },
     }) })
     setEarned(got.reduce((n, g) => n + g.coins, 0))
     setHunt(hunts.length)

@@ -186,7 +186,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'door-walk', title: 'Đi qua từng cánh cửa',
+      hp: 3, gimmick: 'door-walk', title: 'Đi qua từng cánh cửa',
       pool: [
         {
           id: '08-01-p1a', kind: 'trace', difficulty: 2, intent: 'Mời đi hai cửa',

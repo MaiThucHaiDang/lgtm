@@ -483,7 +483,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'seven-boxes', title: 'Bảy ô trước khi gật đầu',
+      hp: 4, gimmick: 'seven-boxes', title: 'Bảy ô trước khi gật đầu',
       pool: [
         {
           id: '10-05-p3a', kind: 'forge', difficulty: 2, intent: 'Xáo trang nhật ký',

@@ -168,7 +168,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'byte-scan', title: 'Soi byte, lật mặt rương',
+      hp: 3, gimmick: 'byte-scan', title: 'Soi byte, lật mặt rương',
       pool: [
         {
           id: '12-01-p1a', kind: 'parry', difficulty: 2, intent: 'Bày ba rương ảnh',

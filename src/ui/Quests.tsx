@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { play } from '../audio'
-import { current, DAY_CHEST, isDone, WEEK_CHEST, type Go, type Quest, type Tally } from '../engine/quests'
+import { chests, current, isDone, type Go, type Quest, type Tally } from '../engine/quests'
 import { board } from '../save/progress'
 import { weekEnds } from '../save/quests'
 import { bonusOf } from '../content/shop'
@@ -49,6 +49,26 @@ export function QuestRow({ line, tally, bonus, onGo }: { line: readonly Quest[];
   )
 }
 
+const CHEST_COLORS = [['#9a5f34', '#6e3f20'], ['#a9b6d6', '#6a789e'], ['#ffc857', '#c17f1c']] as const
+/** Ba rương nằm trên một đường: đi tới đâu mở tới đó. */
+function Boxes({ scope, at, done, total, bonus, note }: { scope: 'day' | 'week'; at: number; done: number; total: number; bonus: number; note: string }) {
+  const list = chests(scope, at, total)
+  const next = list.find((c) => done < c.need)
+  return (
+    <section className="boxes" aria-label="Rương thưởng">
+      <p><b>{next ? `Còn ${next.need - done} bậc nữa là mở ${next.label}` : 'Ba rương đã mở hết!'}</b><small>{done}/{total} bậc{note}</small></p>
+      <div className="boxes-road"><i style={{ transform: `scaleX(${total ? done / total : 0})` }} />
+        {list.map((c, i) => (
+          <span key={c.key} className={done >= c.need ? 'box-open' : ''} style={{ left: `${total ? (c.need / total) * 100 : 0}%` }}>
+            <svg viewBox="0 0 64 54" aria-hidden><path d="M6 26H58V50H6Z" fill={CHEST_COLORS[i]![1]} stroke="#fff2cf" strokeWidth="2.5" /><path className="lid" d="M6 26V20C6 10 14 5 32 5S58 10 58 20V26Z" fill={CHEST_COLORS[i]![0]} stroke="#fff2cf" strokeWidth="2.5" /><rect x="26" y="21" width="12" height="13" rx="2" fill="#fff2cf" /></svg>
+            <em><Coin />{Math.round(c.amount * (1 + bonus / 100))}</em>
+          </span>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 /** Trang nhiệm vụ: ngày và tuần. */
 export function QuestsPage({ onBack, onGo }: { onBack: () => void; onGo: (go: Go) => void }) {
   const b = useBoard()
@@ -65,11 +85,7 @@ export function QuestsPage({ onBack, onGo }: { onBack: () => void; onGo: (go: Go
         <h1>Nhiệm vụ</h1>
       </header>
       <nav className="seg" data-at={tab === 'day' ? 0 : 1}>{([['day', 'Hôm nay'], ['week', 'Tuần này']] as const).map(([k, name]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => { play('tap'); setTab(k) }}>{name}</button>)}</nav>
-      <div className={`quest-chest ${n.done === n.total ? 'quest-chest-open' : ''}`}>
-        <svg viewBox="0 0 64 54" aria-hidden><path d="M6 26H58V50H6Z" fill="#a8622c" stroke="#ffc857" strokeWidth="3" /><path className="lid" d="M6 26V20C6 10 14 5 32 5S58 10 58 20V26Z" fill="#c67a38" stroke="#ffc857" strokeWidth="3" /><rect x="26" y="21" width="12" height="13" rx="2" fill="#ffc857" /></svg>
-        <span><b>{n.done === n.total ? 'Rương đã mở!' : tab === 'day' ? 'Rương cuối ngày' : 'Rương cuối tuần'}</b><span className="quest-bar"><i style={{ transform: `scaleX(${n.total ? n.done / n.total : 0})` }} /></span><small>{n.done}/{n.total} bậc{tab === 'week' && ` · còn ${left} ngày`}</small></span>
-        <em><Coin />{Math.round((tab === 'day' ? DAY_CHEST : WEEK_CHEST) * (1 + bonus / 100))}</em>
-      </div>
+      <Boxes scope={tab} at={tab === 'day' ? b.day : b.week} done={n.done} total={n.total} bonus={bonus} note={tab === 'week' ? ` · còn ${left} ngày` : ''} />
       <div className="quest-list" key={tab}>{[...lines].sort((x, y) => Number(isDone(current(x, tally), tally)) - Number(isDone(current(y, tally), tally))).map((l) => <QuestRow key={l[0]!.id} line={l} tally={tally} bonus={bonus} onGo={onGo} />)}</div>
       {bonus > 0 && <p className="chest-tip">Trang phục đang mặc cho thêm {bonus}% vào mọi phần thưởng.</p>}
     </main>

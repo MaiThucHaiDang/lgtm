@@ -181,7 +181,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'name-the-box', title: 'Gọi tên để quái hiện hình',
+      hp: 3, gimmick: 'name-the-box', title: 'Gọi tên để quái hiện hình',
       pool: [
         {
           id: '04-01-p1a', kind: 'forge', difficulty: 2, intent: 'Che bảng chỉ đường',

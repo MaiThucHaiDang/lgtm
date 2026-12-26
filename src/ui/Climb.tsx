@@ -8,6 +8,7 @@ import { boons, climbOrder, climbPace, COINS_PER_FLOOR, floorLevel, TALK_EVERY, 
 import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
 import { pickViva, vivaCards, type VivaCard } from '../engine/viva'
+import { daysLeft } from '../save/calendar'
 import { Coin, Heart, poster, TuTin } from './art'
 import { BattleScreen, type Start } from './BattleScreen'
 import { dayOf } from '../save/calendar'
@@ -92,7 +93,7 @@ export function Climb({ onLeave }: { onLeave: () => void }) {
   const grade = (card: VivaCard, good: boolean) => {
     play(good ? 'parry' : 'tap')
     if (good) run.current.hearts = Math.min(MAX_HEARTS, run.current.hearts + 1)
-    gain({ tally: { oral: 1, ...(good ? { good: 1 } : {}) }, change: (v) => ({ ...v, cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], good, Date.now()) } }) })
+    gain({ tally: { oral: 1, ...(good ? { good: 1 } : {}) }, change: (v) => ({ ...v, cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], good, Date.now(), daysLeft(v.examDate, new Date())) } }) })
     next()
   }
 

@@ -3,6 +3,7 @@ import { play } from '../audio'
 import { FLAWS, specCases, type FlawKind, type SpecCase } from '../content/specs'
 import { critiqueScore, markLines } from '../engine/critique'
 import { review } from '../engine/srs'
+import { daysLeft } from '../save/calendar'
 import { Coin, poster, TuTin } from './art'
 import { Leave } from './Leave'
 import { useStore } from './store'
@@ -88,7 +89,7 @@ function Trial({ spec, onEnd, onDone }: { spec: SpecCase; onEnd: () => void; onD
       const cards = { ...v.cards }
       for (const i of flawed) {
         const id = FLAWS[spec.lines[i]!.flaw!.kind].concept
-        cards[id] = review(cards[id], picked.has(i) && kinds[i] === spec.lines[i]!.flaw!.kind, now)
+        cards[id] = review(cards[id], picked.has(i) && kinds[i] === spec.lines[i]!.flaw!.kind, now, daysLeft(v.examDate, new Date(now)))
       }
       return { ...v, cards, critique: { ...v.critique, [spec.id]: Math.max(v.critique?.[spec.id] ?? 0, score) } }
     } })

@@ -7,6 +7,7 @@ import { judge, type Answer } from '../engine/judges'
 import { present, type Presented } from '../engine/picker'
 import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
+import { daysLeft } from '../save/calendar'
 import { TuTin } from './art'
 import { Code } from './Code'
 import { QuestionPanel, wrapLine } from './QuestionPanel'
@@ -100,7 +101,7 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
     gain({ tally: { exam: 1, right: right.filter(Boolean).length }, change: (v) => {
       const cards = { ...v.cards }
       // Câu bỏ trống không phải là câu sai: chưa kịp làm thì đừng kéo thẻ nhớ xuống.
-      sheet.items.forEach((x, i) => { if (answers[i]) cards[x.q.needs[0]!] = review(cards[x.q.needs[0]!], right[i]!, now) })
+      sheet.items.forEach((x, i) => { if (answers[i]) cards[x.q.needs[0]!] = review(cards[x.q.needs[0]!], right[i]!, now, daysLeft(v.examDate, new Date(now))) })
       return { ...v, cards, exams: [...(v.exams ?? []), { at: now, score }].slice(-20) }
     } })
     setDone(true)

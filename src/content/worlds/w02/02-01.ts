@@ -184,7 +184,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'timeline', title: 'Chọn lệnh để tua ngược',
+      hp: 3, gimmick: 'timeline', title: 'Chọn lệnh để tua ngược',
       pool: [
         {
           id: '02-01-p1a', kind: 'parry', difficulty: 2, intent: 'Đòi xem công của bạn',

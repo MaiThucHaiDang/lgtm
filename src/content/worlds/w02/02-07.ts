@@ -334,7 +334,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'oral-duel', title: 'Ngươi ký, ngươi giải thích',
+      hp: 4, gimmick: 'oral-duel', title: 'Ngươi ký, ngươi giải thích',
       pool: [
         {
           id: '02-07-p3a', kind: 'oral', difficulty: 3, intent: 'Hỏi xong là thế nào',

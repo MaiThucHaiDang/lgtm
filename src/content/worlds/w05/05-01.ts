@@ -187,7 +187,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'bell-order', title: 'Chuông nào reo trước?',
+      hp: 3, gimmick: 'bell-order', title: 'Chuông nào reo trước?',
       pool: [
         {
           id: '05-01-p1a', kind: 'trace', difficulty: 2, intent: 'Bật hai bếp một lượt',

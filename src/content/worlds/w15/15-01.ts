@@ -199,7 +199,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'three-gates', title: 'Chọn cửa sang phòng kế',
+      hp: 3, gimmick: 'three-gates', title: 'Chọn cửa sang phòng kế',
       pool: [
         {
           id: '15-01-p1a', kind: 'parry', difficulty: 2, intent: 'Khoá cửa phòng bốn',

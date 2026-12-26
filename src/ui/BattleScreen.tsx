@@ -22,6 +22,7 @@ import { VolleyPanel } from './Volley'
 import { hasRelic } from './Shop'
 import './extras.css'
 import { Friends } from './Friends'
+import { daysLeft } from '../save/calendar'
 import { Hint } from './Hint'
 import { Peek, StampPanel } from './Stamp'
 import { Hud, MenuButton } from './Hud'
@@ -46,6 +47,7 @@ interface Props {
   start: Start
   onLeave: () => void
   onMedals?: () => void
+  onNext?: (id: string) => void
   onRetry: (start: Start) => void
   /** Leo Tháp Đêm: một tầng trong chuỗi. Xong tầng thì báo ra ngoài thay vì hiện bảng kết quả. */
   climb?: { floor: number; hearts: number; meter: number; items: readonly ItemId[]; pace: number; onDone: (s: BattleState) => void }
@@ -64,7 +66,7 @@ const KIND_ICONS = {
 /** Rung điện thoại theo khoảnh khắc trên đấu trường. */
 const BUZZ: Record<string, number | number[]> = { hurt: [50, 40, 90], crit: 35, hit: 14, break: [30, 30, 70], stamp: [90], slam: 60, death: [40, 40, 40, 40, 120] }
 
-export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave, onRetry, climb }: Props) {
+export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave, onNext = onLeave, onRetry, climb }: Props) {
   const { save, update, gain } = useStore()
   const { settings } = save
   // Những thứ chốt lúc vào trận; đổi thiết lập giữa trận thì trận sau mới áp dụng.
@@ -109,7 +111,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
     const settled = s.gentle ? { list: setup.wanted, caught: [] } : settle(setup.wanted, s.log, now)
     const work: QuestTally = { right, crit: s.tally.crits, counter: s.tally.counters ?? 0, packet: s.tally.packets ?? 0, caught: settled.caught.length }
     if (climb) {
-      gain({ change: (v) => ({ ...v, cards: applyLog(v.cards, s.log, now), wanted: settled.list }), tally: { ...work, ...(s.status === 'won' ? { floor: 1 } : {}) } })
+      gain({ change: (v) => ({ ...v, cards: applyLog(v.cards, s.log, now, daysLeft(v.examDate, new Date(now))), wanted: settled.list }), tally: { ...work, ...(s.status === 'won' ? { floor: 1 } : {}) } })
       return
     }
     const { record } = setup
@@ -130,7 +132,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
       pays,
       tally: { ...work, ...(s.gentle ? { lesson: 1 } : ambush ? { ambush: 1 } : won ? { win: 1, ...(newWin ? { newWin: 1 } : {}), ...(earned === 3 ? { perfect: 1 } : {}) } : {}) },
       change: (v) => {
-        const base = { ...v, cards: applyLog(v.cards, s.log, now) }
+        const base = { ...v, cards: applyLog(v.cards, s.log, now, daysLeft(v.examDate, new Date(now))) }
         if (s.gentle) {
           return {
             ...base, seen: [...new Set([...v.seen, ...level.teaches])],
@@ -494,7 +496,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
       {scene === 'done' && reward && (
         <section className="panel stagecard results">
           {s.status === 'won' ? (
-            <Victory level={level} reward={reward} onAgain={() => onRetry(null)} onFight={() => onRetry({ mode: 'fight', at: 'minions' })} onLeave={onLeave} onMedals={onMedals} />
+            <Victory level={level} reward={reward} onAgain={() => onRetry(null)} onFight={() => onRetry({ mode: 'fight', at: 'minions' })} onLeave={onLeave} onMedals={onMedals} onNext={onNext} />
           ) : (
             <Defeat level={level} reward={reward} state={s} onAgain={() => onRetry({ mode: 'fight', at: 'boss', hard, phase: setup.relics.includes('commit') && s.stage === 'boss' ? s.index : undefined })} learned={setup.learned} onLearn={() => onRetry({ mode: 'learn', at: 'boss', bridge: setup.learned })} onLeave={onLeave} />
           )}

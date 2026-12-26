@@ -325,7 +325,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'fire-request', title: 'Bắn curl vào cửa kho',
+      hp: 4, gimmick: 'fire-request', title: 'Bắn curl vào cửa kho',
       pool: [
         {
           id: '01-04-p3a', kind: 'trace', difficulty: 3, intent: 'Bóc nhãn JSON',

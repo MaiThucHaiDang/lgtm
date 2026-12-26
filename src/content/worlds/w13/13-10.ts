@@ -479,7 +479,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'oral-exam', title: 'Nói rõ rồi mới chém',
+      hp: 4, gimmick: 'oral-exam', title: 'Nói rõ rồi mới chém',
       pool: [
         {
           id: '13-10-p3a', kind: 'oral', difficulty: 3, intent: 'Hỏi xoáy cái đầu S1',

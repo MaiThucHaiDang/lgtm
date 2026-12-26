@@ -184,7 +184,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'spot-in-diff', title: 'Soi khớp cha và con',
+      hp: 3, gimmick: 'spot-in-diff', title: 'Soi khớp cha và con',
       pool: [
         {
           id: '06-01-p1a', kind: 'spot', difficulty: 2, intent: 'Tẩy phiếu của mẹ',

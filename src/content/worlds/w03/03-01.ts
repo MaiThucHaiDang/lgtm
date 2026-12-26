@@ -148,7 +148,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'fix-the-city', title: 'Chạm chỗ sai, đèn phố sáng',
+      hp: 3, gimmick: 'fix-the-city', title: 'Chạm chỗ sai, đèn phố sáng',
       pool: [
         {
           id: '03-01-p1a', kind: 'spot', difficulty: 2, intent: 'Tắt đèn bảng hiệu',

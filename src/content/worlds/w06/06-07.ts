@@ -461,7 +461,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'keep-the-ruler', title: 'Ai dám cưa thước đo?',
+      hp: 4, gimmick: 'keep-the-ruler', title: 'Ai dám cưa thước đo?',
       pool: [
         {
           id: '06-07-p3a', kind: 'trace', difficulty: 3, intent: 'Nới câu hỏi ra',

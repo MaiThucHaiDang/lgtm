@@ -519,7 +519,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'oral-duel', title: 'Vòng cuối: vòng tay và tiền',
+      hp: 4, gimmick: 'oral-duel', title: 'Vòng cuối: vòng tay và tiền',
       pool: [
         {
           id: '15-06-p3a', kind: 'oral', difficulty: 3, intent: 'Chỉ vào chữ HS256',

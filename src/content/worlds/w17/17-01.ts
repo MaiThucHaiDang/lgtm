@@ -192,7 +192,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'read-the-console', title: 'Máy sắp kêu gì?',
+      hp: 3, gimmick: 'read-the-console', title: 'Máy sắp kêu gì?',
       pool: [
         {
           id: '17-01-p1a', kind: 'trace', difficulty: 2, intent: 'Nuốt ngăn nhà',

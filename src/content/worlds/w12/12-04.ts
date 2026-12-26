@@ -493,7 +493,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'spot-in-diff', title: 'Canh phòng ảnh riêng',
+      hp: 4, gimmick: 'spot-in-diff', title: 'Canh phòng ảnh riêng',
       pool: [
         {
           id: '12-04-p3a', kind: 'spot', difficulty: 2, intent: 'Mở toang tủ kính',

@@ -486,7 +486,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'spot-in-diff', title: 'Vặn lại đồng hồ dưới đáy',
+      hp: 4, gimmick: 'spot-in-diff', title: 'Vặn lại đồng hồ dưới đáy',
       pool: [
         {
           id: '11-10-p3a', kind: 'spot', difficulty: 2, intent: 'Đuổi đội chạm mép',

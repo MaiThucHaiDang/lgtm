@@ -6,6 +6,7 @@ import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
 import { coverage, isReadable, repoCards, type SourceFile } from '../engine/repo'
 import { gradeOf, pickViva, vivaCards, type Grade, type Said, type VivaCard } from '../engine/viva'
+import { daysLeft } from '../save/calendar'
 import { TuTin } from './art'
 import { Code } from './Code'
 import { useStore } from './store'
@@ -33,6 +34,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
   const [left, setLeft] = useState(SECONDS)
   const [said, setSaid] = useState<Said>({ what: false, why: false, test: false })
   const [follow, setFollow] = useState(false)
+  const [clue, setClue] = useState(false)
   /** Code người chơi vừa chọn, chỉ nằm trong bộ nhớ trang này: không lưu, không gửi đi đâu. */
   const [repo, setRepo] = useState<{ cards: VivaCard[]; files: number } | null>(null)
   const [oops, setOops] = useState('')
@@ -77,6 +79,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
     play('hint')
     setSaid({ what: false, why: false, test: false })
     setFollow(false)
+    setClue(false)
     setPhase('grade')
   }, [])
 
@@ -91,7 +94,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
     const grade = gradeOf(said)
     play(grade === 'A' || grade === 'B' ? 'parry' : 'drop')
     const good = grade === 'A' || grade === 'B'
-    gain({ tally: { oral: 1, ...(good ? { good: 1 } : {}) }, change: (v) => ({ ...v, seen: [...new Set([...v.seen, card.concept])], cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], good, Date.now()) } }) })
+    gain({ tally: { oral: 1, ...(good ? { good: 1 } : {}) }, change: (v) => ({ ...v, seen: [...new Set([...v.seen, card.concept])], cards: { ...v.cards, [card.concept]: review(v.cards[card.concept], good, Date.now(), daysLeft(v.examDate, new Date())) } }) })
     setMarks([...marks, { card, grade }])
     setLeft(SECONDS)
     if (at + 1 < list!.length) { setAt(at + 1); setPhase('speak') } else setPhase('end')
@@ -140,7 +143,13 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
             <>
               <p className={`viva-clock ${left <= 10 ? 'viva-late' : ''}`}><b>{left}</b><span>{left === 0 ? 'Hết giờ, nhưng cứ nói nốt cho xong.' : 'Nói to lên! Làm gì, vì sao, test nào bắt.'}</span></p>
               <button type="button" className="go" onClick={reveal}>Nói xong, xem đáp án</button>
-              <button type="button" className="link" onClick={reveal}>“Để em kiểm tra ạ”</button>
+              {clue ? (
+                <div className="viva-clue">
+                  <p><b>Bám vào ba câu mở đầu này:</b></p>
+                  <ul><li>“Phần này dùng để…”</li><li>“Không có nó thì…”</li><li>“Em viết test: gửi…, phải nhận…”</li></ul>
+                  <p><b>Khi nó sai thì thấy:</b> <Say>{card.follow}</Say></p>
+                </div>
+              ) : <button type="button" className="link" onClick={() => { play('hint'); setClue(true) }}>“Để em kiểm tra ạ” (xem gợi ý)</button>}
             </>
           ) : (
             <>

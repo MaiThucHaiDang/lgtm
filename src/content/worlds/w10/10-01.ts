@@ -193,7 +193,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'sort-lamps', title: 'Phân loại đèn',
+      hp: 3, gimmick: 'sort-lamps', title: 'Phân loại đèn',
       pool: [
         {
           id: '10-01-p1a', kind: 'parry', difficulty: 1, intent: 'Ném đèn số một',

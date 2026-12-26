@@ -489,7 +489,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'last-lock', title: 'Lột bộ áo giáp',
+      hp: 4, gimmick: 'last-lock', title: 'Lột bộ áo giáp',
       pool: [
         {
           id: '08-07-p3a', kind: 'trace', difficulty: 3, intent: 'Cất tấm vé rỗng',

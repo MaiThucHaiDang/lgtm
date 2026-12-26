@@ -1,7 +1,7 @@
 import { catalog } from '../content'
 import { bonusOf } from '../content/shop'
 import { stamp } from '../engine/daily'
-import { DAY_CHEST, dayQuests, rewards, WEEK_CHEST, weekQuests, type Go, type Tally } from '../engine/quests'
+import { chests, dayQuests, rewards, weekQuests, type Go, type Tally } from '../engine/quests'
 import { earnAll } from '../engine/wallet'
 import { dayOf } from './calendar'
 import type { Save } from './index'
@@ -47,9 +47,11 @@ export function progress(save: Save, now: Date, act: { change?: (s: Save) => Sav
   const boosted = (items: readonly Pay[]) => items.map((i) => ({ ...i, amount: i.amount * k }))
   const a = earnAll(next.wallet, boosted(act.pays ?? []))
   const b = board(next, now)
+  // Bản cũ chỉ có một rương mỗi ngày, mỗi tuần: đã nhận rương đó thì coi như đủ ba nấc.
+  const boxes = (scope: 'day' | 'week', at: number, lines: readonly unknown[][]) => (`${scope}:${at}:chest` in next.wallet.income ? [] : chests(scope, at, lines.flat().length))
   const quests = [
-    ...rewards(b.dayLines, b.dayTally, { key: `day:${b.day}:chest`, amount: DAY_CHEST, label: 'Rương cuối ngày' }),
-    ...rewards(b.weekLines, b.weekTally, { key: `week:${b.week}:chest`, amount: WEEK_CHEST, label: 'Rương cuối tuần' }),
+    ...rewards(b.dayLines, b.dayTally, boxes('day', b.day, b.dayLines)),
+    ...rewards(b.weekLines, b.weekTally, boxes('week', b.week, b.weekLines)),
   ]
   const c = earnAll(a.ledger, boosted(quests))
   return { save: { ...next, wallet: c.ledger }, got: a.got, done: c.got }

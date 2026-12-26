@@ -208,3 +208,9 @@ a.update { text-decoration: none; }
   .shop-stage .hero { max-width: 210px; justify-self: center; }
   .stop-no { font-size: 3.25rem; } .stop-text > b { font-size: 1.125rem; } .node { width: 150px; } .node-text b { font-size: 0.9375rem; } .trail { height: calc(var(--rows) * 206px); }
 }
+
+/* Ba rương trên một đường */
+.boxes { max-width: 720px; margin: 0 auto 14px; padding: 13px 16px 14px; border-radius: 22px; background: linear-gradient(120deg, #4a3410, #241a35); box-shadow: 0 0 0 1px #ffc85755; } .boxes p { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .boxes small { flex: none; color: #e9d9b4; }
+.boxes-road { position: relative; height: 9px; margin: 44px 26px 30px 4px; border-radius: 5px; background: #0a1024; } .boxes-road > i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--gold), #fff0b8); transform-origin: 0 50%; transition: transform 0.7s var(--out); }
+.boxes-road > span { position: absolute; top: 50%; display: grid; justify-items: center; translate: -50% -34px; } .boxes-road svg { width: 44px; overflow: visible; filter: drop-shadow(0 4px 5px #0009) saturate(0.45) brightness(0.7); transition: filter 0.4s; } .boxes-road em { display: flex; align-items: center; gap: 3px; margin-top: 5px; font-style: normal; font-weight: 800; font-size: 0.9375rem; } .boxes-road .coin { width: 16px; }
+.boxes-road .box-open svg { filter: drop-shadow(0 0 11px #ffc857aa); animation: beatBox 0.5s var(--spring); } .box-open .lid { rotate: -30deg; } @keyframes beatBox { from { scale: 0.6; } }

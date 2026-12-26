@@ -74,7 +74,7 @@ describe('tiền và nhiệm vụ', () => {
     expect(a.done.map((d) => d.label)).toEqual(['Trả lời đúng 10 câu'])
     expect(progress(a.save, noon, { tally: { right: 1 } }).done).toEqual([])
     const all = progress(a.save, noon, { tally: Object.fromEntries(board(a.save, noon).dayLines.flat().map((q) => [q.stat, q.goal])) })
-    expect(all.done.map((d) => d.label)).toContain('Rương cuối ngày')
+    expect(all.done.map((d) => d.label)).toContain('Rương Vàng')
   })
   test('ngày mới thì đếm lại từ đầu, tuần thì cộng dồn', () => {
     const a = progress(emptySave(), noon, { tally: { right: 50 } }).save

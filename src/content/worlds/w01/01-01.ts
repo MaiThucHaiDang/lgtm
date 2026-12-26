@@ -151,7 +151,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'packet-forge', title: 'Ghép gói cho đúng',
+      hp: 3, gimmick: 'packet-forge', title: 'Ghép gói cho đúng',
       pool: [
         {
           id: '01-01-p1a', kind: 'forge', difficulty: 1, intent: 'Liếm mất dòng đầu',

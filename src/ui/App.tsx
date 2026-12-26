@@ -190,7 +190,7 @@ function Game() {
       {screen.name === 'codex' && <Codex onBack={tapBack} />}
       {screen.name === 'medals' && <Hall onBack={tapBack} onEnter={go} />}
       {screen.name === 'battle' && (
-        <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={screen.attempt} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={back} onMedals={medals}
+        <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={`${screen.level.id}-${screen.attempt}`} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={back} onMedals={medals} onNext={go}
           onRetry={(start) => show('fade', { ...screen, start, attempt: screen.attempt + 1 })} /></Suspense>
       )}
       {screen.name === 'climb' && <Suspense fallback={<main className="battle battle-cinema" />}><Climb onLeave={back} /></Suspense>}

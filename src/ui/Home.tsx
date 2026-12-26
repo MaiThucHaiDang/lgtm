@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { play } from '../audio'
 import { catalog } from '../content'
 import type { Go } from '../engine/quests'
-import { current, isDone } from '../engine/quests'
+import { chests, current, isDone } from '../engine/quests'
 import { rankStars, tierOf } from '../engine/rank'
 import { bonusOf } from '../content/shop'
+import { pullIn } from '../engine/srs'
 import { daysLeft } from '../save/calendar'
 import { allMedals, waiting } from '../save/medals'
 import { Account } from './Account'
@@ -53,6 +54,7 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
   const at = next && stops[stopOf(next.id)]!
   const left = daysLeft(save.examDate, now)
   const steps = stepsDone(b.dayLines, b.dayTally)
+  const box = chests('day', b.day, steps.total).find((c) => steps.done < c.need)
   const todo = b.dayLines.find((l) => !isDone(current(l, b.dayTally), b.dayTally))
   const tier = tierOf(rankStars(save.wallet))
   const medals = allMedals(save).filter((m) => m.tier > 0).toSorted((a, b) => b.tier - a.tier || b.at - a.at)
@@ -93,7 +95,7 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
       <section className="home-quests" aria-label="Nhiệm vụ hôm nay">
         <button type="button" className="home-quests-top" onClick={() => { play('tap'); onQuests() }}>
           <Ring value={steps.total ? steps.done / steps.total : 0}>{steps.done}</Ring>
-          <span><b>{todo ? 'Nhiệm vụ hôm nay' : 'Hôm nay xong hết rồi!'}</b><small>{todo ? `Xong ${steps.done}/${steps.total} bậc, đủ hết thì mở rương` : 'Còn nhiệm vụ tuần đó, vào xem nha'}</small></span>
+          <span><b>{todo ? 'Nhiệm vụ hôm nay' : 'Hôm nay xong hết rồi!'}</b><small>{todo ? box ? `Còn ${box.need - steps.done} bậc nữa là mở ${box.label}` : `Xong ${steps.done}/${steps.total} bậc` : 'Còn nhiệm vụ tuần đó, vào xem nha'}</small></span>
           <Icon d="M9 5L16 12L9 19" />
         </button>
         {todo && <QuestRow line={todo} tally={b.dayTally} bonus={bonusOf(save.worn)} onGo={onGo} />}
@@ -103,7 +105,7 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
         <button type="button" onClick={() => { play('tap'); setPicking(!picking) }}><Icon d="M5 6H19V20H5ZM5 10H19M9 4V7M15 4V7" />{left === null ? 'Đặt ngày thi để đếm ngược' : left === 0 ? <b>Thi hôm nay, bình tĩnh nha!</b> : <span>Còn <b>{left}</b> ngày tới ngày thi</span>}<small>Đã học {knownLevels(save).length}/{catalog.length} màn</small></button>
         {picking && (
           <label>Ngày thi hoặc vấn đáp
-            <input type="date" value={save.examDate ?? ''} onChange={(e) => { const v = e.target.value; update((s) => ({ ...s, examDate: v || undefined, path: s.path ?? 'exam' })) }} />
+            <input type="date" value={save.examDate ?? ''} onChange={(e) => { const v = e.target.value; update((s) => ({ ...s, cards: pullIn(s.cards, Date.now(), daysLeft(v || undefined, new Date())), examDate: v || undefined, path: s.path ?? 'exam' })) }} />
           </label>
         )}
       </section>

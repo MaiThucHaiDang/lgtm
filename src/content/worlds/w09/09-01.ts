@@ -188,7 +188,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'ticket-rain', title: 'Tháp bắn mưa phiếu',
+      hp: 3, gimmick: 'ticket-rain', title: 'Tháp bắn mưa phiếu',
       pool: [
         {
           id: '09-01-p1a', kind: 'parry', difficulty: 2, intent: 'Bắn phiếu xanh lá',

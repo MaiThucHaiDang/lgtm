@@ -190,7 +190,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'crystal-forge', title: 'Rèn lại sổ có khoá',
+      hp: 3, gimmick: 'crystal-forge', title: 'Rèn lại sổ có khoá',
       pool: [
         {
           id: '11-01-p1a', kind: 'forge', difficulty: 1, intent: 'Đập vỡ số hiệu',

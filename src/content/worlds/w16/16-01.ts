@@ -192,7 +192,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'fire-request', title: 'Đang ở bước nào?',
+      hp: 3, gimmick: 'fire-request', title: 'Đang ở bước nào?',
       pool: [
         {
           id: '16-01-p1a', kind: 'parry', difficulty: 2, intent: 'Bấm nút Vào sân',

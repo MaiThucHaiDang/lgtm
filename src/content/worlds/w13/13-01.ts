@@ -216,7 +216,7 @@ export default defineLevel({
 
   phases: [
     {
-      hp: 4, gimmick: 'fire-request', title: 'Lượt này, bằng chứng đâu?',
+      hp: 3, gimmick: 'fire-request', title: 'Lượt này, bằng chứng đâu?',
       pool: [
         {
           id: '13-01-p1a', kind: 'trace', difficulty: 2, intent: 'Rút thẻ khỏi thư',

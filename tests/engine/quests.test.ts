@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import { current, dayQuests, isDone, rewards, weekQuests, type Go } from '../../src/engine/quests'
+import { chests, current, dayQuests, isDone, rewards, weekQuests, type Go } from '../../src/engine/quests'
 
-const all = new Set<Go>(['learn', 'fight', 'ambush', 'viva', 'critique', 'trip', 'listen', 'climb', 'exam'])
+const all = new Set<Go>(['learn', 'fight', 'ambush', 'viva', 'critique', 'trip', 'listen', 'climb', 'exam', 'newfight'])
 
 test('cùng ngày thì máy nào cũng ra một danh sách, hôm sau thì khác', () => {
   expect(dayQuests(100, all)).toEqual(dayQuests(100, all))
@@ -22,11 +22,12 @@ test('chỗ chưa mở thì không giao việc ở đó', () => {
   const open = new Set<Go>(['learn', 'fight', 'viva', 'listen'])
   for (let d = 0; d < 30; d++) expect(dayQuests(d, open).flat().every((q) => open.has(q.go))).toBe(true)
 })
-test('bậc đang làm, và rương chỉ mở khi xong hết', () => {
+test('bậc đang làm, và ba nấc rương mở dần theo số bậc', () => {
   const [line] = dayQuests(1, all)
   expect(current(line!, { right: 12 }).goal).toBe(30)
   expect(isDone(line![0]!, { right: 12 })).toBe(true)
-  const chest = { key: 'c', amount: 60, label: 'rương' }
-  expect(rewards([line!], { right: 60 }, chest)).toHaveLength(3)
-  expect(rewards([line!], { right: 100 }, chest).at(-1)).toBe(chest)
+  const boxes = chests('day', 1, 4)
+  expect(boxes.map((c) => c.need)).toEqual([3, 3, 4])
+  expect(rewards([line!], { right: 10 }, boxes)).toHaveLength(1)
+  expect(rewards([line!], { right: 100 }, boxes).at(-1)).toBe(boxes[2])
 })

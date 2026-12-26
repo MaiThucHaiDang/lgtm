@@ -498,7 +498,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'verdict', title: 'Giữ, sửa, hay bỏ?',
+      hp: 4, gimmick: 'verdict', title: 'Giữ, sửa, hay bỏ?',
       pool: [
         {
           id: '05-05-p3a', kind: 'parry', difficulty: 2, intent: 'Xin được giữ lại',

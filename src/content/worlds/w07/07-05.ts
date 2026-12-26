@@ -487,7 +487,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'last-lock', title: 'Tách đôi lần cuối',
+      hp: 4, gimmick: 'last-lock', title: 'Tách đôi lần cuối',
       pool: [
         {
           id: '07-05-p3a', kind: 'forge', difficulty: 3, intent: 'Giật tung ba ổ khoá',

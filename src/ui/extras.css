@@ -113,3 +113,11 @@
 .stamp-yes kbd { color: #0a4632; } .stamp-no kbd { color: #ffd9e0; }
 .calm .slip, .calm .slip-mark, .calm .slip-done { animation: none; }
 @media (orientation: landscape) and (max-height: 640px) { .stamp > footer { padding-block: 4px 6px; } .stamp-bins button, .stamp > footer .go { min-height: 48px; } .stamp-tip { display: none; } .slip { gap: 7px; padding: 12px 12px 10px; } .volley { gap: 7px; } .packet { min-height: 66px; padding: 20px 14px 9px; font-size: 1rem; } .bins button { min-height: 48px; } .volley-why { min-height: 0; } .volley header { flex-wrap: nowrap; } .volley header .counter-tag { min-width: 0; font-size: 0.875rem; } }
+
+/* Vấn đáp: dòng dài thì xuống dòng, không được giấu chữ mà thầy đang hỏi */
+.viva .line { min-width: 0; } .viva .line code { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.viva-clue { display: grid; gap: 7px; padding: 13px 15px; border-radius: 14px; background: #1b2750; line-height: 1.45; } .viva-clue ul { display: grid; gap: 5px; } .viva-clue li { padding: 7px 11px; border-radius: 10px; background: #ffffff10; font-weight: 600; }
+/* Đóng dấu bằng lời, sau trận thắng */
+.seal { position: relative; display: grid; gap: 11px; padding: 14px; border-radius: 18px; background: #17213d; box-shadow: 0 0 0 1px #6fa8ff44; text-align: left; } .seal-ask { display: flex; gap: 12px; align-items: center; } .seal-ask .tutin { flex: none; } .seal-ask small { display: block; color: var(--tip); font-weight: 600; } .seal-ask b { line-height: 1.35; }
+.seal dl { position: relative; display: grid; gap: 9px; padding: 13px; border-radius: 13px; background: linear-gradient(#fff8e6, #f7ecd0); color: #2a2115; line-height: 1.42; animation: rise 0.35s var(--out); } .seal dt { font-size: 0.8125rem; font-weight: 800; color: #0c7a52; } .seal dd { margin: 0; } .seal .term { color: #1b4fa8; } .seal .slip-mark { right: 8px; bottom: 8px; font-size: 1.5rem; opacity: 0.5; }
+.go-on { min-width: 0; line-height: 1.15; } .go-on small { display: block; font-size: 0.75rem; font-weight: 700; color: #0a4632; }

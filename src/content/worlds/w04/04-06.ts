@@ -363,7 +363,7 @@ export default defineLevel({
       ],
     },
     {
-      hp: 3, gimmick: 'oral-duel', title: 'Đưa gương cho Medusa',
+      hp: 4, gimmick: 'oral-duel', title: 'Đưa gương cho Medusa',
       pool: [
         {
           id: '04-06-p3a', kind: 'forge', difficulty: 3, intent: 'Đăng lời nhắn cuối',

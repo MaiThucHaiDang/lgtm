@@ -12,7 +12,12 @@ import { Coin, Star } from './art'
 import { ConceptCard } from './ConceptCard'
 import { MedalPic } from './Medal'
 import { Roll } from './Roll'
+import { nextLevel } from './journey'
+import { SpeakSeal } from './SpeakSeal'
 import { useStore } from './store'
+
+/** Chơi liền chừng này thì nhắc nghỉ mắt. */
+const REST_AFTER = 45 * 60_000
 
 export interface Reward {
   tally: Tally
@@ -42,7 +47,7 @@ function nextStar(t: Tally): string | null {
   return accuracy(t) < 0.9 ? 'Đúng từ 90% số câu để được 3 sao.' : null
 }
 
-export function Victory({ level, reward, onAgain, onFight, onLeave, onMedals }: { level: Level; reward: Reward; onAgain: () => void; onFight: () => void; onLeave: () => void; onMedals: () => void }) {
+export function Victory({ level, reward, onAgain, onFight, onLeave, onMedals, onNext }: { level: Level; reward: Reward; onAgain: () => void; onFight: () => void; onLeave: () => void; onMedals: () => void; onNext: (id: string) => void }) {
   const [shown, setShown] = useState(0)
   const { tally } = reward
   useEffect(() => {
@@ -53,6 +58,9 @@ export function Victory({ level, reward, onAgain, onFight, onLeave, onMedals }: 
     }, shown === 0 ? 350 : 380)
     return () => window.clearTimeout(timer)
   }, [shown, reward.stars])
+  const { save } = useStore()
+  const next = level.id === AMBUSH_ID ? undefined : nextLevel(save)
+  const [long] = useState(() => performance.now() > REST_AFTER)
   const tip = reward.lesson ? 'Đánh thật để lấy thêm 2 sao.' : nextStar(tally)
   return (
     <>
@@ -81,10 +89,15 @@ export function Victory({ level, reward, onAgain, onFight, onLeave, onMedals }: 
           {level.teaches.map((id) => <Learned key={id} id={id} />)}
         </section>
       )}
+      {!reward.lesson && <SpeakSeal level={level} />}
+      {long && <p className="chest-tip">Bạn học khá lâu rồi. Đứng dậy uống nước, nhìn ra xa một chút rồi học tiếp nha.</p>}
       <div className="row row-end">
-        {reward.lesson ? <button type="button" className="ghost" onClick={onFight}>Đánh thật luôn</button> : <button type="button" className="ghost" onClick={onAgain}>Đánh lại</button>}
-        <button type="button" className="go" onClick={onLeave}>Về bản đồ</button>
+        <button type="button" className="ghost" onClick={onLeave}>Về bản đồ</button>
+        {reward.lesson ? <button type="button" className="go" onClick={onFight}>Đánh thật luôn</button>
+          : next && next.id !== level.id ? <button type="button" className="go go-on" onClick={() => { play('swing'); onNext(next.id) }}><small>Màn tiếp</small>{next.title}</button>
+          : <button type="button" className="go" onClick={onAgain}>Đánh lại</button>}
       </div>
+      {!reward.lesson && next && next.id !== level.id && <button type="button" className="link" onClick={onAgain}>Đánh lại màn này</button>}
     </>
   )
 }

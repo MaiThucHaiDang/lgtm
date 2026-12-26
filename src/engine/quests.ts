@@ -56,8 +56,16 @@ const WEEK: Record<string, Line> = {
   keys: { stat: 'keys', go: 'listen', steps: [[200, 60], [500, 120]], text: (n) => `Gõ đúng ${n} ký tự khi nghe` },
   perfect: { stat: 'perfect', go: 'fight', steps: [[3, 90], [7, 150]], text: (n) => `Thắng ${n} trận đủ 3 sao` },
 }
-export const DAY_CHEST = 60
-export const WEEK_CHEST = 250
+/** Rương ba nấc: làm được ít cũng có thứ để mở, làm hết thì mở rương to nhất. */
+export const CHESTS = {
+  day: [['Rương Gỗ', 15], ['Rương Bạc', 20], ['Rương Vàng', 25]],
+  week: [['Rương Gỗ tuần này', 60], ['Rương Bạc tuần này', 80], ['Rương Vàng tuần này', 110]],
+} as const
+export interface Chest { key: string; need: number; amount: number; label: string }
+export function chests(scope: keyof typeof CHESTS, at: number, total: number): Chest[] {
+  const needs = [Math.min(3, total), Math.ceil(total * 0.55), total]
+  return CHESTS[scope].map(([label, amount], i) => ({ key: `${scope}:${at}:chest-${i + 1}`, need: needs[i]!, amount, label }))
+}
 
 const expand = (scope: string, key: string, l: Line): Quest[] => l.steps.map(([goal, coins], i) => ({ id: `${scope}:${key}-${i + 1}`, stat: l.stat, goal, coins, text: l.text(goal), go: l.go }))
 
@@ -78,11 +86,11 @@ export function weekQuests(week: number, open: ReadonlySet<Go>): Quest[][] {
 export const current = (steps: readonly Quest[], tally: Tally) => steps.find((q) => (tally[q.stat] ?? 0) < q.goal) ?? steps.at(-1)!
 export const isDone = (q: Quest, tally: Tally) => (tally[q.stat] ?? 0) >= q.goal
 
-/** Các khoản thưởng đã đạt: mọi bậc đã xong, cộng rương khi xong hết cả ngày hay cả tuần. */
-export function rewards(lines: readonly Quest[][], tally: Tally, chest: { key: string; amount: number; label: string }) {
+/** Các khoản thưởng đã đạt: mọi bậc đã xong, cộng những rương đã đủ số bậc. */
+export function rewards(lines: readonly Quest[][], tally: Tally, boxes: readonly Chest[]) {
   const done = lines.flat().filter((q) => isDone(q, tally))
   const items = done.map((q) => ({ key: q.id, amount: q.coins, label: q.text }))
-  return lines.length > 0 && done.length === lines.flat().length ? [...items, chest] : items
+  return [...items, ...(lines.length > 0 ? boxes.filter((c) => done.length >= c.need) : [])]
 }
 
 export const addTally = (a: Tally, b: Tally): Tally => {

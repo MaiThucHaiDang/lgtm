@@ -26,7 +26,9 @@ export function ambushLevel(learned: readonly Level[], cards: Readonly<Record<st
   }
   const hard = spread(learned.flatMap((l) => l.phases.flatMap((p) => p.pool)), PHASES.length * SPAN)
   const easy = spread(learned.flatMap((l) => l.minions), 7)
-  const base = learned[rng.int(learned.length)]!
+  // Boss đêm nay là con có nhiều câu nằm trong trận nhất, để đúng là "kẻ thù cũ quay lại"; lấy ngẫu nhiên trong ba con đầu cho khỏi lặp.
+  const share = (l: Level) => l.phases.flatMap((p) => p.pool).filter((q) => hard.includes(q)).length
+  const base = rng.pick(learned.toSorted((a, b) => share(b) - share(a)).slice(0, 3).filter((l, i) => i === 0 || share(l) > 0))
   const span = Math.min(SPAN, Math.floor(hard.length / PHASES.length))
   return {
     ...base,
@@ -35,7 +37,7 @@ export function ambushLevel(learned: readonly Level[], cards: Readonly<Record<st
     isWorldBoss: false,
     boss: {
       ...base.boss,
-      intro: 'Nhớ ta không? Ta quay lại xem ngươi còn nhớ bài không đây!',
+      intro: `${base.title} quay lại đây! Xem ngươi còn nhớ bài không!`,
       sabotage: 'Trận này gom câu từ các màn bạn đã học, ưu tiên chỗ sắp quên.',
       defeat: 'Ngươi… vẫn còn nhớ hết sao?',
     },
