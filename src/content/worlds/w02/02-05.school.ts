@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Một lúc sau nó kéo về cả xe: cái nồi mới, con gà, ba bó hoa. Không có đậu. Nó khoe: “Đủ hết rồi!”.',
-        pic: pic('pitch', at('tutin', 56, 112, { move: 'bob' }), at('station', 140, 140, { text: 'nồi mới' }), at('capsule', 210, 130, { text: 'gà' }), at('capsule', 264, 130, { text: 'hoa' }), at('bubble', 100, 36, { text: 'Đủ hết rồi!' })),
+        pic: pic('pitch', at('tutin', 56, 112, { move: 'bob' }), at('station', 140, 140, { text: 'nồi mới' }), at('capsule', 205, 130, { text: 'gà' }), at('capsule', 264, 130, { text: 'hoa' }), at('bubble', 100, 36, { text: 'Đủ hết rồi!' })),
       },
       {
         text: 'Tự Tin không hư. Chỗ nào Minh không nói thì có sương mù, và nó phải đoán. Câu dặn rõ là cơn gió thổi tan sương.',
@@ -21,11 +21,11 @@ export default [
       {
         id: '02-05-s1a', kind: 'parry', difficulty: 1, intent: 'Thổi sương vào chợ',
         prompt: 'Vì sao Tự Tin mua cả nồi lẫn gà?',
-        options: ['Lời dặn không nói mua gì', 'Nó muốn chọc Minh', 'Chợ hết đồ khác'], answer: 'Lời dặn không nói mua gì',
+        options: ['Lời dặn không nói mua gì', 'Nó muốn chọc Minh cho vui', 'Chợ hết đồ khác'], answer: 'Lời dặn không nói mua gì',
         pic: pic('pitch', at('tutin', 80, 112, { size: 1.2 }), at('station', 170, 140, { text: 'nồi' }), at('capsule', 250, 130, { text: 'gà' })),
         needs: ['brief.five-parts'], hint: '“Mua đồ” là đồ gì? Bạn đoán được không?',
         explain: 'Không nói thì nó phải đoán. Mà nó đoán với giọng rất chắc.',
-        whyWrong: { 'Nó muốn chọc Minh': 'Nó thật lòng nghĩ nấu chè cần con gà đấy!', 'Chợ hết đồ khác': 'Chợ đầy đậu. Chỉ là không ai bảo nó mua đậu.' },
+        whyWrong: { 'Nó muốn chọc Minh cho vui': 'Nó thật lòng nghĩ nấu chè cần con gà đấy!', 'Chợ hết đồ khác': 'Chợ đầy đậu. Chỉ là không ai bảo nó mua đậu.' },
         source: ['S02 slide 21'], verified: 'slide',
       },
       {
@@ -70,11 +70,11 @@ export default [
       {
         id: '02-05-s2a', kind: 'parry', difficulty: 1, intent: 'Lục tung tủ bếp',
         prompt: 'Câu dặn nào giữ được hũ mắm của mẹ?',
-        options: ['Đừng đụng vào tủ bếp', 'Mua đậu cho nhanh', 'Nhớ ngoan nha'], answer: 'Đừng đụng vào tủ bếp',
+        options: ['Đừng đụng vào tủ bếp', 'Mua đậu xong về cho nhanh', 'Nhớ ngoan nha'], answer: 'Đừng đụng vào tủ bếp',
         pic: pic('factory', at('station', 90, 140, { text: 'tủ bếp' }), at('capsule', 90, 60, { text: 'mắm' }), at('tutin', 220, 112, { move: 'hop' })),
         needs: ['brief.five-parts'], hint: 'Câu nào chỉ thẳng vào chỗ không được đụng?',
         explain: 'Nói rõ chỗ cấm thì nó không “tiện tay”. Không nói thì chỗ nào cũng là chỗ được phép.',
-        whyWrong: { 'Mua đậu cho nhanh': 'Nhanh rồi thì nó còn dư thời gian để dọn tủ!', 'Nhớ ngoan nha': 'Nó nghĩ dọn tủ là ngoan lắm rồi.' },
+        whyWrong: { 'Mua đậu xong về cho nhanh': 'Nhanh rồi thì nó còn dư thời gian để dọn tủ!', 'Nhớ ngoan nha': 'Nó nghĩ dọn tủ là ngoan lắm rồi.' },
         source: ['S02 slide 20', 'S02 slide 21'], verified: 'slide',
       },
       {
@@ -112,7 +112,7 @@ export default [
       },
       {
         text: 'Minh ghi thêm: “Vé rách hay vé lạ thì trả lại, nói rõ vì sao”. Và một ví dụ: “2 vé thì 2 chén”. Bản hẹn này gọi là contract.',
-        pic: pic('pitch', at('paper', 100, 96, { text: '2 vé = 2 chén', size: 1.6, color: 'good' }), at('paper', 210, 96, { text: 'vé rách: trả lại', size: 1.6, color: 'gold' }), at('minh', 290, 168)),
+        pic: pic('pitch', at('paper', 100, 96, { text: '2 vé = 2 chén', size: 1.6, color: 'good' }), at('paper', 210, 41, { text: 'vé rách: trả lại', size: 1.6, color: 'gold' }), at('minh', 290, 168)),
       },
     ],
     questions: [
@@ -139,11 +139,11 @@ export default [
       {
         id: '02-05-s3c', kind: 'parry', difficulty: 1, intent: 'Giấu ví dụ đi',
         prompt: 'Vì sao nên ghi thêm “2 vé = 2 chén”?',
-        options: ['Có số thật thì khó hiểu nhầm', 'Vì số 2 là số may mắn', 'Để tập làm toán'], answer: 'Có số thật thì khó hiểu nhầm',
+        options: ['Có số thật thì khó hiểu nhầm', 'Vì số 2 là số may mắn', 'Để Tự Tin tập làm toán'], answer: 'Có số thật thì khó hiểu nhầm',
         pic: pic('pitch', at('paper', 160, 90, { text: '2 vé = 2 chén', size: 1.8, move: 'pulse' }), at('tutin', 60, 120)),
         needs: ['brief.contract'], hint: 'Đọc ví dụ xong, bạn tự thử lại được không?',
         explain: 'Ví dụ là chỗ để so. Làm xong đem ra thử là biết đúng hay sai.',
-        whyWrong: { 'Vì số 2 là số may mắn': 'May mắn không giúp múc đúng số chén.', 'Để tập làm toán': 'Bài toán dễ quá rồi! Nó để khỏi hiểu nhầm.' },
+        whyWrong: { 'Vì số 2 là số may mắn': 'May mắn không giúp múc đúng số chén.', 'Để Tự Tin tập làm toán': 'Bài toán dễ quá rồi! Nó để khỏi hiểu nhầm.' },
         source: ['S02 slide 20', 'S02 slide 29'], verified: 'slide',
       },
     ],
@@ -153,7 +153,7 @@ export default [
     scenes: [
       {
         text: 'Minh dặn: “Rửa chén cho xong nha”. Tự Tin rửa đúng một cái, rồi báo: “Xong rồi ạ!”. Trong bồn còn hai mươi cái.',
-        pic: pic('factory', at('tutin', 70, 112, { move: 'hop' }), at('bubble', 100, 36, { text: 'Xong rồi ạ!' }), at('tray', 180, 140), at('tray', 230, 140), at('tray', 280, 140)),
+        pic: pic('factory', at('tutin', 70, 112, { move: 'hop' }), at('bubble', 100, 36, { text: 'Xong rồi ạ!' }), at('tray', 180, 140, { text: 'chén' }), at('tray', 230, 140, { text: 'chén' }), at('tray', 280, 140, { text: 'chén' })),
       },
       {
         text: 'Minh sửa lại: “Xong là khi bồn trống, và kệ có đủ 21 cái”. Ai nhìn vào cũng biết đã xong hay chưa.',
@@ -169,7 +169,7 @@ export default [
         id: '02-05-s4a', kind: 'parry', difficulty: 1, intent: 'Báo xong thật sớm',
         prompt: 'Câu nào cho biết chắc là đã rửa chén xong?',
         options: ['Bồn trống, kệ đủ 21 cái', 'Rửa cho sạch sẽ', 'Khi nào thấy mệt'], answer: 'Bồn trống, kệ đủ 21 cái',
-        pic: pic('factory', at('tray', 80, 140), at('tray', 130, 140), at('tutin', 230, 112, { move: 'bob' }), at('big', 290, 60, { text: '?' })),
+        pic: pic('factory', at('tray', 80, 140, { text: 'chén' }), at('tray', 130, 140, { text: 'chén' }), at('tutin', 230, 112, { move: 'bob' }), at('big', 290, 60, { text: '?' })),
         needs: ['brief.done'], hint: 'Câu nào nhìn vào là đếm được?',
         explain: 'Đếm được thì không ai cãi. Tự Tin cũng tự biết mình còn thiếu.',
         whyWrong: { 'Rửa cho sạch sẽ': 'Một cái chén sạch bong cũng là “sạch sẽ” rồi!', 'Khi nào thấy mệt': 'Robot thì không mệt, nên nó sẽ rửa cả đêm.' },
@@ -316,7 +316,7 @@ export default [
       },
       {
         text: 'Câu ghép brief. Nhìn chữ đứng đầu dòng để biết dòng đó hỏi phần nào, rồi chọn mảnh nói rõ nhất.',
-        pic: pic('factory', at('capsule', 70, 80, { text: 'npm test' }), at('capsule', 160, 80, { text: 'tuỳ bạn' }), at('paper', 250, 110, { text: 'Xong khi: ▢', size: 1.6 })),
+        pic: pic('factory', at('capsule', 70, 80, { text: 'npm test' }), at('capsule', 160, 65, { text: 'tuỳ bạn' }), at('paper', 250, 110, { text: 'Xong khi: ▢', size: 1.6 })),
         code: [
           { line: 'Việc:', say: 'Một câu, một việc' },
           { line: 'Chạm: … Cấm chạm:', say: 'Tên file cụ thể' },

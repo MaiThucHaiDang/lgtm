@@ -71,7 +71,7 @@ export default [
       },
       {
         text: 'Nhưng dấu không trả lời câu thứ ba: tiền có đủ không? Tờ biên nhận thật vẫn có thể ghi “đã thu 1.000đ”. Nó nói thật, chỉ là chưa đủ tiền.',
-        pic: pic('gate', at('paper', 80, 110, { text: 'đã thu 1.000đ', size: 1.2 }), at('check', 80, 46), at('sign', 220, 60, { text: 'Giá: 190.000đ', color: 'gold' }), at('big', 220, 124, { text: 'thiếu!', color: 'bad', move: 'pulse' })),
+        pic: pic('gate', at('paper', 75, 110, { text: 'đã thu 1.000đ', size: 1.2 }), at('check', 80, 46), at('sign', 220, 60, { text: 'Giá: 190.000đ', color: 'gold' }), at('big', 220, 124, { text: 'thiếu!', color: 'bad', move: 'pulse' })),
       },
     ],
     questions: [

@@ -71,11 +71,11 @@ export default [
       },
       {
         text: 'Người gác cổng Làng Dưới quá lịch sự. Ai hỏi quầy lạ, bác cũng cười “Vâng, xong!”, rồi đưa tờ giới thiệu làng. Chẳng có mây nào.',
-        pic: pic('gate', at('letter', 50, 100, { to: [120, 100] }), at('guard', 170, 168), at('bubble', 176, 42, { text: 'Vâng, xong!' }), at('paper', 262, 100, { text: 'Giới thiệu làng', color: 'gold', size: 1.2 })),
+        pic: pic('gate', at('letter', 50, 100, { to: [120, 100] }), at('guard', 170, 168), at('bubble', 176, 42, { text: 'Vâng, xong!' }), at('paper', 246, 90, { text: 'Giới thiệu làng', color: 'gold', size: 1.2 })),
       },
       {
         text: 'Nghe “xong” đừng vội mừng. Mở túi ra xem có đúng món hàng không. Rồi dò tên quầy trong hiệp ước. Không có là bịa.',
-        pic: pic('gate', at('minh', 60, 168), at('paper', 150, 80, { text: 'HIỆP ƯỚC: cá, dưa', size: 1.4, color: 'gold' }), at('sign', 256, 90, { text: 'quầy mây', color: 'bad' }), at('cross', 256, 130, { move: 'pulse' })),
+        pic: pic('gate', at('minh', 60, 168), at('paper', 125, 75, { text: 'HIỆP ƯỚC: cá, dưa', size: 1.4, color: 'gold' }), at('sign', 256, 90, { text: 'quầy mây', color: 'bad' }), at('cross', 256, 130, { move: 'pulse' })),
       },
     ],
     questions: [

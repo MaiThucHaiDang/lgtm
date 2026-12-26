@@ -184,11 +184,11 @@ export default [
       },
       {
         text: 'Có bạn làm biếng, chỉ vẽ một dấu sao. Dấu sao nghĩa là “nước nào cũng được đọc”. Thế là khủng long cũng đọc được thư!',
-        pic: pic('gate', at('reply', 70, 100, { size: 1.3 }), at('big', 70, 50, { text: '*', color: 'bad', move: 'pulse' }), at('guard', 166, 168), at('bubble', 170, 40, { text: 'Mời tất cả!' }), at('dino', 270, 168, { move: 'hop' })),
+        pic: pic('gate', at('reply', 75, 100, { size: 1.3 }), at('big', 70, 50, { text: '*', color: 'bad', move: 'pulse' }), at('guard', 166, 168), at('bubble', 170, 40, { text: 'Mời tất cả!' }), at('dino', 270, 168, { move: 'hop' })),
       },
       {
         text: 'Cách đúng: kho treo một tờ danh sách nước bạn. Ai tới, kho đọc tên nước rồi dò trong danh sách. Phải khớp từng chữ, tên na ná là không được.',
-        pic: pic('gate', at('server', 56, 168), at('paper', 130, 90, { size: 1.4, text: 'Nước bạn: Tùng', color: 'good' }), at('dino', 262, 168), at('sign', 262, 56, { text: 'Nước Tùngg', color: 'bad' }), at('cross', 206, 106)),
+        pic: pic('gate', at('server', 56, 168), at('paper', 140, 75, { size: 1.4, text: 'Nước bạn: Tùng', color: 'good' }), at('dino', 262, 168), at('sign', 262, 56, { text: 'Nước Tùngg', color: 'bad' }), at('cross', 206, 106)),
       },
     ],
     questions: [
@@ -250,7 +250,7 @@ export default [
       },
       {
         text: 'Hộ chiếu của khách được trình duyệt ghi ngoài thư hỏi, ở dòng Origin. Giấy phép của kho nằm ngoài thư trả lời, tên dài hơn: Access-Control-Allow-Origin. Cả chuyện này gọi là CORS.',
-        pic: pic('gate', at('letter', 70, 110, { size: 1.6 }), at('sign', 84, 50, { text: 'Origin: tôi từ đâu' }), at('reply', 240, 110, { size: 1.4 }), at('sign', 226, 50, { text: 'Allow: ai được đọc', color: 'good' })),
+        pic: pic('gate', at('letter', 70, 110, { size: 1.6 }), at('sign', 84, 20, { text: 'Origin: tôi từ đâu' }), at('reply', 240, 110, { size: 1.4 }), at('sign', 226, 50, { text: 'Allow: ai được đọc', color: 'good' })),
         code: [
           { line: 'Origin: http://localhost:4000', say: 'Ngoài thư hỏi: tôi là trang nước này' },
           { line: 'Access-Control-Allow-Origin:', say: 'Ngoài thư trả lời: giấy phép cho…' },

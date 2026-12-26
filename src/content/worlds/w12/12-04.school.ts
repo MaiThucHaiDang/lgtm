@@ -16,7 +16,7 @@ export default [
       },
       {
         text: 'Hà nhớ bài cũ: tên là do người gửi viết. Hà hé mép tranh nhìn lớp trên cùng. Không phải màu vẽ. Đó là một cánh cửa vẽ hình tranh!',
-        pic: pic('vault', at('ha', 60, 168), at('gate', 180, 168), at('sign', 180, 40, { text: 'photo.jpg', color: 'bad' }), at('bug', 260, 120, { move: 'shake' }), at('bubble', 80, 42, { text: 'Cửa chứ tranh gì!' })),
+        pic: pic('vault', at('ha', 60, 168), at('gate', 180, 168), at('sign', 195, 40, { text: 'photo.jpg', color: 'bad' }), at('bug', 260, 120, { move: 'shake' }), at('bubble', 80, 42, { text: 'Cửa chứ tranh gì!' })),
       },
       {
         text: 'Đó là Mimic Chúa. Trong máy tính, nó là một trang web đội tên ảnh. Trang web thì biết làm việc, còn ảnh thì chỉ nằm im cho người ta ngắm.',
@@ -195,7 +195,7 @@ export default [
     scenes: [
       {
         text: 'Ảnh sân bóng thì treo tủ kính ngoài phố, ai đi ngang cũng xem. Nhưng Minh còn có ảnh hoá đơn của khách, có tên và số tiền.',
-        pic: pic('pitch', at('paper', 90, 100, { size: 1.4 }), at('sign', 90, 40, { text: 'Ảnh sân: ai cũng xem' }), at('envelope', 230, 110, { size: 1.4 }), at('sign', 230, 40, { text: 'Hoá đơn: riêng tư', color: 'gold' })),
+        pic: pic('pitch', at('paper', 90, 100, { size: 1.4 }), at('sign', 90, 40, { text: 'Ảnh sân: ai cũng xem' }), at('envelope', 230, 110, { size: 1.4 }), at('sign', 230, 70, { text: 'Hoá đơn: riêng tư', color: 'gold' })),
       },
       {
         text: 'Tùng lỡ để hoá đơn vào tủ kính luôn, dán số thật dài cho khó tìm. Rồi có người chụp lại cái số, gửi vào nhóm chat. Ai cũng tới xem được!',

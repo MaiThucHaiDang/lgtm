@@ -74,7 +74,7 @@ export default defineLevel({
       id: '05-04-m2', kind: 'parry', difficulty: 1, intent: 'Rút dây robot',
       prompt: 'Bạn tắt JavaScript rồi tải lại trang. Vẫn thấy đủ 8 món. Kết luận gì?',
       plain: 'Robot ở nhà đã bị tắt mà khủng long vẫn đứng đó, đủ chân đủ đuôi.',
-      pic: pic('factory', at('robot', 70, 160), at('cross', 70, 90, { size: 1.2 }), at('dino', 190, 160, { move: 'bob' }), at('big', 280, 60, { text: '?' })),
+      pic: pic('factory', at('robot', 70, 160), at('cross', 70, 70, { size: 1.2 }), at('dino', 190, 160, { move: 'bob' }), at('big', 280, 60, { text: '?' })),
       options: ['Server đã dựng sẵn danh sách', 'Trình duyệt dựng danh sách', 'JavaScript vẫn đang lén chạy', 'Trang này không có dữ liệu'],
       answer: 'Server đã dựng sẵn danh sách',
       needs: ['render.who-builds'],

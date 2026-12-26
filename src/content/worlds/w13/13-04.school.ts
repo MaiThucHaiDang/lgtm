@@ -82,13 +82,13 @@ export default [
       {
         id: '13-04-s2a', kind: 'parry', difficulty: 1, intent: 'Ghép lại quả chuối',
         prompt: 'Kẻ trộm có cốc sinh tố 9f2c…. Nó lấy lại mật khẩu bằng cách nào?',
-        options: ['Không có cách đổ ngược lại', 'Cho máy xay chạy lùi', 'Để cốc vào tủ lạnh'], answer: 'Không có cách đổ ngược lại',
+        options: ['Không có cách đổ ngược lại', 'Cho máy xay chạy lùi thật lâu', 'Để cốc vào tủ lạnh'], answer: 'Không có cách đổ ngược lại',
         pic: pic('factory', at('bug', 70, 166, { size: 1.2, move: 'shake' }), at('sign', 176, 84, { text: '9f2c…', color: 'good' }), at('big', 262, 88, { text: '?', move: 'bob' })),
         needs: ['auth.password-hash'],
         hint: 'Xay là đường mấy chiều?',
         explain: 'Hash là đường một chiều. Kẻ trộm chỉ còn cách đoán mò từng mật khẩu.',
         whyWrong: {
-          'Cho máy xay chạy lùi': 'Máy xay chạy lùi thì sinh tố vẫn là sinh tố.',
+          'Cho máy xay chạy lùi thật lâu': 'Máy xay chạy lùi thì sinh tố vẫn là sinh tố.',
           'Để cốc vào tủ lạnh': 'Ta được sinh tố lạnh, không phải quả chuối!',
         },
         source: ['S11 §12a'], verified: 'slide',
@@ -128,7 +128,7 @@ export default [
     scenes: [
       {
         text: 'Minh và Hà tình cờ cùng chọn meo123. Xay ra hai cốc y hệt nhau. Kẻ trộm liếc sổ là biết ngay: hai người này chung mật khẩu!',
-        pic: pic('vault', at('minh', 50, 168), at('ha', 118, 168), at('sign', 84, 50, { text: 'Minh: 9f2c…', color: 'bad' }), at('sign', 84, 92, { text: 'Hà: 9f2c…', color: 'bad' }), at('bug', 246, 166, { size: 1.2, move: 'hop' }), at('bubble', 236, 48, { text: 'Hai cốc giống nhau!' })),
+        pic: pic('vault', at('minh', 50, 168), at('ha', 118, 168), at('sign', 84, 50, { text: 'Minh: 9f2c…', color: 'bad' }), at('sign', 84, 87, { text: 'Hà: 9f2c…', color: 'bad' }), at('bug', 246, 166, { size: 1.2, move: 'hop' }), at('bubble', 236, 48, { text: 'Hai cốc giống nhau!' })),
       },
       {
         text: 'Nó còn xay sẵn cả triệu mật khẩu hay gặp ở nhà, ghi thành một bảng. Có sổ rồi thì chỉ việc dò: cốc nào trùng là lộ. Một bảng dùng cho cả câu lạc bộ.',
@@ -157,13 +157,13 @@ export default [
       {
         id: '13-04-s3b', kind: 'parry', difficulty: 1, intent: 'Dò bảng xay sẵn',
         prompt: 'Vì sao có salt riêng thì bảng xay sẵn của kẻ trộm vô dụng?',
-        options: ['Bảng xay khi chưa có thìa gia vị ấy', 'Salt làm mờ chữ trong bảng', 'Kẻ trộm bị dị ứng gia vị'], answer: 'Bảng xay khi chưa có thìa gia vị ấy',
+        options: ['Bảng xay khi chưa có thìa gia vị ấy', 'Salt làm mờ hết chữ trong bảng ấy', 'Kẻ trộm bị dị ứng gia vị'], answer: 'Bảng xay khi chưa có thìa gia vị ấy',
         pic: pic('factory', at('paper', 94, 82, { text: '123456 → 8d1a…', size: 1.3 }), at('cross', 176, 82, { size: 1.3, move: 'pulse' }), at('bug', 262, 166, { size: 1.2, move: 'shake' })),
         needs: ['auth.password-hash'],
         hint: 'Lúc ở nhà xay sẵn, nó có biết thìa của Minh là gì không?',
         explain: 'Salt là ngẫu nhiên, nó không đoán trước được. Nó phải xay lại từ đầu cho từng người.',
         whyWrong: {
-          'Salt làm mờ chữ trong bảng': 'Bảng vẫn đọc rõ. Chỉ là không cốc nào trong đó khớp nữa.',
+          'Salt làm mờ hết chữ trong bảng ấy': 'Bảng vẫn đọc rõ. Chỉ là không cốc nào trong đó khớp nữa.',
           'Kẻ trộm bị dị ứng gia vị': 'Vui đấy! Nhưng nó thua vì phải xay lại hết.',
         },
         source: ['S11 §12', '§8'], verified: 'slide',
@@ -232,13 +232,13 @@ export default [
       {
         id: '13-04-s4c', kind: 'parry', difficulty: 1, intent: 'Bấm đồng hồ',
         prompt: 'Vì sao bác bảo vệ phải so hai cốc tới tận chữ cuối?',
-        options: ['Để đồng hồ không lộ chỗ khác nhau', 'Để kẻ trộm chờ mỏi chân', 'Vì bác đọc chậm'], answer: 'Để đồng hồ không lộ chỗ khác nhau',
+        options: ['Để đồng hồ không lộ chỗ khác nhau', 'Để kẻ trộm đứng chờ thật lâu mỏi chân', 'Vì bác đọc chậm'], answer: 'Để đồng hồ không lộ chỗ khác nhau',
         pic: pic('gate', at('bug', 56, 166, { move: 'shake' }), at('sign', 164, 56, { text: '9 f 2 c' }), at('sign', 164, 100, { text: '9 f 7 a' }), at('guard', 268, 168)),
         needs: ['auth.safe-compare'],
         hint: 'Nếu bác dừng ngay ở chữ khác đầu tiên, kẻ trộm đo được gì?',
         explain: 'Luôn so hết thì sai ở đầu hay ở cuối cũng mất chừng ấy thời gian.',
         whyWrong: {
-          'Để kẻ trộm chờ mỏi chân': 'So hai cốc nhanh lắm, chưa kịp mỏi. Quan trọng là lần nào cũng lâu như nhau.',
+          'Để kẻ trộm đứng chờ thật lâu mỏi chân': 'So hai cốc nhanh lắm, chưa kịp mỏi. Quan trọng là lần nào cũng lâu như nhau.',
           'Vì bác đọc chậm': 'Bác đọc nhanh lắm! Bác cố ý so hết cho đủ.',
         },
         source: ['§8'], verified: 'slide',
@@ -388,7 +388,7 @@ export default [
     scenes: [
       {
         text: 'Gặp câu lắp code, bước 1 hỏi: đăng ký hay đăng nhập? Đăng ký hoặc đổi mật khẩu thì lấy thìa mới. Đăng nhập thì dùng lại thìa cũ trong sổ. Bước 2: xay rồi mới ghi hoặc so.',
-        pic: pic('gate', at('sign', 86, 46, { text: 'đăng ký: thìa mới', color: 'good' }), at('capsule', 86, 100, { text: 'randomBytes', move: 'spin' }), at('sign', 232, 46, { text: 'đăng nhập: thìa cũ', color: 'gold' }), at('book', 232, 150, { size: 1.4 })),
+        pic: pic('gate', at('sign', 81, 46, { text: 'đăng ký: thìa mới', color: 'good' }), at('capsule', 86, 100, { text: 'randomBytes', move: 'spin' }), at('sign', 232, 46, { text: 'đăng nhập: thìa cũ', color: 'gold' }), at('book', 232, 150, { size: 1.4 })),
         code: [
           { line: 'const salt = randomBytes(16);', say: 'Đăng ký: thìa mới' },
           { line: 'const salt = user.salt;', say: 'Đăng nhập: thìa cũ của đúng người này' },

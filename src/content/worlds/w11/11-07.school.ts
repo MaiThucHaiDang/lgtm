@@ -15,7 +15,7 @@ export default [
       },
       {
         text: 'Ta vẽ mỗi lượt đá thành một thanh trên trục giờ. Đầu trái là giờ vào sân. Đầu phải là giờ về. Thanh càng dài thì đá càng lâu.',
-        pic: pic('pitch', bar(18, 20, 62, 'blue', { move: 'pulse' }), at('minh', 70, 168), at('sign', 74, 112, { text: 'giờ vào: 18' }), at('sign', 230, 112, { text: 'giờ về: 20' })),
+        pic: pic('pitch', bar(18, 20, 62, 'blue', { move: 'pulse' }), at('minh', 152, 168), at('sign', 74, 112, { text: 'giờ vào: 18' }), at('sign', 230, 112, { text: 'giờ về: 20' })),
       },
       {
         text: 'Đội Hà muốn đá từ 19 tới 21 giờ. Đặt hai thanh cạnh nhau mà xem. Từ 19 tới 20 giờ, hai thanh đè lên nhau. Hai đội sẽ tranh một sân!',
@@ -142,7 +142,7 @@ export default [
       },
       {
         text: 'Hỏi câu vàng: Hà vào trước khi Minh về? 19 có nhỏ hơn 19 không? Không! Bằng nhau thì không phải là nhỏ hơn. Vậy không trùng.',
-        pic: pic('gate', at('guard', 60, 168, { size: 1.15 }), at('big', 190, 72, { text: '19<19' }), at('cross', 190, 122, { size: 1.3, move: 'pulse' }), at('bubble', 84, 40, { text: 'Không nhỏ hơn!' })),
+        pic: pic('gate', at('guard', 60, 168, { size: 1.15 }), at('big', 190, 82, { text: '19<19' }), at('cross', 190, 122, { size: 1.3, move: 'pulse' }), at('bubble', 84, 40, { text: 'Không nhỏ hơn!' })),
       },
       {
         text: 'Có một dấu dễ nhầm: <= nghĩa là “nhỏ hơn HOẶC bằng”. Dùng nó thì 19 <= 19 lại thành “có”. Hà bị đuổi về oan, dù sân đang trống!',
@@ -432,7 +432,7 @@ export default [
       },
       {
         text: 'Luật của cuốn sổ viết bằng EXCLUDE, nghĩa là “cấm”. Nó so lượt mới với từng lượt cũ. Cùng sân và chung giờ thì cấm ghi. UNIQUE yếu hơn, chỉ cấm giống hệt.',
-        pic: pic('vault', at('book', 80, 164, { size: 1.5, text: 'SÂN' }), at('sign', 206, 50, { text: 'EXCLUDE: cấm đè giờ', color: 'good', move: 'pulse' }), at('sign', 206, 96, { text: 'UNIQUE: cấm y hệt', color: 'gold' }), at('robot', 270, 170, { size: 0.9 })),
+        pic: pic('vault', at('book', 80, 164, { size: 1.5, text: 'SÂN' }), at('sign', 206, 50, { text: 'EXCLUDE: cấm đè giờ', color: 'good', move: 'pulse' }), at('sign', 206, 91, { text: 'UNIQUE: cấm y hệt', color: 'gold' }), at('robot', 270, 170, { size: 0.9 })),
         code: [
           { line: 'ALTER TABLE bookings ADD', say: 'Sửa cuốn sổ đặt sân: thêm một luật' },
           { line: '  EXCLUDE USING gist (', say: 'Cấm hai dòng nào mà… (gist giúp tìm nhanh)' },

@@ -25,13 +25,13 @@ export default [
       {
         id: '11-02-s1a', kind: 'parry', difficulty: 1, intent: 'Giấu cuốn sổ',
         prompt: 'Server cất danh sách các đội bóng ở đâu?',
-        options: ['Trong database, cuốn sổ lớn', 'Trong điện thoại của Minh', 'Trong trái bóng'], answer: 'Trong database, cuốn sổ lớn',
+        options: ['Trong database, cuốn sổ lớn', 'Trong điện thoại của mỗi bạn', 'Trong trái bóng'], answer: 'Trong database, cuốn sổ lớn',
         pic: pic('vault', at('server', 62, 168), at('book', 170, 164, { size: 1.3 }), at('phone', 250, 164), at('ball', 296, 156, { move: 'hop' })),
         needs: ['sql.table'],
         hint: 'Cuốn sổ khổng lồ của server tên là gì?',
         explain: 'Database là nơi server ghi nhớ mọi thứ, tắt máy đi vẫn còn.',
         whyWrong: {
-          'Trong điện thoại của Minh': 'Vậy Hà mở app lên sẽ chẳng thấy gì cả. Phải cất ở chỗ chung.',
+          'Trong điện thoại của mỗi bạn': 'Vậy Hà mở app lên sẽ chẳng thấy gì cả. Phải cất ở chỗ chung.',
           'Trong trái bóng': 'Đá một phát là bay mất sổ!',
         },
         source: ['S10 §19'], verified: 'slide',
@@ -74,11 +74,11 @@ export default [
       },
       {
         text: "Hai bên chữ Cỏ có hai dấu nháy: ' và '. Chúng như hai bức tường. Bên trong tường là cái tên. Bên ngoài tường là lệnh cho robot.",
-        pic: pic('vault', at('wall', 116, 150), at('sign', 160, 116, { text: 'Cỏ', color: 'good' }), at('wall', 204, 150), at('sign', 50, 116, { text: 'lệnh' }), at('sign', 270, 116, { text: 'lệnh' }), at('bubble', 160, 36, { text: 'Trong tường là tên' })),
+        pic: pic('vault', at('wall', 116, 150, { text: "'" }), at('sign', 160, 116, { text: 'Cỏ', color: 'good' }), at('wall', 204, 150, { text: "'" }), at('sign', 50, 116, { text: 'lệnh' }), at('sign', 270, 116, { text: 'lệnh' }), at('bubble', 160, 36, { text: 'Trong tường là tên' })),
       },
       {
         text: "Đội O'Neil thì sao? Ngay trong tên đã có một dấu nháy. Robot tưởng bức tường kết thúc ở đó. Phần Neil' còn lại lọt ra ngoài, thành lệnh vô nghĩa.",
-        pic: pic('vault', at('wall', 48, 150), at('sign', 86, 116, { text: 'O', color: 'good' }), at('wall', 124, 150, { move: 'shake' }), at('sign', 176, 116, { text: "Neil'", color: 'bad', move: 'shake' }), at('robot', 268, 168), at('bubble', 236, 40, { text: 'Hả? “Neil” là lệnh gì?' })),
+        pic: pic('vault', at('wall', 48, 150, { text: "'" }), at('sign', 86, 116, { text: 'O', color: 'good' }), at('wall', 124, 150, { text: "'", move: 'shake' }), at('sign', 176, 116, { text: "Neil'", color: 'bad', move: 'shake' }), at('robot', 268, 168), at('bubble', 236, 40, { text: 'Hả? “Neil” là lệnh gì?' })),
       },
       {
         text: 'Robot không hiểu nên bỏ cuộc, và server đáp số 500. Nhớ mẹo này: gõ thử một dấu nháy mà app báo 500, tức là app đang chép chữ người dùng vào tờ lệnh.',
@@ -90,7 +90,7 @@ export default [
         id: '11-02-s2a', kind: 'parry', difficulty: 1, intent: 'Đục tường',
         prompt: 'Trong tờ lệnh, hai dấu nháy quanh chữ Cỏ dùng để làm gì?',
         options: ['Báo chỗ bắt đầu và kết thúc tên', 'Trang trí cho đẹp', 'Nói rằng đây là tên bí mật'], answer: 'Báo chỗ bắt đầu và kết thúc tên',
-        pic: pic('vault', at('wall', 110, 156), at('sign', 160, 120, { text: 'Cỏ', color: 'good', move: 'bob' }), at('wall', 210, 156), at('robot', 282, 168, { size: 0.85 })),
+        pic: pic('vault', at('wall', 110, 156, { text: "'" }), at('sign', 160, 120, { text: 'Cỏ', color: 'good', move: 'bob' }), at('wall', 210, 156, { text: "'" }), at('robot', 282, 168, { size: 0.85 })),
         needs: ['sql.quote-smell'],
         hint: 'Hai dấu nháy giống như hai thứ gì đứng hai bên?',
         explain: 'Dấu nháy là bức tường: bên trong là chữ, bên ngoài là lệnh.',
@@ -103,13 +103,13 @@ export default [
       {
         id: '11-02-s2b', kind: 'parry', difficulty: 1, intent: 'Gọi đội lạ',
         prompt: "Tìm đội Neil thì được. Tìm đội O'Neil thì app báo 500. Vì sao?",
-        options: ['Dấu nháy trong tên làm vỡ tờ lệnh', 'Tên dài quá, robot đọc mỏi', "Đội O'Neil bị cấm"], answer: 'Dấu nháy trong tên làm vỡ tờ lệnh',
+        options: ['Dấu nháy trong tên làm vỡ tờ lệnh', 'Tên dài quá nên robot đọc bị mỏi mắt', "Đội O'Neil bị cấm"], answer: 'Dấu nháy trong tên làm vỡ tờ lệnh',
         pic: pic('vault', at('paper', 116, 70, { text: "name = 'O'Neil'", size: 1.2, color: 'bad', move: 'shake' }), at('robot', 256, 168, { size: 1.1 }), at('reply', 60, 138, { text: '500', size: 0.9 })),
         needs: ['sql.quote-smell'],
         hint: 'Hai cái tên khác nhau ở ký tự nào?',
         explain: 'Bức tường bị đóng quá sớm, phần còn lại thành lệnh vô nghĩa.',
         whyWrong: {
-          'Tên dài quá, robot đọc mỏi': 'Tên chỉ có sáu ký tự. Robot đọc cả triệu dòng còn được.',
+          'Tên dài quá nên robot đọc bị mỏi mắt': 'Tên chỉ có sáu ký tự. Robot đọc cả triệu dòng còn được.',
           "Đội O'Neil bị cấm": 'Không ai cấm cả. Chỉ là dấu nháy trong tên gây rắc rối.',
         },
         source: ['S11 §21'], verified: 'run',
@@ -135,7 +135,7 @@ export default [
     scenes: [
       {
         text: 'Con đỉa mừng rỡ: “Dấu nháy phá được tường ư? Vậy ta gõ dấu nháy, rồi viết thêm lệnh của ta ở bên ngoài!”.',
-        pic: pic('vault', at('leech', 84, 164, { size: 1.25, move: 'bob' }), at('wall', 180, 158, { move: 'shake' }), at('sign', 254, 122, { text: 'lệnh của đỉa', color: 'bad' }), at('bubble', 132, 40, { text: 'He he, qua tường rồi!' })),
+        pic: pic('vault', at('leech', 84, 164, { size: 1.25, move: 'bob' }), at('wall', 180, 158, { text: "'", move: 'shake' }), at('sign', 254, 122, { text: 'lệnh của đỉa', color: 'bad' }), at('bubble', 132, 40, { text: 'He he, qua tường rồi!' })),
       },
       {
         text: 'Đỉa gõ vào ô tìm kiếm một dòng lạ. OR nghĩa là “hoặc”. Còn 1=1 thì lúc nào chẳng đúng! Thế là tờ lệnh có nghĩa mới.',
@@ -228,13 +228,13 @@ export default [
       {
         id: '11-02-s4a', kind: 'parry', difficulty: 1, intent: 'Đập hộp kính',
         prompt: "Trong hộp kính có dòng độc ' OR 1=1 --. Robot làm gì?",
-        options: ['Tìm đội có đúng cái tên kỳ cục đó', 'Làm theo, mang ra cả cuốn sổ', 'Nổ tung, báo 500'], answer: 'Tìm đội có đúng cái tên kỳ cục đó',
+        options: ['Tìm đội có đúng cái tên kỳ cục đó', 'Làm theo lệnh, mang ra cả cuốn sổ', 'Nổ tung, báo 500'], answer: 'Tìm đội có đúng cái tên kỳ cục đó',
         pic: pic('vault', at('capsule', 110, 84, { text: "' OR 1=1 --", size: 1.4, move: 'shake' }), at('robot', 252, 168, { size: 1.15 }), at('leech', 60, 168, { size: 0.8 })),
         needs: ['sql.placeholder'],
         hint: 'Robot được làm theo chữ trong hộp, hay chỉ được nhìn để so tên?',
         explain: 'Chữ trong hộp chỉ là chữ. Không đội nào tên thế, nên robot về tay không.',
         whyWrong: {
-          'Làm theo, mang ra cả cuốn sổ': 'Chỉ khi chữ nằm trên tờ lệnh. Trong hộp kính thì robot không làm theo.',
+          'Làm theo lệnh, mang ra cả cuốn sổ': 'Chỉ khi chữ nằm trên tờ lệnh. Trong hộp kính thì robot không làm theo.',
           'Nổ tung, báo 500': 'Dấu nháy trong hộp không chạm vào bức tường nào cả, nên chẳng có gì vỡ.',
         },
         source: ['S11 §22'], verified: 'run',
@@ -359,7 +359,7 @@ export default [
       },
       {
         text: 'Bức tường là dấu nháy. Cửa cho đỉa chui vào là ${…}: “chép chữ vào đây”. Dấu + cũng chép y như vậy. Chỗ so với số thì chẳng có bức tường nào.',
-        pic: pic('vault', at('wall', 60, 150), at('sign', 108, 116, { text: '${q}', color: 'bad', move: 'shake' }), at('wall', 156, 150), at('leech', 250, 166, { size: 1.2, move: 'bob' }), at('bubble', 236, 46, { text: 'Cửa của ta đây!' })),
+        pic: pic('vault', at('wall', 60, 150, { text: "'" }), at('sign', 108, 116, { text: '${q}', color: 'bad', move: 'shake' }), at('wall', 156, 150, { text: "'" }), at('leech', 250, 166, { size: 1.2, move: 'bob' }), at('bubble', 236, 46, { text: 'Cửa của ta đây!' })),
         code: [
           { line: "WHERE name = '${q}'", say: 'Chép chữ người lạ vào giữa hai bức tường' },
           { line: "'… WHERE id = ' + id", say: 'Cũng là chép, chỉ viết bằng dấu +' },
@@ -414,7 +414,7 @@ export default [
         id: '11-02-s6c', kind: 'parry', difficulty: 1, intent: 'Đeo vòng tay giả',
         prompt: 'Server cần biết ai đang hỏi để chỉ đưa đồ của người đó. Nên bỏ gì vào hộp?',
         plain: 'Ai cũng tự viết được chữ trong lá thư. Chỉ có một thứ do server soi ra. Đó là thứ nào?',
-        pic: pic('vault', at('leech', 60, 166, { move: 'bob' }), at('bubble', 92, 60, { text: 'Tôi là Minh, thật mà!' }), at('capsule', 190, 96, { text: '$2: ?', size: 1.2, move: 'pulse' }), at('robot', 276, 168)),
+        pic: pic('vault', at('leech', 60, 166, { move: 'bob' }), at('bubble', 92, 60, { text: 'Tôi là Minh, thật mà!' }), at('capsule', 200, 96, { text: '$2: ?', size: 1.2, move: 'pulse' }), at('robot', 276, 168)),
         options: ['req.user.id', 'req.body.customerId', 'req.query.customer'], answer: 'req.user.id',
         needs: ['auth.ownership', 'sql.placeholder'],
         hint: 'Chữ nào người gửi thư không tự viết ra được?',

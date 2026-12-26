@@ -49,13 +49,13 @@ export default [
       {
         id: '10-03-s1c', kind: 'parry', difficulty: 1, intent: 'Giấu bánh xe xẹp',
         prompt: 'Phiếu kiểm có hai mục: chuông, phanh. Cả hai đều xanh. Còn chưa biết gì?',
-        options: ['Chuông có kêu không', 'Phanh có ăn không', 'Bánh xe có xẹp không'], answer: 'Bánh xe có xẹp không',
+        options: ['Chuông có kêu to không', 'Phanh có ăn không', 'Bánh xe có xẹp không'], answer: 'Bánh xe có xẹp không',
         pic: pic('pitch', at('paper', 90, 100, { size: 1.3 }), at('check', 160, 80), at('check', 160, 126), at('big', 250, 100, { text: '?' })),
         needs: ['test.green-proves-asked'],
         hint: 'Mục nào không có tên trong phiếu?',
         explain: 'Bánh xe không có trong phiếu, nên chưa ai xem nó.',
         whyWrong: {
-          'Chuông có kêu không': 'Chuông có trong phiếu và đã xanh. Biết rồi.',
+          'Chuông có kêu to không': 'Chuông có trong phiếu và đã xanh. Biết rồi.',
           'Phanh có ăn không': 'Phanh có trong phiếu và đã xanh. Biết rồi.',
         },
         source: ['S10 §8'], verified: 'slide',
@@ -204,13 +204,13 @@ export default [
       {
         id: '10-03-s4a', kind: 'parry', difficulty: 1, intent: 'Xúi sửa cho nhanh',
         prompt: 'Vừa thấy phanh hỏng. Cô Hà làm gì trước?',
-        options: ['Thêm dòng “thử phanh” vào phiếu', 'Sửa ngay cho nhanh', 'Bấm chuông lại'], answer: 'Thêm dòng “thử phanh” vào phiếu',
+        options: ['Thêm dòng “thử phanh” vào phiếu', 'Sửa phanh ngay cho nhanh, khỏi ghi', 'Bấm chuông lại'], answer: 'Thêm dòng “thử phanh” vào phiếu',
         pic: pic('factory', at('ha', 80, 168), at('paper', 180, 100, { size: 1.4 }), at('big', 260, 90, { text: '?' })),
         needs: ['test.hole-becomes-test'],
         hint: 'Làm sao để mai kia phanh hỏng lại thì có người biết?',
         explain: 'Ghi vào phiếu trước, thấy đỏ, rồi mới sửa cho xanh.',
         whyWrong: {
-          'Sửa ngay cho nhanh': 'Sửa xong mà phiếu vẫn thiếu dòng phanh. Mai hỏng lại thì không ai biết.',
+          'Sửa phanh ngay cho nhanh, khỏi ghi': 'Sửa xong mà phiếu vẫn thiếu dòng phanh. Mai hỏng lại thì không ai biết.',
           'Bấm chuông lại': 'Chuông thì liên quan gì tới phanh!',
         },
         source: ['S10 §8'], verified: 'slide',

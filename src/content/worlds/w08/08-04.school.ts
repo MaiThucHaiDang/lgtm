@@ -382,7 +382,7 @@ export default [
     scenes: [
       {
         text: 'Câu “sửa chỗ nào?” thì hỏi lần lượt. 1: chạy riêng có xanh không? 2: trang có đúng spec, tức lời hẹn, không? 3: spec có vừa đổi thật không?',
-        pic: pic('factory', at('sign', 160, 40, { text: '1. Riêng xanh → harness', color: 'gold' }), at('sign', 160, 76, { text: '2. Trang sai spec → src', color: 'blue' }), at('sign', 160, 112, { text: '3. Spec đổi thật → assertion', color: 'good' })),
+        pic: pic('factory', at('sign', 160, 30, { text: '1. Riêng xanh → harness', color: 'gold' }), at('sign', 160, 76, { text: '2. Trang sai spec → src', color: 'blue' }), at('sign', 160, 122, { text: '3. Spec đổi thật → assertion', color: 'good' })),
         code: [
           { line: 'test.only(…)', say: 'Chỉ chạy đúng check này, các check khác nghỉ' },
           { line: 'chạy riêng: xanh', say: 'Đồ thừa của check trước. Sửa checks/setup.js' },

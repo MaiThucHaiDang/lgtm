@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Hà và robot làm bánh dự thi. Mỗi lần đổi công thức, Hà chụp một tấm ảnh cái bếp, dán vào sổ, rồi viết một dòng bên dưới.',
-        pic: pic('factory', at('ha', 60, 168), at('robot', 250, 168), at('book', 150, 140, { size: 1.4 }), at('tray', 200, 140), at('bubble', 80, 40, { text: 'Tách! Trang số 5' })),
+        pic: pic('factory', at('ha', 60, 168), at('robot', 250, 168), at('book', 150, 140, { size: 1.4 }), at('tray', 200, 140, { text: 'bánh' }), at('bubble', 80, 40, { text: 'Tách! Trang số 5' })),
       },
       {
         text: 'Cô giám khảo Khủng Long lật bừa một trang: “Trang này kể gì?”. Hà đáp: “Cháu bớt đường. Vì bánh ngọt gắt. Cháu đã cho Tùng nếm lại rồi ạ”.',
@@ -14,20 +14,20 @@ export default [
       },
       {
         text: 'Cô gật đầu. Một trang kể đủ ba chuyện: đổi gì, vì sao, và thử bằng cách nào. Thiếu một chuyện là cô hỏi tiếp ngay.',
-        pic: pic('factory', at('sign', 70, 60, { text: '1. Đổi gì?' }), at('sign', 160, 60, { text: '2. Vì sao?' }), at('sign', 254, 60, { text: '3. Thử sao?' }), at('ha', 160, 168)),
+        pic: pic('factory', at('sign', 70, 60, { text: '1. Đổi gì?' }), at('sign', 160, 30, { text: '2. Vì sao?' }), at('sign', 254, 60, { text: '3. Thử sao?' }), at('ha', 160, 168)),
       },
     ],
     questions: [
       {
         id: '15-05-s1a', kind: 'parry', difficulty: 1, intent: 'Xé mất một chuyện',
         prompt: 'Hà kể: “Cháu bớt đường, vì bánh ngọt gắt”. Còn thiếu chuyện nào?',
-        options: ['Đã thử lại bằng cách nào', 'Đường mua ở đâu', 'Cái bếp màu gì'], answer: 'Đã thử lại bằng cách nào',
+        options: ['Đã thử lại bằng cách nào', 'Đường mua ở tiệm nào trong chợ', 'Cái bếp màu gì'], answer: 'Đã thử lại bằng cách nào',
         pic: pic('factory', at('ha', 70, 168), at('book', 170, 140), at('big', 250, 90, { text: '?' })),
         needs: ['story.three-questions'],
         hint: 'Có đổi gì rồi, có vì sao rồi. Chuyện thứ ba là gì?',
         explain: 'Phải có người nếm lại thì mới biết bớt đường là đúng.',
         whyWrong: {
-          'Đường mua ở đâu': 'Mua ở đâu cũng là đường. Cô không hỏi chuyện đi chợ.',
+          'Đường mua ở tiệm nào trong chợ': 'Mua ở đâu cũng là đường. Cô không hỏi chuyện đi chợ.',
           'Cái bếp màu gì': 'Bếp màu hồng thì bánh cũng đâu ngon hơn!',
         },
         source: ['§15'], verified: 'slide',
@@ -35,27 +35,27 @@ export default [
       {
         id: '15-05-s1b', kind: 'parry', difficulty: 1, intent: 'Bắt đọc to trang sổ',
         prompt: 'Tùng chỉ đọc to: “Đường, ba thìa, gạch đi, hai thìa”. Vì sao cô chưa vui?',
-        options: ['Tùng chưa nói vì sao phải đổi', 'Tùng đọc hơi nhỏ', 'Hai thìa vẫn còn nhiều'], answer: 'Tùng chưa nói vì sao phải đổi',
+        options: ['Tùng chưa nói vì sao phải đổi', 'Tùng đọc hơi nhỏ', 'Hai thìa đường vẫn còn quá nhiều'], answer: 'Tùng chưa nói vì sao phải đổi',
         pic: pic('factory', at('tung', 70, 168), at('book', 130, 140), at('dino', 250, 172), at('bubble', 240, 44, { text: 'Rồi sao nữa?' })),
         needs: ['story.three-questions'],
         hint: 'Ai biết chữ cũng đọc được trang đó. Cô muốn nghe thêm gì?',
         explain: 'Đọc lại chữ chưa phải là hiểu. Hiểu là nói được lý do.',
         whyWrong: {
           'Tùng đọc hơi nhỏ': 'Đọc to hơn nữa thì vẫn chỉ là đọc thôi.',
-          'Hai thìa vẫn còn nhiều': 'Cô chưa nếm mà, sao biết nhiều hay ít được.',
+          'Hai thìa đường vẫn còn quá nhiều': 'Cô chưa nếm mà, sao biết nhiều hay ít được.',
         },
         source: ['§15'], verified: 'slide',
       },
       {
         id: '15-05-s1c', kind: 'parry', difficulty: 1, intent: 'Trộm máy chụp ảnh',
         prompt: 'Vì sao Hà chụp ảnh cái bếp sau mỗi lần đổi?',
-        options: ['Làm hỏng thì còn quay lại được', 'Để khoe với hàng xóm', 'Để robot đỡ buồn'], answer: 'Làm hỏng thì còn quay lại được',
+        options: ['Làm hỏng thì còn quay lại được', 'Để khoe với các bạn hàng xóm', 'Để robot đỡ buồn'], answer: 'Làm hỏng thì còn quay lại được',
         pic: pic('factory', at('ha', 60, 168), at('paper', 150, 100), at('paper', 200, 100), at('paper', 250, 100)),
         needs: ['story.read-log'],
         hint: 'Lỡ bánh hôm nay dở hơn hôm qua thì cần gì?',
         explain: 'Có ảnh từng bước thì quay về bước còn ngon là làm lại được.',
         whyWrong: {
-          'Để khoe với hàng xóm': 'Khoe cũng vui, nhưng bếp bừa bột thế kia thì ngại lắm!',
+          'Để khoe với các bạn hàng xóm': 'Khoe cũng vui, nhưng bếp bừa bột thế kia thì ngại lắm!',
           'Để robot đỡ buồn': 'Robot đang bận cân bột, không buồn đâu.',
         },
         source: ['S02 slide 12'], verified: 'slide',
@@ -67,7 +67,7 @@ export default [
     scenes: [
       {
         text: 'Có hôm Hà mệt, chỉ ghi “sửa linh tinh”. Tuần sau mở ra, chẳng ai nhớ hôm đó sửa gì. Trang sổ thành trang vô dụng.',
-        pic: pic('factory', at('book', 160, 140, { size: 1.5 }), at('sign', 160, 50, { text: 'sửa linh tinh', color: 'bad' }), at('ha', 60, 168), at('bubble', 70, 90, { text: 'Hôm đó sửa gì ta?' })),
+        pic: pic('factory', at('book', 210, 140, { size: 1.5 }), at('sign', 214, 36, { text: 'sửa linh tinh', color: 'bad' }), at('ha', 60, 168), at('bubble', 74, 76, { text: 'Hôm đó sửa gì ta?' })),
       },
       {
         text: 'Hôm khác, robot vừa đổi bột, vừa thay lò, vừa sơn lại tường, rồi mới chụp một tấm. Bánh hỏng! Hỏng vì bột, vì lò hay vì sơn?',
@@ -82,13 +82,13 @@ export default [
       {
         id: '15-05-s2a', kind: 'parry', difficulty: 1, intent: 'Viết nguệch ngoạc',
         prompt: 'Dòng ghi chú nào giúp Hà nhất sau một tháng?',
-        options: ['Bớt đường, vì bánh ngọt gắt', 'Sửa rồi nha', 'Bánh bánh bánh'], answer: 'Bớt đường, vì bánh ngọt gắt',
+        options: ['Bớt đường, vì bánh ngọt gắt', 'Sửa rồi nha, lần này ngon lắm', 'Bánh bánh bánh'], answer: 'Bớt đường, vì bánh ngọt gắt',
         pic: pic('factory', at('book', 160, 140, { size: 1.4 }), at('ha', 60, 168), at('big', 250, 90, { text: '?' })),
         needs: ['story.three-questions'],
         hint: 'Dòng nào nói được cả đổi gì lẫn vì sao?',
         explain: 'Đọc một dòng là nhớ lại hết: đổi đường, và lý do.',
         whyWrong: {
-          'Sửa rồi nha': 'Sửa cái gì mới được chứ?',
+          'Sửa rồi nha, lần này ngon lắm': 'Sửa cái gì mới được chứ?',
           'Bánh bánh bánh': 'Nghe là thấy đói bụng, nhưng chẳng nhớ ra gì cả.',
         },
         source: ['S02 slide 12'], verified: 'slide',
@@ -96,13 +96,13 @@ export default [
       {
         id: '15-05-s2b', kind: 'parry', difficulty: 1, intent: 'Gộp ba việc một trang',
         prompt: 'Robot làm ba việc rồi chụp một tấm. Bánh hỏng thì khổ chỗ nào?',
-        options: ['Không biết hỏng vì việc nào', 'Tốn nhiều giấy ảnh', 'Trang sổ bị nặng'], answer: 'Không biết hỏng vì việc nào',
+        options: ['Không biết hỏng vì việc nào', 'Tốn nhiều giấy ảnh hơn mọi khi', 'Trang sổ bị nặng'], answer: 'Không biết hỏng vì việc nào',
         pic: pic('factory', at('robot', 60, 168), at('bomb', 170, 140, { move: 'shake' }), at('big', 250, 90, { text: '???' })),
         needs: ['story.three-questions'],
         hint: 'Muốn tìm thủ phạm, mà có tới ba kẻ tình nghi.',
         explain: 'Mỗi trang một việc thì hỏng ở trang nào là biết ngay do việc đó.',
         whyWrong: {
-          'Tốn nhiều giấy ảnh': 'Chụp một tấm thì còn đỡ tốn giấy hơn mà.',
+          'Tốn nhiều giấy ảnh hơn mọi khi': 'Chụp một tấm thì còn đỡ tốn giấy hơn mà.',
           'Trang sổ bị nặng': 'Một tấm ảnh nặng bao nhiêu đâu!',
         },
         source: ['S02 slide 22', 'S02 slide 12'], verified: 'slide',
@@ -110,14 +110,14 @@ export default [
       {
         id: '15-05-s2c', kind: 'parry', difficulty: 1, intent: 'Rủ làm một lèo',
         prompt: 'Hà sắp thay lò và đổi bột. Nên ghi sổ thế nào?',
-        options: ['Hai trang, mỗi trang một việc', 'Một trang cho cả hai', 'Khỏi ghi, nhớ được mà'], answer: 'Hai trang, mỗi trang một việc',
+        options: ['Hai trang, mỗi trang một việc', 'Một trang cho cả hai', 'Khỏi ghi, hai việc thì nhớ được mà'], answer: 'Hai trang, mỗi trang một việc',
         pic: pic('factory', at('ha', 60, 168), at('paper', 160, 100), at('paper', 230, 100)),
         needs: ['story.three-questions'],
         hint: 'Luật mới của bếp là gì?',
         explain: 'Tách ra thì kể được từng chuyện, và bỏ một việc cũng không mất việc kia.',
         whyWrong: {
           'Một trang cho cả hai': 'Lỡ lò mới làm cháy bánh, quay lại thì mất luôn cả bột mới.',
-          'Khỏi ghi, nhớ được mà': 'Tuần trước ai cũng nói câu này đó!',
+          'Khỏi ghi, hai việc thì nhớ được mà': 'Tuần trước ai cũng nói câu này đó!',
         },
         source: ['S02 slide 22'], verified: 'slide',
       },
@@ -136,7 +136,7 @@ export default [
       },
       {
         text: 'Chuyện đẹp có ba nhịp. Viết tờ hẹn: bánh phải mềm. Nếm bánh cũ: chưa mềm, đúng là đang thiếu. Rồi mới sửa công thức.',
-        pic: pic('factory', at('sign', 70, 50, { text: '1. Tờ hẹn' }), at('sign', 160, 50, { text: '2. Nếm: chưa đạt', color: 'bad' }), at('sign', 256, 50, { text: '3. Sửa', color: 'good' }), at('tung', 160, 168), at('robot', 260, 168)),
+        pic: pic('factory', at('sign', 70, 50, { text: '1. Tờ hẹn' }), at('sign', 160, 20, { text: '2. Nếm: chưa đạt', color: 'bad' }), at('sign', 256, 50, { text: '3. Sửa', color: 'good' }), at('tung', 160, 168), at('robot', 260, 168)),
       },
     ],
     questions: [
@@ -157,13 +157,13 @@ export default [
       {
         id: '15-05-s3b', kind: 'parry', difficulty: 1, intent: 'Tráo nhịp hai và ba',
         prompt: 'Vì sao phải nếm bánh cũ thấy “chưa đạt”, rồi mới sửa công thức?',
-        options: ['Để chắc cách nếm bắt được bánh dở', 'Để ăn thêm một cái', 'Để robot nghỉ mệt'], answer: 'Để chắc cách nếm bắt được bánh dở',
-        pic: pic('factory', at('tung', 70, 168), at('tray', 140, 140), at('cross', 220, 90, { move: 'pulse' })),
+        options: ['Để chắc cách nếm bắt được bánh dở', 'Để ăn thêm một cái cho khỏi phí bánh', 'Để robot nghỉ mệt'], answer: 'Để chắc cách nếm bắt được bánh dở',
+        pic: pic('factory', at('tung', 70, 168), at('tray', 140, 140, { text: 'bánh' }), at('cross', 220, 90, { move: 'pulse' })),
         needs: ['story.read-log', 'test.red-for-reason'],
         hint: 'Nếu bánh dở mà người nếm vẫn khen thì lần sau tin được không?',
         explain: 'Bánh dở mà nếm ra dở, thì lúc khen ngon mới đáng tin.',
         whyWrong: {
-          'Để ăn thêm một cái': 'Bánh cứng như đá mà, ăn thêm gãy răng đó!',
+          'Để ăn thêm một cái cho khỏi phí bánh': 'Bánh cứng như đá mà, ăn thêm gãy răng đó!',
           'Để robot nghỉ mệt': 'Robot chạy bằng pin, cứ để nó làm.',
         },
         source: ['S10 §5', 'S10 §6'], verified: 'slide',
@@ -189,11 +189,11 @@ export default [
     scenes: [
       {
         text: 'Robot hí hửng: “Cho ớt vào bánh đi, đẹp lắm!”. Hà lắc đầu, vì em bé cũng ăn. Hà gạt ớt ra.',
-        pic: pic('factory', at('robot', 80, 168), at('bubble', 100, 44, { text: 'Cho ớt vào nhé!' }), at('ha', 230, 168), at('bubble', 236, 90, { text: 'Không, có em bé!' })),
+        pic: pic('factory', at('robot', 80, 168), at('bubble', 100, 44, { text: 'Cho ớt vào nhé!' }), at('ha', 230, 168), at('bubble', 236, 85, { text: 'Không, có em bé!' })),
       },
       {
         text: 'Hà ghi vào sổ mục “Đã từ chối”: không cho ớt, vì em bé ăn cùng. Ba hôm sau Tùng hỏi, chỉ cần mở sổ là xong.',
-        pic: pic('factory', at('book', 170, 140, { size: 1.6 }), at('sign', 170, 50, { text: 'Từ chối: ớt, vì có em bé' }), at('tung', 280, 168)),
+        pic: pic('factory', at('book', 170, 140, { size: 1.6 }), at('sign', 170, 45, { text: 'Từ chối: ớt, vì có em bé' }), at('tung', 280, 168)),
       },
       {
         text: 'Mục này nói lên một điều lớn: Hà là người quyết, robot là người giúp. Sổ mà không từ chối gì bao giờ thì cô giám khảo sẽ nghi.',
@@ -218,13 +218,13 @@ export default [
       {
         id: '15-05-s4b', kind: 'parry', difficulty: 1, intent: 'Khen lấy khen để',
         prompt: 'Cả cuốn sổ không có món nào bị từ chối. Cô giám khảo nghi điều gì?',
-        options: ['Hà nhận hết mà không xem kỹ', 'Robot giỏi tuyệt đối', 'Hà quên mua sổ mới'], answer: 'Hà nhận hết mà không xem kỹ',
+        options: ['Hà nhận hết mà không xem kỹ', 'Robot giỏi quá, món nào cũng đúng', 'Hà quên mua sổ mới'], answer: 'Hà nhận hết mà không xem kỹ',
         pic: pic('factory', at('dino', 80, 172), at('book', 180, 140), at('big', 260, 80, { text: '0' })),
         needs: ['story.rejected'],
         hint: 'Robot có bao giờ gợi ý sai không?',
         explain: 'Người xem kỹ thế nào cũng có lúc nói “không”. Không lần nào thì đáng nghi.',
         whyWrong: {
-          'Robot giỏi tuyệt đối': 'Robot vừa đòi cho ớt vào bánh kem đó!',
+          'Robot giỏi quá, món nào cũng đúng': 'Robot vừa đòi cho ớt vào bánh kem đó!',
           'Hà quên mua sổ mới': 'Sổ còn cả đống trang trắng kia kìa.',
         },
         source: ['S02 slide 28'], verified: 'slide',
@@ -233,7 +233,7 @@ export default [
         id: '15-05-s4c', kind: 'parry', difficulty: 1, intent: 'Giành cầm con dao',
         prompt: 'Trong bếp này, ai quyết định cho món gì vào bánh?',
         options: ['Hà', 'Robot', 'Ai nhanh tay hơn'], answer: 'Hà',
-        pic: pic('factory', at('ha', 80, 168), at('robot', 240, 168), at('tray', 160, 140)),
+        pic: pic('factory', at('ha', 80, 168), at('robot', 240, 168), at('tray', 160, 140, { text: 'bánh' })),
         needs: ['story.rejected'],
         hint: 'Bánh dở thì cô giám khảo hỏi ai?',
         explain: 'Robot gợi ý và làm giúp. Hà đứng tên dự thi nên Hà quyết, và Hà giải thích.',
@@ -334,12 +334,12 @@ export default [
       {
         id: '15-05-s5d', kind: 'parry', difficulty: 1, intent: 'Xoá mục từ chối',
         prompt: 'Dòng nào trong AI-LOG là “gạt ớt ra khỏi bánh”?',
-        options: ['Rejected: gói lodash, vì không cần', 'Asked for: lọc sân theo tên', 'Tool: Claude Code'], answer: 'Rejected: gói lodash, vì không cần',
+        options: ['Rejected: gói lodash, vì không cần', 'Asked for: hàm lọc sân theo tên sân', 'Tool: Claude Code'], answer: 'Rejected: gói lodash, vì không cần',
         needs: ['story.rejected'],
         hint: 'Rejected nghĩa là đã từ chối.',
         explain: 'Món AI đưa mà mình không nhận, kèm lý do. Y như ớt và em bé.',
         whyWrong: {
-          'Asked for: lọc sân theo tên': 'Đây là việc mình nhờ AI làm.',
+          'Asked for: hàm lọc sân theo tên sân': 'Đây là việc mình nhờ AI làm.',
           'Tool: Claude Code': 'Đây là tên người giúp.',
         },
         source: ['S02 slide 28', '§15'], verified: 'slide',
@@ -475,12 +475,12 @@ export default [
       {
         id: '15-05-s6d', kind: 'parry', difficulty: 2, intent: 'Đòi robot bấm nút',
         prompt: 'Sắp xoá dữ liệu thật của khách. AI-LOG nên có dòng nào?',
-        options: ['Tool: none, tự làm sau khi xem lại', 'Tool: AI, cho chạy lúc nửa đêm', 'Khỏi ghi, xoá xong là hết'], answer: 'Tool: none, tự làm sau khi xem lại',
+        options: ['Tool: none, tự làm sau khi xem lại', 'Tool: AI, cho chạy một mình lúc nửa đêm', 'Khỏi ghi, xoá xong là hết'], answer: 'Tool: none, tự làm sau khi xem lại',
         needs: ['story.rejected'],
         hint: 'Xoá rồi có quay lại được không?',
         explain: 'Việc không quay lại được thì tự tay làm, và ghi rõ là mình làm.',
         whyWrong: {
-          'Tool: AI, cho chạy lúc nửa đêm': 'Lỡ xoá nhầm thì sáng ra chẳng còn gì để cứu.',
+          'Tool: AI, cho chạy một mình lúc nửa đêm': 'Lỡ xoá nhầm thì sáng ra chẳng còn gì để cứu.',
           'Khỏi ghi, xoá xong là hết': 'Có chuyện thì chẳng ai biết ai xoá, vì sao xoá.',
         },
         source: ['S02 slide 26', 'S02 slide 27'], verified: 'slide',

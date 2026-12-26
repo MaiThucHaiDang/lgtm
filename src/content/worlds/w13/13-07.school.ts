@@ -113,7 +113,7 @@ export default [
         prompt: 'Robot chỉ có danh sách cấm: cấm ô vai. Đơn có: tên, vai, tiền thưởng. Ô nào vào sổ?',
         options: ['tên', 'tên, tiền thưởng', 'tên, vai, tiền thưởng'], answer: 'tên, tiền thưởng',
         reveal: ['tên → không cấm, chép', 'vai → cấm, bỏ', 'tiền thưởng → không cấm, chép'],
-        pic: pic('pitch', at('sign', 84, 40, { text: 'Cấm: vai', color: 'bad' }), at('paper', 90, 110, { text: 'tên · vai · tiền thưởng', size: 1.2 }), at('robot', 200, 168, { move: 'bob' }), at('book', 276, 160)),
+        pic: pic('pitch', at('sign', 84, 40, { text: 'Cấm: vai', color: 'bad' }), at('paper', 104, 80, { text: 'tên · vai · tiền thưởng', size: 1.2 }), at('robot', 200, 168, { move: 'bob' }), at('book', 276, 160)),
         needs: ['auth.allow-list'],
         hint: 'Đi từng ô. Ô này có bị cấm không?',
         explain: 'Tiền thưởng không bị cấm nên vẫn lọt. Danh sách cấm hay bỏ sót.',

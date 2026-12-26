@@ -6,15 +6,15 @@ export default [
     scenes: [
       {
         text: 'Minh đi sở thú, tay cầm một tấm bản đồ sống. Minh đứng ở đâu thì trên đầu bản đồ tự hiện tên chỗ đó: “Khu Chim”.',
-        pic: pic('pitch', at('minh', 70, 168, { move: 'walk' }), at('paper', 180, 90, { text: 'KHU CHIM', size: 1.8, color: 'gold', move: 'bob' }), at('dino', 286, 160, { move: 'hop' })),
+        pic: pic('pitch', at('minh', 70, 168, { move: 'walk' }), at('paper', 180, 90, { text: 'KHU CHIM', size: 1.8, color: 'gold', move: 'bob' }), at('dino', 276, 160, { move: 'hop' })),
       },
       {
         text: 'Bên lề bản đồ có chỗ để ghi chú. Minh ghi: “chỉ xem con biết bay”. Vẫn là Khu Chim, chỉ khác cách xem thôi.',
-        pic: pic('pitch', at('paper', 120, 90, { text: 'KHU CHIM', size: 1.7, color: 'gold' }), at('sign', 236, 90, { text: '+ chỉ con biết bay' }), at('minh', 286, 168)),
+        pic: pic('pitch', at('paper', 120, 90, { text: 'KHU CHIM', size: 1.7, color: 'gold' }), at('sign', 236, 45, { text: '+ chỉ con biết bay' }), at('minh', 286, 168)),
       },
       {
         text: 'Vậy bản đồ trả lời hai câu. Tên khu: đang xem CÁI GÌ? Ghi chú bên lề: xem theo KIỂU NÀO?',
-        pic: pic('pitch', at('sign', 90, 60, { text: 'Tên khu = cái gì', color: 'gold' }), at('sign', 230, 60, { text: 'Ghi chú = kiểu nào', color: 'blue' }), at('tutin', 160, 130, { move: 'bob' })),
+        pic: pic('pitch', at('sign', 80, 60, { text: 'Tên khu = cái gì', color: 'gold' }), at('sign', 230, 60, { text: 'Ghi chú = kiểu nào', color: 'blue' }), at('tutin', 160, 130, { move: 'bob' })),
       },
     ],
     questions: [
@@ -75,7 +75,7 @@ export default [
       },
       {
         text: 'Thế là có bốn chỗ: tên khu, ghi chú bên lề, ngón tay, và sổ lớn. Mỗi thông tin hợp với đúng một chỗ.',
-        pic: pic('pitch', at('sign', 60, 60, { text: 'tên khu', color: 'gold' }), at('sign', 140, 60, { text: 'bên lề', color: 'blue' }), at('sign', 214, 60, { text: 'ngón tay' }), at('sign', 282, 60, { text: 'sổ lớn', color: 'good' }), at('minh', 160, 168)),
+        pic: pic('pitch', at('sign', 60, 60, { text: 'tên khu', color: 'gold' }), at('sign', 140, 60, { text: 'bên lề', color: 'blue' }), at('sign', 214, 30, { text: 'ngón tay' }), at('sign', 282, 60, { text: 'sổ lớn', color: 'good' }), at('minh', 160, 168)),
       },
     ],
     questions: [
@@ -111,7 +111,7 @@ export default [
         id: '08-02-s2c', kind: 'parry', difficulty: 1, intent: 'Trộn bốn chỗ ghi',
         prompt: 'Hà muốn rủ bạn tới xem đúng những con chim biết bay ở Khu Chim. Nên nhờ thứ nào?',
         options: ['Bản đồ có tên khu và ghi chú', 'Ngón tay của Hà', 'Trí nhớ của người bạn'], answer: 'Bản đồ có tên khu và ghi chú',
-        pic: pic('pitch', at('ha', 60, 168), at('paper', 150, 90, { text: 'Khu Chim + biết bay', size: 1.4, to: [230, 90] }), at('tung', 280, 168)),
+        pic: pic('pitch', at('ha', 40, 168), at('paper', 150, 90, { text: 'Khu Chim + biết bay', size: 1.4, to: [230, 90] }), at('tung', 280, 168)),
         needs: ['url.four-places'],
         hint: 'Thứ nào đưa cho người khác cầm được?',
         explain: 'Tên khu và ghi chú đều nằm trên bản đồ. Đưa bản đồ là bạn thấy y hệt.',
@@ -378,7 +378,7 @@ export default [
     scenes: [
       {
         text: 'Câu hỏi “để đâu?” thì hỏi lần lượt. 1: mai ở máy khác có cần đúng không? 2: nó là tên thứ đang xem? 3: có ai muốn gửi link không?',
-        pic: pic('pitch', at('sign', 160, 40, { text: '1. Mai, máy khác? → server', color: 'good' }), at('sign', 160, 76, { text: '2. Tên thứ đang xem? → path', color: 'gold' }), at('sign', 160, 112, { text: '3. Muốn gửi link? → query', color: 'blue' }), at('tutin', 290, 140)),
+        pic: pic('pitch', at('sign', 160, 30, { text: '1. Mai, máy khác? → server', color: 'good' }), at('sign', 160, 76, { text: '2. Tên thứ đang xem? → path', color: 'gold' }), at('sign', 160, 122, { text: '3. Muốn gửi link? → query', color: 'blue' }), at('tutin', 290, 140)),
         code: [
           { line: 'orders, accounts', say: 'Có ở câu 1: đơn hàng, tài khoản → server' },
           { line: '/orders/7', say: 'Có ở câu 2: đang xem đơn số 7 → path' },

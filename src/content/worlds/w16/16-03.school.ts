@@ -126,7 +126,7 @@ export default [
       },
       {
         text: 'Khay bốn: thư báo lỗi có mã. Bên trong ghi rõ lý do, ví dụ “HẾT GIỜ”. Cô chép đúng cái mã đó đưa cho lớp.',
-        pic: pic('gate', at('reply', 60, 90, { text: '409' }), at('paper', 130, 100, { text: 'mã: HẾT GIỜ', size: 1.4 }), at('guard', 210, 168), at('tray', 280, 150)),
+        pic: pic('gate', at('reply', 55, 85, { text: '409' }), at('paper', 130, 100, { text: 'mã: HẾT GIỜ', size: 1.4 }), at('guard', 210, 168), at('tray', 280, 150)),
       },
       {
         text: 'Có hôm cô mệt, thư lỗi nào cô cũng ghi “Có lỗi”. Lớp 5A cầm phiếu mà không biết phải đổi giờ hay phải sửa thẻ.',

@@ -79,7 +79,7 @@ export default defineLevel({
       whyWrong: {
         'Vẫn là Card của lần trước': 'Tên giống, code giống, nhưng là hai hàm khác nhau.',
         'Bản sao có đủ state cũ': 'Kiểu mới thì state bắt đầu lại. Không ai chép sang.',
-        'Một lỗi, nên trang trắng': 'Không có lỗi nào hết. Trang vẫn đẹp, chỉ là hay quên.',
+        'Một lỗi, nên trang trắng': 'React không coi đây là lỗi. Trang vẫn hiện đẹp, chỉ là hay quên.',
       },
       source: ['S07 §19'], verified: 'run',
     },
@@ -158,7 +158,7 @@ export default defineLevel({
       explain: 'Row gọi add nên phải nhận add. List đưa hàm addToCart của nó vào cái tên đó.',
       whyWrong: {
         add: 'Tên Row dùng bên trong, nên phải có trong ngoặc nhận.',
-        addToCart: 'Hàm thật của List, được đưa xuống.',
+        addToCart: 'addToCart là hàm thật của List, đưa xuống ở dòng cuối.',
         items: 'Row chỉ cần một món, không cần cả danh sách.',
         'add()': 'Có ngoặc tròn là gọi luôn trong lúc vẽ.',
       },
@@ -400,8 +400,8 @@ export default defineLevel({
           hint: 'View phải là một component có sẵn. Có dấu => là đang viết ra hàm mới.',
           explain: 'View chỉ là cái tên trỏ tới hàm có sẵn, nên hợp lệ. Viết () => <Home /> là tạo kiểu mới mỗi lần vẽ.',
           whyWrong: {
-            Home: 'Chỉ tới hàm Home có sẵn.',
-            Cart: 'Chỉ tới hàm Cart có sẵn.',
+            Home: 'Home đứng ngay sau dấu ?, dành cho lúc tab là home.',
+            Cart: 'Cart đứng sau dấu :, dành cho lúc tab không phải home.',
             '() => <Home />': 'Hàm mới trong mỗi lần vẽ: Home bị dựng lại, mất hết state.',
             '<Cart />': 'Đây là một thẻ đã tạo, không phải component. Dùng <View /> sẽ hỏng.',
           },
@@ -417,8 +417,8 @@ export default defineLevel({
           hint: 'Thứ nằm giữa <Panel> và </Panel> tới tay Panel dưới tên gì?',
           explain: 'children là prop đặc biệt: thứ được đặt giữa hai thẻ. Khung nằm ngoài nên CartList bên trong được giữ.',
           whyWrong: {
-            children: 'Những gì nằm giữa thẻ mở và thẻ đóng.',
-            title: 'Chữ tiêu đề, đúng tên Panel chờ.',
+            children: 'children là thứ nằm giữa thẻ mở và thẻ đóng. Panel nhận nó ở dòng đầu.',
+            title: 'title là chữ tiêu đề, truyền ở dòng gọi Panel.',
             CartList: 'Panel không cần biết bên trong là gì.',
             name: 'Panel chờ title, đưa name thì tiêu đề trống.',
           },
@@ -453,7 +453,7 @@ export default defineLevel({
           whyWrong: {
             key: 'Tên riêng cho từng dòng trong danh sách.',
             row: 'Đưa hàm cho map, để map gọi với từng món.',
-            '<row />': 'Chữ thường thì React tưởng là một thẻ HTML tên row.',
+            '<row />': 'Thẻ viết chữ thường thì React tưởng là thẻ HTML tên row, không phải hàm của mình.',
             'row()': 'Gọi luôn khi chưa có món nào, p là undefined.',
             id: 'React không dùng id để phân biệt các dòng.',
           },

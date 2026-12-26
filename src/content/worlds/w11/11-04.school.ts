@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Hà mở quán ăn cạnh sân bóng. Quán có ba món: chè 10 đồng, bánh 20 đồng, phở 30 đồng. Robot trong bếp bày món lên khay.',
-        pic: pic('factory', at('ha', 52, 168), at('sign', 60, 44, { text: 'Quán của Hà' }), at('tray', 170, 150), at('robot', 264, 168, { move: 'bob' })),
+        pic: pic('factory', at('ha', 52, 168), at('sign', 60, 44, { text: 'Quán của Hà' }), at('tray', 170, 150, { text: 'món' }), at('robot', 264, 168, { move: 'bob' })),
       },
       {
         text: 'Khách viết lên phiếu: “Xếp theo giá”. Robot đọc phiếu và bày từ rẻ tới đắt: chè, bánh, phở.',
@@ -22,7 +22,7 @@ export default [
         id: '11-04-s1a', kind: 'trace', difficulty: 1, intent: 'Tráo khay món',
         prompt: 'Bánh 20 đồng, chè 10 đồng, phở 30 đồng. Phiếu ghi “xếp theo giá”. Món nào đứng đầu?',
         options: ['Chè', 'Bánh', 'Phở'], answer: 'Chè',
-        pic: pic('factory', at('paper', 70, 90, { text: 'Xếp theo giá' }), at('tray', 170, 150), at('big', 170, 60, { text: '?' }), at('robot', 270, 168)),
+        pic: pic('factory', at('paper', 70, 90, { text: 'Xếp theo giá' }), at('tray', 170, 150, { text: 'món' }), at('big', 170, 60, { text: '?' }), at('robot', 270, 168)),
         needs: ['sql.name-not-value'],
         hint: 'Robot bày từ rẻ tới đắt. Món nào rẻ nhất?',
         explain: 'Chè chỉ có 10 đồng, rẻ nhất, nên đứng đầu.',
@@ -36,14 +36,14 @@ export default [
       {
         id: '11-04-s1b', kind: 'parry', difficulty: 1, intent: 'Giấu bớt món',
         prompt: 'Khách đổi từ “xếp theo giá” sang “xếp theo tên”. Khay món thay đổi ra sao?',
-        options: ['Vẫn ba món đó, khác chỗ đứng', 'Mất bớt một món', 'Giá các món thay đổi'], answer: 'Vẫn ba món đó, khác chỗ đứng',
-        pic: pic('factory', at('paper', 60, 60, { text: 'theo giá' }), at('paper', 60, 124, { text: 'theo tên', color: 'gold' }), at('tray', 180, 150, { move: 'shake' }), at('robot', 274, 168)),
+        options: ['Vẫn ba món đó, khác chỗ đứng', 'Mất bớt một món', 'Vẫn ba món, nhưng khác giá'], answer: 'Vẫn ba món đó, khác chỗ đứng',
+        pic: pic('factory', at('paper', 60, 60, { text: 'theo giá' }), at('paper', 60, 124, { text: 'theo tên', color: 'gold' }), at('tray', 180, 150, { text: 'món', move: 'shake' }), at('robot', 274, 168)),
         needs: ['sql.name-not-value'],
         hint: 'Xếp hàng lại thì có ai biến mất không?',
         explain: 'Xếp chỉ đổi thứ tự. Món và giá vẫn y nguyên.',
         whyWrong: {
           'Mất bớt một món': 'Robot chỉ đổi chỗ, không ăn vụng đâu!',
-          'Giá các món thay đổi': 'Đổi chỗ đứng thì chè vẫn 10 đồng.',
+          'Vẫn ba món, nhưng khác giá': 'Đổi chỗ đứng thì chè vẫn 10 đồng.',
         },
         source: ['S10 §23'], verified: 'run',
       },
@@ -51,7 +51,7 @@ export default [
         id: '11-04-s1c', kind: 'parry', difficulty: 1, intent: 'Giành quyền chọn',
         prompt: 'Trong quán, ai chọn kiểu xếp, và ai làm việc xếp?',
         options: ['Khách chọn, robot xếp', 'Robot chọn, khách xếp', 'Không ai chọn cả'], answer: 'Khách chọn, robot xếp',
-        pic: pic('factory', at('minh', 60, 168), at('paper', 120, 96, { move: 'bob' }), at('robot', 250, 168), at('tray', 190, 150)),
+        pic: pic('factory', at('minh', 60, 168), at('paper', 120, 96, { move: 'bob' }), at('robot', 250, 168), at('tray', 190, 150, { text: 'món' })),
         needs: ['sql.allow-list'],
         hint: 'Ai cầm bút viết phiếu?',
         explain: 'Khách viết phiếu, robot làm theo. Vì vậy phải để ý xem khách viết gì!',
@@ -97,13 +97,13 @@ export default [
       {
         id: '11-04-s2b', kind: 'parry', difficulty: 1, intent: 'Bắt cả quán chờ',
         prompt: 'Robot ngủ vì phiếu gian. Ai là người khổ?',
-        options: ['Quán và mọi khách đang chờ', 'Chỉ có kẻ gian', 'Không ai cả'], answer: 'Quán và mọi khách đang chờ',
+        options: ['Quán và mọi khách đang chờ', 'Chỉ có kẻ gian viết phiếu', 'Không ai cả'], answer: 'Quán và mọi khách đang chờ',
         pic: pic('factory', at('minh', 50, 168), at('tung', 100, 168), at('ha', 150, 168), at('robot', 260, 168), at('bubble', 250, 40, { text: 'Khò khò…' })),
         needs: ['sql.allow-list'],
         hint: 'Trong bếp chỉ có mấy robot làm món cho mọi người?',
         explain: 'Bếp dùng chung cho cả quán. Bếp bận làm việc vô ích thì khách nào cũng chờ.',
         whyWrong: {
-          'Chỉ có kẻ gian': 'Kẻ gian đi về rồi. Khách thật mới ngồi chờ.',
+          'Chỉ có kẻ gian viết phiếu': 'Kẻ gian đi về rồi. Khách thật mới ngồi chờ.',
           'Không ai cả': 'Nhìn xem, cả quán đang đói bụng kìa!',
         },
         source: ['S10 §23'], verified: 'slide',
@@ -111,14 +111,14 @@ export default [
       {
         id: '11-04-s2c', kind: 'parry', difficulty: 1, intent: 'Đổ lỗi cho robot',
         prompt: 'Muốn chuyện này không xảy ra nữa, Hà nên làm gì?',
-        options: ['Xem phiếu trước khi đưa vào bếp', 'Mắng robot cho nó chừa', 'Mua thêm khay thật to'], answer: 'Xem phiếu trước khi đưa vào bếp',
+        options: ['Xem phiếu trước khi đưa vào bếp', 'Mắng robot cho nó chừa', 'Mua thêm khay thật to cho robot'], answer: 'Xem phiếu trước khi đưa vào bếp',
         pic: pic('factory', at('ha', 160, 168), at('paper', 90, 96, { text: '???', color: 'bad' }), at('robot', 270, 168), at('bug', 40, 124)),
         needs: ['sql.check-first'],
         hint: 'Phiếu gian lọt vào bếp vì ai đã quên làm gì?',
         explain: 'Chặn ở quầy thì phiếu gian không bao giờ tới tay robot.',
         whyWrong: {
           'Mắng robot cho nó chừa': 'Robot làm đúng theo phiếu mà. Nó đâu có lỗi.',
-          'Mua thêm khay thật to': 'Khay to thì robot vẫn ngủ, có món nào mà bày.',
+          'Mua thêm khay thật to cho robot': 'Khay to thì robot vẫn ngủ, có món nào mà bày.',
         },
         source: ['S10 §23'], verified: 'slide',
       },
@@ -133,7 +133,7 @@ export default [
       },
       {
         text: 'Robot nhìn hộp và thấy một chữ: “giá”. Nó nói: “Chữ đẹp đó”. Rồi nó để yên khay món, không xếp gì cả.',
-        pic: pic('factory', at('capsule', 100, 104, { text: 'giá', size: 1.2 }), at('robot', 240, 168, { size: 1.1 }), at('bubble', 226, 40, { text: 'Một chữ rất đẹp!' }), at('tray', 170, 156)),
+        pic: pic('factory', at('capsule', 100, 104, { text: 'giá', size: 1.2 }), at('robot', 240, 168, { size: 1.1 }), at('bubble', 226, 40, { text: 'Một chữ rất đẹp!' }), at('tray', 170, 156, { text: 'món' })),
       },
       {
         text: 'Hộp kính hợp với thứ để so sánh, như “món dưới 20 đồng”. Còn xếp theo gì là lời dặn, phải ghi ngay trên phiếu.',
@@ -144,13 +144,13 @@ export default [
       {
         id: '11-04-s3a', kind: 'trace', difficulty: 1, intent: 'Khoá chữ vào hộp',
         prompt: 'Chữ “giá” nằm trong hộp kính. Robot có xếp món theo giá không?',
-        options: ['Không, khay để nguyên', 'Có, từ rẻ tới đắt', 'Có, từ đắt tới rẻ'], answer: 'Không, khay để nguyên',
-        pic: pic('factory', at('capsule', 90, 104, { text: 'giá', size: 1.2 }), at('tray', 170, 156), at('big', 170, 60, { text: '?' }), at('robot', 264, 168)),
+        options: ['Không, khay để nguyên', 'Có, xếp từ rẻ tới đắt', 'Có, từ đắt tới rẻ'], answer: 'Không, khay để nguyên',
+        pic: pic('factory', at('capsule', 90, 104, { text: 'giá', size: 1.2 }), at('tray', 170, 156, { text: 'món' }), at('big', 170, 60, { text: '?' }), at('robot', 264, 168)),
         needs: ['sql.name-not-value'],
         hint: 'Chữ trong hộp kính thì robot chỉ nhìn, không làm theo.',
         explain: 'Với robot, đó chỉ là một chữ. Lời dặn không nằm trong hộp được.',
         whyWrong: {
-          'Có, từ rẻ tới đắt': 'Muốn vậy thì “giá” phải được ghi thẳng trên phiếu.',
+          'Có, xếp từ rẻ tới đắt': 'Muốn vậy thì “giá” phải được ghi thẳng trên phiếu.',
           'Có, từ đắt tới rẻ': 'Robot không làm theo chữ trong hộp, xuôi hay ngược cũng vậy.',
         },
         reveal: ['khay để nguyên', 'không ai báo lỗi'],
@@ -173,13 +173,13 @@ export default [
       {
         id: '11-04-s3c', kind: 'parry', difficulty: 1, intent: 'Đánh lạc hướng',
         prompt: 'Kiểu xếp không bỏ vào hộp được. Vậy làm sao cho an toàn?',
-        options: ['Chỉ nhận vài kiểu quán đã chọn sẵn', 'Khách viết gì cũng ghi lên phiếu', 'Cấm mọi khách tới quán'], answer: 'Chỉ nhận vài kiểu quán đã chọn sẵn',
+        options: ['Chỉ nhận vài kiểu quán đã chọn sẵn', 'Khách viết gì thì chép y lên phiếu', 'Cấm mọi khách tới quán'], answer: 'Chỉ nhận vài kiểu quán đã chọn sẵn',
         pic: pic('factory', at('ha', 60, 168), at('sign', 170, 60, { text: 'tên, giá', color: 'good' }), at('robot', 270, 168), at('big', 170, 130, { text: '?' })),
         needs: ['sql.allow-list', 'sql.name-not-value'],
         hint: 'Quán ăn nào cũng có một tấm bảng ghi sẵn các món.',
         explain: 'Quán chọn sẵn vài kiểu. Ngoài những kiểu đó thì không nhận.',
         whyWrong: {
-          'Khách viết gì cũng ghi lên phiếu': 'Vậy là kẻ gian lại bắt robot đi ngủ.',
+          'Khách viết gì thì chép y lên phiếu': 'Vậy là kẻ gian lại bắt robot đi ngủ.',
           'Cấm mọi khách tới quán': 'An toàn thật, nhưng quán dẹp tiệm luôn!',
         },
         source: ['S11 §22', 'S10 §23'], verified: 'slide',
@@ -234,13 +234,13 @@ export default [
       {
         id: '11-04-s4c', kind: 'parry', difficulty: 1, intent: 'Pha chữ thật giả',
         prompt: 'Kẻ gian ghi: “giá, rồi đi ngủ”. Thực đơn có “tên” và “giá”. Có nhận không?',
-        options: ['Không, phải giống y hệt', 'Có, vì có chữ “giá”', 'Có, nhưng bỏ phần sau'], answer: 'Không, phải giống y hệt',
+        options: ['Không, phải giống y hệt', 'Có, vì trong đó có chữ “giá”', 'Có, nhưng bỏ phần sau'], answer: 'Không, phải giống y hệt',
         pic: pic('factory', at('bug', 44, 124, { move: 'bob' }), at('paper', 112, 90, { text: 'giá, rồi ngủ', color: 'bad' }), at('ha', 196, 168), at('sign', 226, 40, { text: 'tên, giá', color: 'good' })),
         needs: ['sql.allow-list'],
         hint: 'Trên thực đơn có dòng nào viết y như vậy không?',
         explain: 'Phải trùng y hệt một dòng trên thực đơn. Thêm một chữ cũng không nhận.',
         whyWrong: {
-          'Có, vì có chữ “giá”': 'Nhận kiểu đó thì câu “đi ngủ” cũng lẻn vào theo.',
+          'Có, vì trong đó có chữ “giá”': 'Nhận kiểu đó thì câu “đi ngủ” cũng lẻn vào theo.',
           'Có, nhưng bỏ phần sau': 'Đừng sửa phiếu giúp kẻ gian. Sai thì trả lại thôi.',
         },
         source: ['S10 §23'], verified: 'run',
@@ -254,7 +254,7 @@ export default [
     scenes: [
       {
         text: 'Hà ở quầy là server. Robot trong bếp là database. Từ giờ ta xếp sân bóng thay cho món ăn. Sổ sân tên là pitches. Cột name là tên, cột price là giá.',
-        pic: pic('factory', at('ha', 56, 168), at('sign', 64, 40, { text: 'server' }), at('sign', 160, 60, { text: 'thực đơn: SORTS', color: 'good' }), at('robot', 262, 168), at('sign', 262, 40, { text: 'database' })),
+        pic: pic('factory', at('ha', 56, 168), at('sign', 64, 40, { text: 'server' }), at('sign', 160, 70, { text: 'thực đơn: SORTS', color: 'good' }), at('robot', 262, 168), at('sign', 262, 40, { text: 'database' })),
         code: [
           { line: "const SORTS = ['name', 'price'];", say: 'Tấm thực đơn: chỉ có hai tên này' },
           { line: 'const sort = req.query.sort;', say: 'Đọc ô “xếp theo” trên phiếu của khách' },
@@ -379,7 +379,7 @@ export default [
     scenes: [
       {
         text: 'Bước 1, tìm chữ của khách: req.query. Bước 2, tìm chỗ so với danh sách. Bước 3, xem database bị hỏi trước hay sau chỗ so.',
-        pic: pic('gate', at('letter', 40, 104, { to: [96, 104] }), at('sign', 60, 44, { text: '1. req.query' }), at('sign', 160, 44, { text: '2. includes', color: 'good' }), at('ha', 160, 168), at('sign', 262, 44, { text: '3. pool.query' }), at('robot', 262, 168)),
+        pic: pic('gate', at('letter', 40, 104, { to: [96, 104] }), at('sign', 60, 44, { text: '1. req.query' }), at('sign', 160, 74, { text: '2. includes', color: 'good' }), at('ha', 160, 168), at('sign', 262, 44, { text: '3. pool.query' }), at('robot', 262, 168)),
         code: [
           { line: 'const sort = req.query.sort;', say: 'Bước 1: chữ của khách' },
           { line: 'if (!SORTS.includes(sort))', say: 'Bước 2: hỏi danh sách của server' },
@@ -391,7 +391,7 @@ export default [
       },
       {
         text: 'Hỏi rồi chọn: sau dấu ? là khi đúng, sau dấu : là khi sai. ASC là nhỏ tới lớn, DESC là lớn tới nhỏ. Bỏ hai chữ đó vào hộp kính thì robot báo lỗi. Dấu ?? là “không có thì lấy cái sau”.',
-        pic: pic('pitch', at('minh', 50, 162), at('sign', 110, 50, { text: 'ASC: 10, 20, 30', color: 'good' }), at('sign', 230, 50, { text: 'DESC: 30, 20, 10', color: 'gold' }), at('ball', 170, 140, { move: 'hop' })),
+        pic: pic('pitch', at('minh', 50, 162), at('sign', 95, 50, { text: 'ASC: 10, 20, 30', color: 'good' }), at('sign', 230, 50, { text: 'DESC: 30, 20, 10', color: 'gold' }), at('ball', 170, 140, { move: 'hop' })),
         code: [
           { line: "const dir = req.query.order === 'desc'", say: 'Khách có gửi đúng chữ desc không?' },
           { line: "  ? 'DESC' : 'ASC';", say: 'Đúng thì DESC, còn lại thì ASC' },

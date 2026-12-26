@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'May mà cỏ nằm dưới đất, không nằm trong đầu bác. Bác quên thì cỏ vẫn còn đó. Sáng ra bác chỉ cần nhìn sân là biết.',
-        pic: pic('pitch', at('guard', 60, 164), at('sign', 150, 130, { text: 'luống A', color: 'good' }), at('sign', 212, 130, { text: 'luống B', color: 'good' }), at('sign', 274, 130, { text: 'luống C', color: 'good' }), at('check', 212, 70, { move: 'pulse' })),
+        pic: pic('pitch', at('guard', 60, 164), at('sign', 150, 130, { text: 'luống A', color: 'good' }), at('sign', 212, 100, { text: 'luống B', color: 'good' }), at('sign', 274, 130, { text: 'luống C', color: 'good' }), at('check', 212, 70, { move: 'pulse' })),
       },
       {
         text: 'Server chính là bác Tư: tắt rồi bật lại là quên hết. Database là mảnh đất: thứ gì đã gieo xuống đó thì ở lại.',
@@ -22,7 +22,7 @@ export default [
         id: '11-08-s1a', kind: 'parry', difficulty: 1, intent: 'Làm bác Tư quên',
         prompt: 'Bác Tư ngủ dậy và quên hết. Ba luống cỏ hôm qua thì sao?',
         options: ['Vẫn còn dưới đất', 'Biến mất theo giấc ngủ', 'Chỉ còn một luống'], answer: 'Vẫn còn dưới đất',
-        pic: pic('pitch', at('guard', 60, 164), at('sign', 150, 130, { text: 'luống A', color: 'good' }), at('sign', 212, 130, { text: 'luống B', color: 'good' }), at('sign', 274, 130, { text: 'luống C', color: 'good' })),
+        pic: pic('pitch', at('guard', 60, 164), at('sign', 150, 130, { text: 'luống A', color: 'good' }), at('sign', 212, 100, { text: 'luống B', color: 'good' }), at('sign', 274, 130, { text: 'luống C', color: 'good' })),
         needs: ['sql.table'],
         hint: 'Cỏ nằm ở đâu: trong đầu bác, hay dưới đất?',
         explain: 'Cỏ nằm dưới đất nên không mất. Dữ liệu trong database cũng vậy, server có tắt cũng không sao.',
@@ -75,7 +75,7 @@ export default [
       },
       {
         text: 'Bác sửa phiếu: “Nhổ sạch trước, rồi gieo A, B, C”. Giờ làm một lần hay mười lần, sân vẫn đúng ba luống.',
-        pic: pic('pitch', at('guard', 44, 164, { move: 'bob' }), at('paper', 130, 74, { text: '1. nhổ sạch', size: 1.2 }), at('paper', 214, 74, { text: '2. gieo A, B, C', size: 1.2 }), at('big', 180, 140, { text: 'luôn là 3', color: 'good' }), at('check', 284, 130)),
+        pic: pic('pitch', at('guard', 44, 164, { move: 'bob' }), at('paper', 90, 74, { text: '1. nhổ sạch', size: 1.2 }), at('paper', 214, 74, { text: '2. gieo A, B, C', size: 1.2 }), at('big', 190, 145, { text: 'luôn là 3', color: 'good' }), at('check', 286, 92)),
       },
     ],
     questions: [
@@ -83,7 +83,7 @@ export default [
         id: '11-08-s2a', kind: 'trace', difficulty: 1, intent: 'Gieo thêm lần nữa',
         prompt: 'Phiếu chỉ ghi “gieo ba luống”. Bác làm theo phiếu hai lần. Sân có mấy luống?',
         options: ['3', '6', '0'], answer: '6',
-        pic: pic('pitch', at('guard', 60, 164), at('paper', 150, 80, { text: 'gieo 3 luống', size: 1.3 }), at('big', 250, 90, { text: 'x 2' })),
+        pic: pic('pitch', at('guard', 60, 164), at('paper', 145, 80, { text: 'gieo 3 luống', size: 1.3 }), at('big', 250, 90, { text: 'x 2' })),
         needs: ['seed.same-result'],
         hint: 'Phiếu này không bảo nhổ cái cũ. Lần hai được cộng thêm.',
         explain: 'Mỗi lần thêm ba luống mà không nhổ gì, nên thành sáu. Đó là gieo đôi.',
@@ -98,7 +98,7 @@ export default [
         id: '11-08-s2b', kind: 'trace', difficulty: 1, intent: 'Gieo mười lần liền',
         prompt: 'Phiếu mới ghi “nhổ sạch, rồi gieo ba luống”. Bác làm mười lần. Sân có mấy luống?',
         options: ['30', '3', '10'], answer: '3',
-        pic: pic('pitch', at('guard', 60, 164), at('paper', 150, 80, { text: 'nhổ, rồi gieo 3', size: 1.3 }), at('big', 250, 90, { text: 'x 10' })),
+        pic: pic('pitch', at('guard', 60, 164), at('paper', 120, 75, { text: 'nhổ, rồi gieo 3', size: 1.3 }), at('big', 250, 90, { text: 'x 10' })),
         needs: ['seed.same-result'],
         hint: 'Trước mỗi lần gieo, sân có gì không?',
         explain: 'Lần nào cũng nhổ sạch rồi mới gieo, nên lúc xong luôn là ba.',
@@ -199,7 +199,7 @@ export default [
       },
       {
         text: 'Cách hay: viết một phiếu việc mới, chỉ ghi “lắp thêm vòi nước”. Sân và thẻ cũ còn nguyên. Phiếu việc đó tên là migration.',
-        pic: pic('pitch', at('guard', 60, 164, { move: 'bob' }), at('paper', 150, 80, { text: 'lắp thêm vòi', size: 1.3 }), at('sign', 250, 60, { text: 'vẫn 200 thẻ', color: 'good' }), at('check', 250, 120)),
+        pic: pic('pitch', at('guard', 60, 164, { move: 'bob' }), at('paper', 135, 80, { text: 'lắp thêm vòi', size: 1.3 }), at('sign', 250, 60, { text: 'vẫn 200 thẻ', color: 'good' }), at('check', 250, 120)),
       },
     ],
     questions: [
@@ -289,7 +289,7 @@ export default [
       },
       {
         text: 'Phiếu “lắp thêm vòi” là migration: một file mới có ALTER TABLE. Dòng cũ còn nguyên, ô mới để trống, gọi là null.',
-        pic: pic('pitch', at('paper', 90, 80, { text: 'file mới: 002', size: 1.3 }), at('arrow', 160, 90), at('sign', 246, 80, { text: 'bookings + cột phone', color: 'good' })),
+        pic: pic('pitch', at('paper', 80, 80, { text: 'file mới: 002', size: 1.3 }), at('arrow', 160, 90), at('sign', 246, 80, { text: 'bookings + cột phone', color: 'good' })),
         code: [
           { line: 'ALTER TABLE bookings', say: 'Sửa bảng bookings đang có' },
           { line: '  ADD COLUMN phone text;', say: 'thêm một cột tên phone, là chữ' },
@@ -394,7 +394,7 @@ export default [
     scenes: [
       {
         text: 'Đọc seed theo ba bước. Bước 1, tìm lệnh dọn. Bước 2, xem lệnh gieo. Bước 3, tưởng tượng chạy lại lần hai.',
-        pic: pic('vault', at('paper', 80, 80, { text: 'dọn?', size: 1.2 }), at('paper', 160, 80, { text: 'gieo gì?', size: 1.2 }), at('paper', 240, 80, { text: 'lần hai?', size: 1.2 }), at('robot', 160, 168, { move: 'bob' })),
+        pic: pic('vault', at('paper', 80, 80, { text: 'dọn?', size: 1.2 }), at('paper', 155, 80, { text: 'gieo gì?', size: 1.2 }), at('paper', 240, 80, { text: 'lần hai?', size: 1.2 }), at('robot', 160, 168, { move: 'bob' })),
         code: [
           { line: 'CREATE TABLE pitches (', say: 'Bước 1: không thấy lệnh dọn nào' },
           { line: '  id int GENERATED ALWAYS', say: 'cột id tự đánh số 1, 2, 3…' },
@@ -426,7 +426,7 @@ export default [
       },
       {
         text: 'Muốn chắc phiếu gieo tốt thì viết test: gieo hai lần rồi đếm. assert là người chấm bài, không đạt là báo đỏ.',
-        pic: pic('factory', at('robot', 70, 166, { move: 'bob' }), at('big', 170, 70, { text: 'gieo x 2' }), at('check', 260, 90, { move: 'pulse' })),
+        pic: pic('factory', at('robot', 70, 166, { move: 'bob' }), at('big', 175, 65, { text: 'gieo x 2' }), at('check', 260, 90, { move: 'pulse' })),
         code: [
           { line: 'await seed();', say: 'Gieo lần một, chờ xong' },
           { line: 'await seed();', say: 'Gieo lần hai, chờ xong' },

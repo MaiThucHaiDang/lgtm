@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Minh sợ người lạ mò vào phòng riêng. Bạn ấy gỡ tấm biển chỉ đường xuống, rồi phủi tay: “Xong, không ai biết đường nữa!”.',
-        pic: pic('gate', at('minh', 70, 168), at('sign', 130, 110, { text: 'Phòng riêng →', move: 'drop' }), at('cross', 130, 70), at('bubble', 86, 34, { text: 'Xong, an toàn rồi!' }), at('gate', 262, 168)),
+        pic: pic('gate', at('minh', 70, 168), at('sign', 140, 110, { text: 'Phòng riêng →', move: 'drop' }), at('cross', 130, 70), at('bubble', 86, 34, { text: 'Xong, an toàn rồi!' }), at('gate', 262, 168)),
       },
       {
         text: 'Có một con bọ nhớ đường, cứ thế đi thẳng tới. Cửa không khoá, nó đẩy một cái là vào. Gỡ biển chỉ làm khó người ngoan thôi.',
@@ -197,7 +197,7 @@ export default [
       },
       {
         text: 'Vì vậy quầy phải đọc giấy trước khi đưa đi. Phòng trong nhà mình thì được. Nhà khác thì bỏ giấy, đưa Hà về sảnh.',
-        pic: pic('gate', at('server', 70, 168), at('paper', 140, 70, { text: 'nhà bọ', color: 'bad' }), at('cross', 140, 70), at('sign', 236, 60, { text: 'Trong nhà mình?', color: 'good' }), at('ha', 270, 168)),
+        pic: pic('gate', at('server', 70, 168), at('paper', 140, 50, { text: 'nhà bọ', color: 'bad' }), at('cross', 140, 70), at('sign', 236, 60, { text: 'Trong nhà mình?', color: 'good' }), at('ha', 270, 168)),
       },
     ],
     questions: [
@@ -205,7 +205,7 @@ export default [
         id: '08-05-s4a', kind: 'parry', difficulty: 1, intent: 'Dúi tờ giấy giả',
         prompt: 'Tờ giấy hẹn nào thì quầy được làm theo?',
         options: ['Phòng riêng của câu lạc bộ', 'Nhà bọ, trang trí y như câu lạc bộ', 'Bãi đất trống bên kia sông'], answer: 'Phòng riêng của câu lạc bộ',
-        pic: pic('gate', at('paper', 60, 80, { text: 'nhà bọ' }), at('paper', 160, 80, { text: 'phòng riêng' }), at('paper', 260, 80, { text: 'bãi đất' }), at('server', 160, 168)),
+        pic: pic('gate', at('paper', 60, 80, { text: 'nhà bọ' }), at('paper', 160, 75, { text: 'phòng riêng' }), at('paper', 260, 80, { text: 'bãi đất' }), at('server', 160, 168)),
         needs: ['auth.safe-next'],
         hint: 'Chỗ nào nằm bên trong nhà mình?',
         explain: 'Chỉ đi theo giấy nếu chỗ đó ở trong nhà mình.',
@@ -394,7 +394,7 @@ export default [
     scenes: [
       {
         text: 'Mở nắp safeNext. HOME là nhà mình, ở đây là https://shop.example. new URL tính ra địa chỉ đầy đủ. origin là phần đầu, cho biết nhà nào.',
-        pic: pic('gate', at('paper', 60, 80, { text: '/account' }), at('arrow', 116, 86), at('sign', 220, 60, { text: 'https://shop.example/account', color: 'good' }), at('tutin', 220, 130, { move: 'bob' })),
+        pic: pic('gate', at('paper', 50, 80, { text: '/account' }), at('arrow', 116, 86), at('sign', 220, 60, { text: 'https://shop.example/account', color: 'good' }), at('tutin', 220, 130, { move: 'bob' })),
         code: [
           { line: 'function safeNext(n) {', say: 'Người kiểm giấy, tay cầm tờ giấy n' },
           { line: '  const url = new URL(n, HOME);', say: 'Xuất phát từ nhà mình, giấy này dẫn tới đâu?' },

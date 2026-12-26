@@ -98,7 +98,7 @@ export default [
         id: '13-06-s2b', kind: 'parry', difficulty: 1, intent: 'Dụ robot lỡ lời',
         prompt: 'Hà xin mở tủ 7 của Minh, rồi xin mở tủ 999 không có thật. Robot nên đáp thế nào?',
         options: ['Cả hai lần đều “không có”', 'Lần đầu “của Minh”, lần sau “không có”', 'Lần đầu mở tủ, lần sau “không có”'], answer: 'Cả hai lần đều “không có”',
-        pic: pic('vault', at('ha', 50, 168), at('gate', 150, 166, { text: '7', color: 'gold' }), at('sign', 238, 110, { text: '999 ???' }), at('reply', 150, 44, { text: '404' }), at('reply', 238, 44, { text: '404' })),
+        pic: pic('vault', at('ha', 50, 168), at('gate', 150, 166, { text: '7', color: 'gold' }), at('sign', 238, 110, { text: '999 ???' }), at('reply', 150, 34, { text: '404' }), at('reply', 238, 44, { text: '404' })),
         needs: ['auth.ownership', 'auth.401-403-404'],
         hint: 'Có nên cho Hà biết tủ nào đang có đồ không?',
         explain: 'Hai câu trả lời giống hệt nhau thì Hà không dò được tủ nào có thật.',

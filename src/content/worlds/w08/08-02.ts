@@ -172,7 +172,7 @@ export default defineLevel({
       id: '08-02-m8', kind: 'parry', difficulty: 1, intent: 'Cất đơn vào túi áo',
       prompt: 'Tự Tin cất đơn hàng vừa đặt trong useState cho nhanh. Hỏng ở đâu?',
       plain: 'Chuyện quan trọng mà chỉ chỉ bằng ngón tay, không ghi vào sổ lớn.',
-      pic: pic('pitch', at('tutin', 80, 110, { move: 'bob' }), at('bubble', 110, 38, { text: 'Nhớ trong đầu là đủ!' }), at('book', 230, 140, { size: 1.4 }), at('cross', 230, 90)),
+      pic: pic('pitch', at('tutin', 80, 110, { move: 'bob' }), at('bubble', 110, 38, { text: 'Nhớ trong đầu là đủ!' }), at('book', 230, 140, { size: 1.4 }), at('cross', 235, 90)),
       options: ['Mai mở máy khác là mất đơn', 'Đơn hàng nên nằm trên query', 'useState không chứa được số tiền', 'Đơn chỉ cần lúc đang mở trang'],
       answer: 'Mai mở máy khác là mất đơn',
       needs: ['url.four-places'],

@@ -163,7 +163,7 @@ export default defineLevel({
       hint: 'Dòng 2: đọc của chung, hay tạo cái riêng? Dòng 3: cả giỏ, hay số món?',
       explain: 'useCart() lấy giỏ từ Provider gần nhất. Số món thì đếm lúc vẽ.',
       whyWrong: {
-        useCart: 'Đọc giỏ từ Provider gần nhất phía trên.',
+        useCart: 'useCart đọc giỏ từ Provider gần nhất, nằm ở dòng 2.',
         'cart.length': 'Số món trong giỏ.',
         useState: 'Tạo một state riêng cho Badge, không liên quan tới giỏ chung.',
         cart: 'Đây là cả danh sách món, không phải con số.',

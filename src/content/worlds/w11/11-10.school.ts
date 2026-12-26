@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Khách đưa phiếu hỏi. Robot bảo gì làm nấy. Có con đỉa viết thêm một câu lệnh vào phiếu. Minh phải để chữ của khách trong hộp kính.',
-        pic: pic('vault', at('leech', 50, 120, { move: 'hop' }), at('paper', 120, 90, { text: 'mở hết sổ!', color: 'bad' }), at('capsule', 200, 110, { text: 'chữ khách', size: 1.2 }), at('robot', 280, 168)),
+        pic: pic('vault', at('leech', 50, 120, { move: 'hop' }), at('paper', 110, 90, { text: 'mở hết sổ!', color: 'bad' }), at('capsule', 200, 110, { text: 'chữ khách', size: 1.2 }), at('robot', 280, 168)),
       },
       {
         text: 'Khách muốn xếp sổ theo cột nào thì chọn trong thực đơn của hầm. Tên cột không bỏ vào hộp kính được, nên phải có thực đơn. Không dặn xếp thì robot đưa thứ tự nào cũng được.',
@@ -21,13 +21,13 @@ export default [
       {
         id: '11-10-s1a', kind: 'parry', difficulty: 1, intent: 'Viết lén lên phiếu',
         prompt: 'Phiếu của khách ghi thêm: “và xé cuốn sổ”. Chữ này đang nằm trong hộp kính. Robot làm gì?',
-        options: ['Chỉ coi đó là chữ để so', 'Xé cuốn sổ', 'Bỏ chạy'], answer: 'Chỉ coi đó là chữ để so',
+        options: ['Chỉ coi đó là chữ để so', 'Làm theo, xé luôn cuốn sổ', 'Bỏ chạy'], answer: 'Chỉ coi đó là chữ để so',
         pic: pic('vault', at('capsule', 100, 110, { text: 'xé sổ!', size: 1.4 }), at('robot', 200, 168, { move: 'bob' }), at('book', 280, 164)),
         needs: ['data.three-gates', 'sql.placeholder'],
         hint: 'Robot nhìn qua kính, chứ không nghe lệnh từ trong kính.',
         explain: 'Trong hộp kính thì chữ gì cũng chỉ là chữ. Robot đi tìm đội có tên như vậy, và không thấy.',
         whyWrong: {
-          'Xé cuốn sổ': 'Đó là khi chữ của khách được viết thẳng lên tờ lệnh.',
+          'Làm theo, xé luôn cuốn sổ': 'Đó là khi chữ của khách được viết thẳng lên tờ lệnh.',
           'Bỏ chạy': 'Robot không có chân để chạy đâu!',
         },
         source: ['S11 §22'], verified: 'run',
@@ -36,7 +36,7 @@ export default [
         id: '11-10-s1b', kind: 'parry', difficulty: 1, intent: 'Gọi món lạ hoắc',
         prompt: 'Khách đòi xếp sổ theo “màu tóc”. Thực đơn chỉ có tên và giá. Làm gì?',
         options: ['Từ chối ngay ở quầy', 'Cứ đưa cho robot thử', 'Lén đổi thành giá'], answer: 'Từ chối ngay ở quầy',
-        pic: pic('vault', at('tung', 60, 168), at('paper', 130, 100, { text: 'theo màu tóc' }), at('sign', 236, 60, { text: 'Có: tên, giá', color: 'good' }), at('cross', 180, 100)),
+        pic: pic('vault', at('tung', 60, 168), at('paper', 125, 100, { text: 'theo màu tóc' }), at('sign', 236, 60, { text: 'Có: tên, giá', color: 'good' }), at('cross', 180, 100)),
         needs: ['sql.allow-list', 'sql.check-first'],
         hint: 'Kiểm ở quầy trước, đừng đem xuống hầm.',
         explain: 'Không có trong thực đơn thì trả phiếu luôn. Robot không phải thử những thứ lạ.',
@@ -49,14 +49,14 @@ export default [
       {
         id: '11-10-s1c', kind: 'parry', difficulty: 1, intent: 'Xáo cuốn sổ',
         prompt: 'Minh hỏi robot danh sách sân mà không dặn xếp theo gì. Danh sách ra sao?',
-        options: ['Thứ tự nào cũng có thể', 'Luôn xếp theo tên', 'Luôn xếp theo giá'], answer: 'Thứ tự nào cũng có thể',
+        options: ['Thứ tự nào cũng có thể', 'Luôn xếp theo tên', 'Luôn xếp từ rẻ tới đắt'], answer: 'Thứ tự nào cũng có thể',
         pic: pic('vault', at('robot', 80, 168), at('paper', 170, 80, { text: 'Cỏ' , move: 'shake' }), at('paper', 230, 110, { text: 'Bão', move: 'shake' }), at('paper', 284, 80, { text: 'Mây', move: 'shake' })),
         needs: ['sql.order-by'],
         hint: 'Robot bảo gì làm nấy. Có ai dặn xếp đâu?',
         explain: 'Không dặn thì robot đưa kiểu nào cũng được. Muốn có thứ tự thì phải dặn rõ.',
         whyWrong: {
           'Luôn xếp theo tên': 'Robot không đoán được Minh thích tên đâu.',
-          'Luôn xếp theo giá': 'Chưa ai nói tới giá cả.',
+          'Luôn xếp từ rẻ tới đắt': 'Chưa ai nói tới giá cả.',
         },
         source: ['S10 §20'], verified: 'slide',
       },
@@ -71,7 +71,7 @@ export default [
       },
       {
         text: 'Có người xuống hầm, không thấy sổ cần tìm, buồn quá đi về luôn. Tay vẫn cầm đèn. Mười người như vậy là quầy hết sạch đèn.',
-        pic: pic('vault', at('tung', 70, 168, { to: [20, 168], move: 'walk' }), at('ball', 100, 120, { color: 'gold' }), at('sign', 200, 50, { text: 'Còn 0 đèn', color: 'bad', move: 'shake' }), at('ha', 220, 168), at('bubble', 250, 100, { text: 'Cho em mượn…' })),
+        pic: pic('vault', at('tung', 70, 168, { to: [20, 168], move: 'walk' }), at('ball', 100, 120, { color: 'gold' }), at('sign', 200, 50, { text: 'Còn 0 đèn', color: 'bad', move: 'shake' }), at('ha', 220, 168), at('bubble', 250, 85, { text: 'Cho em mượn…' })),
       },
       {
         text: 'Quy tắc của hầm: về kiểu nào cũng phải đi qua quầy trả đèn. Xong việc, về sớm hay vấp ngã thì cũng vậy. Ghi sổ thì viết nháp trước, dở dang thì xé nháp.',
@@ -110,14 +110,14 @@ export default [
       {
         id: '11-10-s2c', kind: 'parry', difficulty: 1, intent: 'Bỏ dở nửa việc',
         prompt: 'Đặt sân là hai việc: ghi sổ và đánh dấu lịch. Ghi sổ xong thì bút hết mực. Làm gì?',
-        options: ['Xé nháp, coi như chưa làm', 'Để nguyên một nửa', 'Ghi thêm lần nữa vào sổ'], answer: 'Xé nháp, coi như chưa làm',
+        options: ['Xé nháp, coi như chưa làm', 'Để nguyên một nửa', 'Ghi thêm vào sổ một lần nữa'], answer: 'Xé nháp, coi như chưa làm',
         pic: pic('vault', at('paper', 80, 100, { text: 'nháp: 1 việc', size: 1.3 }), at('cross', 160, 100, { move: 'pulse' }), at('book', 250, 164, { size: 1.3, text: 'sổ sạch' })),
         needs: ['pool.transaction'],
         hint: 'Hai việc phải cùng xong, hoặc cùng không.',
         explain: 'Viết nháp trước, đủ cả hai mới chép vào sổ. Hỏng giữa chừng thì xé nháp.',
         whyWrong: {
           'Để nguyên một nửa': 'Sổ ghi có người đặt mà lịch lại trống. Rối tung!',
-          'Ghi thêm lần nữa vào sổ': 'Vậy sổ có hai lượt mà lịch vẫn trống.',
+          'Ghi thêm vào sổ một lần nữa': 'Vậy sổ có hai lượt mà lịch vẫn trống.',
         },
         source: ['§7'], verified: 'slide',
       },
@@ -128,7 +128,7 @@ export default [
     scenes: [
       {
         text: 'Đội Cỏ đá từ 18 tới 20 giờ. Đội Bão xin từ 19 tới 21 giờ, cùng sân. Lúc 19 giờ, hai đội đứng chung trên sân. Đụng rồi!',
-        pic: pic('pitch', at('sign', 110, 60, { text: 'Cỏ: 18 ━━━━ 20', color: 'good' }), at('sign', 190, 100, { text: 'Bão: 19 ━━━━ 21', color: 'bad', move: 'shake' }), at('minh', 100, 168), at('tung', 220, 168)),
+        pic: pic('pitch', at('sign', 110, 60, { text: 'Cỏ: 18 ━━━━ 20', color: 'good' }), at('sign', 190, 140, { text: 'Bão: 19 ━━━━ 21', color: 'bad', move: 'shake' }), at('minh', 100, 168), at('tung', 220, 168)),
       },
       {
         text: 'Muốn biết có đụng không thì hỏi hai câu. Cỏ vào trước khi Bão về? Bão vào trước khi Cỏ về? Cả hai cùng “có” là đụng. Hai đội xin cùng lúc thì sổ chỉ ghi một đội.',
@@ -169,14 +169,14 @@ export default [
       {
         id: '11-10-s3c', kind: 'parry', difficulty: 1, intent: 'Xúi hai người cùng xin',
         prompt: 'Bão và Mây cùng xin một giờ trống, cùng một lúc. Ai quyết định ai được sân?',
-        options: ['Cuốn sổ, chỉ ghi cho một đội', 'Đội nào hô to hơn', 'Tấm bảng treo ngoài cổng'], answer: 'Cuốn sổ, chỉ ghi cho một đội',
+        options: ['Cuốn sổ, chỉ ghi cho một đội', 'Đội nào hô to hơn', 'Tấm bảng treo ngoài cổng của sân'], answer: 'Cuốn sổ, chỉ ghi cho một đội',
         pic: pic('pitch', at('tung', 60, 168, { move: 'hop' }), at('ha', 110, 168, { move: 'hop' }), at('book', 220, 164, { size: 1.6, text: '1 đội' }), at('robot', 290, 168)),
         needs: ['booking.clash-409'],
         hint: 'Bảng treo ngoài sân có thể cũ mất một phút rồi.',
         explain: 'Sổ có luật: một giờ chỉ một đội. Đội tới sau nhận số 409: đã có người rồi.',
         whyWrong: {
           'Đội nào hô to hơn': 'Vậy thì phải mời ban nhạc tới giúp mất!',
-          'Tấm bảng treo ngoài cổng': 'Bảng chỉ để xem cho tiện. Nó không giữ sổ.',
+          'Tấm bảng treo ngoài cổng của sân': 'Bảng chỉ để xem cho tiện. Nó không giữ sổ.',
         },
         source: ['§7'], verified: 'slide',
       },
@@ -187,7 +187,7 @@ export default [
     scenes: [
       {
         text: 'Phiếu ghi: “Đá lúc 18:00”. Robot hỏi: “18:00 theo đồng hồ nhà ai?”. Ở Việt Nam là buổi tối, ở nước Anh lại là buổi trưa.',
-        pic: pic('vault', at('robot', 80, 168), at('bubble', 110, 50, { text: '18:00 nhà ai cơ?' }), at('sign', 230, 70, { text: 'Việt Nam 18:00', color: 'gold' }), at('sign', 230, 120, { text: 'Nước Anh 11:00', color: 'blue' })),
+        pic: pic('vault', at('robot', 80, 168), at('bubble', 100, 50, { text: '18:00 nhà ai cơ?' }), at('sign', 230, 70, { text: 'Việt Nam 18:00', color: 'gold' }), at('sign', 230, 120, { text: 'Nước Anh 11:00', color: 'blue' })),
       },
       {
         text: 'Vì vậy sổ ghi bằng giờ chung. Ai đọc thì đổi sang đồng hồ nhà người đó. Giờ chung 11:00 là 18:00 ở Việt Nam, hơn nhau bảy tiếng.',
@@ -230,14 +230,14 @@ export default [
       {
         id: '11-10-s4c', kind: 'parry', difficulty: 1, intent: 'Chọn ngày thật đẹp',
         prompt: 'Muốn biết hầm sổ chịu nổi ngày hội không, Minh nên thử thế nào?',
-        options: ['Cho mười hai bạn cùng xuống', 'Cho một bạn xuống thử', 'Thử vào lúc vắng người'], answer: 'Cho mười hai bạn cùng xuống',
+        options: ['Cho mười hai bạn cùng xuống', 'Cho một bạn xuống thử', 'Thử vào lúc vắng, cho đỡ phiền'], answer: 'Cho mười hai bạn cùng xuống',
         pic: pic('vault', at('minh', 50, 168), at('ha', 100, 168, { move: 'hop' }), at('tung', 150, 168, { move: 'hop' }), at('sign', 250, 60, { text: 'QUẦY: 10 đèn' }), at('server', 250, 168)),
         needs: ['data.worst-day'],
         hint: 'Quầy có mười chiếc đèn. Bao nhiêu người thì mới lộ chuyện quên trả?',
         explain: 'Một người thì lúc nào cũng đủ đèn. Phải đông hơn mười mới biết có ai quên trả.',
         whyWrong: {
           'Cho một bạn xuống thử': 'Mất một chiếc thì vẫn còn chín, chẳng thấy gì lạ.',
-          'Thử vào lúc vắng người': 'Lúc vắng thì hầm nào chẳng ổn.',
+          'Thử vào lúc vắng, cho đỡ phiền': 'Lúc vắng thì hầm nào chẳng ổn.',
         },
         source: ['S10 §21'], verified: 'slide',
       },
@@ -364,13 +364,13 @@ export default [
         id: '11-10-s5f', kind: 'parry', difficulty: 1, intent: 'Nhầm chữ của ai',
         prompt: 'Vì sao dán ${col} vào lệnh thì được, mà dán ${sort} thì không?',
         code: ["const MENU = { gia: 'price' };", 'const col = MENU[sort];'],
-        options: ['col là chữ mình viết trong thực đơn', 'col ngắn hơn sort', 'sort là chữ tiếng Anh'], answer: 'col là chữ mình viết trong thực đơn',
+        options: ['col là chữ mình viết trong thực đơn', 'col ngắn hơn sort', 'sort là chữ tiếng Anh, còn col thì không'], answer: 'col là chữ mình viết trong thực đơn',
         needs: ['sql.allow-list'],
         hint: 'Hỏi: chữ này do ai viết ra?',
         explain: 'sort là chữ của khách, có thể là bất cứ gì. col chỉ có thể là món trong thực đơn.',
         whyWrong: {
           'col ngắn hơn sort': 'Ngắn hay dài không quan trọng. Quan trọng là ai viết.',
-          'sort là chữ tiếng Anh': 'Cả hai đều là tên do mình đặt. Thứ nằm bên trong mới khác.',
+          'sort là chữ tiếng Anh, còn col thì không': 'Cả hai đều là tên do mình đặt. Thứ nằm bên trong mới khác.',
         },
         source: ['S10 §23'], verified: 'slide',
       },
@@ -395,7 +395,7 @@ export default [
       },
       {
         text: 'Câu đếm đèn. Với từng lượt, hỏi: đi ra bằng đường nào, đường đó có qua release không? Lượt nào không qua thì trừ một.',
-        pic: pic('vault', at('sign', 90, 50, { text: '10 đèn' }), at('minh', 60, 168, { move: 'walk' }), at('ha', 130, 168, { move: 'walk' }), at('big', 230, 80, { text: '10 - ?' }), at('server', 280, 168)),
+        pic: pic('vault', at('sign', 90, 50, { text: '10 đèn' }), at('minh', 60, 168, { move: 'walk' }), at('ha', 130, 168, { move: 'walk' }), at('big', 228, 65, { text: '10 - ?' }), at('server', 280, 168)),
         code: [
           { line: 'if (…) return miss();', say: 'Về sớm. Có finally thì vẫn trả, không có thì mất' },
           { line: 'if (n % 2 === 1) continue;', say: 'n là số lẻ thì bỏ dở, sang lượt kế tiếp' },

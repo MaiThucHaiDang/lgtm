@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Minh rút dây điện của một cái đèn. Nó vẫn xanh! Lại gần mới thấy: đó là bóng đèn hỏng, có người lấy sơn xanh quét lên.',
-        pic: pic('factory', at('minh', 70, 168, { move: 'bob' }), at('cross', 130, 130, { move: 'shake' }), at('sign', 130, 40, { text: 'Đã rút dây' }), at('check', 220, 100, { size: 1.8 }), at('bubble', 230, 40, { text: 'Sơn còn ướt nè!' })),
+        pic: pic('factory', at('minh', 70, 168, { move: 'bob' }), at('cross', 130, 130, { move: 'shake' }), at('sign', 120, 40, { text: 'Đã rút dây' }), at('check', 220, 100, { size: 1.8 }), at('bubble', 230, 40, { text: 'Sơn còn ướt nè!' })),
       },
       {
         text: 'Đèn thật thì có lúc xanh, có lúc đỏ. Muốn thử đèn, cứ cố ý làm hỏng một món. Đèn đổi sang đỏ mới là đèn đáng tin.',
@@ -21,13 +21,13 @@ export default [
       {
         id: '10-05-s1a', kind: 'parry', difficulty: 1, intent: 'Quét sơn lên đèn',
         prompt: 'Làm sao biết một cái đèn là đèn thật, không phải đèn sơn?',
-        options: ['Cố ý làm hỏng món đó, xem đèn có đỏ không', 'Đứng nhìn lâu thêm một chút', 'Hỏi vua cho nhanh'], answer: 'Cố ý làm hỏng món đó, xem đèn có đỏ không',
+        options: ['Cố ý làm hỏng món đó, xem đèn có đỏ không', 'Đứng nhìn thật lâu, xem đèn có xanh mãi không', 'Hỏi vua cho nhanh'], answer: 'Cố ý làm hỏng món đó, xem đèn có đỏ không',
         pic: pic('factory', at('minh', 60, 168), at('check', 190, 90, { size: 1.8 }), at('big', 250, 80, { text: '?' })),
         needs: ['test.can-fail'],
         hint: 'Đèn sơn chỉ có một màu. Làm gì để đèn thật phải đổi màu?',
         explain: 'Món hỏng mà đèn vẫn xanh thì đèn đó chỉ là sơn.',
         whyWrong: {
-          'Đứng nhìn lâu thêm một chút': 'Sơn xanh thì nhìn cả ngày vẫn xanh thôi.',
+          'Đứng nhìn thật lâu, xem đèn có xanh mãi không': 'Sơn xanh thì nhìn cả ngày vẫn xanh thôi.',
           'Hỏi vua cho nhanh': 'Chính vua là người cầm chổi sơn mà!',
         },
         source: ['S10 §6'], verified: 'slide',
@@ -35,13 +35,13 @@ export default [
       {
         id: '10-05-s1b', kind: 'parry', difficulty: 1, intent: 'Khen đèn chưa từng đỏ',
         prompt: 'Vua khoe: “Đèn này chưa đỏ bao giờ!”. Bạn nghĩ sao?',
-        options: ['Đáng ngờ, có khi nó không biết đỏ', 'Tuyệt, vậy là bền nhất', 'Đem nó về phòng ngủ'], answer: 'Đáng ngờ, có khi nó không biết đỏ',
+        options: ['Đáng ngờ, có khi nó không biết đỏ', 'Tuyệt, vậy là cái đèn bền nhất nhà', 'Đem nó về phòng ngủ'], answer: 'Đáng ngờ, có khi nó không biết đỏ',
         pic: pic('factory', at('check', 100, 90, { size: 1.6, move: 'pulse' }), at('bubble', 190, 40, { text: 'Chưa đỏ bao giờ nhé!' }), at('tutin', 220, 128, { move: 'bob' })),
         needs: ['test.can-fail'],
         hint: 'Bóng đèn quét sơn thì có bao giờ đỏ không?',
         explain: 'Chưa ai thấy nó đỏ thì chưa ai biết nó có biết đỏ hay không.',
         whyWrong: {
-          'Tuyệt, vậy là bền nhất': 'Bền hay không chưa nói được. Biết đâu nó chỉ là lớp sơn.',
+          'Tuyệt, vậy là cái đèn bền nhất nhà': 'Bền hay không chưa nói được. Biết đâu nó chỉ là lớp sơn.',
           'Đem nó về phòng ngủ': 'Đèn ngủ thì được! Nhưng nó không báo cho bạn biết gì cả.',
         },
         source: ['S10 §6', 'S10 §7'], verified: 'slide',
@@ -49,13 +49,13 @@ export default [
       {
         id: '10-05-s1c', kind: 'parry', difficulty: 1, intent: 'Giấu món bị hỏng',
         prompt: 'Minh tháo hẳn cái phanh xe ra, đèn “phanh tốt” vẫn xanh. Lỗi ở đâu?',
-        options: ['Ở cái đèn: nó không nhìn vào phanh', 'Ở Minh: đừng tháo thì đâu có sao', 'Không lỗi gì, xanh là tốt'], answer: 'Ở cái đèn: nó không nhìn vào phanh',
+        options: ['Ở cái đèn: nó không nhìn vào phanh', 'Ở Minh: đừng tháo phanh thì đâu có sao', 'Không lỗi gì, xanh là tốt'], answer: 'Ở cái đèn: nó không nhìn vào phanh',
         pic: pic('factory', at('minh', 56, 168), at('sign', 170, 44, { text: 'Phanh tốt' }), at('check', 170, 96, { size: 1.5 }), at('cross', 262, 140, { move: 'shake' })),
         needs: ['test.can-fail'],
         hint: 'Phanh mất rồi. Cái đèn canh phanh đáng lẽ phải làm gì?',
         explain: 'Đèn canh phanh thì mất phanh phải đỏ. Không đỏ là nó chẳng canh gì.',
         whyWrong: {
-          'Ở Minh: đừng tháo thì đâu có sao': 'Minh tháo thử để kiểm cái đèn. Tháo xong Minh lắp lại ngay mà.',
+          'Ở Minh: đừng tháo phanh thì đâu có sao': 'Minh tháo thử để kiểm cái đèn. Tháo xong Minh lắp lại ngay mà.',
           'Không lỗi gì, xanh là tốt': 'Xe không phanh mà xanh thì ai leo lên là lao xuống ao đó!',
         },
         source: ['S10 §8'], verified: 'slide',
@@ -96,13 +96,13 @@ export default [
       {
         id: '10-05-s2b', kind: 'parry', difficulty: 1, intent: 'Kính coong thật to',
         prompt: 'Robot bấm chuông xe, dán tem xanh “xe tốt”. Tem đó chứng minh điều gì?',
-        options: ['Chuông kêu, chỉ vậy thôi', 'Cả chiếc xe đều tốt', 'Phanh ăn'], answer: 'Chuông kêu, chỉ vậy thôi',
+        options: ['Chuông kêu, chỉ vậy thôi', 'Cả chiếc xe đều chạy tốt', 'Phanh ăn'], answer: 'Chuông kêu, chỉ vậy thôi',
         pic: pic('pitch', at('tutin', 80, 120, { move: 'bob' }), at('bubble', 100, 40, { text: 'Kính coong!' }), at('check', 220, 100, { size: 1.5 })),
         needs: ['test.green-proves-asked'],
         hint: 'Robot đã thử những gì rồi?',
         explain: 'Xanh chỉ trả lời đúng điều đã hỏi. Robot mới hỏi có mỗi cái chuông.',
         whyWrong: {
-          'Cả chiếc xe đều tốt': 'Bánh, phanh, xích đều chưa ai thử. Chưa biết được.',
+          'Cả chiếc xe đều chạy tốt': 'Bánh, phanh, xích đều chưa ai thử. Chưa biết được.',
           'Phanh ăn': 'Robot chưa bóp phanh lần nào. Đừng leo dốc vội nha!',
         },
         source: ['S10 §8'], verified: 'slide',
@@ -110,14 +110,14 @@ export default [
       {
         id: '10-05-s2c', kind: 'parry', difficulty: 1, intent: 'Kéo vạch xuống thấp',
         prompt: 'Có người lén kéo vạch 140 xuống 130. Lấy gì ra để bắt quả tang?',
-        options: ['Tấm ảnh cây thước chụp lúc đầu', 'Một cây thước mới mua', 'Danh sách các bạn đã đạt'], answer: 'Tấm ảnh cây thước chụp lúc đầu',
+        options: ['Tấm ảnh cây thước chụp lúc đầu', 'Một cây thước mới mua', 'Danh sách các bạn đã nhảy đạt'], answer: 'Tấm ảnh cây thước chụp lúc đầu',
         pic: pic('factory', at('wall', 200, 160), at('sign', 200, 60, { text: '130', color: 'bad' }), at('paper', 90, 110, { move: 'bob' }), at('ha', 50, 168)),
         needs: ['test.frozen-yardstick'],
         hint: 'Muốn biết một thứ có bị đổi không thì so nó với cái gì?',
         explain: 'So với bản chụp lúc đầu: khác một nét là biết có người đã đụng vào.',
         whyWrong: {
           'Một cây thước mới mua': 'Thước mới không cho biết ai đã sửa cây thước cũ.',
-          'Danh sách các bạn đã đạt': 'Danh sách đó đo bằng cây thước gian. Tin làm sao được!',
+          'Danh sách các bạn đã nhảy đạt': 'Danh sách đó đo bằng cây thước gian. Tin làm sao được!',
         },
         source: ['S10 §17'], verified: 'slide',
       },
@@ -128,15 +128,15 @@ export default [
     scenes: [
       {
         text: 'Tới quán bánh trong công viên. Robot đứng sẵn trong bếp, hỏi: “Bếp làm được bánh không?”. Được! Thế là đèn “quán mở cửa” xanh.',
-        pic: pic('factory', at('tutin', 90, 120, { move: 'bob' }), at('bubble', 110, 40, { text: 'Trong bếp có bánh!' }), at('tray', 190, 140), at('check', 270, 90, { size: 1.4 })),
+        pic: pic('factory', at('tutin', 90, 120, { move: 'bob' }), at('bubble', 110, 40, { text: 'Trong bếp có bánh!' }), at('tray', 190, 140, { text: 'bánh' }), at('check', 270, 90, { size: 1.4 })),
       },
       {
         text: 'Nhưng Hà đứng ngoài thì không mua được. Cửa quán còn khoá! Robot ở sẵn trong bếp nên đâu có đi qua cửa.',
-        pic: pic('gate', at('ha', 60, 168), at('bubble', 76, 40, { text: 'Cửa khoá mà!' }), at('gate', 170, 168), at('cross', 170, 80, { size: 1.3, move: 'pulse' }), at('tray', 270, 140)),
+        pic: pic('gate', at('ha', 60, 168), at('bubble', 76, 40, { text: 'Cửa khoá mà!' }), at('gate', 170, 168), at('cross', 170, 80, { size: 1.3, move: 'pulse' }), at('tray', 270, 140, { text: 'bánh' })),
       },
       {
         text: 'Cách đúng: ra ngoài, đi qua cửa, xếp hàng, đưa tiền, nhận bánh. Khách đi đường nào thì người kiểm đi đúng đường đó.',
-        pic: pic('gate', at('minh', 50, 168, { move: 'walk' }), at('arrow', 104, 110), at('gate', 164, 168), at('arrow', 218, 110), at('tray', 276, 140), at('sign', 164, 40, { text: 'Đi như khách', color: 'good' })),
+        pic: pic('gate', at('minh', 50, 168, { move: 'walk' }), at('arrow', 104, 110), at('gate', 164, 168), at('arrow', 218, 110), at('tray', 276, 140, { text: 'bánh' }), at('sign', 164, 40, { text: 'Đi như khách', color: 'good' })),
       },
     ],
     questions: [
@@ -158,7 +158,7 @@ export default [
         id: '10-05-s3b', kind: 'parry', difficulty: 1, intent: 'Chỉ đường tắt',
         prompt: 'Muốn biết khách có mua được bánh không, đi đường nào?',
         options: ['Đường của khách, từ cửa vào', 'Đường tắt sau bếp cho nhanh', 'Ngồi nhà gọi điện hỏi đầu bếp'], answer: 'Đường của khách, từ cửa vào',
-        pic: pic('gate', at('minh', 56, 168, { move: 'walk' }), at('gate', 170, 168), at('tray', 276, 140), at('big', 110, 60, { text: '?' })),
+        pic: pic('gate', at('minh', 56, 168, { move: 'walk' }), at('gate', 170, 168), at('tray', 276, 140, { text: 'bánh' }), at('big', 110, 60, { text: '?' })),
         needs: ['test.real-request'],
         hint: 'Cửa, hàng chờ, quầy tiền: chỗ nào cũng có thể hỏng.',
         explain: 'Đi đủ đường của khách thì chỗ nào hỏng cũng lộ ra.',
@@ -189,7 +189,7 @@ export default [
     scenes: [
       {
         text: 'Chú quản lý không nghe ai nói “xong rồi”. Chú có tờ giấy bảy ô. Ô 1: chuông lắp trước, trò chơi làm sau. Ô 2: chuông đó từng kêu đúng chuyện.',
-        pic: pic('factory', at('paper', 160, 90, { size: 1.8 }), at('sign', 66, 50, { text: '1. Chuông trước' }), at('sign', 254, 50, { text: '2. Từng kêu đúng' }), at('dino', 160, 172)),
+        pic: pic('factory', at('paper', 155, 90, { size: 1.8 }), at('sign', 66, 50, { text: '1. Chuông trước' }), at('sign', 254, 50, { text: '2. Từng kêu đúng' }), at('dino', 160, 172)),
       },
       {
         text: 'Ô 3: không đèn nào đỏ, không ai trốn đo. Ô 4: cây thước còn y như ảnh. Ô 5: đưa món độc thì bị trả lại, sổ vẫn sạch.',
@@ -197,7 +197,7 @@ export default [
       },
       {
         text: 'Ô 6: bày hàng hai lần thì quầy vẫn y hệt, không thừa món nào. Ô 7: vặn đồng hồ theo giờ Việt Nam, mọi đèn vẫn xanh.',
-        pic: pic('factory', at('sign', 80, 44, { text: '6. Bày 2 lần như 1' }), at('sign', 240, 44, { text: '7. Đúng giờ Việt Nam' }), at('tray', 80, 140), at('tray', 130, 140), at('check', 240, 110, { size: 1.6, move: 'pulse' })),
+        pic: pic('factory', at('sign', 83, 74, { text: '6. Bày 2 lần như 1' }), at('sign', 240, 44, { text: '7. Đúng giờ Việt Nam' }), at('tray', 80, 140, { text: '8 món' }), at('tray', 130, 140, { text: '8 món' }), at('check', 240, 110, { size: 1.6, move: 'pulse' })),
       },
     ],
     questions: [
@@ -218,27 +218,27 @@ export default [
       {
         id: '10-05-s4b', kind: 'parry', difficulty: 1, intent: 'Bày hàng hai lần',
         prompt: 'Quầy cần 8 món. Bày lần đầu có 8. Bày lần nữa thì thành 16. Tích ô số 6 được chưa?',
-        options: ['Chưa, bày lại phải vẫn là 8', 'Rồi, nhiều hàng càng vui', 'Rồi, vì lần đầu đúng'], answer: 'Chưa, bày lại phải vẫn là 8',
-        pic: pic('factory', at('tray', 90, 140), at('tray', 140, 140), at('big', 230, 90, { text: '16?' }), at('tung', 280, 168, { size: 0.9 })),
+        options: ['Chưa, bày lại phải vẫn là 8', 'Rồi, nhiều hàng càng vui', 'Rồi, vì lần đầu bày đúng 8 món'], answer: 'Chưa, bày lại phải vẫn là 8',
+        pic: pic('factory', at('tray', 90, 140, { text: '8 món' }), at('tray', 140, 140, { text: '8 món' }), at('big', 230, 90, { text: '16?' }), at('tung', 280, 168, { size: 0.9 })),
         needs: ['test.done-means'],
         hint: 'Ô 6 nói bày hai lần thì quầy phải thế nào?',
         explain: 'Bày bao nhiêu lần cũng phải ra đúng một quầy như nhau.',
         whyWrong: {
           'Rồi, nhiều hàng càng vui': 'Khách thấy món nào cũng có hai cái y hệt, chẳng biết chọn cái nào.',
-          'Rồi, vì lần đầu đúng': 'Ô này hỏi về lần thứ hai cơ.',
+          'Rồi, vì lần đầu bày đúng 8 món': 'Ô này hỏi về lần thứ hai cơ.',
         },
         source: ['S10 §31', 'S10 §19'], verified: 'slide',
       },
       {
         id: '10-05-s4c', kind: 'parry', difficulty: 1, intent: 'Vặn ngược đồng hồ',
         prompt: 'Đèn xanh ở máy nước ngoài. Vặn đồng hồ sang giờ Việt Nam thì đỏ. Tin đèn nào?',
-        options: ['Tin đèn đỏ, có chỗ tính giờ sai', 'Tin đèn xanh, vì nó có trước', 'Tin đèn nào cũng được'], answer: 'Tin đèn đỏ, có chỗ tính giờ sai',
+        options: ['Tin đèn đỏ, có chỗ tính giờ sai', 'Tin đèn xanh, vì nó sáng lên trước', 'Tin đèn nào cũng được'], answer: 'Tin đèn đỏ, có chỗ tính giờ sai',
         pic: pic('factory', at('check', 90, 90, { size: 1.5 }), at('cross', 230, 90, { size: 1.5, move: 'pulse' }), at('sign', 90, 40, { text: 'Giờ nước ngoài' }), at('sign', 230, 40, { text: 'Giờ Việt Nam' }), at('minh', 160, 168)),
         needs: ['test.done-means'],
         hint: 'Khách của mình ở đâu?',
         explain: 'Code tốt thì ở đồng hồ nào cũng ra cùng kết quả. Đổi giờ mà đỏ là có lỗi thật.',
         whyWrong: {
-          'Tin đèn xanh, vì nó có trước': 'Có trước không phải là đúng. Khách ở Việt Nam sẽ gặp lỗi.',
+          'Tin đèn xanh, vì nó sáng lên trước': 'Có trước không phải là đúng. Khách ở Việt Nam sẽ gặp lỗi.',
           'Tin đèn nào cũng được': 'Một đỏ một xanh thì phải đi tìm vì sao chứ!',
         },
         source: ['S10 §31'], verified: 'slide',
@@ -290,12 +290,12 @@ export default [
         id: '10-05-s5a', kind: 'parry', difficulty: 1, intent: 'Giấu tiếng kêu',
         prompt: 'Trong một bài test, catch trống làm việc gì?',
         code: ['try {', '  assert.equal(r.status, 200);', '} catch (err) {', '}'],
-        options: ['Chụp tiếng kêu rồi giấu đi', 'Làm tiếng kêu to hơn', 'Gửi thư lại lần nữa'], answer: 'Chụp tiếng kêu rồi giấu đi',
+        options: ['Chụp tiếng kêu rồi giấu đi', 'Làm cho tiếng kêu to hơn', 'Gửi thư lại lần nữa'], answer: 'Chụp tiếng kêu rồi giấu đi',
         needs: ['test.can-fail'],
         hint: 'Trong catch có viết dòng nào không?',
         explain: 'Tiếng kêu không bay ra khỏi bài thì đèn cứ xanh.',
         whyWrong: {
-          'Làm tiếng kêu to hơn': 'Trong catch trống trơn, chẳng có ai kêu lại cả.',
+          'Làm cho tiếng kêu to hơn': 'Trong catch trống trơn, chẳng có ai kêu lại cả.',
           'Gửi thư lại lần nữa': 'Muốn gửi lại thì phải có dòng fetch. Ở đây không có.',
         },
         source: ['§12', 'S10 §6'], verified: 'run',
@@ -418,7 +418,7 @@ export default [
       },
       {
         text: 'Gặp dòng lạ trong tin báo “đã xong”, hỏi một câu: con số này của lệnh nào? Không có lệnh nào thì đó chỉ là lời nói.',
-        pic: pic('factory', at('robot', 80, 168), at('bubble', 100, 42, { text: 'Xong rồi, tin tôi đi!' }), at('ha', 240, 168), at('bubble', 240, 90, { text: 'Lệnh nào nói vậy?' })),
+        pic: pic('factory', at('robot', 80, 168), at('bubble', 100, 42, { text: 'Xong rồi, tin tôi đi!' }), at('ha', 240, 168), at('bubble', 240, 85, { text: 'Lệnh nào nói vậy?' })),
       },
     ],
     questions: [

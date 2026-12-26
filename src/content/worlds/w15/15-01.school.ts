@@ -28,13 +28,13 @@ export default [
       {
         id: '15-01-s1a', kind: 'parry', difficulty: 1, intent: 'Đảo số phòng',
         prompt: 'Minh viết phiếu xong. Ai cầm tờ phiếu tiếp theo?',
-        options: ['Người đưa thư', 'Cô gác cửa', 'Server'], answer: 'Người đưa thư',
+        options: ['Người đưa thư', 'Cô gác cửa ở phòng 3', 'Server'], answer: 'Người đưa thư',
         pic: pic('gate', at('minh', 60, 168), at('paper', 110, 116, { move: 'bob' }), at('arrow', 160, 110), at('big', 220, 96, { text: '?' })),
         needs: ['trip.login-path'],
         hint: 'Phiếu phải được bỏ vào phong bì trước đã.',
         explain: 'Phòng 2 bỏ phiếu vào phong bì rồi mới mang tới cửa.',
         whyWrong: {
-          'Cô gác cửa': 'Cô chỉ nhận thư đã ở trong phong bì, có ghi địa chỉ.',
+          'Cô gác cửa ở phòng 3': 'Cô chỉ nhận thư đã ở trong phong bì, có ghi địa chỉ.',
           Server: 'Server ở nhà bên. Thư chưa ra khỏi cửa mà!',
         },
         source: ['§14'], verified: 'slide',
@@ -102,13 +102,13 @@ export default [
       {
         id: '15-01-s2b', kind: 'parry', difficulty: 1, intent: 'Phát vòng bừa',
         prompt: 'Bác thủ thư thấy tên Minh trong sổ. Bác phát vòng luôn được chưa?',
-        options: ['Chưa, phải so mật khẩu nữa', 'Được, có tên là đủ rồi', 'Được, nếu Minh đang vội'], answer: 'Chưa, phải so mật khẩu nữa',
+        options: ['Chưa, phải so mật khẩu nữa', 'Được, có tên trong sổ là đủ', 'Được, nếu Minh đang vội'], answer: 'Chưa, phải so mật khẩu nữa',
         pic: pic('vault', at('book', 80, 150), at('guard', 170, 168), at('bug', 262, 120, { move: 'bob' }), at('bubble', 236, 48, { text: 'Tớ là Minh đây!' })),
         needs: ['trip.login-path'],
         hint: 'Con bọ cũng có thể nói “Tớ là Minh”.',
         explain: 'Ai cũng nói được tên Minh. Chỉ Minh mới biết mật khẩu của Minh.',
         whyWrong: {
-          'Được, có tên là đủ rồi': 'Vậy thì con bọ chỉ cần nói tên Minh là có vòng.',
+          'Được, có tên trong sổ là đủ': 'Vậy thì con bọ chỉ cần nói tên Minh là có vòng.',
           'Được, nếu Minh đang vội': 'Càng vội càng dễ phát nhầm cho kẻ giả danh.',
         },
         source: ['S11 §12'], verified: 'slide',
@@ -401,7 +401,7 @@ export default [
       },
       {
         text: 'Khay req.body trống vì hai lý do. Hoặc trạm mở thư đứng sau phòng đăng nhập. Hoặc phong bì quên ghi bên trong là JSON.',
-        pic: pic('factory', at('tray', 90, 146), at('big', 90, 90, { text: '?' }), at('station', 210, 140, { text: 'json', color: 'bad' }), at('envelope', 280, 100, { move: 'shake' })),
+        pic: pic('factory', at('tray', 90, 146, { text: '?' }), at('big', 90, 90, { text: '?' }), at('station', 210, 140, { text: 'json', color: 'bad' }), at('envelope', 280, 100, { move: 'shake' })),
         code: [
           { line: "app.use('/api/auth', authRouter);", say: 'Đứng trên thì đọc khay khi chưa ai mở thư' },
           { line: 'app.use(express.json());', say: 'Phải nằm phía trên dòng kia mới đúng' },
@@ -482,12 +482,12 @@ export default [
       {
         id: '15-01-s6d', kind: 'parry', difficulty: 2, intent: 'Bày dấu vết giả',
         prompt: 'Network ghi POST /auth/login, số 404. Log Express trống trơn. Sai ở đâu?',
-        options: ['Địa chỉ thiếu /api nên cửa không mở', 'Mật khẩu của Minh bị sai', 'Con dấu SECRET bị đổi'], answer: 'Địa chỉ thiếu /api nên cửa không mở',
+        options: ['Địa chỉ thiếu /api nên cửa không mở', 'Mật khẩu của Minh bị sai nên bị từ chối', 'Con dấu SECRET bị đổi'], answer: 'Địa chỉ thiếu /api nên cửa không mở',
         needs: ['trip.dev-proxy', 'trip.find-hop'],
         hint: 'Cô gác cửa nhìn phần đầu của địa chỉ.',
         explain: 'Không có /api thì Vite giữ thư lại và đáp 404. Express không hề thấy.',
         whyWrong: {
-          'Mật khẩu của Minh bị sai': 'Muốn biết sai thì thư phải tới phòng tra sổ, mà Express còn chưa thấy thư.',
+          'Mật khẩu của Minh bị sai nên bị từ chối': 'Muốn biết sai thì thư phải tới phòng tra sổ, mà Express còn chưa thấy thư.',
           'Con dấu SECRET bị đổi': 'Đổi dấu thì vòng cũ hỏng và nhận 401, không phải 404.',
         },
         source: ['§14'], verified: 'run',

@@ -65,7 +65,7 @@ export default [
     scenes: [
       {
         text: 'Còi thứ hai kêu ở kho. Tùng cầm phiếu ghi “lấy hộp Băng Gạc”. Tùng đi khắp kho mà không thấy cái hộp nào tên như thế.',
-        pic: pic('factory', at('tung', 60, 166, { move: 'walk' }), at('paper', 90, 100, { text: 'Băng Gạc' }), at('station', 200, 150, { text: 'kho' }), at('big', 270, 80, { text: '?' })),
+        pic: pic('factory', at('tung', 60, 166, { move: 'walk' }), at('paper', 105, 100, { text: 'Băng Gạc' }), at('station', 200, 150, { text: 'kho' }), at('big', 270, 80, { text: '?' })),
       },
       {
         text: 'Còi kêu: Cannot find module. Cannot find là “không tìm thấy”. Module là “một hộp code”, tức là một file hay một gói.',
@@ -190,7 +190,7 @@ export default [
       },
       {
         text: 'Ô tuổi mà ghi chữ “mèo” thì còi kêu invalid, nghĩa là “không hợp lệ”. Có điền đấy, nhưng điền thứ không dùng được.',
-        pic: pic('gate', at('paper', 90, 110, { size: 1.8, text: 'Tuổi: mèo' }), at('cross', 160, 80, { move: 'pulse' }), at('sign', 240, 60, { text: 'invalid = không hợp lệ', color: 'bad' })),
+        pic: pic('gate', at('paper', 85, 110, { size: 1.8, text: 'Tuổi: mèo' }), at('cross', 160, 80, { move: 'pulse' }), at('sign', 240, 60, { text: 'invalid = không hợp lệ', color: 'bad' })),
       },
     ],
     questions: [

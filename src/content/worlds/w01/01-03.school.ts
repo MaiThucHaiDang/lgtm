@@ -62,7 +62,7 @@ export default [
       },
       {
         text: 'Tùng gửi lại đúng tờ phiếu đó mười lần. Mười lần đều 400! Phải ghi thêm ngày thì mới được.',
-        pic: pic('gate', at('tung', 60, 168, { move: 'shake' }), at('reply', 130, 60, { text: '400' }), at('reply', 180, 100, { text: '400' }), at('reply', 230, 140, { text: '400' }), at('bubble', 90, 30, { text: 'Sao hoài vậy?' })),
+        pic: pic('gate', at('tung', 60, 168, { move: 'shake' }), at('reply', 135, 60, { text: '400' }), at('reply', 180, 100, { text: '400' }), at('reply', 230, 140, { text: '400' }), at('bubble', 90, 30, { text: 'Sao hoài vậy?' })),
       },
       {
         text: 'Hôm khác, phiếu của Hà đủ cả. Nhưng quyển sổ của quầy bị rách, quầy đóng dấu 500. Hà không phải sửa gì, lát nữa thử lại là được.',
@@ -189,7 +189,7 @@ export default [
         id: '01-03-s4b', kind: 'parry', difficulty: 1, intent: 'Vẽ tờ giấy trắng',
         prompt: 'Hỏi “còn sân nào trống?”. Quầy tìm xong, không còn sân nào. Đóng dấu nhóm mấy?',
         options: ['2', '4', '5'], answer: '2',
-        pic: pic('gate', at('server', 80, 168), at('paper', 200, 100, { text: 'danh sách trống', size: 1.4 }), at('big', 285, 60, { text: '?' })),
+        pic: pic('gate', at('server', 80, 168), at('paper', 190, 100, { text: 'danh sách trống', size: 1.4 }), at('big', 285, 60, { text: '?' })),
         needs: ['http.status-groups'],
         hint: 'Quầy có làm xong việc được nhờ không?',
         explain: 'Việc tìm đã xong. Danh sách trống cũng là một câu trả lời đúng.',

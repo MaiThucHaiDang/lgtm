@@ -21,14 +21,14 @@ export default [
       {
         id: '16-05-s1a', kind: 'parry', difficulty: 1, intent: 'Thay chữ trên bảng',
         prompt: 'Muốn thư đi qua bưu cục khác, ta đổi thứ gì?',
-        options: ['Chữ trên tấm bảng', 'Bác đưa thư', 'Tên người nhận'], answer: 'Chữ trên tấm bảng',
+        options: ['Chữ trên tấm bảng', 'Bác đưa thư', 'Tên người nhận thư'], answer: 'Chữ trên tấm bảng',
         pic: pic('gate', at('guard', 90, 168), at('sign', 210, 60, { text: 'Bưu cục: ?' })),
         needs: ['mail.transport'],
         hint: 'Bác nhìn vào đâu trước khi đi?',
         explain: 'Bác đi theo tấm bảng. Đổi bảng là đổi nơi tới.',
         whyWrong: {
           'Bác đưa thư': 'Bác mới cũng nhìn tấm bảng cũ, nên vẫn tới bưu cục cũ.',
-          'Tên người nhận': 'Thư vẫn gửi cho Minh. Chỉ có bưu cục là khác.',
+          'Tên người nhận thư': 'Thư vẫn gửi cho Minh. Chỉ có bưu cục là khác.',
         },
         source: ['§11'], verified: 'slide',
       },
@@ -80,13 +80,13 @@ export default [
       {
         id: '16-05-s2a', kind: 'parry', difficulty: 1, intent: 'Rải thư giả',
         prompt: 'Vì sao buổi tập không nhờ bác đưa thư thật?',
-        options: ['Minh sẽ nhận một đống thư giả', 'Bác không biết đọc chữ', 'Thùng thư tập đẹp hơn'], answer: 'Minh sẽ nhận một đống thư giả',
+        options: ['Minh sẽ nhận một đống thư giả', 'Bác không biết đọc chữ', 'Thùng thư tập đẹp hơn thùng thật'], answer: 'Minh sẽ nhận một đống thư giả',
         needs: ['mail.fake-transport'],
         hint: 'Mỗi lần tập, bác thật sẽ mang thư tới đâu?',
         explain: 'Tập bao nhiêu lần là Minh bị làm phiền bấy nhiêu lần.',
         whyWrong: {
           'Bác không biết đọc chữ': 'Bác đọc tốt, nên mới giao đúng tới nhà Minh đấy.',
-          'Thùng thư tập đẹp hơn': 'Đẹp hay xấu không quan trọng. Quan trọng là thư không ra ngoài.',
+          'Thùng thư tập đẹp hơn thùng thật': 'Đẹp hay xấu không quan trọng. Quan trọng là thư không ra ngoài.',
         },
         source: ['§11', 'S10 §30'], verified: 'slide',
       },
@@ -152,14 +152,14 @@ export default [
       {
         id: '16-05-s3b', kind: 'parry', difficulty: 1, intent: 'Bỏ về giữa đường',
         prompt: 'Thư đầu tiên bị trả lại vì sai địa chỉ. Còn chín lá nữa. Bác nên làm gì?',
-        options: ['Ghi “gửi lỗi” rồi đi tiếp chín lá', 'Bỏ về, mai tính', 'Ghi “đã gửi” cho đẹp sổ'], answer: 'Ghi “gửi lỗi” rồi đi tiếp chín lá',
+        options: ['Ghi “gửi lỗi” rồi đi tiếp chín lá', 'Bỏ về, mai tính', 'Ghi “đã gửi” cả mười lá cho đẹp sổ'], answer: 'Ghi “gửi lỗi” rồi đi tiếp chín lá',
         pic: pic('vault', at('guard', 70, 168), at('cross', 150, 90), at('sign', 230, 60, { text: 'còn 9 lá' })),
         needs: ['mail.sent-or-failed'],
         hint: 'Chín người kia có làm gì sai không?',
         explain: 'Một lá hỏng không được làm chín người khác mất thư.',
         whyWrong: {
           'Bỏ về, mai tính': 'Chín người có trận ngày mai sẽ không ai được nhắc.',
-          'Ghi “đã gửi” cho đẹp sổ': 'Sổ đẹp mà nói dối thì lần sau không ai gửi lại nữa.',
+          'Ghi “đã gửi” cả mười lá cho đẹp sổ': 'Sổ đẹp mà nói dối thì lần sau không ai gửi lại nữa.',
         },
         source: ['§11'], verified: 'run',
       },
@@ -187,7 +187,7 @@ export default [
       },
       {
         text: 'Cách hai: ghi sổ trước rồi mới đi. Giữa đường thư bay mất. Sổ thì ghi “đã gửi”, nên không ai gửi lại. Minh không có thư nào.',
-        pic: pic('pitch', at('guard', 80, 168, { move: 'shake' }), at('book', 40, 140), at('letter', 150, 80, { to: [240, 20] }), at('minh', 270, 168), at('big', 270, 80, { text: '?' })),
+        pic: pic('pitch', at('guard', 80, 168, { move: 'shake' }), at('book', 40, 140), at('letter', 150, 80, { to: [240, 20] }), at('minh', 270, 168), at('big', 270, 70, { text: '?' })),
       },
       {
         text: 'Không cách nào hoàn hảo cả. Với thư nhắc trận bóng, nhận hai lá thì hơi phiền, không có lá nào thì lỡ trận. Vì vậy sân chọn cách một.',
@@ -380,7 +380,7 @@ export default [
     scenes: [
       {
         text: 'Câu “thư đi đâu”. Bước 1: ai đang đưa thư, bác thật hay người đóng thế? Bước 2: nếu là bác thật thì đọc SMTP_HOST.',
-        pic: pic('gate', at('guard', 60, 168), at('tung', 120, 168), at('big', 90, 60, { text: 'Ai đưa?' }), at('sign', 230, 60, { text: 'SMTP_HOST=?' })),
+        pic: pic('gate', at('guard', 60, 168), at('tung', 120, 168), at('big', 90, 60, { text: 'Ai đưa?' }), at('sign', 255, 60, { text: 'SMTP_HOST=?' })),
         code: [
           { line: 'remind(rows, fake)', say: 'Người đóng thế: thư nằm trong box, khỏi xem env' },
           { line: 'remind(rows, post)', say: 'Bác thật: đi theo env' },

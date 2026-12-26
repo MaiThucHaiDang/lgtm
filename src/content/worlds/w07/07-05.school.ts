@@ -75,7 +75,7 @@ export default [
       },
       {
         text: 'Hà cho mỗi lượt gọi một mã, ghi lên phiếu. Bếp có cuốn sổ mã. Phiếu tới mà mã đã có trong sổ thì bếp đưa đúng ly cũ, không pha thêm.',
-        pic: pic('gate', at('paper', 60, 110, { size: 1.2 }), at('sign', 60, 50, { text: 'mã K1' }), at('arrow', 130, 110), at('book', 190, 120, { size: 1.3 }), at('server', 270, 168), at('sign', 210, 50, { text: 'K1: có rồi', color: 'good' })),
+        pic: pic('gate', at('paper', 60, 110, { size: 1.2 }), at('sign', 60, 50, { text: 'mã K1' }), at('arrow', 130, 110), at('book', 190, 120, { size: 1.3 }), at('server', 270, 168), at('sign', 210, 45, { text: 'K1: có rồi', color: 'good' })),
       },
     ],
     questions: [
@@ -376,7 +376,7 @@ export default [
         id: '07-05-s5f', kind: 'parry', difficulty: 1, intent: 'Lật cuốn sổ mã',
         prompt: 'Trong code server, dòng nào hỏi “mã này đã có trong sổ chưa”?',
         options: ['seen.has(key)', 'seen.set(key, order)', 'crypto.randomUUID()'], answer: 'seen.has(key)',
-        pic: pic('gate', at('server', 70, 168), at('book', 150, 120, { size: 1.4 }), at('sign', 150, 50, { text: 'K1?' }), at('paper', 250, 120)),
+        pic: pic('gate', at('server', 70, 168), at('book', 150, 120, { size: 1.4 }), at('sign', 150, 45, { text: 'K1?' }), at('paper', 250, 120)),
         needs: ['form.lock-while-sending'],
         hint: 'has tiếng Anh là “có”.',
         explain: 'has trả lời có hay không. Có rồi thì đưa lại đơn cũ, khỏi lưu thêm.',

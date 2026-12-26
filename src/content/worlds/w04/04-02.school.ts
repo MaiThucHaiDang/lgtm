@@ -339,7 +339,7 @@ export default [
       },
       {
         text: 'Trong form có thêm hai điều. Ấn nút không ghi type là gửi phiếu. Đang đứng trong ô mà nhấn Enter cũng là gửi phiếu.',
-        pic: pic('gate', at('paper', 90, 110, { text: 'form', size: 1.5 }), at('big', 180, 90, { text: 'Enter', color: 'gold' }), at('paper', 250, 80, { text: 'bay đi', to: [300, 40] })),
+        pic: pic('gate', at('paper', 90, 110, { text: 'form', size: 1.5 }), at('big', 195, 125, { text: 'Enter', color: 'gold' }), at('paper', 250, 80, { text: 'bay đi', to: [300, 40] })),
         code: [
           { line: '<button>Xoá chữ</button>', say: 'Ấn: xoá chữ, rồi gửi phiếu luôn' },
           { line: '<button type="button">Xoá</button>', say: 'Ấn: chỉ xoá chữ' },

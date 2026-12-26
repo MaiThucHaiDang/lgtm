@@ -76,7 +76,7 @@ export default defineLevel({
       id: '15-02-m2', kind: 'parry', difficulty: 1, intent: 'Lén cầm bút',
       prompt: 'Hà đặt trùng giờ và nhận 409. Bảng nào vừa đổi?',
       plain: 'Bác giữ sổ đã lắc đầu. Cây bút có được động đậy không?',
-      pic: pic('vault', at('ha', 60, 168), at('reply', 130, 90, { text: '409', move: 'bob' }), at('book', 230, 150, { size: 1.3 }), at('big', 230, 70, { text: '?' })),
+      pic: pic('vault', at('ha', 60, 168), at('reply', 130, 90, { text: '409', move: 'bob' }), at('book', 230, 150, { size: 1.3 }), at('big', 235, 70, { text: '?' })),
       options: ['Không bảng nào', 'bookings, thêm một dòng pending', 'payments, thêm một dòng 0đ', 'pitches, sân thành bận'],
       answer: 'Không bảng nào',
       needs: ['trip.refusal-branch'],

@@ -107,7 +107,7 @@ export default defineLevel({
       id: '09-02-m2', kind: 'parry', difficulty: 1, intent: 'Nuốt mất body',
       prompt: 'Mọi POST đều 500, log ghi: req.body là undefined. Nghi thứ gì trước?',
       plain: 'Trạm đặt sân thấy khay trống trơn nên nổ. Ai có việc đặt tờ giấy lên khay?',
-      pic: pic('factory', at('belt', 160, 134), at('tray', 70, 124, { size: 1.3 }), at('station', 180, 126, { color: 'bad', move: 'shake' }), at('reply', 262, 84, { text: '500', size: 1.1 })),
+      pic: pic('factory', at('belt', 160, 134), at('tray', 70, 124, { text: '?', size: 1.3 }), at('station', 180, 126, { color: 'bad', move: 'shake' }), at('reply', 262, 84, { text: '500', size: 1.1 })),
       options: ['express.json() đứng dưới route', 'Client quên gửi token đăng nhập', 'Error handler chỉ có ba tham số', 'Route phải đổi từ POST sang GET'],
       answer: 'express.json() đứng dưới route',
       needs: ['express.body-first'],

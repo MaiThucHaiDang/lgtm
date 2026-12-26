@@ -252,7 +252,7 @@ export default [
     scenes: [
       {
         text: 'Cái túi đựng thẻ tên là sessionStorage. Nó là ngăn chứa nhỏ của trình duyệt. App viết sẵn ba việc ngắn để cất, xem và bỏ thẻ.',
-        pic: pic('vault', at('phone', 70, 140), at('paper', 160, 80, { text: 'token', size: 1.3, move: 'bob' }), at('sign', 250, 50, { text: 'sessionStorage', color: 'gold' })),
+        pic: pic('vault', at('phone', 70, 140), at('paper', 155, 80, { text: 'token', size: 1.3, move: 'bob' }), at('sign', 250, 50, { text: 'sessionStorage', color: 'gold' })),
         code: [
           { line: "sessionStorage.setItem('token', t);", say: 'Cất thẻ vào túi. App gọi tắt là saveToken(t)' },
           { line: "sessionStorage.getItem('token')", say: 'Xem trong túi có thẻ nào. Gọi tắt: getToken()' },

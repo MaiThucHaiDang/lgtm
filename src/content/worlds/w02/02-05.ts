@@ -121,7 +121,7 @@ export default defineLevel({
       tokens: ['src/Order.jsx và test', 'npm test xanh', 'chỗ nào liên quan', 'thấy hài lòng'], accepts: [['src/Order.jsx và test', 'npm test xanh']],
       needs: ['brief.five-parts', 'brief.done'], hint: 'Mảnh nào là tên file, mảnh nào là thứ chạy được?',
       explain: 'Tên file khoanh chỗ được vào, lệnh test vẽ vạch đích. Hai mảnh kia toàn sương.',
-      whyWrong: { 'src/Order.jsx và test': 'Tên file cụ thể. Nó thuộc dòng Chạm.', 'npm test xanh': 'Thứ kiểm được. Nó thuộc dòng Xong khi.', 'chỗ nào liên quan': 'Liên quan thì chỗ nào cũng liên quan. Nó sẽ đi khắp repo.', 'thấy hài lòng': 'Trợ lý hài lòng rất nhanh.' },
+      whyWrong: { 'src/Order.jsx và test': 'Tên file cụ thể. Nó thuộc dòng Chạm.', 'npm test xanh': 'Thứ kiểm được. Nó thuộc dòng Xong khi.', 'chỗ nào liên quan': 'Liên quan thì chỗ nào cũng liên quan. Nó sẽ đi khắp repo.', 'thấy hài lòng': 'Hài lòng thì không kiểm được. Trợ lý hài lòng rất nhanh.' },
       source: ['S02 slide 20', 'S02 slide 21'], verified: 'slide',
     },
     {

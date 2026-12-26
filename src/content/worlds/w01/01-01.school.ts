@@ -32,12 +32,12 @@ export default [
       {
         id: '01-01-s1b', kind: 'parry', difficulty: 1, intent: 'Bóc cái nhãn',
         prompt: 'Muốn biết bên trong là đồ ăn hay đồ chơi mà chưa mở gói, nhìn vào đâu?',
-        options: ['Nhãn dán bên ngoài', 'Số kệ', 'Con slime'], answer: 'Nhãn dán bên ngoài',
+        options: ['Nhãn dán bên ngoài', 'Số của kệ để gói', 'Con slime'], answer: 'Nhãn dán bên ngoài',
         pic: pic('gate', at('station', 150, 140, { text: 'GỬI · kệ 7', size: 1.2 }), at('leech', 270, 160)),
         needs: ['http.request-parts'],
         hint: 'Cái gì được dán lên gói để ghi thêm vài điều?',
         explain: 'Nhãn nói về món đồ bên trong, nhờ vậy kho biết cách mở.',
-        whyWrong: { 'Số kệ': 'Số kệ chỉ nói đưa tới đâu.', 'Con slime': 'Đừng hỏi nó, nó nuốt luôn gói bây giờ!' },
+        whyWrong: { 'Số của kệ để gói': 'Số kệ chỉ nói đưa tới đâu.', 'Con slime': 'Đừng hỏi nó, nó nuốt luôn gói bây giờ!' },
         source: ['§3'], verified: 'slide',
       },
       {
@@ -95,12 +95,12 @@ export default [
       {
         id: '01-01-s2c', kind: 'parry', difficulty: 1, intent: 'Giữ gói trả về',
         prompt: 'Kho làm xong việc nhưng quên gửi gói trả. Minh thấy gì?',
-        options: ['Chờ mãi không có tin', 'Con dấu 200', 'Hai gói cùng tới'], answer: 'Chờ mãi không có tin',
+        options: ['Chờ mãi không có tin', 'Con dấu 200', 'Hai gói trả cùng tới'], answer: 'Chờ mãi không có tin',
         pic: pic('gate', at('minh', 70, 168, { move: 'shake' }), at('server', 260, 168)),
         needs: ['http.response-parts', 'http.request-response'],
         hint: 'Con dấu nằm trên gói nào?',
         explain: 'Không có gói trả thì không có dấu, không có gì cả. Trang cứ quay mãi.',
-        whyWrong: { 'Con dấu 200': 'Con dấu nằm trên gói trả, mà gói chưa được gửi.', 'Hai gói cùng tới': 'Một gói còn chưa có, lấy đâu ra hai!' },
+        whyWrong: { 'Con dấu 200': 'Con dấu nằm trên gói trả, mà gói chưa được gửi.', 'Hai gói trả cùng tới': 'Một gói còn chưa có, lấy đâu ra hai!' },
         source: ['S01 §15'], verified: 'run',
       },
     ],
@@ -110,7 +110,7 @@ export default [
     scenes: [
       {
         text: 'Minh đặt một cái tủ lắp ráp. Chuyến đầu chỉ có tờ hướng dẫn. Trên đó ghi: cần thêm hai cánh cửa, một hộp sơn.',
-        pic: pic('factory', at('minh', 50, 168), at('paper', 150, 100, { text: 'cần: cửa, cửa, sơn', size: 1.5, move: 'bob' }), at('server', 276, 168)),
+        pic: pic('factory', at('minh', 50, 168), at('paper', 155, 80, { text: 'cần: cửa, cửa, sơn', size: 1.5, move: 'bob' }), at('server', 276, 168)),
       },
       {
         text: 'Minh gửi thêm ba gói để xin ba món. Mỗi gói đi có một gói về. Tổng cộng bốn chuyến, tính cả tờ hướng dẫn.',
@@ -136,12 +136,12 @@ export default [
       {
         id: '01-01-s3b', kind: 'parry', difficulty: 1, intent: 'Giấu tờ hướng dẫn',
         prompt: 'Vì sao Minh không xin cửa ngay từ chuyến đầu?',
-        options: ['Chưa đọc hướng dẫn thì chưa biết cần gì', 'Vì cánh cửa nặng hơn tờ giấy', 'Vì kho chỉ mở cửa buổi chiều'], answer: 'Chưa đọc hướng dẫn thì chưa biết cần gì',
+        options: ['Chưa đọc hướng dẫn thì chưa biết cần gì', 'Vì cánh cửa nặng hơn tờ giấy', 'Vì kho chỉ giao cánh cửa vào buổi chiều'], answer: 'Chưa đọc hướng dẫn thì chưa biết cần gì',
         pic: pic('factory', at('minh', 60, 168), at('paper', 170, 100, { text: 'hướng dẫn', size: 1.5 }), at('big', 270, 70, { text: '?' })),
         needs: ['http.one-per-file'],
         hint: 'Danh sách món cần thêm nằm ở đâu?',
         explain: 'Phải có tờ hướng dẫn trước. Trình duyệt cũng phải đọc HTML trước rồi mới biết xin gì.',
-        whyWrong: { 'Vì cánh cửa nặng hơn tờ giấy': 'Nặng nhẹ không quan trọng. Quan trọng là chưa biết cần gì.', 'Vì kho chỉ mở cửa buổi chiều': 'Kho này thức cả ngày lẫn đêm.' },
+        whyWrong: { 'Vì cánh cửa nặng hơn tờ giấy': 'Nặng nhẹ không quan trọng. Quan trọng là chưa biết cần gì.', 'Vì kho chỉ giao cánh cửa vào buổi chiều': 'Kho này thức cả ngày lẫn đêm.' },
         source: ['S01 §15'], verified: 'slide',
       },
       {

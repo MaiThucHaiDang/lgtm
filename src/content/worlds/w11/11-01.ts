@@ -200,7 +200,7 @@ export default defineLevel({
           tokens: ['PRIMARY KEY', 'NOT NULL', 'REFERENCES pitches(id)', 'CHECK (name > 0)'],
           accepts: [['PRIMARY KEY', 'NOT NULL']],
           needs: ['sql.keys', 'sql.constraints'],
-          hint: 'Khoá chính tiếng Anh là primary key. Ô trống trong SQL là NULL.',
+          hint: 'Cột nào là số hiệu của sân? Còn ô trống trong SQL tên là NULL.',
           explain: 'PRIMARY KEY cho mỗi sân một số riêng. NOT NULL cấm bỏ trống tên.',
           whyWrong: {
             'PRIMARY KEY': 'Mảnh này dành cho id. Tên có thể đổi, đừng lấy làm số hiệu.',

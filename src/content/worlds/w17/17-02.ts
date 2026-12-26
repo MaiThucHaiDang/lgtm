@@ -76,7 +76,7 @@ export default defineLevel({
       prompt: 'Chỗ ngã nằm ở dòng nào của chồng phiếu này?',
       plain: 'Việc nhận sau cùng thì phiếu nằm trên cùng.',
       code: ['at layGio (gio.js:2:14)', 'at tinhTien (tien.js:5:10)', 'at main.js:3:1'],
-      pic: pic('gate', at('paper', 90, 150), at('paper', 90, 124), at('paper', 90, 98, { color: 'bad', move: 'shake' }), at('robot', 220, 166, { move: 'shake' })),
+      pic: pic('gate', at('paper', 90, 150), at('paper', 70, 124), at('paper', 90, 98, { color: 'bad', move: 'shake' }), at('robot', 220, 166, { move: 'shake' })),
       options: ['main.js, dòng 3', 'tien.js, dòng 5', 'gio.js, dòng 2', 'gio.js, dòng 14'], answer: 'gio.js, dòng 2',
       needs: ['err.first-mine', 'err.line-col'],
       hint: 'Tờ nào nằm trên cùng?',

@@ -136,7 +136,7 @@ export default defineLevel({
       id: '13-06-m6', kind: 'parry', difficulty: 2, intent: 'Qua mặt bài test',
       prompt: 'Bài test nào chứng minh cửa XOÁ đã hỏi chủ?',
       plain: 'Muốn thử ổ khoá thì phải để người KHÔNG phải chủ kéo cửa, rồi nhìn lại xem đồ bên trong còn không.',
-      pic: pic('vault', at('ha', 60, 168), at('sign', 150, 60, { text: 'DELETE /bookings/7', color: 'bad' }), at('gate', 226, 166, { text: '7', color: 'gold', move: 'shake' }), at('minh', 288, 168)),
+      pic: pic('vault', at('ha', 60, 168), at('sign', 145, 60, { text: 'DELETE /bookings/7', color: 'bad' }), at('gate', 226, 166, { text: '7', color: 'gold', move: 'shake' }), at('minh', 288, 168)),
       options: ['Hà xoá số 7: nhận 404, và số 7 vẫn còn', 'Minh xoá số 7: nhận 204, và số 7 đã mất', 'Hà xoá số 999: nhận 404, sổ không đổi', 'Không đeo vòng mà xoá số 7: nhận 401'], answer: 'Hà xoá số 7: nhận 404, và số 7 vẫn còn',
       needs: ['auth.ownership', 'auth.id-not-key'],
       hint: 'Tháo dòng hỏi chủ ra. Bài test nào sẽ chuyển sang đỏ?',

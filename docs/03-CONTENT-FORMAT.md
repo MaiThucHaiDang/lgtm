@@ -257,5 +257,5 @@ export default defineLevel({
 - Thiếu phần học, thiếu `plain`; câu quá 22 từ ở truyện, `plain`, `like` hoặc bảng từ khó
 - Màn dưới 14 câu, quá 3 khái niệm mới, quá 3 thẻ hướng dẫn
 - Khái niệm được cần tới mà không màn nào dạy
-- Đáp án đúng luôn là phương án dài nhất trong hơn 50% số câu của một màn
+- Đáp án đúng luôn là phương án dài nhất trong hơn 50% số câu của một màn (phần đánh thật: trượt; phần học: cảnh báo)
 - In bảng phủ: buổi học và mục lộ trình → số khái niệm, số câu

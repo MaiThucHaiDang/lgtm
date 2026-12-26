@@ -22,7 +22,7 @@ export default defineLevel({
         type: 'gate', ask: 'cart.js nằm ngay bên cạnh. Chạm từng cách gọi',
         cards: [
           { label: "from './cart.js'", out: 'gọi được', ok: true, note: 'Đúng thư mục, đủ đuôi. Node tìm thấy ngay.' },
-          { label: "from './cart'", out: 'ERR_MODULE_NOT_FOUND', ok: false, note: 'Node không đoán giúp cái đuôi. Nó tìm file tên cart và không thấy.' },
+          { label: "from './cart'", out: 'Không tìm thấy file', ok: false, note: 'Node báo ERR_MODULE_NOT_FOUND: nó tìm file tên cart, không tự đoán cái đuôi .js.' },
           { label: "from 'cart.js'", out: 'Cannot find package', ok: false, note: 'Không có ./ thì Node tìm một gói ở ngoài.' },
         ],
       },

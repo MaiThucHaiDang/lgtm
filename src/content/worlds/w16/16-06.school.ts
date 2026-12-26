@@ -14,7 +14,7 @@ export default [
       },
       {
         text: 'Đọc riêng từng tấm thì tấm nào cũng rõ. Đặt cạnh nhau thì chúng cãi nhau. Hai câu không thể cùng đúng như vậy gọi là mâu thuẫn.',
-        pic: pic('gate', at('sign', 80, 60, { text: 'Mở tới 22 giờ', color: 'good' }), at('big', 160, 110, { text: '≠' }), at('sign', 238, 60, { text: 'Khoá cổng 21 giờ', color: 'bad' }), at('ha', 160, 172, { size: 0.7 })),
+        pic: pic('gate', at('sign', 80, 60, { text: 'Mở tới 22 giờ', color: 'good' }), at('big', 160, 100, { text: '≠' }), at('sign', 238, 60, { text: 'Khoá cổng 21 giờ', color: 'bad' }), at('ha', 160, 172, { size: 0.7 })),
       },
     ],
     questions: [
@@ -94,7 +94,7 @@ export default [
         id: '16-06-s2b', kind: 'parry', difficulty: 1, intent: 'Xúi chọn bừa',
         prompt: 'Bác bảo vệ thấy hai tấm biển cãi nhau. Bác nên làm gì?',
         options: ['Hỏi chủ sân để chốt một tấm', 'Theo tấm treo cao hơn', 'Hôm theo tấm này, hôm theo tấm kia'], answer: 'Hỏi chủ sân để chốt một tấm',
-        pic: pic('gate', at('guard', 160, 168), at('sign', 80, 50, { text: '22 giờ' }), at('sign', 240, 50, { text: '21 giờ' }), at('big', 160, 80, { text: '?' })),
+        pic: pic('gate', at('guard', 160, 168), at('sign', 80, 50, { text: '22 giờ' }), at('sign', 240, 50, { text: '21 giờ' }), at('big', 160, 70, { text: '?' })),
         needs: ['spec.contradiction'],
         hint: 'Ai có quyền nói sân mở tới mấy giờ?',
         explain: 'Chủ sân mới là người quyết. Hỏi một câu là hết đoán.',
@@ -183,7 +183,7 @@ export default [
     scenes: [
       {
         text: 'Quầy nước ghi: “Bấm chuông, nhận một chai”. Tùng bấm mà chưa thấy ai, nên bấm lần nữa. Vậy Tùng được một chai hay hai chai?',
-        pic: pic('pitch', at('tung', 80, 168, { move: 'hop' }), at('station', 220, 140, { text: 'quầy nước' }), at('bubble', 100, 50, { text: 'Reng! Reng!' }), at('big', 280, 70, { text: '1 hay 2?' })),
+        pic: pic('pitch', at('tung', 80, 168, { move: 'hop' }), at('station', 220, 140, { text: 'quầy nước' }), at('bubble', 100, 50, { text: 'Reng! Reng!' }), at('big', 201, 90, { text: '1 hay 2?' })),
       },
       {
         text: 'Quầy đóng lúc 21 giờ. Hà chạy tới lúc 21 giờ 1 phút. Biển không nói tới muộn thì sao, nên Hà và cô bán nước đứng cãi nhau.',

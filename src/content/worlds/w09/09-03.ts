@@ -140,7 +140,7 @@ export default defineLevel({
       id: '09-03-m6', kind: 'parry', difficulty: 2, intent: 'Nấp sau test xanh',
       prompt: 'Spec ghi "bỏ qua total trong body". Mọi test đều xanh, vậy mà gửi total: 1 vẫn mua được giá 1đ. Vì sao?',
       plain: 'Tờ quy định thì có ghi. Nhưng đã có ai đưa thử một tờ phiếu nói dối chưa?',
-      pic: pic('pitch', at('paper', 80, 64, { text: 'spec: bỏ qua total', size: 1.2 }), at('check', 170, 64, { size: 1.2 }), at('bug', 256, 168, { size: 1.2, move: 'hop' })),
+      pic: pic('pitch', at('paper', 80, 64, { text: 'spec: bỏ qua total', size: 1.2 }), at('check', 175, 64, { size: 1.2 }), at('bug', 256, 168, { size: 1.2, move: 'hop' })),
       options: ['Không test nào gửi total sai', 'Test chạy quá nhanh nên bỏ sót', 'Spec chưa ghi đủ rõ ràng, phải viết dài hơn', 'curl làm hỏng database'], answer: 'Không test nào gửi total sai',
       needs: ['trust.lying-test'],
       hint: 'Test xanh chỉ nói về những gì nó đã gửi. Nó đã gửi gì?',

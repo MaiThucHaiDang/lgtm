@@ -200,7 +200,7 @@ export default [
     scenes: [
       {
         text: 'Chụp xong, ảnh vào album. Hà gõ vài chữ để tìm ảnh. Robot có hai lá joker: dấu % thay được mọi chữ, dài mấy cũng được.',
-        pic: pic('vault', at('ha', 50, 168), at('phone', 92, 168), at('sign', 170, 80, { text: '%', color: 'gold', size: 1.8, move: 'spin' }), at('robot', 270, 168, { size: 1.15 }), at('bubble', 230, 40, { text: 'Joker: chữ gì cũng được!' })),
+        pic: pic('vault', at('ha', 50, 168), at('phone', 92, 168), at('sign', 170, 85, { text: '%', color: 'gold', size: 1.8, move: 'spin' }), at('robot', 270, 168, { size: 1.15 }), at('bubble', 230, 40, { text: 'Joker: chữ gì cũng được!' })),
       },
       {
         text: 'Lá joker thứ hai là dấu _, thay được đúng một chữ. Hà gõ Áo_7 thì robot lấy cả ảnh tên Áo 7.',

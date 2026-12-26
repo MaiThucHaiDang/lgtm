@@ -49,7 +49,7 @@ export default [
         id: '04-05-s1c', kind: 'parry', difficulty: 1, intent: 'Trốn khỏi mặt hồ',
         prompt: 'Trong hồ có mười con cá. Đứng ở mặt hồ thì thấy bong bóng của mấy con?',
         options: ['Cả mười con', 'Chỉ con gần nhất', 'Không con nào'], answer: 'Cả mười con',
-        pic: pic('vault', at('minh', 160, 60), at('dino', 60, 164, { size: 0.6 }), at('dino', 160, 164, { size: 0.6 }), at('dino', 260, 164, { size: 0.6 }), at('capsule', 90, 110, { color: 'blue', move: 'bob' }), at('capsule', 230, 110, { color: 'blue', move: 'bob' })),
+        pic: pic('vault', at('minh', 160, 84), at('dino', 60, 164, { size: 0.6 }), at('dino', 160, 164, { size: 0.6 }), at('dino', 260, 164, { size: 0.6 }), at('capsule', 90, 100, { color: 'blue', move: 'bob' }), at('capsule', 230, 110, { color: 'blue', move: 'bob' })),
         needs: ['dom.one-net'],
         hint: 'Bong bóng nào rồi cũng nổi tới đó.',
         explain: 'Con nào thổi thì bong bóng cũng lên mặt hồ. Đứng một chỗ là thấy hết.',
@@ -142,7 +142,7 @@ export default [
         id: '04-05-s3b', kind: 'parry', difficulty: 1, intent: 'Xúi gọi luôn cho lẹ',
         prompt: 'Tùng gọi ngay một cuộc rồi cúp, không để lại số. Có ba khách tới. Tùng chạy ra mấy lần?',
         options: ['Không lần nào', 'Ba lần', 'Một lần'], answer: 'Không lần nào',
-        pic: pic('gate', at('tung', 50, 168), at('guard', 150, 168), at('minh', 230, 168), at('ha', 265, 168), at('minh', 300, 168)),
+        pic: pic('gate', at('tung', 50, 168), at('guard', 150, 168), at('minh', 225, 168), at('ha', 265, 168), at('minh', 300, 168)),
         needs: ['dom.hand-function'],
         hint: 'Chú gác có số của Tùng không?',
         explain: 'Chú không có số nên không gọi được. Cuộc gọi sớm kia chẳng giúp gì cho khách.',
@@ -232,7 +232,7 @@ export default [
       },
       {
         text: 'Chú gác là trình duyệt. Hàm là một việc đã đặt tên. Viết tên hàm, không ngoặc tròn, là đưa số điện thoại. Thêm ngoặc tròn là gọi luôn. Việc cần canh thì viết trong dấu nháy.',
-        pic: pic('gate', at('ha', 50, 168), at('sign', 110, 50, { text: 'loc: đưa số', color: 'good' }), at('sign', 220, 50, { text: 'loc(): gọi luôn', color: 'bad' }), at('guard', 200, 168), at('phone', 280, 160)),
+        pic: pic('gate', at('ha', 50, 168), at('sign', 100, 50, { text: 'loc: đưa số', color: 'good' }), at('sign', 220, 50, { text: 'loc(): gọi luôn', color: 'bad' }), at('guard', 200, 168), at('phone', 280, 160)),
         code: [
           { line: "o.addEventListener('input', loc);", say: 'Khách thêm bớt chữ nào thì gọi loc' },
           { line: "o.addEventListener('input', loc());", say: 'Sai: gọi loc ngay bây giờ, rồi đưa tay không' },

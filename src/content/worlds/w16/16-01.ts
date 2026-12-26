@@ -95,7 +95,7 @@ export default defineLevel({
       id: '16-01-m3', kind: 'parry', difficulty: 1, intent: 'Đòi vào sân sớm',
       prompt: 'Booking 7 có thật nhưng chưa cọc. Nhân viên bấm “Vào sân”. Server nên trả số nào?',
       plain: 'Thẻ có thật, chỉ là chưa tới lượt đóng dấu này.',
-      pic: pic('gate', at('minh', 60, 168, { move: 'hop' }), at('paper', 110, 100, { text: 'số 7: pending' }), at('guard', 210, 168), at('sign', 260, 60, { text: 'Vào sân' })),
+      pic: pic('gate', at('minh', 60, 168, { move: 'hop' }), at('paper', 120, 95, { text: 'số 7: pending' }), at('guard', 210, 168), at('sign', 260, 60, { text: 'Vào sân' })),
       options: ['200', '401', '404', '409'], answer: '409',
       needs: ['flow.wrong-step-409'],
       hint: 'Số nào nói “việc này đang đụng với tình trạng hiện có”?',

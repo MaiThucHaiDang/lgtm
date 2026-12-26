@@ -419,7 +419,7 @@ export default defineLevel({
         {
           id: '14-02-p2e', kind: 'trace', difficulty: 3, intent: 'Cho hai máy cãi nhau',
           prompt: 'Cùng giá 155.555đ, PostgreSQL tính cọc ra số nào? Math.round trong JavaScript ra 46667.',
-          plain: '30% là 46.666 đồng rưỡi. Khi chia hai số nguyên, robot giữ sổ cắt bỏ luôn phần lẻ.',
+          plain: 'Cùng một phép tính 30%, mà robot giữ sổ và JavaScript xử nửa đồng lẻ khác nhau.',
           code: ['SELECT 155555 * 30 / 100;'],
           options: ['46666', '46667', '46666.5'], answer: '46666',
           reveal: ['155555 * 30 = 4666650', '4666650 / 100 → cắt phần lẻ', '46666'],

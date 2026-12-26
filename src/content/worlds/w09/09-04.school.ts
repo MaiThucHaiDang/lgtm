@@ -252,7 +252,7 @@ export default [
     scenes: [
       {
         text: 'Cuốn sổ tên là book. Một dòng trong sổ là m. Viết vào m là viết thẳng vào sổ. Tờ đơn là req.body, số dòng nằm trên địa chỉ.',
-        pic: pic('vault', at('book', 80, 140, { size: 1.5 }), at('sign', 80, 44, { text: 'book' }), at('minh', 180, 168), at('sign', 180, 40, { text: 'm = book[7]' }), at('paper', 268, 110, { size: 1.3 }), at('sign', 268, 44, { text: 'req.body' })),
+        pic: pic('vault', at('book', 80, 140, { size: 1.5 }), at('sign', 80, 44, { text: 'book' }), at('minh', 180, 168), at('sign', 175, 40, { text: 'm = book[7]' }), at('paper', 268, 110, { size: 1.3 }), at('sign', 268, 44, { text: 'req.body' })),
         code: [
           { line: 'const m = book[req.params.id];', say: 'Lật sổ, tìm dòng có số ghi trên địa chỉ' },
           { line: 'if (!m) return res.sendStatus(404);', say: 'Không thấy ai: đáp 404 rồi thôi. Dấu ! là “không”' },

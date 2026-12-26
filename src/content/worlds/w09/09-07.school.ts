@@ -259,7 +259,7 @@ export default [
       },
       {
         text: 'Phiếu 1, 2, 3 là id đếm lên. Máy bịa số là Math.random. Máy rút mã bí mật là randomBytes hoặc randomUUID.',
-        pic: pic('vault', at('paper', 60, 100, { text: '7' }), at('robot', 150, 168), at('robot', 240, 168, { move: 'bob' }), at('sign', 150, 40, { text: 'Math.random', color: 'bad' }), at('sign', 246, 64, { text: 'randomBytes', color: 'good' })),
+        pic: pic('vault', at('paper', 60, 100, { text: '7' }), at('robot', 150, 168), at('robot', 240, 168, { move: 'bob' }), at('sign', 145, 40, { text: 'Math.random', color: 'bad' }), at('sign', 246, 64, { text: 'randomBytes', color: 'good' })),
         code: [
           { line: 'last = last + 1;', say: 'Phiếu sau bằng phiếu trước cộng 1' },
           { line: 'Math.random()', say: 'Một số lẻ từ 0 tới dưới 1, theo công thức' },

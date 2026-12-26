@@ -47,13 +47,13 @@ export default [
       {
         id: '09-08-s1b', kind: 'parry', difficulty: 1, intent: 'Dán kín phong bì',
         prompt: 'Robot mở phong bì nghỉ ốm. Trạm mua áo sẽ ra sao?',
-        options: ['Không đọc được khách mua áo nào', 'Vẫn bán bình thường', 'Tự biết khách thích áo gì'], answer: 'Không đọc được khách mua áo nào',
+        options: ['Không đọc được khách mua áo nào', 'Vẫn đọc thư và bán áo bình thường', 'Tự biết khách thích áo gì'], answer: 'Không đọc được khách mua áo nào',
         pic: pic('factory', at('envelope', 80, 110, { size: 1.4 }), at('station', 200, 140, { text: 'mua áo' }), at('big', 280, 80, { text: '?' })),
         needs: ['express.body-first'],
         hint: 'Phong bì còn dán kín. Tờ giấy nằm ở trong.',
         explain: 'Chưa mở phong bì thì không ai đọc được tờ giấy. Trạm mua áo chịu thua.',
         whyWrong: {
-          'Vẫn bán bình thường': 'Bán áo nào bây giờ? Tờ giấy còn nằm trong phong bì.',
+          'Vẫn đọc thư và bán áo bình thường': 'Bán áo nào bây giờ? Tờ giấy còn nằm trong phong bì.',
           'Tự biết khách thích áo gì': 'Ước gì có phép đọc ý nghĩ! Nhưng trạm này không có.',
         },
         source: ['S10 §13'], verified: 'run',
@@ -83,7 +83,7 @@ export default [
       },
       {
         text: 'Khách chọn áo nào là việc của khách. Còn giá tiền và tên người mua thì quầy tự biết. Tên nằm ngay trên vòng tay.',
-        pic: pic('factory', at('minh', 60, 168), at('band', 100, 108, { size: 1.2, move: 'bob' }), at('sign', 220, 60, { text: 'Khách chọn: áo nào', color: 'blue' }), at('sign', 220, 110, { text: 'Quầy quyết: giá, tên', color: 'good' })),
+        pic: pic('factory', at('minh', 60, 168), at('band', 105, 108, { size: 1.2, move: 'bob' }), at('sign', 220, 60, { text: 'Khách chọn: áo nào', color: 'blue' }), at('sign', 220, 110, { text: 'Quầy quyết: giá, tên', color: 'good' })),
       },
       {
         text: 'Đọc hết tờ giấy, ô nào cũng ổn mới viết vào sổ. Viết trước rồi mới thấy sai thì sổ lem nhem hết.',
@@ -108,13 +108,13 @@ export default [
       {
         id: '09-08-s2b', kind: 'parry', difficulty: 1, intent: 'Khai tên người khác',
         prompt: 'Trên giấy ghi “người mua: Hà”, nhưng vòng tay ghi tên Minh. Đơn đứng tên ai?',
-        options: ['Minh, theo vòng tay', 'Hà, theo tờ giấy', 'Cả hai bạn'], answer: 'Minh, theo vòng tay',
+        options: ['Minh, theo vòng tay', 'Hà, theo chữ trên giấy', 'Cả hai bạn'], answer: 'Minh, theo vòng tay',
         pic: pic('factory', at('minh', 60, 168), at('band', 100, 108, { move: 'bob' }), at('paper', 200, 110, { text: 'người mua: Hà', size: 1.3 }), at('big', 280, 60, { text: '?' })),
         needs: ['trust.server-decides'],
         hint: 'Thứ nào có dấu mộc của quầy?',
         explain: 'Vòng tay do quầy phát và chú gác đã soi. Tờ giấy thì ai viết gì cũng được.',
         whyWrong: {
-          'Hà, theo tờ giấy': 'Vậy Minh mua áo mà Hà phải trả tiền. Hà giận đó!',
+          'Hà, theo chữ trên giấy': 'Vậy Minh mua áo mà Hà phải trả tiền. Hà giận đó!',
           'Cả hai bạn': 'Một chiếc áo không chui vừa hai người đâu.',
         },
         source: ['S09 §13'], verified: 'slide',
@@ -183,14 +183,14 @@ export default [
       {
         id: '09-08-s3c', kind: 'parry', difficulty: 1, intent: 'Chế mẫu giấy lạ',
         prompt: 'Vì sao mọi trạm phải dùng chung một mẫu giấy báo lỗi?',
-        options: ['Điện thoại chỉ cần học đọc một mẫu', 'Vì giấy in chung thì rẻ hơn', 'Để khách không biết là có lỗi'], answer: 'Điện thoại chỉ cần học đọc một mẫu',
+        options: ['Điện thoại chỉ cần học đọc một mẫu', 'Vì giấy in chung thì rẻ hơn', 'Để khách không biết là vừa có lỗi xảy ra'], answer: 'Điện thoại chỉ cần học đọc một mẫu',
         pic: pic('factory', at('paper', 70, 100, { text: 'mẫu A' }), at('paper', 150, 100, { text: 'mẫu B', move: 'shake' }), at('phone', 260, 160, { size: 1.4 }), at('bubble', 256, 50, { text: 'Đọc sao đây?' })),
         needs: ['express.one-error-shape'],
         hint: 'Ai là người phải đọc tờ giấy đó?',
         explain: 'Cùng một mẫu thì app đọc lỗi nào cũng được. Mẫu lạ thì nó hiện ô trống.',
         whyWrong: {
           'Vì giấy in chung thì rẻ hơn': 'Thư của server làm bằng điện, không tốn giấy đâu.',
-          'Để khách không biết là có lỗi': 'Ngược lại, mẫu chung giúp khách hiểu rõ lỗi gì.',
+          'Để khách không biết là vừa có lỗi xảy ra': 'Ngược lại, mẫu chung giúp khách hiểu rõ lỗi gì.',
         },
         source: ['S09 §11', 'S09 §12'], verified: 'slide',
       },
@@ -209,7 +209,7 @@ export default [
       },
       {
         text: 'Tờ ngắn mới đưa cho khách: “500, thử lại sau nhé”. Đưa nhầm tờ dài thì con bọ biết ngay nhà máy có mấy phòng, cửa nào yếu.',
-        pic: pic('factory', at('reply', 80, 90, { text: '500', size: 1.2 }), at('minh', 80, 168), at('paper', 200, 90, { text: 'hỏng ở phòng 3', move: 'shake' }), at('cross', 200, 90, { size: 1.4 }), at('bug', 280, 130, { move: 'hop' })),
+        pic: pic('factory', at('reply', 80, 90, { text: '500', size: 1.2 }), at('minh', 80, 168), at('paper', 200, 60, { text: 'hỏng ở phòng 3', move: 'shake' }), at('cross', 200, 90, { size: 1.4 }), at('bug', 280, 130, { move: 'hop' })),
       },
     ],
     questions: [
@@ -272,7 +272,7 @@ export default [
       },
       {
         text: 'Mở nắp trạm mua áo ra xem. Tờ giấy của khách tên là req.body. Tên trên vòng tay là req.user.',
-        pic: pic('factory', at('paper', 60, 100, { text: 'req.body' }), at('band', 130, 100, { size: 1.2 }), at('sign', 130, 50, { text: 'req.user' }), at('sign', 236, 60, { text: 'shirts = bảng giá', color: 'good' }), at('book', 260, 164, { text: 'orders' })),
+        pic: pic('factory', at('paper', 60, 100, { text: 'req.body' }), at('band', 130, 100, { size: 1.2 }), at('sign', 120, 50, { text: 'req.user' }), at('sign', 236, 60, { text: 'shirts = bảng giá', color: 'good' }), at('book', 260, 164, { text: 'orders' })),
         code: [
           { line: 'const shirt = shirts[req.body.id];', say: 'Tìm áo khách chọn trong bảng giá của quầy' },
           { line: 'if (!shirt)', say: 'Nếu không có áo nào như vậy' },
@@ -312,7 +312,7 @@ export default [
         id: '09-08-s5b', kind: 'parry', difficulty: 1, intent: 'Đổi tên người mua',
         prompt: 'Tên người mua phải lấy từ vòng tay. Đó là dòng nào?',
         options: ['req.user.id', 'req.body.userId', 'req.params.id'], answer: 'req.user.id',
-        pic: pic('factory', at('minh', 70, 168), at('band', 110, 108, { size: 1.3, move: 'bob' }), at('book', 250, 164, { size: 1.3, text: 'owner: ?' })),
+        pic: pic('factory', at('minh', 70, 168), at('band', 120, 108, { size: 1.3, move: 'bob' }), at('book', 250, 164, { size: 1.3, text: 'owner: ?' })),
         needs: ['trust.server-decides'],
         hint: 'body là tờ giấy khách tự viết. params là số trên địa chỉ.',
         explain: 'Chú gác soi vòng tay xong thì đặt tên vào req.user. Khách không sửa được ô đó.',

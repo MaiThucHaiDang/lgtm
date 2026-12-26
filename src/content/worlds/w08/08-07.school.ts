@@ -391,7 +391,7 @@ export default [
       },
       {
         text: 'Câu “thử bằng gì”: nghi chỗ nào thì nhìn đúng chỗ đó. Tìm chữ thì grep. Xem thư thì Network. Xem ngăn chứa thì Application.',
-        pic: pic('gate', at('minh', 50, 168), at('sign', 130, 50, { text: 'grep: tìm chữ' }), at('sign', 230, 90, { text: 'Network: xem thư' }), at('guard', 280, 168)),
+        pic: pic('gate', at('minh', 50, 168), at('sign', 130, 50, { text: 'grep: tìm chữ' }), at('sign', 230, 85, { text: 'Network: xem thư' }), at('guard', 280, 168)),
         code: [
           { line: 'grep -rn localhost src', say: 'Tìm chữ localhost trong mọi file của src' },
           { line: 'grep -rn demo src', say: 'Tìm chìa để quên dưới thảm' },

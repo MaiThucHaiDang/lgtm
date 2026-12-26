@@ -169,7 +169,7 @@ export default [
       },
       {
         text: 'Minh chỉ nhìn viên đầu là bị lừa. Phải nhìn từ viên đầu tiên, và nhìn đủ cả bốn viên. Khớp hết mới nhận.',
-        pic: pic('vault', at('minh', 50, 168), at('capsule', 120, 100, { text: 'đỏ' }), at('capsule', 180, 100, { text: 'vàng' }), at('capsule', 240, 100, { text: 'xanh' }), at('capsule', 296, 100, { text: 'tím' }), at('check', 200, 44, { size: 1.2, move: 'pulse' })),
+        pic: pic('vault', at('minh', 50, 168), at('capsule', 120, 100, { text: 'đỏ' }), at('capsule', 180, 100, { text: 'vàng' }), at('capsule', 240, 60, { text: 'xanh' }), at('capsule', 296, 100, { text: 'tím' }), at('check', 200, 44, { size: 1.2, move: 'pulse' })),
       },
       {
         text: 'Soi file cũng thế. So từ byte đầu tiên, so đủ cả dãy. Không khớp loại nào thì server đáp 400: “thư bạn gửi có chỗ sai”.',
