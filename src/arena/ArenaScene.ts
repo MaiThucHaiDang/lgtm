@@ -51,6 +51,8 @@ export class ArenaScene extends Phaser.Scene {
   private bgLayers: { img: Img; depth: number; baseX: number; baseY: number }[] = []
   private backdrop!: Backdrop
   private life!: ArenaLife
+  /** Bóng tiếp xúc của boss. */
+  private under!: Phaser.GameObjects.Image
   private light!: Img
   private boss!: BossRig
   private player!: Phaser.GameObjects.Container
@@ -144,6 +146,7 @@ export class ArenaScene extends Phaser.Scene {
     const { layers, light, dust } = this.backdrop
     const back = layers.filter((l) => !l.front)
     for (const [i, l] of back.entries()) this.bgLayers.push({ img: this.add.image(0, 0, `bg:${world.scene}:${i}`).setOrigin(0), depth: l.depth, baseX: 0, baseY: 0 })
+    this.sky(0xffffff)
     this.light = this.add.image(0, 0, 'glow').setBlendMode('ADD').setTint(light.color).setAlpha(0.35)
 
     this.world = this.add.container(0, 0)
@@ -185,7 +188,8 @@ export class ArenaScene extends Phaser.Scene {
     this.veil = this.add.rectangle(0, 0, 10, 10, 0x05060f, 0).setOrigin(0)
 
     const sky = this.add.container(0, 0)
-    this.world.add([sky, this.boss.root, this.dust, this.player, ...(this.motes ? [this.motes] : []), this.shield, this.bolt, this.sparks, this.shards, this.streaks])
+    this.under = this.add.image(0, 0, 'glow').setTint(0x05030c)
+    this.world.add([sky, this.under, this.boss.root, this.dust, this.player, ...(this.motes ? [this.motes] : []), this.shield, this.bolt, this.sparks, this.shards, this.streaks])
     this.life.assemble(sky, this.world)
     for (const [i, l] of layers.entries()) if (l.front) this.bgLayers.push({ img: this.add.image(0, 0, `bg:${world.scene}:${i}`).setOrigin(0), depth: l.depth, baseX: 0, baseY: 0 })
     this.children.moveBelow(this.veil, this.world as unknown as Phaser.GameObjects.GameObject)
@@ -279,6 +283,12 @@ export class ArenaScene extends Phaser.Scene {
     }
   }
 
+  /** Màu trời của pha nhân lên màu dịu sẵn có của từng lớp. */
+  private sky(mood: number) {
+    const mix = (a: number, b: number) => [16, 8, 0].reduce((n, k) => n | (Math.round((((a >> k) & 255) * ((b >> k) & 255)) / 255) << k), 0)
+    for (const [i, l] of this.bgLayers.entries()) l.img.setTint(mix(this.backdrop.calm[i] ?? 0xffffff, mood))
+  }
+
   private updateBoss(dt: number) {
     const { pose, root } = this.boss
     pose.telegraph = damp(pose.telegraph, this.charging && !this.minion ? this.tension : 0, 6, dt)
@@ -287,6 +297,8 @@ export class ArenaScene extends Phaser.Scene {
     root.setScale(k).setPosition(this.bossX + this.away * this.w * 0.07, this.ground + 8 - this.away * 20 + (1 - pose.enter) * 90)
     root.alpha = Math.min(1, pose.enter * 1.6)
     this.boss.sink(this.away * 0.85, HAZE[this.o.world.scene])
+    // Bóng mềm dưới chân: có nó thì boss đứng trên sàn chứ không dán vào nền.
+    this.under.setPosition(root.x, this.ground + 10 - this.away * 20).setScale(k * 1.5, k * 0.24).setAlpha(0.72 * pose.enter * (1 - this.away * 0.35))
     this.boss.update(dt, this.look)
   }
 
@@ -438,7 +450,7 @@ export class ArenaScene extends Phaser.Scene {
         if (fx.stage === 'boss') {
           this.dropMinion()
           this.boss.setMood(this.backdrop.moods[fx.index]!)
-          for (const l of this.bgLayers) l.img.setTint(this.backdrop.moods[fx.index]!)
+          this.sky(this.backdrop.moods[fx.index]!)
           this.time.delayedCall(500, () => this.roar())
         }
         break
@@ -742,7 +754,7 @@ export class ArenaScene extends Phaser.Scene {
   nextRound(index: number) {
     this.phaseBreak(index)
     this.boss.setMood(this.backdrop.moods[index + 1]!)
-    for (const l of this.bgLayers) l.img.setTint(this.backdrop.moods[index + 1]!)
+    this.sky(this.backdrop.moods[index + 1]!)
     this.time.delayedCall(700, () => this.roar())
   }
 
