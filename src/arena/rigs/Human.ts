@@ -56,7 +56,8 @@ export function human(name: string, look: Look) {
 
     protected armor(stage: number) {
       const { padL, padR, hat, back } = this.p
-      return (stage === 0 ? [padL ?? back, padR] : [hat]).filter((i) => i !== undefined)
+      // Dơi giữ đôi cánh tới cuối trận: rụng mất thì chỉ còn cục lông.
+      return (stage === 0 ? [padL ?? (name === 'bat' ? undefined : back), padR] : [hat ?? (name === 'bat' ? undefined : back)]).filter((i) => i !== undefined)
     }
 
     override showcase() {
