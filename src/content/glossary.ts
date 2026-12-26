@@ -82,6 +82,9 @@ const byMatch = new Map(glossary.flatMap((t) => t.match.flatMap((m) => [[m, t] a
 // Cách viết dài đứng trước, để «error handler» không bị ăn mất nửa sau bởi «handler».
 const PATTERN = new RegExp(`(?<![\\p{L}\\d_$./'])(${[...byMatch.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\p{L}\\d_])`, 'gu')
 
+const COUNTED = /^\s*(dòng|đồng|xu|ms|mili|giây|phút|người|món|câu|lượt|ký tự|nghìn|triệu|px|kg|g|KB|MB|%|đ|cái|đơn|sân|khách|lần|trang|bài|file|ảnh|chữ|sản phẩm|đô)(?!\p{L})/u
+const PRICED = /(giá|tổng|khoảng|gần|hơn|dưới|trên|đủ|tới|số tiền|bằng|còn|mất) (là )?$/u
+
 /** Cắt một câu thành chữ thường và từ khó. Mỗi từ khó chỉ đánh dấu ở lần đầu, cho câu đỡ rối. */
 export function findTerms(text: string): (string | { text: string; term: Term })[] {
   const out: (string | { text: string; term: Term })[] = []
@@ -89,6 +92,8 @@ export function findTerms(text: string): (string | { text: string; term: Term })
   let last = 0
   for (const m of text.matchAll(PATTERN)) {
     const term = byMatch.get(m[0])!
+    // Con số thường trùng với mã trả lời (200 dòng, giá 200) thì không phải từ khó.
+    if (/^\d{3}$/.test(m[0]) && (COUNTED.test(text.slice(m.index + 3)) || PRICED.test(text.slice(0, m.index)))) continue
     if (seen.has(term)) continue
     seen.add(term)
     if (m.index > last) out.push(text.slice(last, m.index))

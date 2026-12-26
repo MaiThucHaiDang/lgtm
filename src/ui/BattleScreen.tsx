@@ -449,11 +449,11 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
           {s.status === 'overdrive' && s.overdrive ? (
             <Overdrive od={s.overdrive} onPick={(index) => send({ type: 'od-pick', index })} onType={typeOverdrive} bar={<Meter className="meter-gold" read={() => (live.current.overdrive?.timeLeft ?? 0) / OVERDRIVE_SECONDS} />} />
           ) : s.status === 'trick' && s.volley?.slips ? (
-            <StampPanel s={s} body={body} onThrow={throwAt} onNext={next} onHint={peek} bar={volleyBar} />
+            <StampPanel s={s} body={body} onThrow={throwAt} onNext={next} onHint={peek} bar={volleyBar} friends={<Friends scene={world.scene} mood="hurry" />} />
           ) : s.status === 'trick' && s.volley ? (
             <VolleyPanel s={s} onThrow={throwAt} onNext={next} onHint={peek} friends={<Friends scene={world.scene} mood="hurry" />} bar={volleyBar} />
           ) : s.status === 'counter' && s.counter ? (
-            <CounterPanel friends={<Friends scene={world.scene} mood={!s.counter.done ? 'hurry' : s.counter.picked === s.counter.answer ? 'happy' : 'oops'} />} s={s} onPick={pickCounter} onNext={next} bar={<Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const c = live.current.counter; return !c || c.done ? 0 : c.timeLeft / c.timeTotal }} />} />
+            <CounterPanel friends={<Friends scene={world.scene} mood={!s.counter.done ? 'argue' : s.counter.picked === s.counter.answer ? 'happy' : 'oops'} />} s={s} onPick={pickCounter} onNext={next} bar={<Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const c = live.current.counter; return !c || c.done ? 0 : c.timeLeft / c.timeTotal }} />} />
           ) : s.current && q && inFight ? (
             <>
               <Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => (live.current.status !== 'asking' ? 0 : live.current.untimed ? 1 : live.current.timeLeft / live.current.timeTotal)} />

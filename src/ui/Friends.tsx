@@ -2,10 +2,11 @@ import { useState } from 'react'
 import type { World } from '../content/schema'
 import { Cog, Prop, wrap } from './Scene'
 
-export type FriendMood = 'calm' | 'hurry' | 'happy' | 'oops' | 'story' | 'ready'
+export type FriendMood = 'calm' | 'argue' | 'hurry' | 'happy' | 'oops' | 'story' | 'ready'
 
 const LINES: Record<FriendMood, string[]> = {
-  calm: ['Cứ từ từ, không ai giục đâu!', 'Bí thì bấm Gợi ý nha!', 'Chữ gạch chân chạm vào được đó!', 'Nhìn tranh thử xem nào!', 'Đoán sai cũng không sao đâu!'],
+  calm: ['Cứ từ từ, không ai giục đâu!', 'Bí thì bấm Gợi ý nha!', 'Chữ gạch chân chạm vào được đó!', 'Đoán sai cũng không sao đâu!'],
+  argue: ['Nó cãi kìa, bẻ lại đi!', 'Đọc kỹ từng lời nha!', 'Em tin ở bạn!'],
   hurry: ['Nó sắp đánh kìa!', 'Bí thì bấm Gợi ý, giờ dừng luôn!', 'Đọc kỹ đề nha!', 'Em tin ở bạn!', 'Chữ gạch chân chạm vào được đó!'],
   happy: ['Đỉnh quá!', 'Con bug khóc luôn rồi!', 'Trúng phóc!', 'Bạn giỏi hơn em rồi!', 'Yeahhh!'],
   ready: ['Sẵn sàng chưa?', 'Cố lên bạn ơi!', 'Em cổ vũ bạn nè!'],

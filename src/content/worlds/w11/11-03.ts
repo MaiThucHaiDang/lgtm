@@ -198,7 +198,7 @@ export default defineLevel({
       pool: [
         {
           id: '11-03-p1a', kind: 'spot', difficulty: 2, intent: 'Xoá luật xếp hàng',
-          prompt: 'Sửa giá xong thì danh sách bị đảo. Chạm vào dòng cuối của câu SQL, nơi còn thiếu luật.',
+          prompt: 'Sửa giá xong thì danh sách bị đảo. Dòng nào còn thiếu luật?',
           plain: 'Tờ lệnh nằm giữa hai dấu huyền. Đọc hết mà không thấy câu nào bảo xếp hàng.',
           code: ['async function listPitches(req, res) {', '  const { rows } = await pool.query(', '    `SELECT * FROM pitches', '     WHERE price < 300`);', '  res.json(rows);', '}'],
           answerLines: [4],

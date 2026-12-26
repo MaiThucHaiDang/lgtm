@@ -14,13 +14,19 @@ const LONG_LINES = 10
 /** Một tờ phiếu: đề bài, và câu trả lời chắc nịch của Tự Tin. */
 export interface Slip { q: Question & { kind: 'parry' | 'trace' }; claim: string }
 
+/** Câu đọc riêng trên phiếu vẫn hiểu: không bắt nhìn tranh, không phải lời Tự Tin đang cãi, lời giải không nhắc tới đáp án khác. */
+const reads = (q: Question & { kind: 'parry' | 'trace' }) =>
+  !(q.pic && /tranh|hình/i.test(q.prompt)) && !/Tự Tin|trả lời sao/i.test(q.prompt) && ![q.explain, ...Object.values(q.whyWrong)].some((w) => /(?<!\p{L})(kia|còn lại)(?!\p{L})/u.test(w))
+
 const SHOUTS = ['Em làm xong hết rồi! Sếp đóng dấu cho em nha!', 'Chạy ngon lành! Khỏi đọc, đóng dấu đi sếp!', 'Bài này em chắc chín mươi chín phần trăm!']
 
 /** Dựng chồng phiếu từ câu chưa gặp trong trận. Không đủ câu thì thôi, pha chạy như thường. */
 export function stampTrick(level: Level, met: ReadonlySet<string>, rng: Rng): { trick: Trick; slips: Slip[] } | null {
-  const all = [...level.minions, ...level.phases.flatMap((p) => p.pool)].filter((q): q is Slip['q'] => (q.kind === 'parry' || q.kind === 'trace') && !met.has(q.id))
-  // Phiếu không in tranh, nên câu bắt nhìn tranh thì thôi; thiếu câu gọn mới lấy tới câu dài.
-  const plain = rng.shuffle(all.filter((q) => !q.pic || !/tranh|hình/i.test(q.prompt)))
+  const last = level.phases.length - 1
+  const usable = (q: Question): q is Slip['q'] => (q.kind === 'parry' || q.kind === 'trace') && !met.has(q.id) && reads(q)
+  // Lấy câu của lính và các pha trước; câu của pha cuối để dành cho pha cuối hỏi, chỉ mượn khi thiếu.
+  const early = rng.shuffle([...level.minions, ...level.phases.slice(0, last).flatMap((p) => p.pool)].filter(usable))
+  const plain = [...early, ...rng.shuffle(level.phases[last]!.pool.filter(usable))]
   const lines = (q: Slip['q']) => q.code?.length ?? 0
   const pool = [...plain.filter((q) => lines(q) <= MAX_LINES), ...plain.filter((q) => lines(q) > MAX_LINES && lines(q) <= LONG_LINES)].slice(0, SLIPS)
   if (pool.length < SLIPS) return null

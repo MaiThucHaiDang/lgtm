@@ -2,8 +2,11 @@ import { Fragment, type ReactNode } from 'react'
 
 // Tô màu đủ dùng cho JavaScript và SQL ngắn trong đề. Không cần thư viện cho vài chục dòng.
 const TOKEN =
-  /(\/\/.*|--.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`]*`?)|(\$\{[^}]*\})|(\$\d+)|\b(const|let|return|async|await|function|if|else|try|catch|new|throw|for|of|SELECT|FROM|WHERE|AND|OR|INSERT|INTO|VALUES|UPDATE|SET|ORDER|BY|LIKE|ILIKE|DROP|TABLE|DELETE)\b|\b(\d+)\b|([A-Za-z_]\w*)(?=\()|(\.[A-Za-z_]\w*)/g
+  /(\/\/.*|(?<=^|\s)-- .*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`]*`?)|(\$\{[^}]*\})|(\$\d+)|\b(const|let|return|async|await|function|if|else|try|catch|new|throw|for|of|SELECT|FROM|WHERE|AND|OR|INSERT|INTO|VALUES|UPDATE|SET|ORDER|BY|LIKE|ILIKE|DROP|TABLE|DELETE)\b|\b(\d+)\b|([A-Za-z_]\w*)(?=\()|(\.[A-Za-z_]\w*)/g
 const NAMES = ['comment', 'str', 'tpl', 'ph', 'kw', 'num', 'fn', 'prop']
+
+/** Lệnh gõ ở terminal: hai gạch là cờ của lệnh, không phải ghi chú SQL. */
+const SHELL = /^\s*(\$ )?(git|npm|npx|curl|node)\b/
 
 export function highlight(line: string): ReactNode[] {
   const out: ReactNode[] = []
@@ -12,6 +15,7 @@ export function highlight(line: string): ReactNode[] {
     const kind = m.slice(1).findIndex((g) => g !== undefined)
     if (m.index > last) out.push(line.slice(last, m.index))
     const text = m[0]
+    if (NAMES[kind] === 'comment' && text.startsWith('--') && SHELL.test(line)) { out.push(text); last = m.index + text.length; continue }
     if (NAMES[kind] === 'str' && text.length > 6 && /\$\d|\$\{|SELECT|WHERE|INSERT|AND|FROM/.test(text)) {
       out.push(<span key={m.index} className="t-str">{text[0]}{highlight(text.slice(1, -1))}{text.at(-1)}</span>)
     } else out.push(<span key={m.index} className={`t-${NAMES[kind]}`}>{text}</span>)
@@ -43,7 +47,9 @@ export function Code({ lines, marks = {}, onPick, slot, label, only, first = 1 }
     <div className={`code ${onPick ? 'code-pick' : ''}`} role={onPick ? 'group' : undefined} aria-label={label ?? 'Đoạn code'}>
       {lines.map((line, i) => {
         const n = i + 1
-        if (only && !only(n)) return only(n - 1) || i === 0 ? <div key={n} className="line line-dim"><span className="ln" /><code>…</code></div> : null
+        // Gập một dòng thì tốn đúng một dòng "…": chẳng lợi gì, cứ để nguyên.
+        const alone = (i === 0 || only?.(n - 1)) && (n === lines.length || only?.(n + 1))
+        if (only && !only(n) && !alone) return only(n - 1) || i === 0 ? <div key={n} className="line line-dim"><span className="ln" /><code>…</code></div> : null
         const body = slot
           ? line.split('▢').flatMap((part, k, all) => (k < all.length - 1 ? [<Fragment key={k}>{highlight(part)}</Fragment>, <span key={`s${k}`}>{slot(before[i]! + k)}</span>] : [<Fragment key={k}>{highlight(part)}</Fragment>]))
           : highlight(line)

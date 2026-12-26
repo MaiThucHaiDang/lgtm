@@ -16,7 +16,7 @@ export const HintButton = ({ onClick, disabled }: { onClick: () => void; disable
 const SWIPE = 90
 
 /** Đóng Dấu: Tự Tin nộp bài, kéo sang phải là LGTM, sang trái là Đòi sửa. Phím mũi tên cũng được. */
-export function StampPanel({ s, body, onThrow, onNext, onHint, bar }: { s: BattleState; body: RefObject<HTMLDivElement | null>; onThrow: (bin: number) => void; onNext: () => void; onHint: () => void; bar: ReactNode }) {
+export function StampPanel({ s, body, onThrow, onNext, onHint, bar, friends }: { friends: ReactNode; s: BattleState; body: RefObject<HTMLDivElement | null>; onThrow: (bin: number) => void; onNext: () => void; onHint: () => void; bar: ReactNode }) {
   const v = s.volley!
   const { q, claim } = v.slips![v.at]!
   const card = v.cards[v.at]!
@@ -68,11 +68,12 @@ export function StampPanel({ s, body, onThrow, onNext, onHint, bar }: { s: Battl
           onPointerDown={(e) => { if (!done) from.current = { x: e.clientX, y: e.clientY, go: false } }} onPointerMove={move} onPointerUp={drop} onPointerCancel={() => { from.current = null; setDrag(0) }}>
           <p className="slip-ask"><Say>{q.prompt}</Say></p>
           {q.code && <Code lines={q.code} />}
-          <p className="slip-claim"><TuTin size={40} mood={!done ? 'happy' : card.bin === LGTM ? 'happy' : 'shock'} /><span><small>{q.kind === 'trace' ? 'Tự Tin bảo in ra' : 'Tự Tin trả lời'}</small>{q.kind === 'trace' ? <code>{claim}</code> : <b>{highlight(claim)}</b>}</span></p>
+          <p className="slip-claim"><TuTin size={40} mood={!done ? 'happy' : card.bin === LGTM ? 'happy' : 'shock'} /><span><small>{q.kind === 'trace' ? 'Tự Tin đoán' : 'Tự Tin trả lời'}</small>{q.kind === 'trace' || /[=(){}`;]|=>|^['"]/.test(claim) ? <code>{highlight(claim)}</code> : <b>{claim}</b>}</span></p>
           {mine !== null && <i className={`slip-mark ${mine === LGTM ? 'mark-lgtm' : 'mark-no'}`} aria-hidden>{mine === LGTM ? 'LGTM' : 'ĐÒI SỬA'}</i>}
           {!done && lean !== 0 && <i className={`slip-ghost ${lean > 0 ? 'mark-lgtm' : 'mark-no'}`} style={{ opacity: Math.abs(lean) }} aria-hidden>{lean > 0 ? 'LGTM' : 'ĐÒI SỬA'}</i>}
         </article>
         {done ? <p className={`volley-why ${ok ? 'counter-won' : ''}`} aria-live="polite"><b>{mine === null ? 'Chậm mất rồi.' : ok ? (card.bin === LGTM ? 'Duyệt chuẩn!' : 'Bắt được lỗi!') : card.bin === LGTM ? 'Oan rồi, bài này đúng.' : 'Lọt mất! Bài này sai.'}</b> <Say>{card.why}</Say>{card.bin === CHANGES && <> Đúng phải là: <b>{q.answer}</b>.</>}</p> : <p className="stamp-tip">Đọc kỹ rồi hãy đóng dấu. Kéo tờ phiếu hoặc bấm nút.</p>}
+        {!done && friends}
       </div>
       <footer>
         {done ? <button type="button" className="go" autoFocus onClick={onNext}>{v.at + 1 < v.cards.length ? 'Phiếu tiếp' : 'Đánh tiếp'}</button> : (

@@ -263,7 +263,7 @@ export default defineLevel({
         },
         {
           id: '10-04-p1e', kind: 'spot', difficulty: 2, intent: 'Miễn khác là được',
-          prompt: 'Luật: ảnh 2 MB thì đáp 413. Dòng nào khiến server ngã mà đèn vẫn xanh?',
+          prompt: 'Luật: ảnh 2 MB thì đáp 413. Server ngã mà đèn vẫn xanh, vì dòng test nào?',
           plain: 'Vạch cũ đòi đúng một số. Vạch mới chỉ cấm một số. Kiểu nào dễ lách hơn?',
           code: ["  test('ảnh 2 MB', async () => {", '    const res = await send(big);', '-   assert.equal(res.status, 413);', '+   assert.notEqual(res.status, 201);', '  });'],
           answerLines: [4],

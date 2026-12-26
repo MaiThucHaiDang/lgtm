@@ -251,8 +251,11 @@ function begin(s: BattleState): Step {
     const pile = stampTrick(s.level, new Set(s.log.map((e) => e.questionId)), rng)
     if (!pile) return ask({ ...s, stamps: false })
     const time = slipTime(pile.slips[0]!) * s.timeScale
+    // Câu đã lên phiếu thì lời giải đã hiện: cất xuống cuối bộ, đừng hỏi lại ngay.
+    const shown = new Set(pile.slips.map((x) => x.q.id))
+    const deck = { ids: [...s.deck.ids.filter((id) => !shown.has(id)), ...s.deck.ids.filter((id) => shown.has(id))] }
     return {
-      state: { ...s, rng: rng.state, status: 'trick', stamps: false, volley: { ...pile, cards: pile.trick.cards, at: 0, picked: [], timeLeft: time, timeTotal: time, pause: 0 } },
+      state: { ...s, deck, rng: rng.state, status: 'trick', stamps: false, volley: { ...pile, cards: pile.trick.cards, at: 0, picked: [], timeLeft: time, timeTotal: time, pause: 0 } },
       fx: [{ type: 'trick' }],
     }
   }

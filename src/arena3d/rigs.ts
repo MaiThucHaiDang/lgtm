@@ -79,12 +79,16 @@ export abstract class Rig3D {
     void this.stage.clock.run(ms * 2, (k) => f.setScalar(power * (1 - k)))
   }
   /** Vỡ giáp: mảnh rời khỏi thân, văng xoáy, đập xuống sàn rồi tan. */
+  /** Mảnh giáp kiêm khớp nối của boss này. */
+  protected joints3: readonly string[] = []
   breakArmor(index: number) {
     for (const o of this.armor(index)) {
       if (!o.visible || !(o instanceof Mesh)) continue
       o.updateWorldMatrix(true, false)
       this.stage.fx.debris(o)
-      o.visible = false
+      // Giáp nối tay vào thân thì chỉ bong lớp ngoài, còn lại khớp vai nhỏ; giấu hẳn là tay lơ lửng.
+      if (this.joints3.includes(o.name)) o.scale.setScalar(0.62)
+      else o.visible = false
     }
   }
   die() {
@@ -128,6 +132,7 @@ class Human extends Rig3D {
   }
   mouth = () => this.top.localToWorld(new Vector3((this.look.mouth[0] - this.piv['head']![0]) * U, (this.piv['head']![1] - this.look.mouth[1]) * U, 0.5))
   center = () => this.world(240, 230, 0.35)
+  protected override joints3 = ['knight', 'king'].includes(this.name) ? ['padL', 'padR'] : []
   protected armor(stage: number) {
     const p = this.model.parts
     return (stage === 0 ? [p['padL'] ?? p['back'], p['padR']] : [p['hat']]).filter((x) => x !== undefined)
