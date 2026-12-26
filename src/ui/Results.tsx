@@ -8,7 +8,7 @@ import type { Level } from '../content/schema'
 import { AMBUSH_ID } from '../engine/ambush'
 import type { BattleState, ItemId, LogEntry } from '../engine/battle'
 import { accuracy, type Tally } from '../engine/economy'
-import { Coin, Star } from './art'
+import { ChestPic, Coin, Star } from './art'
 import { ConceptCard } from './ConceptCard'
 import { MedalPic } from './Medal'
 import { Roll } from './Roll'
@@ -102,7 +102,7 @@ export function Victory({ level, reward, onAgain, onFight, onLeave, onMedals, on
   )
 }
 
-/** Rương thưởng: nắp bật ra rồi từng món nhảy lên, nhiệm vụ vừa xong cũng nằm trong đó. */
+/** Rương thưởng, càng nhiều sao càng quý: nắp bật ra rồi từng món nhảy lên, nhiệm vụ vừa xong cũng nằm trong đó. */
 function Chest({ reward }: { reward: Reward }) {
   const gift = items.find((x) => x.id === reward.gift)
   const all = [...reward.got, ...reward.done]
@@ -117,7 +117,7 @@ function Chest({ reward }: { reward: Reward }) {
   return (
     <section className="prize" aria-label="Phần thưởng">
       <div className="prize-top">
-        <svg viewBox="0 0 64 54" aria-hidden><path d="M6 26H58V50H6Z" fill="#a8622c" stroke="#ffc857" strokeWidth="3" /><path className="lid" d="M6 26V20C6 10 14 5 32 5S58 10 58 20V26Z" fill="#c67a38" stroke="#ffc857" strokeWidth="3" /><rect x="26" y="21" width="12" height="13" rx="2" fill="#ffc857" /></svg>
+        <ChestPic kind={reward.stars >= 3 ? 'gold' : reward.stars === 2 ? 'silver' : 'wood'} bursting />
         {sum > 0 && <p><b>+<Roll value={total} /></b><Coin /></p>}
         {sum > 0 && <span className="prize-rain" aria-hidden>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ '--i': i } as React.CSSProperties}><Coin /></i>)}</span>}
       </div>

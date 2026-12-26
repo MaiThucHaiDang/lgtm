@@ -5,7 +5,7 @@ import { dayOf } from '../save/calendar'
 import { board } from '../save/progress'
 import { weekEnds } from '../save/quests'
 import { bonusOf } from '../content/shop'
-import { Coin } from './art'
+import { ChestPic, Coin } from './art'
 import { useStore } from './store'
 
 const ICONS: Record<Go, string> = {
@@ -57,7 +57,7 @@ export function QuestRow({ line, tally, bonus, onGo }: { line: readonly Quest[];
   )
 }
 
-const CHEST_COLORS = [['#9a5f34', '#6e3f20'], ['#a9b6d6', '#6a789e'], ['#ffc857', '#c17f1c']] as const
+const CHEST_KINDS = ['wood', 'silver', 'gold'] as const
 /** Ba rương nằm trên một đường: đi tới đâu mở tới đó. */
 function Boxes({ scope, at, done, total, bonus, note }: { scope: 'day' | 'week'; at: number; done: number; total: number; bonus: number; note: string }) {
   const list = chests(scope, at, total)
@@ -68,7 +68,7 @@ function Boxes({ scope, at, done, total, bonus, note }: { scope: 'day' | 'week';
       <div className="boxes-road"><i style={{ transform: `scaleX(${total ? done / total : 0})` }} />
         {list.map((c, i) => (
           <span key={c.key} className={done >= c.need ? 'box-open' : ''} style={{ left: `${total ? (c.need / total) * 100 : 0}%` }}>
-            <svg viewBox="0 0 64 54" aria-hidden><path d="M6 26H58V50H6Z" fill={CHEST_COLORS[i]![1]} stroke="#fff2cf" strokeWidth="2.5" /><path className="lid" d="M6 26V20C6 10 14 5 32 5S58 10 58 20V26Z" fill={CHEST_COLORS[i]![0]} stroke="#fff2cf" strokeWidth="2.5" /><rect x="26" y="21" width="12" height="13" rx="2" fill="#fff2cf" /></svg>
+            <ChestPic kind={CHEST_KINDS[i]!} open={done >= c.need} />
             <em><Coin />{Math.round(c.amount * (1 + bonus / 100))}</em>
           </span>
         ))}
