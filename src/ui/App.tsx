@@ -173,7 +173,7 @@ function Game() {
       {!full && screen.name !== 'title' && !(screen.name === 'tab' && tab === 'map') && <Town quiet />}
       {screen.name === 'tab' && (
         <>
-          {tab === 'home' && <Home onEnter={go} onStop={goMap} onQuests={() => show('in', { name: 'quests' })} onGo={doQuest} onReview={startAmbush} onStreak={streak} onShop={shop} onRank={() => goTab('rank')} onMedals={() => { play('tap'); medals() }} onSettings={() => { play('tap'); setSheet('settings') }} />}
+          {tab === 'home' && <Home onEnter={go} onStop={goMap} onQuests={() => show('in', { name: 'quests' })} onGo={doQuest} onReview={(only) => startAmbush(only.length ? only : undefined)} onStreak={streak} onShop={shop} onRank={() => goTab('rank')} onMedals={() => { play('tap'); medals() }} onSettings={() => { play('tap'); setSheet('settings') }} />}
           {tab === 'map' && <WorldMap key={mapAt} start={mapAt} onAt={setSeen} onEnter={go} onStreak={streak} onShop={shop} />}
           {tab === 'rooms' && <Rooms onOpen={open} onEnter={go} onStreak={streak} onShop={shop} />}
           {tab === 'shop' && <Shop onStreak={streak} />}

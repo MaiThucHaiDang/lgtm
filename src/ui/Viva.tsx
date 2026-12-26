@@ -10,6 +10,7 @@ import { daysLeft } from '../save/calendar'
 import { TuTin } from './art'
 import { Code } from './Code'
 import { useStore } from './store'
+import { canRecord, useVoiceNote } from './useVoiceNote'
 import { Say } from './Words'
 
 const COUNT = 6
@@ -35,6 +36,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
   const [said, setSaid] = useState<Said>({ what: false, why: false, test: false })
   const [follow, setFollow] = useState(false)
   const [clue, setClue] = useState(false)
+  const note = useVoiceNote()
   /** Code người chơi vừa chọn, chỉ nằm trong bộ nhớ trang này: không lưu, không gửi đi đâu. */
   const [repo, setRepo] = useState<{ cards: VivaCard[]; files: number } | null>(null)
   const [oops, setOops] = useState('')
@@ -75,13 +77,15 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
     setLeft(SECONDS)
   }
   const card = list?.[at]
+  const { stop: stopNote, clear: clearNote } = note
   const reveal = useCallback(() => {
     play('hint')
+    stopNote()
     setSaid({ what: false, why: false, test: false })
     setFollow(false)
     setClue(false)
     setPhase('grade')
-  }, [])
+  }, [stopNote])
 
   useEffect(() => {
     if (phase !== 'speak' || !card) return
@@ -91,6 +95,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
 
   const next = () => {
     if (!card) return
+    clearNote()
     const grade = gradeOf(said)
     play(grade === 'A' || grade === 'B' ? 'parry' : 'drop')
     const good = grade === 'A' || grade === 'B'
@@ -142,6 +147,8 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
           {phase === 'speak' ? (
             <>
               <p className={`viva-clock ${left <= 10 ? 'viva-late' : ''}`}><b>{left}</b><span>{left === 0 ? 'Hết giờ, nhưng cứ nói nốt cho xong.' : 'Nói to lên! Làm gì, vì sao, test nào bắt.'}</span></p>
+              {canRecord() && note.state !== 'denied' && (note.state === 'on' ? <p className="viva-rec" role="status"><i aria-hidden />Đang ghi. Nói xong bấm nút dưới là dừng.</p> : <button type="button" className="ghost viva-mic" onClick={() => { play('tap'); void note.start() }}><svg viewBox="0 0 24 24" aria-hidden><path d="M12 3A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11V6A3 3 0 0 1 12 3ZM5 11A7 7 0 0 0 19 11M12 18V21" /></svg><span>Ghi âm để nghe lại<small>Chỉ nằm trong máy, sang câu khác là xoá</small></span></button>)}
+              {note.state === 'denied' && <p className="viva-dim">Máy chưa cho dùng micro. Nói chay cũng tốt y vậy!</p>}
               <button type="button" className="go" onClick={reveal}>Nói xong, xem đáp án</button>
               {clue ? (
                 <div className="viva-clue">
@@ -154,6 +161,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
           ) : (
             <>
               {card.where && <p className="viva-dim">Đây là ý chung của «{conceptById.get(card.concept)!.title}». Nhớ đối chiếu với code của bạn.</p>}
+              {note.url && <div className="viva-play"><b>Nghe lại lời bạn</b><audio controls controlsList="nodownload noplaybackrate" src={note.url} /></div>}
               <p className="viva-dim">Phần nào bạn đã nói được, dù khác chữ, thì chạm vào:</p>
               <div className="viva-parts">
                 {([['what', 'Làm gì', card.what], ['why', 'Vì sao', card.why], ['test', 'Test nào bắt', card.test]] as const).map(([k, name, text]) => (

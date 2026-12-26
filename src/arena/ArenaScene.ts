@@ -10,6 +10,7 @@ import { addRgbSplit, type RgbSplit } from './rgbSplit'
 import { BossRig, damp, setUnit, type Stage } from './rigs/BossRig'
 import { heroParts } from './art'
 import { motes } from './motes'
+import { ORBIT, orbitAt } from './orbit'
 import { boltShellArt, minionArt, sealArt, shieldArt } from './rigs/cast.art'
 import { Centipede } from './rigs/Centipede'
 import { HUMANS } from './rigs/Human'
@@ -67,6 +68,8 @@ export class ArenaScene extends Phaser.Scene {
   private bolt!: Phaser.GameObjects.Container
   private boltGlow!: Img
   private boltShell!: Img
+  /** Ký tự bay quanh đòn, đổi theo kiểu câu. */
+  private orbit: Phaser.GameObjects.Text[] = []
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter
   private shards!: Phaser.GameObjects.Particles.ParticleEmitter
   private streaks!: Phaser.GameObjects.Particles.ParticleEmitter
@@ -346,6 +349,13 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   /** Đòn đánh tụ dần ở miệng rồi trườn về phía người chơi theo đúng đồng hồ. */
+  private dressBolt() {
+    for (const g of this.orbit) g.destroy()
+    const o = ORBIT[this.currentKind]
+    this.orbit = (o?.glyphs ?? []).map((g) => this.add.text(0, 0, g, { fontFamily: '"JetBrains Mono", monospace', fontSize: '34px', fontStyle: '800', color: o!.color, stroke: '#1a0410', strokeThickness: 7 }).setOrigin(0.5))
+    this.bolt.add(this.orbit)
+  }
+
   private updateBolt(t: number) {
     if (!this.charging) return
     const [x, y] = this.source()
@@ -358,6 +368,10 @@ export class ArenaScene extends Phaser.Scene {
     this.boltGlow.alpha = 0.6 + k * 0.4
     setUnit(this.boltShell, size * 0.62)
     this.boltShell.rotation = t * (1.5 + k * 7)
+    for (const [i, g] of this.orbit.entries()) {
+      const p = orbitAt(i, this.orbit.length, t, k)
+      g.setPosition(p.x * (30 + k * 34), p.y * (30 + k * 34)).setScale((0.55 + k * 0.45) * (1 + p.z * 0.22)).setAlpha(0.75 + p.z * 0.25)
+    }
   }
 
   private source = (): Pt => (this.minion ? [this.minion.box.x - 14, this.minion.box.y + 4] : this.boss.toStage(this.boss.mouth()))
@@ -458,6 +472,7 @@ export class ArenaScene extends Phaser.Scene {
         this.setTension(0)
         if (this.boss.pose.away === 1) this.spawnMinion()
         this.previewOrder(null)
+        this.dressBolt()
         this.bolt.setVisible(true).setAlpha(1).setScale(1)
         this.boltGlow.setTint(RED)
         this.charging = true

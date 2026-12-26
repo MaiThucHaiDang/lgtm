@@ -15,7 +15,7 @@ Mã dựng ở `tools/art/`, ảnh ra ở `src/arena/art/` (có vào git, cả b
 1. Tải Blender 5.2 LTS bản Linux từ blender.org, giải nén vào thư mục nháp. Kiểm sha256.
 2. `python3 tools/art/fetch.py <nháp>/assets` tải mô hình và chất liệu CC0 của Poly Haven.
 3. Xem thử: `ART_ASSETS=<nháp>/assets ART_DRAFT=<nháp>/draft blender -b --factory-startup -P tools/art/sphinx.py`. Bỏ `ART_DRAFT` là xuất thật. Thêm `-- tên-mảnh …` để chỉ xuất vài mảnh; `places.py` thì `-- castle 0 1`.
-4. `npx tsx tools/art/poster.ts <nháp>/draft` ghép lại tranh ở bản đồ, sau khi đã chụp nháp cả ba boss.
+4. `npx tsx tools/art/poster.ts <nháp>/draft` ghép lại tranh ở bản đồ từ ảnh chụp nháp; thêm tên rig ở cuối để chỉ làm vài con. Rồi `npx tsx tools/art/medals.ts <rig>` đúc lại huy chương.
 5. Soi trong game: `npx tsx tools/preview/boss.ts 13-05 1280x800 <nháp>`.
 
 | File | Dựng gì |
@@ -110,6 +110,8 @@ Người chơi chê nền trống sau lần chơi đầu (23/12/2026). Chỗ nà
 Thứ trang trí không bao giờ che chữ, không mang thông tin của trận đấu, và đứng yên khi bật Giảm chuyển động.
 
 ## Cảm giác đánh
+
+- Quanh quả cầu đòn có ký tự bay theo kiểu câu (`src/arena/orbit.ts`, dùng chung cho 2D và 3D): dấu hỏi là chọn đáp án, `+ -` là soi lỗi, `[ ]` là rèn code. Đòn tới càng gần thì ký tự càng to và quay nhanh.
 
 | Sự kiện | Phản hồi |
 |---|---|

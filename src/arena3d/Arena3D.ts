@@ -1,4 +1,4 @@
-import { Color, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PointLight, Scene, SphereGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer, type WebGLRenderTarget } from 'three'
+import { Color, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PointLight, Scene, SphereGeometry, Sprite, SRGBColorSpace, Texture, Vector3, WebGLRenderer, type WebGLRenderTarget } from 'three'
 import { lookOf, type Look } from '../content/shop'
 import type { Level, PipeItem, World } from '../content/schema'
 import type { BattleFx } from '../engine/battle'
@@ -6,6 +6,7 @@ import type { PipeRun } from '../engine/pipeline'
 import { Hero3D, Minion3D } from './actors'
 import { Clock, ease } from './clock'
 import { Fx, type Orb } from './fx'
+import { ORBIT, orbitAt } from '../arena/orbit'
 import { trimModels } from './models'
 import { studio } from './studio'
 import { MOODS, Place3D } from './place'
@@ -44,6 +45,8 @@ export class Arena3D {
   private readonly minion: Minion3D
   private readonly bolt: Orb
   private readonly spikes = new Group()
+  /** Ký tự bay quanh đòn, đổi theo kiểu câu. */
+  private readonly orbit = new Group()
   private readonly lamp = new PointLight(0xffffff, 0, 14, 1.6)
   private readonly blast = new PointLight(0xffffff, 0, 18, 1.6)
   private readonly sun: DirectionalLight
@@ -117,7 +120,7 @@ export class Arena3D {
     this.bolt.visible = false
     const spike = new Mesh(new SphereGeometry(0.2, 6, 4), new MeshBasicMaterial({ color: new Color(5, 2, 2.4), wireframe: true, transparent: true, opacity: 0.75 }))
     this.spikes.add(spike)
-    this.bolt.add(this.spikes)
+    this.bolt.add(this.spikes, this.orbit)
 
     this.ready = this.load()
     this.observer = new ResizeObserver(() => this.resize())
@@ -301,6 +304,8 @@ export class Arena3D {
   private updateBolt(t: number, dt: number) {
     if (!this.bolt.visible) return
     this.spikes.rotation.set(t * 2, t * (1.5 + this.tension * 7), t)
+    const ring = this.orbit.children
+    for (const [i, s] of ring.entries()) { const p = orbitAt(i, ring.length, t, this.tension); s.position.set(p.x * 0.95, p.y * 0.95, p.z * 0.95) }
     if (!this.charging || this.boltFree) return
     const k = this.tension
     const travel = Math.max(0, (k - 0.25) / 0.75) ** 1.7 * 0.62
@@ -371,6 +376,7 @@ export class Arena3D {
         this.setTension(0)
         if (this.boss.pose.away === 1) this.spawnMinion()
         this.previewOrder(null)
+        this.dressBolt()
         this.bolt.color(RED)
         this.bolt.scale.setScalar(0.5)
         this.bolt.visible = true
@@ -404,6 +410,11 @@ export class Arena3D {
     }
   }
   private get color() { return this.o.look?.bolt ?? 0x3cf2b0 }
+  private dressBolt() {
+    for (const s of [...this.orbit.children]) if (s instanceof Sprite) { s.removeFromParent(); s.material.map?.dispose(); s.material.dispose() }
+    const o = ORBIT[this.currentKind]
+    if (o) this.orbit.add(...o.glyphs.map((g) => this.fx.glyph(g, o.color, 0.62)))
+  }
   private quiet() { this.charging = false; this.bolt.visible = false }
   private recolor(i: number) { const c = TINTS[this.o.world.scene][i] ?? 0xffffff; this.boss.setMood(c); this.place.setMood(c) }
 

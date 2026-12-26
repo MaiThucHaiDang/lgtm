@@ -1,4 +1,4 @@
-/** Ghép tranh tháp từ cảnh nền và boss dựng sẵn: tsx tools/art/poster.ts <thư mục nháp của ART_DRAFT> */
+/** Ghép tranh tháp từ cảnh nền và boss dựng sẵn: tsx tools/art/poster.ts <thư mục nháp của ART_DRAFT> [rig …, bỏ trống là làm hết] */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import { catalog, worldById } from '../../src/content'
@@ -20,6 +20,7 @@ const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 900, height: 800 } })
 for (const name of wanted) {
   const [rig, place] = name.split('-') as [string, string]
+  if (process.argv.length > 3 && !process.argv.slice(3).includes(rig)) continue
   const r = RIGS[rig] ?? HUMAN
   const layers = [0, 1, 2, 3].map((i) => data(`${art}places/${place}-${i}.webp`))
   const boss = data(`${process.argv[2]}/${rig}-trong.png`)

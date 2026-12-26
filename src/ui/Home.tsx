@@ -45,6 +45,9 @@ function BigStop({ stop, here, done, onOpen }: { stop: Stop; here: boolean; done
   )
 }
 
+/** Nợ ôn từ chừng này khái niệm thì nhắc ôn trước khi học màn mới. */
+const OWED = 10
+
 export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onShop, onRank, onMedals, onSettings }: Props) {
   const { save, update } = useStore()
   const [now] = useState(() => new Date())
@@ -53,6 +56,7 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
   const next = nextLevel(save)
   const at = next && stops[stopOf(next.id)]!
   const left = daysLeft(save.examDate, now)
+  const owed = knownLevels(save).length > 0 ? Object.values(save.cards).filter((c) => c.due <= now.getTime()).length : 0
   const steps = stepsDone(b.dayLines, b.dayTally)
   const box = chests('day', b.day, steps.total).find((c) => steps.done < c.need)
   const todo = b.dayLines.find((l) => !isDone(current(l, b.dayTally), b.dayTally))
@@ -73,6 +77,13 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
 
       <Account slim />
 
+      {owed >= OWED && (
+        <button type="button" className="owed" onClick={() => onReview([])}>
+          <Icon d="M4 12A8 8 0 1 1 7 18M4 19V14H9M12 8V12L15 14" />
+          <span><b>{owed} khái niệm sắp quên</b><small>{left !== null && left > 0 && left <= 3 ? 'Sắp thi rồi, giờ ôn lời hơn học mới' : 'Đánh một trận Phục kích trước khi học thêm'}</small></span>
+          <Icon d="M9 5L16 12L9 19" />
+        </button>
+      )}
       {next && (
         <section className="hero-card" style={accentStyle(at!.accent)}>
           <button type="button" className="hero-go" data-next={next.id} onClick={() => { play('swing'); onEnter(next.id) }}>

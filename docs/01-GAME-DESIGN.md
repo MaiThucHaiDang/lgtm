@@ -87,6 +87,7 @@ Mỗi câu khai báo `needs: [conceptId]`, nên game luôn biết phải mở th
 ## Ôn lại đan vào trận đánh
 
 - Mỗi khái niệm nằm trong một hộp Leitner: 1, 2, 4, 7, 15 ngày. Đúng không gợi ý thì lên hộp; phải mở thẻ mới đúng thì giữ nguyên hộp; sai hoặc xem lời giải thì về hộp 1. Người chơi đặt ngày thi thì khoảng cách không quá một phần tư số ngày còn lại (`spacing` trong `src/engine/srs.ts`), thi xong lại theo lịch thường.
+- Nợ từ 10 khái niệm sắp quên thì trang Nhà mời ôn trước, ngay trên ô học tiếp.
 - **Phục kích đêm** (đã có, `src/engine/ambush.ts`): một trận 5 phút gom câu của mọi màn đã học, ưu tiên khái niệm đến hạn và hay sai. Nút nằm ngay dưới ô "Học tiếp". Khác bản gốc (trộn 20–30% câu cũ vào mỗi trận) vì người chơi đang học lần đầu, trộn vào trận chính dễ rối.
 - **Codex**: bộ sưu tập thẻ khái niệm có hình, mỗi thẻ gồm *nói dễ hiểu · là gì · vì sao · dấu hiệu khi sai · test nào bắt*. Thẻ đổi viền theo độ thuộc. Tìm kiếm được, tra cứu độc lập được trước kỳ thi.
 
@@ -148,7 +149,7 @@ Tiền chỉ kiếm bằng cách chơi. Không có quảng cáo, không có ti�
 
 ## Chế độ mở thêm
 
-- **Phòng vấn đáp** (đã có, `src/ui/Viva.tsx`): hiện một đoạn code hay một khái niệm, người chơi **tự nói to** trong 45 giây, rồi mới xem đáp án mẫu ba phần, chạm phần nào đã nói được để ra mức A–D. Câu lấy từ câu `oral`, câu `spot` và mọi khái niệm; chỗ yếu và đến hạn được hỏi trước. Chọn đáp án có sẵn không thay được việc tự nói ra, nên chế độ này cần có trước buổi vấn đáp.
+- **Phòng vấn đáp** (đã có, `src/ui/Viva.tsx`): hiện một đoạn code hay một khái niệm, người chơi **tự nói to** trong 45 giây, rồi mới xem đáp án mẫu ba phần, chạm phần nào đã nói được để ra mức A–D. Câu lấy từ câu `oral`, câu `spot` và mọi khái niệm; chỗ yếu và đến hạn được hỏi trước. Có thể **ghi âm** lời mình để nghe lại ở màn chấm (`src/ui/useVoiceNote.ts`): bản ghi chỉ nằm trong bộ nhớ trang, sang câu khác là xoá, không gửi đi đâu. Chọn đáp án có sẵn không thay được việc tự nói ra, nên chế độ này cần có trước buổi vấn đáp.
 - **Đề thi thử** (đã có, `src/ui/Exam.tsx`): 20 câu trong 30 phút, theo đúng khuôn đề ở slide S11 §38a: 30% khái niệm (HTTP, client và server, SSR và CSR, REST, JWT), 35% phản biện spec (15.3, 16.6), 35% thiết kế ngắn (15.4 và câu nêu lý do). Đề thật không có phần tìm bug trong code nên đề thử cũng không. Không gợi ý, nộp bài mới biết đúng sai, sau đó xem lại từng câu sai. Câu bỏ trống thì mất điểm nhưng không kéo thẻ nhớ xuống. Mỗi thế giới khai `topic` là tên chủ đề của môn học.
 - **Leo Tháp Đêm** (`src/ui/Climb.tsx`, `src/engine/climb.ts`): gộp Boss rush và Vô tận. Mở khi học đủ 5 màn. Mỗi tầng một boss của màn đã học, một pha 3 máu, chỗ yếu lên trước; tim và Overdrive mang theo. Qua tầng chọn một trong ba món. Mỗi 5 tầng có **Cửa Nói To**: nói thành tiếng, tự chấm, được thêm một tim. Từ tầng 10 giờ nghĩ ngắn dần, sàn 75%.
 - **Phòng Phản Biện** (`src/ui/Critique.tsx`, đề ở `src/content/specs/`): phần B của đề cuối kỳ, 35% điểm. Gạch câu hở trong tờ yêu cầu (có câu tốt làm mồi), gọi tên kiểu hở (mơ hồ, thiếu, cãi nhau, tin khách), rồi tự viết lại hai câu và tự chấm: có quyết định, có con số hoặc mã trả lời, có ví dụ gửi và nhận.

@@ -24,9 +24,8 @@ export class Hero3D {
   private readonly body = new Group()
   readonly aura: Sprite
   constructor(private readonly look: Look, private readonly fx: Fx) {
-    this.aura = new Sprite(new SpriteMaterial({ map: fx.dot, blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0, color: new Color(look.bolt) }))
-    this.aura.position.set(0, 0.6, -0.3)
-    this.aura.renderOrder = -1
+    this.aura = new Sprite(new SpriteMaterial({ map: fx.dot, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, color: new Color(look.bolt) }))
+    this.aura.position.set(0, 0.95, -0.5)
     this.root.add(this.body, this.aura)
   }
   async load() {

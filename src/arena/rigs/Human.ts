@@ -131,6 +131,6 @@ export const HUMANS = {
   lamp: human('lamp', { pieces: NO_BACK, eyes: { color: '#FF6A7A', y: 67, gap: 8 }, mouth: [240, 120] }),
   ghost: human('ghost', { pieces: NO_HAT, eyes: { color: '#FF7A2A', y: 115, gap: 11 }, mouth: [240, 142], float: 7, swing: 1.1 }),
   tailor: human('tailor', { pieces: NO_BACK, eyes: { color: '#FF7BD5', y: 122, gap: 15 }, mouth: [240, 152], swing: 1.2 }),
-  bat: human('bat', { pieces: ['back', 'body', 'head', 'armR', 'armL'], eyes: { color: '#FF4FA8', y: 111, gap: 20 }, mouth: [240, 156], float: 8, flap: 0.09 }),
+  bat: human('bat', { pieces: ['back', 'body', 'head', 'hat', 'armR', 'armL'], eyes: { color: '#FF4FA8', y: 111, gap: 20 }, mouth: [240, 156], float: 8, flap: 0.09 }),
   octopus: human('octopus', { pieces: ['back', 'body', 'head', 'hat', 'armR', 'armL'], eyes: { color: '#FFB020', y: 194, gap: 38 }, mouth: [240, 246], swing: 0.6, float: 2 }),
 }

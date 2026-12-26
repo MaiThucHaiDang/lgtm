@@ -506,7 +506,7 @@ elif WHO == "scribe":
 elif WHO == "king":
     c = cloth("mantle", "#3A0610", "#B0182E", "#FFC857", 0.93, 0.975, "#FFA0B0")
     put("back", [draped(lambda u, v: (CX + (u - 0.5) * (140 + 200 * v), 176 + v * 236 + math.sin(u * 25) * 4 * v, -48 + math.sin(u * 21 + v * 2) * 9 * v), 200, 70, c, 4)])
-    put("body", torso(royal := surface("royal", "metal_plate_02", 0.6, "#8E0F22", 0.97, metallic=0.35, bump=(0.35, 1.6), edge="#FFC48A", edge_amount=0.75, dirt="#120206", rough=0.26, gain=1.6), au), [ellipsoid(CX, 224, 62, 14, 14, 7, 0, glow("fake", "#2FFF8A", 1.8), 28), ring(CX, 224, 63, 16, 3, au), text("OK", CX, 224, 70, 14, metal("okk", "#04200E", 0.5), 0.6, 0)])
+    put("body", torso(royal := surface("royal", "metal_plate_02", 0.6, "#B0142C", 0.97, metallic=0.3, bump=(0.35, 1.6), edge="#FF8A7A", edge_amount=0.18, dirt="#120206", rough=0.26, gain=2.0), au), [ellipsoid(CX, 224, 62, 14, 14, 7, 0, glow("fake", "#2FFF8A", 1.8), 28), ring(CX, 224, 63, 16, 3, au), text("OK", CX, 224, 70, 14, metal("okk", "#04200E", 0.5), 0.6, 0)])
     fm = flesh("skin", "#4A2416", "#8A4E32", "#C98A62", 0.55, 0.8)
     beard = [cloth(f"beard{i}", a, b, "#FFFFFF", 2, 2.1) for i, (a, b) in enumerate((("#2A1008", "#7A3A16"), ("#3A180A", "#9A5220"), ("#20100A", "#5E2C12")))]
     put("head", [bust_face(fm, 4.7, 13, 70, -2)], eyes("#3CF2B0", 128, 14, 8, 2.8, 66, 0.6, 6))
