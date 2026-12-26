@@ -82,8 +82,15 @@ const byMatch = new Map(glossary.flatMap((t) => t.match.flatMap((m) => [[m, t] a
 // Cách viết dài đứng trước, để «error handler» không bị ăn mất nửa sau bởi «handler».
 const PATTERN = new RegExp(`(?<![\\p{L}\\d_$./'])(${[...byMatch.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\p{L}\\d_])`, 'gu')
 
-const COUNTED = /^\s*(dòng|đồng|xu|ms|mili|giây|phút|người|món|câu|lượt|ký tự|nghìn|triệu|px|kg|g|KB|MB|%|đ|cái|đơn|sân|khách|lần|trang|bài|file|ảnh|chữ|sản phẩm|đô)(?!\p{L})/u
-const PRICED = /(giá|tổng|khoảng|gần|hơn|dưới|trên|đủ|tới|số tiền|bằng|còn|mất) (là )?$/u
+const COUNTED = /^(\.\d{3}|\s*(booking|thẻ|dòng|đồng|xu|ms|mili|giây|phút|người|món|câu|lượt|ký tự|nghìn|triệu|px|kg|g|KB|MB|%|đ|cái|đơn|sân|khách|lần|trang|bài|file|ảnh|chữ|sản phẩm|đô)(?!\p{L}))/u
+const PRICED = /(giá|tổng|khoảng|gần|hơn|dưới|trên|đủ|tới|số tiền|bằng|còn|mất|[Nn]hóm) (là )?$/u
+
+/** Cùng chữ nhưng khác thứ: "nhánh if" không phải nhánh git, đĩa cân không phải ổ đĩa. Chỉ nhận khi câu có chữ cùng chủ đề. */
+const CONTEXT = new Map(Object.entries({
+  nhánh: /git|commit|merge|branch|main(?!\p{L})|gộp|rẽ|tách|kéo|nhánh (riêng|của|mới)/iu,
+  đĩa: /^(?!.*(?<!\p{L})(cân|dãy|gang|bánh|dọn đĩa|thưa)(?!\p{L})).*(ổ đĩa|server|máy|ảnh|file|deploy|bucket|lều|ghi)/isu,
+  start: /(?<!\p{L})(end|giờ|pitch|pitchId|lượt)(?!\p{L})/iu,
+}))
 
 /** Cắt một câu thành chữ thường và từ khó. Mỗi từ khó chỉ đánh dấu ở lần đầu, cho câu đỡ rối. */
 export function findTerms(text: string): (string | { text: string; term: Term })[] {
@@ -93,11 +100,9 @@ export function findTerms(text: string): (string | { text: string; term: Term })
   for (const m of text.matchAll(PATTERN)) {
     const term = byMatch.get(m[0])!
     // Con số thường trùng với mã trả lời (200 dòng, giá 200) thì không phải từ khó.
-    // Cùng chữ nhưng khác thứ: "nhánh if" không phải nhánh git, hàm start() không phải giờ vào sân.
-    const [ahead, behind] = [text.slice(m.index + m[0].length), text.slice(0, m.index)]
-    if (/^nhánh$/i.test(m[0]) && /^ (if|else|này|kia|đúng|sai)(?!\p{L})/u.test(ahead)) continue
-    if (m[0] === 'start' && (/(hàm |npm )$/.test(behind) || ahead.startsWith('('))) continue
-    if (/^\d{3}$/.test(m[0]) && (COUNTED.test(text.slice(m.index + 3)) || PRICED.test(text.slice(0, m.index)))) continue
+    const behind = text.slice(0, m.index)
+    if (behind.endsWith('-') || (CONTEXT.get(m[0].toLowerCase())?.test(text) === false && text.trim() !== m[0])) continue
+    if (/^\d{3}$/.test(m[0]) && (COUNTED.test(text.slice(m.index + 3)) || PRICED.test(behind))) continue
     if (seen.has(term)) continue
     seen.add(term)
     if (m.index > last) out.push(text.slice(last, m.index))

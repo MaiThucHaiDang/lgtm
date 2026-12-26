@@ -521,7 +521,7 @@ export default defineLevel({
             randomBytes: 'Mảnh này là máy rút mã, đứng ở chỗ đầu.',
             '16': 'Mảnh này là số byte cần rút, nằm trong ngoặc.',
             '1': 'Một byte chỉ có 256 kiểu mã. Thử vài giây là trúng.',
-            'Math.random': 'Chạy theo công thức, không dùng cho bí mật.',
+            'Math.random': 'Math.random chạy theo công thức nên đoán ra được, không dùng cho bí mật.',
           },
           source: ['S09 §19', 'S09 §20'], verified: 'run',
         },

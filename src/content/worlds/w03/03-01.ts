@@ -363,7 +363,7 @@ export default defineLevel({
           tokens: ['65ch', '16px', '150ch', '11px'], accepts: [['65ch', '16px']],
           hint: 'ch đo bằng ký tự, px đo bằng chấm.',
           explain: '65ch cho dòng vừa mắt, 16px cho chữ đọc được.',
-          whyWrong: { '65ch': 'Khoảng 65 ký tự mỗi dòng.', '16px': 'Cỡ chữ thường.', '150ch': 'Dài gấp đôi mức 75.', '11px': 'Quá nhỏ để đọc.' },
+          whyWrong: { '65ch': '65ch là khoảng 65 ký tự mỗi dòng, dùng cho độ dài.', '16px': '16px là cỡ chữ đọc thoải mái, dùng cho font-size.', '150ch': 'Dòng 150 ký tự dài gấp đôi mức 75, mắt dễ lạc dòng.', '11px': 'Chữ 11px quá nhỏ, đọc lâu là mỏi mắt.' },
           ...R,
         },
         {

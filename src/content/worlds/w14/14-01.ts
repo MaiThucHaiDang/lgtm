@@ -317,7 +317,7 @@ export default defineLevel({
         {
           id: '14-01-p1h', kind: 'forge', difficulty: 3, intent: 'Đổi chỗ hai cửa',
           prompt: 'Gắn đúng phép kiểm vào đúng mã trả lời.',
-          plain: 'Có hai cửa. Cửa đầu xem con dấu, cửa sau xem số tiền. paidEnough nghĩa là tiền đã khớp với sổ.',
+          plain: 'Có hai cửa. Thư hỏng thì 400, tiền lệch thì 409. paidEnough nghĩa là tiền đã khớp với sổ.',
           template: ['if (!▢)', '  return res.sendStatus(400);', 'if (!▢)', '  return res.sendStatus(409);', 'await markPaid(b.id);'],
           tokens: ['sealOk(sig, rest)', 'paidEnough', 'rest.status', 'KEY'],
           accepts: [['sealOk(sig, rest)', 'paidEnough']],

@@ -373,7 +373,7 @@ export default defineLevel({
         {
           id: '16-04-p2c', kind: 'forge', difficulty: 2, intent: 'Bày nhầm hàng',
           prompt: 'Ráp trang Sân từ hai khuôn đã có, rồi bày danh sách lên.',
-          plain: 'Lấy hàng bằng useApi, treo bảng DataView, có hàng thì đưa cho List.',
+          plain: 'Một khuôn đi hỏi hàng, một khuôn lo treo bảng. Hàng về thì đưa cho List bày ra.',
           template: ['function PitchPage() {', "  const q = ▢('/pitches');", '  return <▢ q={q}>', '    {(list) => <List items={▢} />}', '  </DataView>;', '}'],
           tokens: ['useApi', 'DataView', 'list', 'useState', 'q', 'Empty'],
           accepts: [['useApi', 'DataView', 'list']],

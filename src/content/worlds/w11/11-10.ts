@@ -67,8 +67,8 @@ export default defineLevel({
       explain: 'Seed chỉ có INSERT thì mỗi lần chạy lại thêm. Dọn bảng trước, rồi thêm, thì lần nào cũng như nhau.',
       whyWrong: {
         'Một file seed thứ hai': 'Thêm file thì càng thêm dòng.',
-        'Lệnh khởi động lại server': 'Dữ liệu nằm trong database, khởi động lại vẫn còn nguyên sáu sân.',
-        'ORDER BY trong câu SELECT': 'ORDER BY chỉ xếp hàng. Có xếp kiểu nào thì vẫn là sáu sân.',
+        'Lệnh khởi động lại server': 'Dữ liệu nằm trong database, khởi động lại thì danh sách vẫn dài gấp đôi.',
+        'ORDER BY trong câu SELECT': 'ORDER BY chỉ xếp hàng. Xếp kiểu nào thì danh sách vẫn dài gấp đôi.',
       },
       source: ['S10 §19', 'S10 §24', 'S10 §25'], verified: 'run',
     },

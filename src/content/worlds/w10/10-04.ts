@@ -274,7 +274,7 @@ export default defineLevel({
           explain: 'Cấm mỗi 201 thì 404, 500 hay gì cũng lọt. Vạch tốt là vạch đòi đúng số trong luật.',
           whyWrong: {
             '1': 'Dòng này chỉ là tên bài đo.',
-            '2': 'Món đem đo vẫn là tấm ảnh nặng.',
+            '2': 'Món đem đo vẫn là tấm ảnh nặng. Dòng này gửi nó lên server.',
             '3': 'Vạch cũ đúng luật. Gặp 500 nó sẽ báo đỏ.',
           },
           source: ['S10 §17', '§12'], verified: 'run',

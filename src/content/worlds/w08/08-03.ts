@@ -70,7 +70,7 @@ export default defineLevel({
     },
     {
       id: '08-03-m2', kind: 'parry', difficulty: 1, intent: 'Đọc lệch một chữ',
-      prompt: 'Contract ghi như trên. Lời gọi nào có hẹn trước?',
+      prompt: 'Contract ghi như dưới đây. Lời gọi nào có hẹn trước?',
       plain: 'Dò từng chữ với hiệp ước: kiểu thư, rồi tới đường dẫn.',
       code: ['GET  /api/products/:id', 'POST /api/orders'],
       options: ['GET /api/products/cap', 'GET /api/product/cap', 'POST /api/orders/new', 'GET /api/products/cap/reviews'],

@@ -447,7 +447,7 @@ export default [
         tokens: ['del', 'get', 'ha', 'minh'],
         accepts: [['del', 'ha']],
         needs: ['test.same-door', 'test.refusal-with-success'],
-        hint: 'Dòng trên thử cổng del. Ai là chủ của lượt 8?',
+        hint: 'Dòng trên thử huỷ mà chưa có vòng tay. Ai là chủ của lượt 8?',
         explain: 'Cùng cổng huỷ, cùng lượt 8. Chủ thật là Hà nên huỷ được, nhận 204.',
         whyWrong: {
           del: 'del là tên cổng huỷ, đứng ngay sau await.',
