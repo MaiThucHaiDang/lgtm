@@ -82,6 +82,8 @@
   .sheet > footer > * { min-height: 44px; padding-block: 6px; white-space: nowrap; } .sheet h2 { font-size: 1.1875rem; }
 }
 
+/* ───────── Overdrive: cả bảng ngả vàng, tia sáng toả ra từ chỗ các mảnh ───────── */
+.panel.fight-od { --a1: #ffc857; background: radial-gradient(70% 38% at 50% 66%, #ffc85733, transparent), repeating-conic-gradient(from 4deg at 50% 66%, #ffc8570e 0 9deg, transparent 9deg 18deg), linear-gradient(#33260a, #0d0d18 75%); }
 /* ───────── Overdrive ở màn hình cao: chữ và mảnh to theo chỗ ───────── */
 @media (min-width: 700px) and (min-height: 700px) {
   .overdrive { gap: 20px; padding: 28px var(--pad); } .overdrive h2 { font-size: 2.25rem; }
@@ -114,3 +116,12 @@
   .sheet { max-width: 680px; }
 }
 .rank-ladder li { background: #131b37; }
+
+/* ───────── Máy hẹp, và Chữ to trên điện thoại: hình nhường chỗ cho tên ───────── */
+@media (max-width: 340px) { .lanes { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 400px) {
+  .big-text .lanes { grid-template-columns: 1fr 1fr; }
+  .big-text .stop { height: auto; min-height: 104px; padding-block: 12px; }
+  .big-text .room { min-height: 160px; } .big-text .room svg { width: 34px; } .big-text .room-big .room svg { width: 60px; top: 14px; }
+  .big-text .room-hall em { --size: 44px; right: 16px; } .big-text .rooms .bar h1 { font-size: 1.0625rem; white-space: nowrap; } .big-text .rooms .chip { padding-inline: 9px; }
+}

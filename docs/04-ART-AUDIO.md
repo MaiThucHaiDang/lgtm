@@ -105,6 +105,7 @@ Người chơi chê nền trống sau lần chơi đầu (23/12/2026). Chỗ nà
 - **Thị trấn KickOff** (`src/ui/Town.tsx`): nền động của màn mở đầu và các trang chính, trừ Bản đồ (Bản đồ dùng cảnh đấu trường xoay sắc độ theo màu của từng màn lớn).
 - **Sinh vật nhỏ** (`src/arena/life.ts`): thư, bọ và một loài riêng của mỗi thế giới bay sau lưng boss; Tự Tin bay cạnh người chơi, mừng khi trúng đòn, hoảng khi dính đòn.
 - **Đám bạn** (`src/ui/Friends.tsx`): lấp khoảng trống của bảng câu hỏi, chật dưới 108 px thì tự ẩn để nhường chữ.
+- **Viền bảng** (`src/ui/shine.css`): đá (cavern), gạch (castle), thép (reactor), nhuộm theo màu nhấn của thế giới; máy nằm ngang thì viền đứng dọc. Đáp án, mảnh code, nền bảng cũng pha màu nhấn, pha với gần đen để màu cam không ra xám. Overdrive thì cả bảng ngả vàng.
 - **Tranh truyện** (`src/ui/Scene.tsx`): hoạt hình phẳng, viền đậm, màu tươi, đối lập có chủ ý với boss neon. Truyện là thế giới vui của người dùng, đấu trường là nơi bug sống.
 
 Thứ trang trí không bao giờ che chữ, không mang thông tin của trận đấu, và đứng yên khi bật Giảm chuyển động.
