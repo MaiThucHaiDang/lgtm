@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { specCases } from '../content/specs'
 import { trips } from '../content/trips'
 import { CLIMB_MIN } from '../engine/climb'
-import { isReady } from '../engine/wanted'
+import { isGone, isReady } from '../engine/wanted'
 import { catalog } from '../content'
 import { play } from '../audio'
 import { Icon, TopBar } from './bits'
@@ -70,7 +70,7 @@ function HallDoor({ onOpen }: { onOpen: () => void }) {
 function WantedBoard({ onEnter }: { onEnter: (id: string) => void }) {
   const { save } = useStore()
   const [now] = useState(() => Date.now())
-  const all = Object.entries(save.wanted ?? {}).sort((a, b) => Number(isReady(b[1], now)) - Number(isReady(a[1], now)) || b[1].misses - a[1].misses)
+  const all = Object.entries(save.wanted ?? {}).filter(([, w]) => !isGone(w)).sort((a, b) => Number(isReady(b[1], now)) - Number(isReady(a[1], now)) || b[1].misses - a[1].misses)
   if (all.length === 0) return null
   return (
     <section className="world wanted">

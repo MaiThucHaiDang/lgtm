@@ -50,7 +50,8 @@ describe('kẻ thù cũ', () => {
     const b = settle(a.list, [log('q', true)], 21 * H)
     expect(b.caught).toEqual(['q'])
     expect(readyIds(b.list, 22 * H)).toEqual([])
-    expect(settle(b.list, [log('q', true)], 50 * H)).toEqual({ list: {}, caught: ['q'] })
+    expect(settle(b.list, [log('q', true)], 50 * H)).toEqual({ list: { q: { misses: 1, caught: 2, at: 50 * H } }, caught: ['q'] })
+    expect(readyIds(settle(b.list, [log('q', true)], 50 * H).list, 99 * H)).toEqual([])
   })
   test('sai lại thì đếm thêm và phải bắt lại từ đầu; giữ tối đa 40 câu mới nhất', () => {
     const l = settle({ q: { misses: 1, caught: 1, at: 0 } }, [log('q', false)], 30 * H).list

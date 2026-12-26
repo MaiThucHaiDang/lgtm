@@ -9,7 +9,9 @@ const REST = 20 * 3_600_000
 const CATCHES = 2
 const MAX = 40
 
-export const isReady = (w: Wanted, now: number) => now - w.at >= REST
+/** Bắt đủ rồi. Vẫn giữ lại dấu vết, chứ xoá hẳn thì bản lưu cũ ở máy khác gộp vào là nó sống lại. */
+export const isGone = (w: Wanted) => w.caught >= CATCHES
+export const isReady = (w: Wanted, now: number) => !isGone(w) && now - w.at >= REST
 
 /** Câu đã nghỉ đủ, sai nhiều đứng trước. */
 export const readyIds = (list: WantedList, now: number) => Object.entries(list).filter(([, w]) => isReady(w, now)).sort((a, b) => b[1].misses - a[1].misses).map(([id]) => id)
@@ -27,10 +29,10 @@ export function settle(list: WantedList, log: readonly LogEntry[], now: number):
     if (!e.correct) next[e.questionId] = { misses: (old?.misses ?? 0) + 1, caught: 0, at: now }
     else if (old && isReady(old, now)) {
       caught.push(e.questionId)
-      if (old.caught + 1 >= CATCHES) delete next[e.questionId]
-      else next[e.questionId] = { ...old, caught: old.caught + 1, at: now }
+      next[e.questionId] = { ...old, caught: old.caught + 1, at: now }
     }
   }
-  const keep = Object.entries(next).sort((a, b) => b[1].at - a[1].at).slice(0, MAX)
+  const all = Object.entries(next).sort((a, b) => b[1].at - a[1].at)
+  const keep = [all.filter(([, w]) => !isGone(w)), all.filter(([, w]) => isGone(w))].flatMap((l) => l.slice(0, MAX))
   return { list: Object.fromEntries(keep), caught }
 }

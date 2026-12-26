@@ -116,7 +116,7 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
         <button type="button" onClick={() => { play('tap'); setPicking(!picking) }}><Icon d="M5 6H19V20H5ZM5 10H19M9 4V7M15 4V7" />{left === null ? 'Đặt ngày thi để đếm ngược' : left === 0 ? <b>Thi hôm nay, bình tĩnh nha!</b> : <span>Còn <b>{left}</b> ngày tới ngày thi</span>}<small>Đã học {knownLevels(save).length}/{catalog.length} màn</small></button>
         {picking && (
           <label>Ngày thi hoặc vấn đáp
-            <input type="date" value={save.examDate ?? ''} onChange={(e) => { const v = e.target.value; update((s) => ({ ...s, cards: pullIn(s.cards, Date.now(), daysLeft(v || undefined, new Date())), examDate: v || undefined, path: s.path ?? 'exam' })) }} />
+            <input type="date" value={save.examDate ?? ''} onChange={(e) => { const v = e.target.value; update((s) => ({ ...s, cards: pullIn(s.cards, Date.now(), daysLeft(v || undefined, new Date())), examDate: v, path: s.path ?? 'exam' })) }} />
           </label>
         )}
       </section>

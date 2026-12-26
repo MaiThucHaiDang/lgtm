@@ -26,8 +26,9 @@ const medal = (x: Medal, y: Medal): Medal => {
   const at = x.tier === y.tier ? Math.min(x.at || y.at, y.at || x.at) : x.tier > y.tier ? x.at : y.at
   return { tier: max(x.tier, y.tier), at, hung: max(x.hung, y.hung) }
 }
-/** Thẻ ôn nhiều lần hơn là thẻ mới hơn. */
-const card = (x: Card, y: Card) => (y.seen > x.seen || (y.seen === x.seen && y.due > x.due) ? y : x)
+const own = (c: Card) => c.full ?? c.due
+/** Thẻ ôn nhiều lần hơn là thẻ mới hơn. Cùng một lần ôn mà chỉ khác hẹn là do ngày thi kéo lại gần: theo bên có ngày thi đang dùng (`x`). */
+const card = (x: Card, y: Card) => (y.seen > x.seen || (y.seen === x.seen && own(y) > own(x)) ? y : x)
 
 /**
  * Gộp bản lưu trên máy với bản trên mạng. Không bao giờ làm mất tiến độ của bên nào, và gộp lại lần nữa thì không đổi gì.
@@ -36,6 +37,7 @@ const card = (x: Card, y: Card) => (y.seen > x.seen || (y.seen === x.seen && y.d
 export function mergeSave(mine: Save, cloud: Save): Save {
   const [old, late] = mine.touched >= cloud.touched ? [cloud, mine] : [mine, cloud]
   const pick = <K extends keyof Save>(k: K) => (late[k] === undefined ? old[k] : late[k])
+  const dated = late.examDate === undefined ? old : late
   const out: Save = {
     ...old, ...late,
     version: mine.version, device: mine.device, settings: mine.settings, touched: late.touched,
@@ -43,7 +45,7 @@ export function mergeSave(mine: Save, cloud: Save): Save {
     gifts: { ...cloud.gifts, ...mine.gifts },
     used: record(mine.used, cloud.used, max),
     levels: record(mine.levels, cloud.levels, level),
-    cards: record(mine.cards, cloud.cards, card),
+    cards: record(dated.cards, (dated === mine ? cloud : mine).cards, card),
     seen: [...new Set([...mine.seen, ...cloud.seen])].sort(),
     owned: [...new Set([...(mine.owned ?? []), ...(cloud.owned ?? [])])].sort(),
     exams: [...new Map([...(mine.exams ?? []), ...(cloud.exams ?? [])].map((e) => [e.at, e])).values()].sort((a, b) => a.at - b.at).slice(-20),
