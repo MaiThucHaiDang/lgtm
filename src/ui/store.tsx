@@ -45,8 +45,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (typeof BroadcastChannel === 'undefined') return
     const c = new BroadcastChannel('lgtm-save')
     c.onmessage = (e: MessageEvent<Save>) => {
-      if (!live.current) return
-      live.current = mergeSave(live.current, e.data)
+      const mine = live.current
+      // Cửa sổ kia vừa đổi sang tài khoản khác: đừng trộn tiến độ của hai người.
+      if (!mine || (mine.owner && e.data.owner && mine.owner !== e.data.owner)) return
+      // Cùng một máy nên thiết lập cũng theo bên vừa đổi, không thì lần ghi sau của bên này xoá mất.
+      live.current = { ...mergeSave(mine, e.data), settings: e.data.settings }
       setSave(live.current)
     }
     wire.current = c

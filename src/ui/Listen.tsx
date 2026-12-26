@@ -176,7 +176,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
       case 'solved':
         break
     }
-  }, [gain, level, save.settings.vibrate, setup, speak, stop])
+  }, [gain, level, save.settings.vibrate, speak, stop])
 
   const send = useCallback((e: DictationEvent) => {
     const { state, fx } = stepDictation(live.current, e)
