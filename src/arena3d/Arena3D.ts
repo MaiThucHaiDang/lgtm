@@ -6,6 +6,7 @@ import type { PipeRun } from '../engine/pipeline'
 import { Hero3D, Minion3D } from './actors'
 import { Clock, ease } from './clock'
 import { Fx, type Orb } from './fx'
+import { trimModels } from './models'
 import { MOODS, Place3D } from './place'
 import { Post } from './post'
 import { damp, makeRig, type Rig3D } from './rigs'
@@ -645,6 +646,7 @@ export class Arena3D {
     this.gl.dispose()
     this.gl.forceContextLoss()
     this.gl.domElement.remove()
+    trimModels([this.boss.name, `minion-${this.o.world.scene}`, 'player', `suit-${this.o.look?.suit}`])
   }
 }
 const LIGHT = new Color()

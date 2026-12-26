@@ -95,14 +95,20 @@ export function loadModel(name: string, cloth: readonly string[] = []): Promise<
   }
   return m
 }
-/** Rời trận thì chỉ giữ hai mô hình gần nhất, để điện thoại không đầy bộ nhớ ảnh. */
-export async function trimModels(keep: readonly string[]) {
-  for (const [name, m] of cache) {
-    if (keep.includes(name)) continue
-    cache.delete(name)
-    const { parts, skin } = await m
-    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'] as const) skin.material[k]?.dispose()
-    skin.material.dispose()
-    for (const p of Object.values(parts)) p.geometry.dispose()
+/** Rời trận thì chỉ giữ mô hình vừa dùng, để điện thoại không đầy bộ nhớ ảnh sau vài trận. */
+export function trimModels(keep: readonly string[]) {
+  // Gỡ khỏi sổ ngay lập tức: trận kế tiếp nạp lại từ đầu chứ không cầm phải mô hình sắp bị xoá.
+  const old = [...cache].filter(([name]) => !keep.includes(name))
+  for (const [name] of old) cache.delete(name)
+  for (const [, m] of old) {
+    void m.then(({ parts, skin }) => {
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'] as const) {
+        const t = skin.material[k]
+        ;(t?.image as Partial<ImageBitmap> | undefined)?.close?.()
+        t?.dispose()
+      }
+      skin.material.dispose()
+      for (const p of Object.values(parts)) p.geometry.dispose()
+    }).catch(() => {})
   }
 }

@@ -669,7 +669,7 @@ export class ArenaScene extends Phaser.Scene {
     const m = this.minion
     if (!m) return
     this.minion = null
-    for (const i of [...m.wings, m.body, m.eye]) i.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL)
+    for (const i of [...m.wings, m.body, m.eye]) i.setTint(0xffe9c8).setTintMode(Phaser.TintModes.MULTIPLY_TWO)
     this.burst(m.box.x, m.box.y, num(this.o.world.accent[0]), 20, 'shard')
     this.tweens.add({ targets: m.box, scale: 1.7, alpha: 0, angle: 40, duration: 260, ease: 'Quad.Out', onComplete: () => m.box.destroy() })
   }
