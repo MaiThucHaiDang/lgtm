@@ -2,7 +2,7 @@
    Chỉ chạy transform và opacity. Không backdrop-filter: máy tính bảng không kham nổi. */
 
 /* ───────── Thị trấn lùi ra sau thẻ, sáng lại ở chân trang ───────── */
-.town-quiet::after { background: linear-gradient(#0a0e26e8, #0a0e26d9 62%, #0a0e2673 82%, #0a0e261f); }
+.town-quiet::after { background: linear-gradient(#0a0e26a6, #0a0e2696 62%, #0a0e2655 82%, #0a0e261f); }
 .town-quiet::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent 55%, #0a0e26c4 80%); opacity: 0; }
 /* Còn thẻ ở dưới thì chân trang cũng tối; cuộn tới cuối mới thấy rõ đám bạn. Trang không cuộn thì sáng sẵn. */
 @supports (animation-timeline: scroll()) {
