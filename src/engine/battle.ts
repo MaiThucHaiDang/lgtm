@@ -5,7 +5,7 @@ import { judge, type Answer } from './judges'
 import { counterFor, type Counter } from './counter'
 import { overdriveDone, pickChunk, startOverdrive, typeChar, type Overdrive } from './overdrive'
 import { draw, newDeck, present, variedDeck, type Deck, type Presented } from './picker'
-import { answerTime, words } from './reading'
+import { answerTime } from './reading'
 import { Rng } from './rng'
 import { slipTime, stampTrick, type Slip } from './stamp'
 
@@ -71,9 +71,6 @@ export interface Resolution {
   answer: Answer | null
   /** Lời giải thích cho đáp án sai vừa chọn. */
   why: string | null
-  /** Giây còn lại trước khi tự đi tiếp; null là chờ người chơi chạm. */
-  auto: number | null
-  autoTotal: number
 }
 
 export type Status = 'banner' | 'asking' | 'resolved' | 'counter' | 'trick' | 'overdrive' | 'won' | 'lost'
@@ -109,6 +106,8 @@ export interface BattleState {
   timeLeft: number
   timeTotal: number
   hint: HintLevel
+  /** Bài đã làm đủ nhưng chưa bấm nút: hết giờ thì nộp luôn bản này. */
+  draft: Answer | null
   resolution: Resolution | null
   overdrive: Overdrive | null
   overdrivesUsed: number
@@ -132,13 +131,14 @@ export interface BattleState {
   /** Chiêu còn để dành; null là không có hoặc đã tung. */
   trick: Trick | null
   stamps: boolean
-  volley: { trick: Trick; slips?: Slip[]; cards: Trick['cards']; at: number; picked: (number | null)[]; timeLeft: number; timeTotal: number; pause: number } | null
-  counter: (Counter & { timeLeft: number; timeTotal: number; picked: string | null; done: boolean; auto: number }) | null
+  volley: { trick: Trick; slips?: Slip[]; cards: Trick['cards']; at: number; picked: (number | null)[]; timeLeft: number; timeTotal: number } | null
+  counter: (Counter & { timeLeft: number; timeTotal: number; picked: string | null; done: boolean }) | null
 }
 
 export type BattleEvent =
   | { type: 'tick'; dt: number }
   | { type: 'answer'; answer: Answer }
+  | { type: 'draft'; answer: Answer | null }
   | { type: 'hint'; level: 1 | 2 | 3 }
   | { type: 'next' }
   | { type: 'overdrive' }
@@ -203,6 +203,7 @@ export function createBattle(level: Level, options: BattleOptions): Step {
     timeLeft: 0,
     timeTotal: 0,
     hint: 0,
+    draft: null,
     resolution: null,
     overdrive: null,
     overdrivesUsed: 0,
@@ -255,7 +256,7 @@ function begin(s: BattleState): Step {
     const shown = new Set(pile.slips.map((x) => x.q.id))
     const deck = { ids: [...s.deck.ids.filter((id) => !shown.has(id)), ...s.deck.ids.filter((id) => shown.has(id))] }
     return {
-      state: { ...s, deck, rng: rng.state, status: 'trick', stamps: false, volley: { ...pile, cards: pile.trick.cards, at: 0, picked: [], timeLeft: time, timeTotal: time, pause: 0 } },
+      state: { ...s, deck, rng: rng.state, status: 'trick', stamps: false, volley: { ...pile, cards: pile.trick.cards, at: 0, picked: [], timeLeft: time, timeTotal: time } },
       fx: [{ type: 'trick' }],
     }
   }
@@ -263,7 +264,7 @@ function begin(s: BattleState): Step {
   const rng = new Rng(s.rng)
   const time = TRICK_SECONDS * s.timeScale
   return {
-    state: { ...s, rng: rng.state, status: 'trick', trick: null, volley: { trick: s.trick, cards: rng.shuffle(s.trick.cards).slice(0, TRICK_CARDS), at: 0, picked: [], timeLeft: time, timeTotal: time, pause: 0 } },
+    state: { ...s, rng: rng.state, status: 'trick', trick: null, volley: { trick: s.trick, cards: rng.shuffle(s.trick.cards).slice(0, TRICK_CARDS), at: 0, picked: [], timeLeft: time, timeTotal: time } },
     fx: [{ type: 'trick' }],
   }
 }
@@ -273,17 +274,14 @@ function toss(s: BattleState, bin: number | null): Step {
   const v = s.volley!
   if (v.picked.length > v.at || v.at >= v.cards.length) return { state: s, fx: [] }
   const ok = v.cards[v.at]!.bin === bin
-  // Gói cuối của Cặp Song Sinh hiện câu "khác nhau ở đâu": chừa đủ giờ đọc.
-  const closing = v.at === v.cards.length - 1 ? v.trick.apart : undefined
-  const read = v.slips || closing ? 1.4 + words(`${v.cards[v.at]!.why} ${closing ?? ''}`.trim()) / 5 : 0.9
-  return { state: { ...s, tally: { ...s.tally, packets: (s.tally.packets ?? 0) + (ok ? 1 : 0) }, volley: { ...v, picked: [...v.picked, bin], pause: ok ? read : Infinity } }, fx: [{ type: 'thrown', ok, index: v.at }] }
+  return { state: { ...s, tally: { ...s.tally, packets: (s.tally.packets ?? 0) + (ok ? 1 : 0) }, volley: { ...v, picked: [...v.picked, bin] } }, fx: [{ type: 'thrown', ok, index: v.at }] }
 }
 
 function nextPacket(s: BattleState): Step {
   const v = s.volley!
   if (v.at + 1 < v.cards.length) {
     const time = v.slips ? slipTime(v.slips[v.at + 1]!) * s.timeScale : v.timeTotal
-    return { state: { ...s, volley: { ...v, at: v.at + 1, timeLeft: time, timeTotal: time, pause: 0 } }, fx: [] }
+    return { state: { ...s, volley: { ...v, at: v.at + 1, timeLeft: time, timeTotal: time } }, fx: [] }
   }
   const right = v.picked.filter((p, i) => p === v.cards[i]!.bin).length
   const [each, perfect] = v.slips ? [STAMP_DAMAGE, STAMP_PERFECT] : [TRICK_DAMAGE, TRICK_PERFECT]
@@ -301,7 +299,7 @@ function ask(s: BattleState): Step {
   const time = answerTime(q, isFinalPhase(s), s.timeScale)
   return {
     state: {
-      ...s, deck, current, rng: rng.state, status: 'asking', timeLeft: time, timeTotal: time, hint: 0, resolution: null, counter: null,
+      ...s, deck, current, rng: rng.state, status: 'asking', timeLeft: time, timeTotal: time, hint: 0, draft: null, resolution: null, counter: null,
     },
     fx: [{ type: 'ask', question: current, time }],
   }
@@ -316,7 +314,7 @@ function argue(s: BattleState): Step | null {
   if (!c) return null
   const time = COUNTER_SECONDS * s.timeScale
   return {
-    state: { ...s, rng: rng.state, status: 'counter', counterStreak: 0, countersUsed: s.countersUsed + 1, counter: { ...c, timeLeft: time, timeTotal: time, picked: null, done: false, auto: 0 } },
+    state: { ...s, rng: rng.state, status: 'counter', counterStreak: 0, countersUsed: s.countersUsed + 1, counter: { ...c, timeLeft: time, timeTotal: time, picked: null, done: false } },
     fx: [{ type: 'counter' }],
   }
 }
@@ -329,7 +327,7 @@ function endCounter(s: BattleState, picked: string | null): Step {
   const fx: BattleFx[] = [{ type: 'counter-end', success, damage }]
   if (hp === 0 && s.hp > 0) fx.push({ type: 'phase-break', index: s.index })
   return {
-    state: { ...s, tally: { ...s.tally, counters: (s.tally.counters ?? 0) + (success ? 1 : 0) }, hp, meter: success ? Math.min(100, s.meter + COUNTER_METER) : s.meter, counter: { ...c, picked, done: true, auto: success ? 2.6 : Infinity } },
+    state: { ...s, tally: { ...s.tally, counters: (s.tally.counters ?? 0) + (success ? 1 : 0) }, hp, meter: success ? Math.min(100, s.meter + COUNTER_METER) : s.meter, counter: { ...c, picked, done: true } },
     fx,
   }
 }
@@ -349,7 +347,7 @@ function advance(s: BattleState): Step {
   return { state: { ...s, status: 'won', current: null, resolution: null, overdrive: null }, fx: [{ type: 'boss-down' }] }
 }
 
-function resolve(s: BattleState, answer: Answer | null): Step {
+function resolve(s: BattleState, answer: Answer | null, timedOut = false): Step {
   const { q } = s.current!
   const verdict = answer ? judge(q, answer) : { correct: false, why: null }
   const { correct } = verdict
@@ -370,9 +368,6 @@ function resolve(s: BattleState, answer: Answer | null): Step {
   const wasFull = s.meter >= 100
   const meter = damage > 0 && !s.gentle ? Math.min(100, s.meter + (crit ? 28 : 20) + (redGreen ? 20 : 0)) : s.meter
   const hp = Math.max(0, s.hp - damage)
-  // Câu đúng tự đi tiếp sau khi đủ thời gian đọc lời chốt; câu sai thì luôn chờ người chơi.
-  const showsRun = q.kind === 'order' || q.kind === 'trace'
-  const auto = correct ? 1.6 + words(q.explain) / 4.5 + (showsRun ? 2.5 : 0) : null
 
   const state: BattleState = {
     ...s, hearts, combo, maxCombo, meter, hp,
@@ -383,7 +378,7 @@ function resolve(s: BattleState, answer: Answer | null): Step {
     items: revived ? without(s.items, 'rollback') : s.items,
     counterStreak: s.counterStreak + (correct && !sawSolution && (q.kind === 'parry' || q.kind === 'trace') ? 1 : 0),
     deck: correct ? s.deck : { ids: [...s.deck.ids, q.id] },
-    resolution: { ...verdict, timedOut: answer === null, crit, damage, answer, auto, autoTotal: auto ?? 0 },
+    resolution: { ...verdict, timedOut, crit, damage, answer },
     tally: {
       ...s.tally, hearts, maxCombo,
       correct: s.tally.correct + (correct ? 1 : 0),
@@ -396,7 +391,7 @@ function resolve(s: BattleState, answer: Answer | null): Step {
   }
   const fx: BattleFx[] = correct
     ? [{ type: 'hit', damage, crit, combo, target: s.stage === 'boss' ? 'boss' : 'minion', answer: answer! }]
-    : [{ type: 'hurt', hearts, timedOut: answer === null, answer }]
+    : [{ type: 'hurt', hearts, timedOut, answer }]
   if (revived) fx.push({ type: 'revive', hearts })
   if (!wasFull && meter >= 100) fx.push({ type: 'meter-full' })
   if (s.stage === 'boss' && s.hp > 0 && hp === 0) fx.push({ type: 'phase-break', index: s.index })
@@ -442,41 +437,29 @@ function finishOverdrive(s: BattleState, success: boolean): Step {
   return { state: next.state, fx: [...fx, { type: 'phase-break', index: s.index }, ...next.fx] }
 }
 
+/** Đang hiện lời giải thích thì đồng hồ không làm gì cả: đúng hay sai cũng chờ người chơi bấm đi tiếp. */
 function tick(s: BattleState, dt: number): Step {
   const state = { ...s, elapsed: s.elapsed + dt }
   switch (s.status) {
     case 'banner':
       state.bannerLeft -= dt
       return state.bannerLeft <= 0 ? begin(state) : { state, fx: [] }
+    case 'resolved':
+      return { state, fx: [] }
     case 'asking':
       if (s.untimed) return { state, fx: [] }
       state.timeLeft = Math.max(0, s.timeLeft - dt)
-      return state.timeLeft === 0 ? resolve(state, null) : { state, fx: [] }
-    case 'resolved': {
-      const r = s.resolution!
-      if (r.auto === null || s.untimed) return { state, fx: [] }
-      const auto = r.auto - dt
-      state.resolution = { ...r, auto }
-      return auto <= 0 ? advance(state) : { state, fx: [] }
-    }
+      return state.timeLeft === 0 ? resolve(state, s.draft, true) : { state, fx: [] }
     case 'trick': {
       const v = s.volley!
-      if (v.picked.length > v.at) {
-        const pause = v.pause - dt
-        return pause <= 0 && !s.untimed ? nextPacket(state) : { state: { ...state, volley: { ...v, pause } }, fx: [] }
-      }
-      if (s.untimed) return { state, fx: [] }
+      if (v.picked.length > v.at || s.untimed) return { state, fx: [] }
       const timeLeft = Math.max(0, v.timeLeft - dt)
       state.volley = { ...v, timeLeft }
       return timeLeft === 0 ? toss(state, null) : { state, fx: [] }
     }
     case 'counter': {
       const c = s.counter!
-      if (c.done) {
-        const auto = c.auto - dt
-        return auto <= 0 && !s.untimed ? advance(state) : { state: { ...state, counter: { ...c, auto } }, fx: [] }
-      }
-      if (s.untimed) return { state, fx: [] }
+      if (c.done || s.untimed) return { state, fx: [] }
       const timeLeft = Math.max(0, c.timeLeft - dt)
       state.counter = { ...c, timeLeft }
       return timeLeft === 0 ? endCounter(state, null) : { state, fx: [] }
@@ -506,6 +489,8 @@ export function step(s: BattleState, e: BattleEvent): Step {
       return tick(s, e.dt)
     case 'answer':
       return s.status === 'asking' ? resolve(s, e.answer) : ignore
+    case 'draft':
+      return s.status === 'asking' ? { state: { ...s, draft: e.answer }, fx: [] } : ignore
     case 'hint':
       return s.status === 'asking' ? { state: { ...s, hint: Math.max(s.hint, e.level) as HintLevel }, fx: [] } : ignore
     case 'next':

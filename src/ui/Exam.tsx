@@ -93,23 +93,28 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
 
   const root = useRef<HTMLElement>(null)
 
-  const finish = useCallback(() => {
+  /** Câu đang mở đã làm đủ mà chưa bấm nút: hết giờ thì nộp luôn. */
+  const work = useRef<Answer | null>(null)
+
+  const finish = useCallback((late = false) => {
     if (!sheet || done) return
+    const all = late && work.current ? answers.map((a, i) => (i === at ? work.current : a)) : answers
+    setAnswers(all)
     play('win')
     localStorage.removeItem(DRAFT)
     setLeaving(false)
     const now = Date.now()
-    const right = sheet.items.map((x, i) => !!answers[i] && judge(x.q, answers[i]).correct)
+    const right = sheet.items.map((x, i) => !!all[i] && judge(x.q, all[i]).correct)
     const { score } = examScore(sheet.items, right)
     gain({ tally: { exam: 1, right: right.filter(Boolean).length }, change: (v) => {
       const cards = { ...v.cards }
       // Câu bỏ trống không phải là câu sai: chưa kịp làm thì đừng kéo thẻ nhớ xuống.
-      sheet.items.forEach((x, i) => { if (answers[i]) cards[x.q.needs[0]!] = review(cards[x.q.needs[0]!], right[i]!, now, daysLeft(v.examDate, new Date(now))) })
+      sheet.items.forEach((x, i) => { if (all[i]) cards[x.q.needs[0]!] = review(cards[x.q.needs[0]!], right[i]!, now, daysLeft(v.examDate, new Date(now))) })
       return { ...v, cards, exams: [...(v.exams ?? []), { at: now, score }].slice(-20) }
     } })
     setDone(true)
     void root.current?.scrollTo({ top: 0 })
-  }, [sheet, done, answers, gain])
+  }, [sheet, done, answers, at, gain])
 
   // Đồng hồ tính theo giờ thật nên khoá màn hình rồi mở lại vẫn đúng.
   const end = useRef(finish)
@@ -119,13 +124,13 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
     const timer = window.setInterval(() => {
       const s = Math.max(0, Math.ceil((sheet.ends - Date.now()) / 1000))
       setLeft(s)
-      if (s === 0) end.current()
+      if (s === 0) end.current(true)
     }, 500)
     return () => window.clearInterval(timer)
   }, [sheet, done])
 
   const blank = answers.filter((a) => !a).length
-  const go = (i: number) => { setAsking(false); setAt(i); void root.current?.scrollTo({ top: 0 }) }
+  const go = (i: number) => { work.current = null; setAsking(false); setAt(i); void root.current?.scrollTo({ top: 0 }) }
   const give = (a: Answer) => {
     play('pick', 4)
     const all = answers.map((x, i) => (i === at ? a : x))
@@ -170,12 +175,12 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
             <section className="viva-card">
               <h2>{blank === 0 ? 'Làm hết rồi. Nộp bài chưa?' : `Còn ${blank} câu trống. Vẫn nộp chứ?`}</h2>
               <p>Bấm số câu ở trên để xem lại và đổi đáp án.</p>
-              <div className="row row-end"><button type="button" className="ghost" onClick={() => go(blank === 0 ? 0 : answers.findIndex((a) => !a))}>Xem lại</button><button type="button" className="go" onClick={finish}>Nộp bài</button></div>
+              <div className="row row-end"><button type="button" className="ghost" onClick={() => go(blank === 0 ? 0 : answers.findIndex((a) => !a))}>Xem lại</button><button type="button" className="go" onClick={() => finish()}>Nộp bài</button></div>
             </section>
           ) : (
             <section className="viva-card exam-ask" key={`${item.q.id}-${answers[at] ? 1 : 0}`}>
               <small className="where">Câu {at + 1} · {part!.name}</small>
-              <QuestionPanel shown={sheet.shown[at]!} resolution={null} onAnswer={give} />
+              <QuestionPanel shown={sheet.shown[at]!} resolution={null} onAnswer={give} onDraft={(a) => { work.current = a }} />
               {answers[at] && <p className="exam-mine"><b>Bạn đã chọn:</b> {answerText(item.q, answers[at]).join(' · ')}<br />Chọn lại thì đổi đáp án.</p>}
               <div className="row row-end">
                 <button type="button" className="link" onClick={() => { play('tap'); setAsking(true) }}>Nộp bài</button>

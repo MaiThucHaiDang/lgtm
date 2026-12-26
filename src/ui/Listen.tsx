@@ -226,10 +226,10 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
     return () => cancelAnimationFrame(frame)
   }, [running])
 
-  // Gõ xong một câu thì tự sang câu sau; có mẹo thì chờ lâu hơn để kịp đọc.
+  // Gõ xong thì tự sang câu sau, trừ khi có nghĩa hay mẹo cần đọc: lúc đó chờ người chơi bấm.
   useEffect(() => {
-    if (!running || s.status !== 'solved') return
-    const timer = window.setTimeout(() => send({ type: 'next' }), s.prompt.vi ? 5200 : s.prompt.note ? 3200 : 1100)
+    if (!running || s.status !== 'solved' || s.prompt.vi || s.prompt.note) return
+    const timer = window.setTimeout(() => send({ type: 'next' }), 1100)
     return () => window.clearTimeout(timer)
   }, [running, s.status, s.prompt, send])
 
@@ -260,7 +260,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
 
   const round = level.rounds[s.round]!
   // Gõ xong thì nghĩa và mẹo nằm đè lên bàn phím: đủ chỗ mà không xô lệch gì.
-  const gloss = s.status === 'solved' && s.prompt.vi !== undefined
+  const gloss = s.status === 'solved' && !!(s.prompt.vi || s.prompt.note)
   const wide = scene === 'loading' || scene === 'intro' || scene === 'done' || s.status === 'won'
   return (
     <main className={`battle listen ${wide ? 'battle-cinema' : ''} ${scene === 'lesson' ? 'battle-briefing' : ''} battle-${scene}`} style={{ '--a1': ENGLISH.accent[0], '--a2': ENGLISH.accent[1] } as React.CSSProperties}>
@@ -311,7 +311,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
                 <span>{s.status === 'listening' ? 'Đang đọc…' : s.replays === 0 ? 'Nghe lại' : 'Nghe chậm'}<small>{s.replays === 0 ? 'miễn phí một lần' : 'mất combo'}</small></span>
               </button>
               {s.prompt.ask && <Ask key={s.prompt.clips[0]} text={s.prompt.ask} show={s.prompt.show} solved={s.status === 'solved'} />}
-              <Slots s={s} wrong={wrong} /><p className={`listen-note ${s.status === 'solved' ? 'listen-ok' : ''}`}>{s.status === 'solved' ? (s.prompt.vi ? undefined : s.prompt.note) ?? (s.given.length ? 'Chữ vàng là chữ được mách.' : 'Chuẩn!') : wrong ? 'Sai rồi! Nghe lại xem.' : ' '}</p>
+              <Slots s={s} wrong={wrong} /><p className={`listen-note ${s.status === 'solved' ? 'listen-ok' : ''}`}>{s.status === 'solved' ? (s.given.length ? 'Chữ vàng là chữ được mách.' : 'Chuẩn!') : wrong ? 'Sai rồi! Nghe lại xem.' : ' '}</p>
             </>
           )}
           <div className="listen-keys">
@@ -320,7 +320,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
             </div>
             {gloss && (
               <div className="listen-gloss">
-                <div><TuTin mood="happy" size={64} /><p><b>{s.prompt.vi}</b><span>{s.prompt.note}</span></p></div>
+                <div><TuTin mood="happy" size={64} /><p>{s.prompt.vi && <b>{s.prompt.vi}</b>}{s.prompt.note && <span>{s.prompt.note}</span>}</p></div>
                 <button type="button" className="go listen-next" onClick={() => send({ type: 'next' })}>Câu tiếp</button>
               </div>
             )}

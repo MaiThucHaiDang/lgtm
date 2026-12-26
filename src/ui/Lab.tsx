@@ -5,7 +5,6 @@ import type { Level } from '../content/schema'
 import { judge, solution, type Answer } from '../engine/judges'
 import { present } from '../engine/picker'
 import { Rng } from '../engine/rng'
-import { words } from '../engine/reading'
 import { Briefing } from './Briefing'
 import { Friends } from './Friends'
 import { Scene } from './Scene'
@@ -52,7 +51,7 @@ export function Lab() {
     : q.kind === 'order' ? { kind: 'order', ids: shown.items }
     : { kind: 'oral', what: q.parts.what.no[0]!, why: q.parts.why.ok, test: q.parts.test.ok }
   const answer = mode === 'right' ? solution(q) : wrong
-  const resolution = mode === 'ask' ? null : { ...judge(q, answer), answer, timedOut: false, crit: false, damage: 10, auto: null, autoTotal: words(q.explain) }
+  const resolution = mode === 'ask' ? null : { ...judge(q, answer), answer, timedOut: false, crit: false, damage: 10 }
   return (
     <main className={`battle ${isTall(q) ? 'battle-tall' : ''} ${chapters.some((c) => c.questions.includes(q)) ? 'battle-learn' : q.pic ? 'battle-pic' : ''}`} key={hash} data-scene={world.scene} style={style}>
       <section className="arena" />

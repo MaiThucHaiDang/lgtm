@@ -52,6 +52,12 @@ describe('trận đấu', () => {
     expect(slow.state.resolution).toMatchObject({ correct: true, crit: false, damage: 10 })
   })
 
+  test('đúng cũng chờ người chơi đọc xong lời giải rồi mới đi tiếp', () => {
+    const p = new Player(level, { startAt: 'boss' }).toQuestion().right().send({ type: 'tick', dt: 999 })
+    expect(p.state.status).toBe('resolved')
+    expect(p.send({ type: 'next' }).state.status).toBe('asking')
+  })
+
   test('sai: mất tim, mất combo, chờ người chơi chứ không tự đi tiếp', () => {
     const p = new Player(level).toQuestion().right().toQuestion().wrong()
     expect(p.state).toMatchObject({ hearts: 4, combo: 0, maxCombo: 1, status: 'resolved' })
@@ -63,6 +69,25 @@ describe('trận đấu', () => {
     const p = new Player(level).toQuestion().send({ type: 'tick', dt: 999 })
     expect(p.state.resolution).toMatchObject({ correct: false, timedOut: true })
     expect(p.state.hearts).toBe(4)
+  })
+
+  test('hết giờ mà bài đã làm đủ thì nộp luôn: đúng thì trúng đòn, sai thì có lời giải cho đúng chỗ sai', () => {
+    const p = new Player(level, { startAt: 'boss' }).toQuestion()
+    p.send({ type: 'draft', answer: solution(p.state.current!.q) }).send({ type: 'tick', dt: 999 })
+    expect(p.state).toMatchObject({ hearts: 5, combo: 1, resolution: { correct: true, timedOut: true, crit: false, damage: 10 } })
+    // Bản nháp không được dính sang câu sau.
+    p.toQuestion().send({ type: 'tick', dt: 999 })
+    expect(p.state).toMatchObject({ hearts: 4, resolution: { correct: false, timedOut: true, answer: null } })
+
+    const bad = new Player(level, { startAt: 'boss' }).toQuestion()
+    bad.send({ type: 'draft', answer: { kind: 'spot', line: -1 } }).send({ type: 'tick', dt: 999 })
+    expect(bad.state).toMatchObject({ hearts: 4, resolution: { correct: false, timedOut: true, answer: { kind: 'spot', line: -1 } } })
+  })
+
+  test('gỡ mảnh ra thì bản nháp cũng mất', () => {
+    const p = new Player(level).toQuestion()
+    p.send({ type: 'draft', answer: solution(p.state.current!.q) }).send({ type: 'draft', answer: null }).send({ type: 'tick', dt: 999 })
+    expect(p.state).toMatchObject({ hearts: 4, resolution: { correct: false, answer: null } })
   })
 
   test('không tính giờ thì không bao giờ hết giờ, và không có chí mạng', () => {
@@ -151,9 +176,7 @@ function simulate(level: Level, seed: number, skill: 'perfect' | 'random', pace:
       const c = p.state.counter!
       if (!c.done) p.send({ type: 'counter', pick: skill === 'perfect' ? c.answer : rng.pick(c.options) })
       p.send({ type: 'next' })
-    } else if (p.state.resolution && !p.state.resolution.correct) {
-      p.send({ type: 'tick', dt: 6 }).send({ type: 'next' })
-    } else p.send({ type: 'tick', dt: 0.5 })
+    } else p.send({ type: 'next' })
   }
   return p.state
 }
@@ -277,6 +300,7 @@ describe('phản đòn, kẻ thù cũ, di vật, đồ dùng', () => {
     expect(c.claim).not.toBe(p.state.current!.q.kind === 'parry' && p.state.current!.q.answer)
     p.send({ type: 'counter', pick: c.answer })
     expect(p.state).toMatchObject({ hp: hp - 5, hearts, status: 'counter' })
+    expect(p.send({ type: 'tick', dt: 999 }).state.status).toBe('counter')
     p.send({ type: 'next' })
     expect(p.state.status).toBe('asking')
     for (let i = 0; i < 3; i++) { p.right(); if (i < 2) p.toQuestion() }

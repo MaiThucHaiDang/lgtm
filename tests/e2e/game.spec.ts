@@ -20,7 +20,7 @@ async function enter(page: Page, index: number, way: 'Đánh thật' | 'Học' =
   await page.waitForTimeout(400)
 }
 
-/** Đi tiếp sau lời giải thích. Đúng thì game có thể tự sang câu trước khi kịp bấm; máy chậm thì phải bấm lại. */
+/** Đi tiếp sau lời giải thích. Máy chậm thì phải bấm lại. */
 async function goOn(page: Page) {
   const verdict = page.locator('.verdict')
   while (await verdict.count()) await page.locator('.go-next').click({ timeout: 2000 }).catch(() => {})
@@ -82,6 +82,28 @@ test('gợi ý và tạm dừng giữ nguyên đồng hồ, nút Back không tho
   await expect(page.getByRole('dialog', { name: 'Tạm dừng' })).toBeVisible()
   await page.getByRole('button', { name: 'Đánh tiếp' }).click()
   await expect(page.locator(fresh)).toBeVisible()
+})
+
+test('hết giờ mà bài đã làm đủ thì game nộp luôn, không mất tim', async ({ page }) => {
+  const level = await entry(1).load()
+  await enter(page, 1)
+  await page.getByRole('button', { name: 'Bỏ qua' }).click()
+  const left = new Set(['forge', 'spot', 'order'].filter((k) => [...level.minions, ...level.phases[0]!.pool].some((q) => q.kind === k)))
+  expect(left).toContain('forge')
+  while (left.has('forge')) {
+    await page.locator(`${fresh}, .counter, .volley`).first().waitFor({ timeout: 30_000 })
+    if (await page.locator('.volley').count()) { await page.locator('.bins button:enabled, .volley .go').first().click({ timeout: 2000 }).catch(() => {}); continue }
+    if (await page.locator('.counter').count()) { await page.locator('.counter .choice:enabled, .counter .go').first().click({ timeout: 2000 }).catch(() => {}); continue }
+    const q = await current(page, level)
+    const wait = left.delete(q.kind)
+    await answer(page, q, true, !wait)
+    await page.locator('.verdict-ok').waitFor({ timeout: 90_000 })
+    if (wait) await expect(page.locator('.verdict h3')).toHaveText('Hết giờ, mà vẫn đúng!')
+    if (wait && process.env['ANH']) await page.screenshot({ path: `${process.env['ANH']}/het-gio-${q.kind}-${page.viewportSize()!.width}.png` })
+    // Đúng rồi thì lời giải vẫn nằm đó cho tới khi bấm, không tự qua câu.
+    if (wait && !left.has('forge')) { await page.waitForTimeout(9000); await expect(page.locator('.verdict-ok')).toBeVisible() }
+    await goOn(page)
+  }
 })
 
 const readStory = async (page: Page) => {
@@ -277,6 +299,32 @@ test('đề thi thử: làm, nộp, xem điểm, tải lại vẫn còn điểm 
   await toRoom(page, 'progress')
   await expect(page.getByText('đề thi thử gần nhất')).toBeVisible()
   await expect(page.locator('.prog-list > li')).toHaveCount(worlds.length)
+})
+
+test('đề thi thử hết giờ: câu đang mở đã làm đủ thì được nộp theo', async ({ page }) => {
+  await page.goto('/')
+  await enterGame(page)
+  await toRoom(page, 'exam')
+  await page.getByRole('button', { name: 'Bóc đề' }).click()
+  await expect(page.locator('.exam-nav button')).toHaveCount(20)
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('lgtm-exam')!) as object
+    // Trang đang mở có thể ghi đè lúc tải lại, nên sửa ngay trước đó.
+    window.addEventListener('pagehide', () => localStorage.setItem('lgtm-exam', JSON.stringify({ ...d, ends: Date.now() + 40_000 })))
+  })
+  await page.reload()
+  await enterGame(page)
+  await toRoom(page, 'exam')
+  // Không phải đề nào cũng có câu Soi lỗi: có thì chọn một dòng rồi để đó, không thì xếp ống.
+  for (let i = 0; i < 20; i++) {
+    await page.locator('.exam-nav button').nth(i).click()
+    if (await page.locator('.question-spot, .question-order').count()) break
+  }
+  if (await page.locator('.question-spot').count()) await page.locator('.code .line').first().click()
+  else { await page.locator('.pipe').nth(0).click(); await page.locator('.pipe').nth(1).click() }
+  await expect(page.locator('.exam-did')).toHaveCount(0)
+  await expect(page.locator('.exam-score')).toBeVisible({ timeout: 60_000 })
+  expect(await page.locator('.exam-wrong', { hasText: 'Bạn để trống' }).count()).toBe(19)
 })
 
 test('các phòng trong tháp đều mở được và quay về được', async ({ page }) => {

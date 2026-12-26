@@ -488,10 +488,9 @@ export function BattleScreen({ level, world, start, trick, onLeave, onMedals = o
                 </div>
               )}
               <div className="panel-body" ref={body} key={asked}>
-                <QuestionPanel shown={s.current} resolution={s.resolution} onAnswer={(answer) => send({ type: 'answer', answer })} onPreview={preview} friends={s.resolution ? null : <Friends scene={world.scene} mood={s.untimed ? 'calm' : 'hurry'} />} />
+                <QuestionPanel shown={s.current} resolution={s.resolution} onAnswer={(answer) => send({ type: 'answer', answer })} onDraft={(answer) => send({ type: 'draft', answer })} onPreview={preview} friends={s.resolution ? null : <Friends scene={world.scene} mood={s.untimed ? 'calm' : 'hurry'} />} />
                 {s.status === 'resolved' && s.resolution && (
-                  <Verdict shown={s.current} resolution={s.resolution} gentle={s.gentle} onNext={next} friends={<Friends scene={world.scene} mood={s.resolution.correct ? 'happy' : 'oops'} />}
-                    bar={s.resolution.auto !== null && !s.untimed ? <Meter className="meter-auto" read={() => { const r = live.current.resolution; return r?.auto ? r.auto / r.autoTotal : 0 }} /> : null} />
+                  <Verdict shown={s.current} resolution={s.resolution} gentle={s.gentle} onNext={next} friends={<Friends scene={world.scene} mood={s.resolution.correct ? 'happy' : 'oops'} />} />
                 )}
               </div>
             </>

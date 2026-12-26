@@ -20,9 +20,23 @@ interface PanelProps {
   shown: Presented
   resolution: Resolution | null
   onAnswer: (a: Answer) => void
+  /** Bài đã làm đủ mà chưa bấm nút, để hết giờ thì nộp luôn; null là chưa đủ. */
+  onDraft?: (a: Answer | null) => void
   onPreview?: (items: PipeItem[] | null) => void
   /** Đám bạn nhỏ lấp khoảng trống của bảng. */
   friends?: ReactNode
+}
+
+/** Báo bản nháp mỗi khi người chơi đổi bài làm; null là chưa làm đủ. */
+function useDraft(draft: Answer | null, onDraft: PanelProps['onDraft']) {
+  const latest = useRef(onDraft)
+  useEffect(() => {
+    latest.current = onDraft
+  })
+  const key = draft && JSON.stringify(draft)
+  useEffect(() => {
+    latest.current?.(key ? (JSON.parse(key) as Answer) : null)
+  }, [key])
 }
 
 /** Phím số 1–9 bấm vào lựa chọn tương ứng, cho người chơi trên máy tính. */
@@ -71,9 +85,10 @@ function Pick({ shown, resolution, onAnswer }: PanelProps) {
 /** Trả lời xong thì chỉ giữ các dòng quanh chỗ cần nhìn, nhường chỗ cho lời giải thích. */
 const near = (lines: number[]) => (n: number) => lines.some((l) => Math.abs(l - n) <= 1)
 
-function Spot({ shown, resolution, onAnswer }: PanelProps) {
+function Spot({ shown, resolution, onAnswer, onDraft }: PanelProps) {
   const q = shown.q as QuestionOf<'spot'>
   const [line, setLine] = useState<number | null>(null)
+  useDraft(line === null ? null : { kind: 'spot', line }, onDraft)
   const marks: Record<number, LineMark> = {}
   if (resolution) {
     if (resolution.answer?.kind === 'spot') marks[resolution.answer.line] = 'wrong'
@@ -91,11 +106,12 @@ function Spot({ shown, resolution, onAnswer }: PanelProps) {
   )
 }
 
-function Forge({ shown, resolution, onAnswer }: PanelProps) {
+function Forge({ shown, resolution, onAnswer, onDraft }: PanelProps) {
   const q = shown.q as QuestionOf<'forge'>
   const count = q.accepts[0]!.length
   const [filled, setFilled] = useState<(string | null)[]>(() => Array.from({ length: count }, () => null))
   const ready = filled.every((f) => f !== null)
+  useDraft(ready ? { kind: 'forge', tokens: filled as string[] } : null, onDraft)
   // Có câu cần một mảnh hai lần, như tên thẻ mở và thẻ đóng: mảnh đó chạm được đủ số lần.
   const spent = (token: string) => filled.filter((f) => f === token).length >= Math.max(1, ...q.accepts.map((a) => a.filter((t) => t === token).length))
   const put = (token: string) => {
@@ -232,10 +248,13 @@ export function RunLine({ run }: { run: PipeRun }) {
   )
 }
 
-function Order({ shown, resolution, onAnswer, onPreview }: PanelProps) {
+function Order({ shown, resolution, onAnswer, onDraft, onPreview }: PanelProps) {
   const q = shown.q as QuestionOf<'order'>
   const byId = (ids: string[]) => ids.map((id) => q.items.find((i) => i.id === id)!)
   const [items, setItems] = useState(() => byId(shown.items))
+  // Chưa dời hộp nào thì chưa phải là bài làm.
+  const [touched, setTouched] = useState(false)
+  useDraft(touched ? { kind: 'order', ids: items.map((i) => i.id) } : null, onDraft)
   const preview = useRef(onPreview)
   useEffect(() => {
     preview.current?.(items)
@@ -244,7 +263,7 @@ function Order({ shown, resolution, onAnswer, onPreview }: PanelProps) {
   return (
     <>
       {!resolution && <div className="chips" aria-label="Các request sẽ được bắn thử">{q.simulate.map((r) => <RequestChip key={r.label} request={r} />)}</div>}
-      <PipeList items={items} run={run} onChange={resolution ? undefined : setItems} />
+      <PipeList items={items} run={run} onChange={resolution ? undefined : (next) => { setTouched(true); setItems(next) }} />
       {run && <RunLine run={run} />}
       {!resolution && <button type="button" className="go" onClick={() => onAnswer({ kind: 'order', ids: items.map((i) => i.id) })}>Bắn request!</button>}
     </>
@@ -320,7 +339,7 @@ export function QuestionPanel(props: PanelProps) {
 const sentence = (s: string) => (/[.?!]$/.test(s) ? `${s} ` : `${s}. `)
 
 /** Lời giải thích sau mỗi câu: đúng ngắn gọn, sai thì nói rõ vì sao cái vừa chọn là sai. */
-export function Verdict({ shown, resolution, gentle, onNext, bar, friends }: { friends?: ReactNode; shown: Presented; resolution: Resolution; gentle?: boolean; onNext: () => void; bar?: ReactNode }) {
+export function Verdict({ shown, resolution, gentle, onNext, friends }: { friends?: ReactNode; shown: Presented; resolution: Resolution; gentle?: boolean; onNext: () => void }) {
   const { q } = shown
   const { correct, timedOut, why, answer, crit, damage } = resolution
   const chosen = answer && 'choice' in answer ? answer.choice : answer?.kind === 'spot' ? `Dòng ${answer.line}` : answer?.kind === 'oral' && q.kind === 'oral' ? ORAL.map(([k]) => (answer[k] === q.parts[k].ok ? null : answer[k])).find((x) => x) ?? null : null
@@ -334,7 +353,7 @@ export function Verdict({ shown, resolution, gentle, onNext, bar, friends }: { f
   }, [])
   return (
     <section ref={box} className={`verdict ${correct ? 'verdict-ok' : 'verdict-bad'}`} aria-live="polite">
-      <h3>{timedOut ? 'Hết giờ' : correct ? (damage === 0 ? 'Đúng, nhờ lời giải' : crit ? 'Chí mạng!' : gentle ? 'Đúng rồi!' : 'Trúng đòn!') : gentle ? 'Chưa đúng, không sao!' : 'Dính đòn'}</h3>
+      <h3>{timedOut ? (correct ? 'Hết giờ, mà vẫn đúng!' : 'Hết giờ') : correct ? (damage === 0 ? 'Đúng, nhờ lời giải' : crit ? 'Chí mạng!' : gentle ? 'Đúng rồi!' : 'Trúng đòn!') : gentle ? 'Chưa đúng, không sao!' : 'Dính đòn'}</h3>
       {piece && <p className="why-wrong"><code>{highlight(piece.token)}</code> {piece.home === null ? `không hợp ở ô số ${piece.at + 1}. ` : `là mảnh đúng, nhưng chỗ của nó là ô số ${piece.home + 1}, không phải ô số ${piece.at + 1}. `}{why && <Say>{why}</Say>}</p>}
       {!correct && !piece && (why || chosen) && <p className="why-wrong">{chosen && <b>{sentence(chosen)}</b>}{why && <Say>{why}</Say>}</p>}
       {q.kind === 'trace' && <pre className="reveal">{q.reveal.join('\n')}</pre>}
@@ -342,7 +361,7 @@ export function Verdict({ shown, resolution, gentle, onNext, bar, friends }: { f
       {!correct && q.plain && <p className="plain"><b>Nói dễ hiểu</b><span>{q.plain}</span></p>}
       {q.kind === 'spot' && <p className="fix"><span>Sửa</span><code>{highlight(q.fix)}</code></p>}
       {friends}
-      <div className="foot"><button type="button" className="go go-next" onClick={onNext} ref={(b) => { if (!correct) b?.focus({ preventScroll: true }) }}>Đánh tiếp{bar}</button></div>
+      <div className="foot"><button type="button" className="go go-next" onClick={onNext} ref={(b) => b?.focus({ preventScroll: true })}>Đánh tiếp</button></div>
     </section>
   )
 }

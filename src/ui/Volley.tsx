@@ -37,7 +37,7 @@ export function VolleyPanel({ s, onThrow, onNext, onHint, bar, friends }: { s: B
         {!closing && <div className="bins" style={{ gridTemplateColumns: `repeat(${v.trick.bins.length}, 1fr)` }}>
           {v.trick.bins.map((b, i) => <button key={b} type="button" disabled={done} className={done ? (i === card.bin ? 'counter-right' : i === mine ? 'counter-wrong' : 'counter-dim') : ''} onClick={() => onThrow(i)}><kbd>{i + 1}</kbd>{b}</button>)}
         </div>}
-        <button type="button" className="go" style={{ visibility: done ? 'visible' : 'hidden' }} onClick={onNext}>{v.at + 1 < v.cards.length ? 'Gói tiếp' : 'Đánh tiếp'}</button>
+        <button type="button" className="go" style={{ visibility: done ? 'visible' : 'hidden' }} ref={(b) => { if (done) b?.focus({ preventScroll: true }) }} onClick={onNext}>{v.at + 1 < v.cards.length ? 'Gói tiếp' : 'Đánh tiếp'}</button>
       </div>
     </>
   )

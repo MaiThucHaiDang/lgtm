@@ -33,8 +33,9 @@ async function exact(page: Page, scope: string, text: string) {
   return all.nth(at)
 }
 
-/** Trả lời như người chơi: bấm thật vào nút trên màn hình. */
-export async function answer(page: Page, q: Question, correct = true) {
+/** Trả lời như người chơi: bấm thật vào nút trên màn hình. `press` là false thì làm đủ bài nhưng để đó, không bấm nút nộp. */
+export async function answer(page: Page, q: Question, correct = true, press = true) {
+  const go = async () => { if (press) await page.locator('.question .go').click() }
   // Máy bấm nhanh hơn người: câu vừa hiện mà chạm ngay chỗ cũ trong 350 ms thì game coi là chạm đúp và bỏ qua.
   await page.waitForTimeout(380)
   switch (q.kind) {
@@ -44,12 +45,12 @@ export async function answer(page: Page, q: Question, correct = true) {
     case 'spot': {
       const line = correct ? q.answerLines[0]! : Number(Object.keys(q.whyWrong)[0])
       await page.locator('.code .line').nth(line - 1).click()
-      return page.locator('.question .go').click()
+      return go()
     }
     case 'forge': {
       const pick = correct ? q.accepts[0]! : q.tokens.toReversed().slice(0, q.accepts[0]!.length)
       for (const t of pick) await (await exact(page, '.tokens .token', t)).click()
-      return page.locator('.question .go').click()
+      return go()
     }
     case 'order': {
       if (correct) {
@@ -62,7 +63,7 @@ export async function answer(page: Page, q: Question, correct = true) {
           await page.locator('.pipe').nth(i).click()
         }
       }
-      return page.locator('.question .go').click()
+      return go()
     }
     case 'oral':
       for (const part of ['what', 'why', 'test'] as const) await (await exact(page, '.choice', correct ? q.parts[part].ok : q.parts[part].no[0]!)).click()

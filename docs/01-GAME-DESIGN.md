@@ -46,7 +46,9 @@ Thời gian thực, có dừng. Phía trên là đấu trường, phía dưới 
 
 - Boss hiện trước **ý định** của đòn sắp tới cùng thanh đếm giờ, để người chơi biết mình đang chống cái gì.
 - Trả lời đúng: ra đòn, tăng combo. Trả lời nhanh: chí mạng.
-- Sai hoặc hết giờ: mất máu, mất combo, thời gian dừng để hiện lời giải thích 1–2 câu, chạm để đánh tiếp.
+- Sai hoặc hết giờ khi chưa làm xong: mất máu, mất combo, thời gian dừng để hiện lời giải thích 1–2 câu, chạm để đánh tiếp.
+- Hết giờ mà bài đã làm đủ, chỉ chưa bấm nút (lắp kín mảnh ở `forge`, đã chọn dòng ở `spot`, đã xếp lại ở `order`): game nộp luôn bản đó. Đúng thì ra đòn như thường, không chí mạng. Đề thi thử hết 30 phút cũng vậy với câu đang mở.
+- **Trả lời xong thì không bao giờ tự qua câu.** Đúng hay sai, lời giải thích cứ nằm đó tới khi người chơi bấm Đánh tiếp (hoặc Enter). Ném gói, đóng dấu, boss cãi, câu nghe có nghĩa hay mẹo cũng vậy.
 - Người chơi có 5 tim. Combo 5 / 10 / 20 mở hiệu ứng lớn dần và thanh **Overdrive**.
 - **Overdrive** khi đầy thanh: trên điện thoại là ghép nhanh một dòng code từ các mảnh; trên máy tính có bàn phím là **gõ đúng dòng code đang rơi**. Đây là chỗ cho ý tưởng gõ chữ rơi ban đầu: thưởng thêm, không bắt buộc.
 
