@@ -121,3 +121,6 @@
 .seal { position: relative; display: grid; gap: 11px; padding: 14px; border-radius: 18px; background: #17213d; box-shadow: 0 0 0 1px #6fa8ff44; text-align: left; } .seal-ask { display: flex; gap: 12px; align-items: center; } .seal-ask .tutin { flex: none; } .seal-ask small { display: block; color: var(--tip); font-weight: 600; } .seal-ask b { line-height: 1.35; }
 .seal dl { position: relative; display: grid; gap: 9px; padding: 13px; border-radius: 13px; background: linear-gradient(#fff8e6, #f7ecd0); color: #2a2115; line-height: 1.42; animation: rise 0.35s var(--out); } .seal dt { font-size: 0.8125rem; font-weight: 800; color: #0c7a52; } .seal dd { margin: 0; } .seal .term { color: #1b4fa8; } .seal .slip-mark { right: 8px; bottom: 8px; font-size: 1.5rem; opacity: 0.5; }
 .go-on { min-width: 0; line-height: 1.15; } .go-on small { display: block; font-size: 0.75rem; font-weight: 700; color: #0a4632; }
+
+/* Nhân vật 3D trong Tiệm: kéo ngang để xoay */
+.hero-stage { position: relative; } .hero-canvas { position: absolute; inset: -4% -6%; touch-action: pan-y; cursor: grab; } .hero-solid > .hero > img { visibility: hidden; } .hero-solid > .hero > .hero-orb { display: none; }

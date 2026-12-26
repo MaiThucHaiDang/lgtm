@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { play } from '../audio'
 import { catalog } from '../content'
 import { BAG_SIZE, bonusOf, items, lookOf, relics, RELIC_SLOTS, SLOTS, wears, type Wear, type WearSlot } from '../content/shop'
@@ -8,7 +8,8 @@ import { itemCount, type Save } from '../save'
 import { Coin, TuTin } from './art'
 import { Icon, TopBar } from './bits'
 import { Hero } from './Hero'
-import { useStore } from './store'
+import { HeroStage } from './HeroStage'
+import { isCalm, useStore } from './store'
 
 type Tab = 'wear' | 'items' | 'relics'
 const TABS: Record<Tab, string> = { wear: 'Trang phục', items: 'Đồ dùng', relics: 'Di vật' }
@@ -29,7 +30,7 @@ export function Shop({ onStreak }: { onStreak: () => void }) {
   // Trọn bộ che hết món lẻ, nên xem món lẻ thì mặc thử trên áo thường.
   const dressed = (w: Wear) => lookOf({ ...save.worn, ...(w.slot === 'suit' ? {} : { suit: 'suit-0' }), [w.slot]: w.id })
   const covered = (w: Wear) => w.slot !== 'suit' && w.slot !== 'bolt' && (save.worn?.suit ?? 'suit-0') !== 'suit-0'
-  const look = trying ? dressed(trying) : lookOf(save.worn)
+  const look = useMemo(() => lookOf(trying ? { ...save.worn, ...(trying.slot === 'suit' ? {} : { suit: 'suit-0' }), [trying.slot]: trying.id } : save.worn), [trying, save.worn])
 
   const wear = (w: Wear) => {
     play('pick', 3)
@@ -72,7 +73,7 @@ export function Shop({ onStreak }: { onStreak: () => void }) {
     <main className="screen shop">
       <TopBar title="Tiệm Tự Tin" onStreak={onStreak} onShop={() => {}} />
       <section className="shop-stage">
-        <Hero key={trying?.id ?? 'me'} look={look} />
+        <HeroStage look={look} solid={save.settings.graphics === '3d'} calm={isCalm(save.settings)} />
         <div className="shop-side">
           <p className="shop-say"><TuTin size={54} mood="happy" /><q>{say}</q></p>
           {trying && !worn(trying) ? (
