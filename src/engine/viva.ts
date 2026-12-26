@@ -103,7 +103,7 @@ export function twistsFor(card: Pick<VivaCard, 'id' | 'concept'>, levels: readon
       const { from, was, now } = change(q.fixedCode, q.code)
       if (was.length + now.length === 0 || was.length > FEW || now.length > FEW) continue
       const lines = now.length > 1 ? `dòng ${from + 1} và ${from + 2}` : `dòng ${from + 1}`
-      const ask = now.length === 0 ? 'Đoạn này đang đúng. Thầy bỏ mất chỗ này thì hỏng gì?' : was.length === 0 ? `Đoạn này đang chạy đúng. Thầy thêm ${lines} vào thì hỏng gì?` : `Đoạn này đang chạy đúng. Thầy đổi ${lines} thành thế này thì hỏng gì?`
+      const ask = now.length === 0 ? 'Đoạn này đang đúng. Thầy bỏ mất chỗ này thì hỏng gì?' : was.length === 0 ? `Đoạn này đang đúng. Thầy thêm ${lines} vào thì hỏng gì?` : `Đoạn này đang đúng. Thầy đổi ${lines} thành thế này thì hỏng gì?`
       out.change.push({ kind: 'change', ask, was, code: q.code, marks: now.map((_, i) => from + 1 + i), hint: q.hint, answer: q.explain })
     }
   }

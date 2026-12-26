@@ -4,6 +4,9 @@ import { canRecord, type useVoiceNote } from './useVoiceNote'
 
 type Note = ReturnType<typeof useVoiceNote>
 
+/** Gắn vào `ref` của phần vừa đổi: hiện ra là cuộn trang về đầu, khỏi bỏ lỡ câu hỏi. */
+export const toTop = (el: HTMLElement | null) => { void el?.closest('.codex')?.scrollTo({ top: 0 }) }
+
 /** Đồng hồ lúc đang nói to. Hết giờ vẫn được nói nốt. */
 export function SpeakClock({ seconds, say }: { seconds: number; say: string }) {
   const [left, setLeft] = useState(seconds)

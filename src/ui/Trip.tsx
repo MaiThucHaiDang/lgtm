@@ -7,7 +7,7 @@ import { choices, tellScore, tripScore } from '../engine/trip'
 import { daysLeft } from '../save/calendar'
 import { Coin, TuTin } from './art'
 import { highlight } from './Code'
-import { MicButton, Replay, SpeakClock } from './Speak'
+import { MicButton, Replay, SpeakClock, toTop } from './Speak'
 import { useStore } from './store'
 import { useVoiceNote } from './useVoiceNote'
 import { Say } from './Words'
@@ -180,7 +180,7 @@ function Tell({ trip, onAgain, onDone }: { trip: Trip; onAgain: () => void; onDo
   }
 
   if (phase === 'speak') return (
-    <section className="viva-card">
+    <section className="viva-card" key="speak" ref={toTop}>
       <h2>Kể cả chuyến thành tiếng</h2>
       <p>{trip.story} Kể từ lúc <b>bấm nút</b> tới lúc <b>trang đổi</b>: thư tới đâu, ở đó làm gì.</p>
       <ol className="road-mask" aria-label={`${trip.stops.length} trạm đang bị che`}>{trip.stops.map((s, i) => <li key={i} className={lanes ? `lane-${s.lane}` : ''}><b>{i + 1}</b>{lanes ? LANES[s.lane] : '?'}</li>)}</ol>
@@ -191,7 +191,7 @@ function Tell({ trip, onAgain, onDone }: { trip: Trip; onAgain: () => void; onDo
     </section>
   )
   if (phase === 'mark') return (
-    <section className="viva-card" key="mark">
+    <section className="viva-card" key="mark" ref={toTop}>
       <h2>Chạm vào trạm bạn đã nhắc tới</h2>
       <Replay note={note} />
       <p className="viva-dim">Khác chữ cũng được, miễn là đúng việc.</p>
@@ -203,7 +203,7 @@ function Tell({ trip, onAgain, onDone }: { trip: Trip; onAgain: () => void; onDo
     </section>
   )
   return (
-    <section className="viva-card">
+    <section className="viva-card" key="end" ref={toTop}>
       <TuTin mood={score >= 7 ? 'happy' : 'think'} size={96} />
       <p className="exam-score"><b>{points(score)}</b><span>trên 10. {score === 10 ? 'Kể trọn chuyến! Thầy hỏi kiểu gì cũng có đường mà trả lời.' : score >= 7 ? 'Gần trọn chuyến rồi. Thầy nghe là hiểu.' : score >= 4 ? 'Đã có khung chuyến đi. Kể thêm lần nữa là đầy.' : 'Mở miệng kể đã là phần khó nhất. Đọc lại các trạm rồi thử lần nữa.'}</span></p>
       {missed >= 0 && <div className="spec-model"><b>Lần sau nhớ thêm trạm {missed + 1}: {trip.stops[missed]!.place}</b><Say>{trip.stops[missed]!.does}</Say></div>}

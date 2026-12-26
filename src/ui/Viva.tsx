@@ -10,7 +10,7 @@ import { gradeOf, pickTwist, pickViva, vivaCards, type Grade, type Said, type Tw
 import { daysLeft } from '../save/calendar'
 import { TuTin } from './art'
 import { Code, highlight } from './Code'
-import { MicButton, Replay, SpeakClock } from './Speak'
+import { MicButton, Replay, SpeakClock, toTop } from './Speak'
 import { useStore } from './store'
 import { useVoiceNote } from './useVoiceNote'
 import { Say } from './Words'
@@ -137,7 +137,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
 
       {phase === 'speak' && !card && <p className="loading">Thầy đang mở repo…</p>}
       {(phase === 'speak' || phase === 'grade') && card && (
-        <section className="viva-card viva-ask" key={card.id}>
+        <section className="viva-card viva-ask" key={card.id} ref={toTop}>
           <small className="where">{card.where ?? worldById(catalog.find((l) => l.id === card.level)!.world).title}</small>
           <h2>{card.ask}</h2>
           {card.code.length > 0 && <Code lines={card.code} first={card.first} marks={card.point ? { [card.point]: 'right' } : {}} />}
@@ -171,7 +171,7 @@ export function Viva({ short = false, onBack, onStudy }: { short?: boolean; onBa
       )}
 
       {phase === 'twist' && card && (
-        <section className="viva-card viva-ask" key={`${card.id}+`}>
+        <section className="viva-card viva-ask" key={`${card.id}+`} ref={toTop}>
           <small className="where">Thầy hỏi dồn</small>
           <h2>{card.twist.ask}</h2>
           {card.twist.was.length > 0 && <p className="viva-was"><span>Lúc đầu:</span>{card.twist.was.map((l, i) => <code key={i}>{highlight(l.trim())}</code>)}</p>}
