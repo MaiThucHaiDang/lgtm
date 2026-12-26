@@ -1,4 +1,4 @@
-/** Soi sân khấu 3D: `URL=http://localhost:4195 npx tsx tools/preview/arena3d.ts <thư mục> <rig> <cảnh> [cỡ] [các cảnh: dung,don,trung,vo,chet,linh]` */
+/** Soi sân khấu 3D: `URL=http://localhost:4195 npx tsx tools/preview/arena3d.ts <thư mục> <rig> <cảnh> [cỡ] [các cảnh: dung,don,trung,dau,combo,vo,linh,mo,chet,thua]`. `DONG='...'` đổi dòng code lúc thắng. */
 import { chromium } from '@playwright/test'
 
 const [out = '.', rig = 'knight', place = 'castle', size = '720x600', shots = 'dung', suit = ''] = process.argv.slice(2)
@@ -21,7 +21,9 @@ for (const s of shots.split(',')) {
   if (s === 'vo') { await go(`arena.play({ type: 'phase-break', index: 0 }, null)`); await page.waitForTimeout(1100); await shot(s); await page.waitForTimeout(1500) }
   if (s === 'linh') { await go(`arena.play({ type: 'banner', stage: 'minions', index: 0 }, null); arena.play({ type: 'ask' }, null); arena.boss.pose.away = 1; arena.minionOn || arena.spawnMinion(); arena.setTension(.4)`); await page.waitForTimeout(1500); await shot(s); await go('arena.dropMinion(); arena.boss.pose.away = 0'); await page.waitForTimeout(900) }
   if (s === 'mo') { await go('arena.boss.pose.enter = 0; void arena.playIntro()'); await page.waitForTimeout(700); await shot('mo1'); await page.waitForTimeout(700); await shot('mo2'); await page.waitForTimeout(2000) }
-  if (s === 'chet') { await go(`void arena.playVictory('return res.status(404)')`); await page.waitForTimeout(900); await shot('chet1'); await page.waitForTimeout(2900); await shot('chet2') }
+  if (s === 'thua') { await go(`arena.play({ type: 'defeat' }, null)`); await page.waitForTimeout(1000); await shot('thua1'); await page.waitForTimeout(3200); await shot('thua2') }
+  if (s === 'combo') { await go(`arena.setCombo(6)`); await page.waitForTimeout(900); await shot('combo6'); await go(`arena.setCombo(12)`); await page.waitForTimeout(900); await shot('combo12'); await go(`arena.setCombo(0)`) }
+  if (s === 'chet') { await go(`void arena.playVictory(${JSON.stringify(process.env['DONG'] ?? 'return res.status(404)')})`); await page.waitForTimeout(900); await shot('chet1'); await page.waitForTimeout(2900); await shot('chet2') }
 }
 console.log(await go(`new Promise((done) => { let n = 0; const s = performance.now(); requestAnimationFrame(function f() { n++; performance.now() - s < 1500 ? requestAnimationFrame(f) : done(Math.round(n / 1.5) + ' fps, mức ' + arena.level + ', ' + arena.gl.info.render.calls + ' lần vẽ cuối, ' + arena.gl.info.memory.textures + ' ảnh') }) })`))
 await browser.close()

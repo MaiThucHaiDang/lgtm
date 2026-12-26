@@ -1,4 +1,4 @@
-import { AdditiveBlending, Color, Group, type Mesh, type MeshStandardMaterial, Sprite, SpriteMaterial, Vector3 } from 'three'
+import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, type MeshStandardMaterial, PlaneGeometry, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { Look } from '../content/shop'
 import type { Fx } from './fx'
 import { has3D, loadModel, type Model, type Skin } from './models'
@@ -23,10 +23,16 @@ export class Hero3D {
   private readonly dyed: MeshStandardMaterial[] = []
   private readonly body = new Group()
   readonly aura: Sprite
+  /** Vũng sáng dưới chân khi đang chuỗi dài. */
+  private readonly pool: Mesh<PlaneGeometry, MeshBasicMaterial>
+  private heat = 0
   constructor(private readonly look: Look, private readonly fx: Fx) {
     this.aura = new Sprite(new SpriteMaterial({ map: fx.dot, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, color: new Color(look.bolt) }))
     this.aura.position.set(0, 0.95, -0.5)
-    this.root.add(this.body, this.aura)
+    this.pool = new Mesh(new PlaneGeometry(3, 2), new MeshBasicMaterial({ map: fx.dot, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }))
+    this.pool.rotation.x = -Math.PI / 2
+    this.pool.position.set(0, 0.03, 0.1)
+    this.root.add(this.body, this.aura, this.pool)
   }
   async load() {
     const suit = this.look.suit && has3D(`suit-${this.look.suit}`) ? `suit-${this.look.suit}` : null
@@ -50,12 +56,13 @@ export class Hero3D {
       this.body.add(m)
     }
     this.skins = [own?.skin, base?.skin].filter((s) => s !== undefined)
-    for (const s of this.skins) { s.u.melt.value = 0; s.u.flash.value.setScalar(0); s.u.mood.value.setRGB(1, 1, 1) }
+    for (const s of this.skins) { s.u.melt.value = 0; s.u.flash.value.setScalar(0); s.u.mood.value.setRGB(1, 1, 1); s.u.rim.value.setScalar(0) }
   }
   get winged() { return !!this.parts['back'] }
   heart = () => this.root.localToWorld(new Vector3(0.12, 0.6, 0.2))
   hand = () => this.root.localToWorld(new Vector3(0.5, 0.75, 0.3))
-  flash(power: number) { for (const s of this.skins) s.u.flash.value.setScalar(power) }
+  /** Trúng đòn thì ửng đỏ, không loé trắng: loé trắng là mất hết hình bộ đồ. */
+  flash(power: number) { for (const s of this.skins) s.u.flash.value.setRGB(power, power * 0.08, power * 0.14) }
   update(t: number, dt: number, combo: number, calm: boolean) {
     const { swing, hurt, kneel } = this.pose
     const { back, cloak, hood, scarf, stamp } = this.parts
@@ -73,14 +80,30 @@ export class Hero3D {
       const arc = swing > 0 ? Math.sin(swing * Math.PI) : 0
       stamp.rotation.set(-arc * 1.4 + swing * 0.5, -swing * 0.4, 0.28 - breath * 0.03 + arc * 1.1 - swing * 0.7 - kneel * 0.9)
     }
-    const tier = combo >= 10 ? 1 : combo >= 5 ? 0.6 : combo >= 3 ? 0.28 : 0
-    this.aura.material.opacity = damp(this.aura.material.opacity, tier * (0.5 + Math.sin(t * 6) * 0.08), 5, dt)
-    this.aura.material.color.set(combo >= 10 ? 0xffc857 : this.look.bolt)
-    this.aura.scale.setScalar(2.4 + tier * 0.9 + Math.sin(t * 5) * 0.1)
-    if (combo >= 5 && !calm && Math.random() < dt * 16) this.fx.burst(this.root.localToWorld(new Vector3((Math.random() - 0.5) * 0.7, Math.random() * 0.9, 0)), combo >= 10 ? 0xffc857 : this.look.bolt, 1, { speed: 0.4, up: 1.4, gravity: 0, life: 0.9 })
+    // Chuỗi dài: viền bộ đồ sáng lên, vũng sáng dưới chân và hai đốm lửa lượn quanh. Mọi thứ nằm ở rìa hoặc sau lưng, không che người.
+    const gold = combo >= 10
+    this.heat = damp(this.heat, gold ? 1 : combo >= 5 ? 0.6 : combo >= 3 ? 0.28 : 0, 5, dt)
+    const pulse = calm ? 1 : 1 + Math.sin(t * 6) * 0.12
+    HEAT.set(gold ? 0xffc857 : this.look.bolt)
+    this.aura.material.color.copy(HEAT)
+    this.aura.material.opacity = this.heat * 0.34 * pulse
+    this.aura.scale.setScalar(2.4 + this.heat * 0.9)
+    this.pool.material.color.copy(HEAT)
+    this.pool.material.opacity = this.heat * 0.6 * pulse
+    for (const s of this.skins) s.u.rim.value.copy(HEAT).multiplyScalar(this.heat * 2.6 * pulse * (1 - hurt))
+    if (combo < 5 || calm) return
+    for (let i = 0; i < (gold ? 3 : 2); i++) {
+      const a = t * 4.2 + (i * Math.PI * 2) / (gold ? 3 : 2), z = Math.sin(a) * 0.55
+      // Lượn ra trước thì hạ xuống ngang chân, vòng ra sau mới bay cao.
+      const y = z > 0 ? 0.12 : 0.12 - z * 1.9
+      this.fx.spark(this.root.localToWorld(SPOT.set(Math.cos(a) * 0.72, y, z)), HOT.copy(HEAT).multiplyScalar(2.2), RISE, 0.32, 0.2)
+    }
+    if (Math.random() < dt * 14) this.fx.spark(this.root.localToWorld(SPOT.set((Math.random() - 0.5) * 1.1, Math.random() * 0.5, -0.35)), HOT.copy(HEAT).multiplyScalar(2.4), RISE, 1, 0.13)
   }
-  dispose() { this.aura.material.dispose(); for (const m of this.dyed) m.dispose() }
+  dispose() { this.aura.material.dispose(); this.pool.geometry.dispose(); this.pool.material.dispose(); for (const m of this.dyed) m.dispose() }
 }
+
+const HEAT = new Color(), HOT = new Color(), SPOT = new Vector3(), RISE = new Vector3(0, 0.9, 0)
 
 /** Lính bay: tượng đá có cánh, máy chuồn chuồn, tinh thể. */
 export class Minion3D {
