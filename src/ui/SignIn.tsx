@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { play } from '../audio'
 import { useCloud } from '../cloud'
 import { Account } from './Account'
@@ -14,12 +14,13 @@ const WHY = [
 /** Màn đăng nhập, hiện ngay sau màn tiêu đề khi chưa có tài khoản. Không bắt buộc: chơi luôn cũng được. */
 export function SignIn({ onDone }: { onDone: () => void }) {
   const { user } = useCloud()
+  const done = useRef(onDone)
+  useEffect(() => { done.current = onDone })
   useEffect(() => {
     if (!user) return
     play('win')
-    const timer = window.setTimeout(onDone, 1100)
+    const timer = window.setTimeout(() => done.current(), 1100)
     return () => window.clearTimeout(timer)
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- chỉ chạy một lần lúc vừa đăng nhập xong
   }, [user])
   return (
     <main className="screen signin">
