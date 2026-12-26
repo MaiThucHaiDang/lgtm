@@ -49,6 +49,7 @@ export function mergeSave(mine: Save, cloud: Save): Save {
     exams: [...new Map([...(mine.exams ?? []), ...(cloud.exams ?? [])].map((e) => [e.at, e])).values()].sort((a, b) => a.at - b.at).slice(-20),
     critique: record(mine.critique ?? {}, cloud.critique ?? {}, max),
     trips: record(mine.trips ?? {}, cloud.trips ?? {}, max),
+    tells: record(mine.tells ?? {}, cloud.tells ?? {}, max),
     medals: record(mine.medals ?? {}, cloud.medals ?? {}, medal),
     wanted: record(mine.wanted ?? {}, cloud.wanted ?? {}, (x, y) => (y.at > x.at ? y : x)),
   }

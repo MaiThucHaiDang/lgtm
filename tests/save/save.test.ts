@@ -100,6 +100,10 @@ describe('gộp bản lưu của hai máy', () => {
     expect(mergeSave(m, laptop)).toEqual(m)
     expect(mergeSave(m, m)).toEqual(m)
   })
+  test('điểm kể lại chuyến thư giữ lần cao nhất của hai máy', () => {
+    const [a, b] = [{ ...emptySave(), tells: { login: 6, pay: 9 } }, { ...emptySave(), tells: { login: 8 } }]
+    expect(mergeSave(a, b).tells).toEqual({ login: 8, pay: 9 })
+  })
   test('cùng qua một màn ở hai máy thì chỉ tính một phần thưởng', () => {
     const m = mergeSave(win({ ...emptySave(), device: 'a' }, '01-01'), win({ ...emptySave(), device: 'b' }, '01-01'))
     expect(m.wallet.income['win:01-01']).toBe(100)

@@ -3,14 +3,19 @@ import { play } from '../audio'
 import { LANES, trips, type Break, type Lane, type Trip } from '../content/trips'
 import { Rng } from '../engine/rng'
 import { review } from '../engine/srs'
-import { choices, tripScore } from '../engine/trip'
+import { choices, tellScore, tripScore } from '../engine/trip'
 import { daysLeft } from '../save/calendar'
 import { Coin, TuTin } from './art'
 import { highlight } from './Code'
+import { MicButton, Replay, SpeakClock } from './Speak'
 import { useStore } from './store'
+import { useVoiceNote } from './useVoiceNote'
 import { Say } from './Words'
 
 const HUNTS = 3
+/** Kể một chuyến 8–9 trạm mất chừng này là vừa. */
+const TELL_SECONDS = 90
+const points = (n: number) => n.toFixed(1).replace('.', ',')
 const LANE_KEYS = Object.keys(LANES) as Lane[]
 const Letter = ({ sad }: { sad?: boolean }) => (
   <svg viewBox="0 0 48 36" aria-hidden><rect x="3" y="4" width="42" height="28" rx="5" fill={sad ? '#ffb3c1' : '#fff6dc'} stroke="#26305c" strokeWidth="2.6" /><path d="M5 7L24 21L43 7" fill="none" stroke="#26305c" strokeWidth="2.6" /><circle cx="18" cy="24" r="1.9" fill="#26305c" /><circle cx="30" cy="24" r="1.9" fill="#26305c" /><path d={sad ? 'M20 30Q24 26 28 30' : 'M20 27Q24 31 28 27'} fill="none" stroke="#26305c" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -21,27 +26,37 @@ export function TripRoom({ onBack }: { onBack: () => void }) {
   const { save } = useStore()
   const [trip, setTrip] = useState<Trip | null>(null)
   const [run, setRun] = useState(0)
+  const [telling, setTelling] = useState(false)
   const best = (id: string) => save.trips?.[id]
+  const told = (id: string) => save.tells?.[id]
+  const enter = (t: Trip, tell: boolean) => { play('swing'); setRun(run + 1); setTelling(tell); setTrip(t) }
   return (
     <main className="codex viva trip">
       <header className="top">
         <button type="button" className="icon" aria-label="Quay lại" onClick={() => { play('tap'); if (trip) setTrip(null); else onBack() }}><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" /></svg></button>
         <h1>{trip ? trip.title : 'Đường Thư'}</h1>
       </header>
-      {trip ? <Journey key={run} trip={trip} onDone={() => setTrip(null)} /> : (
+      {trip ? (telling ? <Tell key={run} trip={trip} onAgain={() => enter(trip, true)} onDone={() => setTrip(null)} /> : <Journey key={run} trip={trip} onTell={() => enter(trip, true)} onDone={() => setTrip(null)} />) : (
         <section className="viva-card">
           <span className="trip-hello"><Letter /></span>
           <h2>Dắt lá thư đi hết đường</h2>
           <p>Bấm một cái nút, rồi chuyện gì xảy ra? Bạn dẫn lá thư qua từng trạm, từ <b>trang</b> tới <b>database</b> rồi quay về. Xong thì mình làm hỏng một trạm, bạn nhìn dấu vết mà đoán <b>thư kẹt ở đâu</b>.</p>
           <ul className="lanes">{LANE_KEYS.map((l) => <li key={l} className={`lane-${l}`}>{LANES[l]}</li>)}</ul>
-          <div className="trip-list">{trips.map((t) => <button key={t.id} type="button" onClick={() => { play('swing'); setRun(run + 1); setTrip(t) }}><b>{t.title}</b><span>{t.story}</span><small>{best(t.id) === undefined ? 'Chưa đi' : `${best(t.id)!.toFixed(1).replace('.', ',')} điểm`}</small></button>)}</div>
+          <div className="trip-list">
+            {trips.map((t) => (
+              <div key={t.id}>
+                <button type="button" onClick={() => enter(t, false)}><b>{t.title}</b><span>{t.story}</span><small>{best(t.id) === undefined ? 'Chưa đi' : `${points(best(t.id)!)} điểm`}</small></button>
+                {best(t.id) !== undefined && <button type="button" className="trip-tell" onClick={() => enter(t, true)}><b>Kể lại</b><small>{told(t.id) === undefined ? 'Che trạm, nói cả chuyến' : `Kể được ${points(told(t.id)!)} điểm`}</small></button>}
+              </div>
+            ))}
+          </div>
         </section>
       )}
     </main>
   )
 }
 
-function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
+function Journey({ trip, onTell, onDone }: { trip: Trip; onTell: () => void; onDone: () => void }) {
   const { save, gain } = useStore()
   const [rng] = useState(() => new Rng(Math.floor(Math.random() * 2 ** 31)))
   const [at, setAt] = useState(0)
@@ -92,12 +107,13 @@ function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
     const score = tripScore(trip.stops.length, slips, hunts.length, wrong)
     return (
       <section className="viva-card">
-        <p className="exam-score"><b>{score.toFixed(1).replace('.', ',')}</b><span>trên 10. {score >= 8 ? 'Thầy chỉ trạm nào bạn cũng kể được.' : 'Đi lại lần nữa là thuộc đường.'}</span></p>
+        <p className="exam-score"><b>{points(score)}</b><span>trên 10. {score >= 8 ? 'Thầy chỉ trạm nào bạn cũng kể được.' : 'Đi lại lần nữa là thuộc đường.'}</span></p>
         <p className="loot"><Coin /><b>+{earned}</b>{earned === 0 && <span>{paid ? 'Chuyến này nhận thưởng rồi' : 'Làm đúng thêm vài chỗ là có xu'}</span>}</p>
         <h2>Kể lại cho thầy nghe</h2>
-        <p className="viva-dim">Nhìn từng trạm, nói thành tiếng: ở đâu, làm gì, sai thì trả gì.</p>
+        <p className="viva-dim">Nhìn từng trạm, nói thành tiếng: ở đâu, làm gì, sai thì trả gì. Thuộc rồi thì che hết đi mà kể.</p>
         <ol className="road">{trip.stops.map((s, i) => <li key={i} className={`lane-${s.lane}`}><span><b>{s.place}</b><code>{highlight(s.code)}</code><small>{s.does}</small></span></li>)}</ol>
-        <button type="button" className="go" onClick={() => { play('tap'); onDone() }}>Đi chuyến khác</button>
+        <button type="button" className="go" onClick={onTell}>Che hết, tôi kể lại</button>
+        <button type="button" className="ghost" onClick={() => { play('tap'); onDone() }}>Đi chuyến khác</button>
       </section>
     )
   }
@@ -135,6 +151,64 @@ function Journey({ trip, onDone }: { trip: Trip; onDone: () => void }) {
         </div>
       )}
       {!road && !b && <div className="trip-next"><TuTin mood="happy" size={64} /><h2>Thư về tới nơi! {slips === 0 ? 'Không vấp lần nào.' : `Vấp ${slips} lần.`}</h2><button type="button" className="go" autoFocus onClick={() => { play('roar'); setHunt(0) }}>Giờ mình phá một trạm nha</button></div>}
+    </section>
+  )
+}
+
+/** Kể lại: các trạm bị che, người chơi nói cả chuyến bằng miệng rồi mới mở ra và tự đánh dấu trạm đã nhắc tới. */
+function Tell({ trip, onAgain, onDone }: { trip: Trip; onAgain: () => void; onDone: () => void }) {
+  const { save, gain } = useStore()
+  const note = useVoiceNote()
+  const [phase, setPhase] = useState<'speak' | 'mark' | 'end'>('speak')
+  /** Lần đầu thì cho sẵn tên làn, các lần sau muốn xem phải bấm. */
+  const [lanes, setLanes] = useState(() => save.tells?.[trip.id] === undefined)
+  const [told, setTold] = useState<number[]>([])
+  const score = tellScore(trip.stops.length, told.length)
+  const missed = trip.stops.findIndex((_, i) => !told.includes(i))
+
+  const finish = () => {
+    note.clear()
+    const good = score >= 7
+    play(good ? 'win' : 'hint')
+    // Kể chuyến thì chỉ nhắc lại đường đi; chuyện tìm chỗ kẹt không nằm trong lời kể.
+    const ids = trip.concepts.filter((c) => c !== 'trip.find-hop')
+    gain({ tally: { oral: 1, ...(good ? { good: 1 } : {}) }, change: (v) => ({
+      ...v, tells: { ...v.tells, [trip.id]: Math.max(v.tells?.[trip.id] ?? 0, score) },
+      cards: { ...v.cards, ...Object.fromEntries(ids.map((c) => [c, review(v.cards[c], good, Date.now(), daysLeft(v.examDate, new Date()))])) },
+    }) })
+    setPhase('end')
+  }
+
+  if (phase === 'speak') return (
+    <section className="viva-card">
+      <h2>Kể cả chuyến thành tiếng</h2>
+      <p>{trip.story} Kể từ lúc <b>bấm nút</b> tới lúc <b>trang đổi</b>: thư tới đâu, ở đó làm gì.</p>
+      <ol className="road-mask" aria-label={`${trip.stops.length} trạm đang bị che`}>{trip.stops.map((s, i) => <li key={i} className={lanes ? `lane-${s.lane}` : ''}><b>{i + 1}</b>{lanes ? LANES[s.lane] : '?'}</li>)}</ol>
+      <SpeakClock seconds={TELL_SECONDS} say="Quên trạm nào thì nhảy qua, kể tiếp." />
+      <MicButton note={note} until="chấm xong" />
+      <button type="button" className="go" onClick={() => { play('roar'); note.stop(); setPhase('mark') }}>Kể xong</button>
+      {!lanes && <button type="button" className="link" onClick={() => { play('hint'); setLanes(true) }}>Gợi ý: trạm nào ở làn nào?</button>}
+    </section>
+  )
+  if (phase === 'mark') return (
+    <section className="viva-card" key="mark">
+      <h2>Chạm vào trạm bạn đã nhắc tới</h2>
+      <Replay note={note} />
+      <p className="viva-dim">Khác chữ cũng được, miễn là đúng việc.</p>
+      <ol className="road road-tell">{trip.stops.map((s, i) => {
+        const on = told.includes(i)
+        return <li key={i} className={`lane-${s.lane}`} style={{ animationDelay: `${i * 90}ms` }}><button type="button" aria-pressed={on} onClick={() => { play(on ? 'drop' : 'pick', i); setTold(on ? told.filter((x) => x !== i) : [...told, i]) }}><i aria-hidden>{on ? '✓' : ''}</i><span><b>{s.place}</b><code>{highlight(s.code)}</code><small>{s.does}</small></span></button></li>
+      })}</ol>
+      <button type="button" className="go" onClick={finish}>Đã nhắc {told.length}/{trip.stops.length} trạm, chấm đi</button>
+    </section>
+  )
+  return (
+    <section className="viva-card">
+      <TuTin mood={score >= 7 ? 'happy' : 'think'} size={96} />
+      <p className="exam-score"><b>{points(score)}</b><span>trên 10. {score === 10 ? 'Kể trọn chuyến! Thầy hỏi kiểu gì cũng có đường mà trả lời.' : score >= 7 ? 'Gần trọn chuyến rồi. Thầy nghe là hiểu.' : score >= 4 ? 'Đã có khung chuyến đi. Kể thêm lần nữa là đầy.' : 'Mở miệng kể đã là phần khó nhất. Đọc lại các trạm rồi thử lần nữa.'}</span></p>
+      {missed >= 0 && <div className="spec-model"><b>Lần sau nhớ thêm trạm {missed + 1}: {trip.stops[missed]!.place}</b><Say>{trip.stops[missed]!.does}</Say></div>}
+      <button type="button" className="go" onClick={onAgain}>Kể lại lần nữa</button>
+      <button type="button" className="ghost" onClick={() => { play('tap'); onDone() }}>Chọn chuyến khác</button>
     </section>
   )
 }

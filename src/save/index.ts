@@ -80,6 +80,8 @@ export interface Save {
   critique?: Record<string, number>
   /** Điểm cao nhất từng chuyến ở Đường Thư. */
   trips?: Record<string, number>
+  /** Điểm cao nhất khi kể lại từng chuyến bằng miệng. */
+  tells?: Record<string, number>
   /** Huy chương đã được: bậc cao nhất, lúc được bậc đó, và bậc đang treo trong phòng trưng bày. */
   medals?: Record<string, { tier: number; at: number; hung: number }>
   /** Kỷ lục Leo Tháp Đêm. */

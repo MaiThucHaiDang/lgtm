@@ -14,7 +14,7 @@ export interface VivaCard {
   what: string
   why: string
   test: string
-  /** Câu hỏi nối tiếp. */
+  /** Dấu hiệu khi làm sai. */
   follow: string
   level: string
   /** Code thật của người chơi: nằm ở file nào, dòng mấy. */
@@ -60,10 +60,66 @@ export function pickViva(all: readonly VivaCard[], cards: Readonly<Record<string
   return [...first, ...sorted.filter((v) => !first.includes(v))].slice(0, count)
 }
 
-export type Said = { what: boolean; why: boolean; test: boolean }
+/** Câu hỏi dồn: thầy chưa cho điểm mà hỏi thêm một câu nữa. */
+export interface Twist {
+  kind: 'smell' | 'why-not' | 'change'
+  ask: string
+  /** Dòng cũ, khi thầy đổi hay bỏ một dòng. */
+  was: string[]
+  code: string[]
+  /** Dòng thầy vừa đổi, tính từ 1. */
+  marks: number[]
+  hint: string
+  answer: string
+}
+
+/** Chỗ khác nhau giữa bản đúng và bản sai: gọt phần đầu và phần đuôi giống nhau. */
+function change(good: readonly string[], bad: readonly string[]) {
+  let from = 0
+  while (from < good.length && from < bad.length && good[from] === bad[from]) from++
+  let tail = 0
+  while (tail < good.length - from && tail < bad.length - from && good.at(-1 - tail) === bad.at(-1 - tail)) tail++
+  return { from, was: good.slice(from, good.length - tail), now: bad.slice(from, bad.length - tail) }
+}
+
+/** Đổi nhiều hơn hai dòng thì nghe một câu không hình dung nổi: để dành cho trận đánh. */
+const FEW = 2
+
+/** Mọi câu hỏi dồn được cho một khái niệm, chia theo kiểu. Câu vừa hỏi xong thì không hỏi lại. */
+export function twistsFor(card: Pick<VivaCard, 'id' | 'concept'>, levels: readonly Level[], concept: Concept): Record<Twist['kind'], Twist[]> {
+  const out: Record<Twist['kind'], Twist[]> = {
+    smell: [{ kind: 'smell', ask: `«${concept.title}» mà làm sai thì em nhìn ra bằng dấu hiệu nào?`, was: [], code: [], marks: [], hint: concept.like, answer: concept.smell }],
+    'why-not': [], change: [],
+  }
+  for (const q of levels.flatMap((l) => [...l.minions, ...l.phases.flatMap((p) => p.pool)])) {
+    if (q.needs[0] !== card.concept || q.id === card.id) continue
+    if (q.kind === 'parry' || q.kind === 'trace') {
+      for (const o of q.options) {
+        const why = q.whyWrong[o]
+        if (o !== q.answer && why) out['why-not'].push({ kind: 'why-not', ask: `“${q.prompt}” Em chọn “${q.answer}”. Sao không phải “${o}”?`, was: [], code: q.code ?? [], marks: [], hint: q.hint, answer: why })
+      }
+    }
+    if (q.kind === 'spot') {
+      const { from, was, now } = change(q.fixedCode, q.code)
+      if (was.length + now.length === 0 || was.length > FEW || now.length > FEW) continue
+      const lines = now.length > 1 ? `dòng ${from + 1} và ${from + 2}` : `dòng ${from + 1}`
+      const ask = now.length === 0 ? 'Đoạn này đang đúng. Thầy bỏ mất chỗ này thì hỏng gì?' : was.length === 0 ? `Đoạn này đang chạy đúng. Thầy thêm ${lines} vào thì hỏng gì?` : `Đoạn này đang chạy đúng. Thầy đổi ${lines} thành thế này thì hỏng gì?`
+      out.change.push({ kind: 'change', ask, was, code: q.code, marks: now.map((_, i) => from + 1 + i), hint: q.hint, answer: q.explain })
+    }
+  }
+  return out
+}
+
+/** Bốc kiểu trước rồi mới bốc câu, để kiểu có nhiều câu không lấn hết hai kiểu kia. */
+export function pickTwist(card: Pick<VivaCard, 'id' | 'concept'>, levels: readonly Level[], concept: Concept, rng: Rng): Twist {
+  return rng.pick(rng.pick(Object.values(twistsFor(card, levels, concept)).filter((l) => l.length > 0)))
+}
+
+/** `twist` chỉ có khi thầy hỏi dồn. */
+export type Said = { what: boolean; why: boolean; test: boolean; twist?: boolean }
 export type Grade = 'A' | 'B' | 'C' | 'D'
-/** Theo thang vấn đáp: đủ ba phần là A; nói đúng nó làm gì nhưng thiếu một phần là B. */
+/** Theo thang vấn đáp: đủ ba phần và đỡ được câu hỏi dồn là A; nói đúng nó làm gì nhưng thiếu một ô là B. */
 export const gradeOf = (s: Said): Grade => {
   const n = Number(s.what) + Number(s.why) + Number(s.test)
-  return n === 3 ? 'A' : s.what && n === 2 ? 'B' : n >= 1 ? 'C' : 'D'
+  return n === 3 && s.twist !== false ? 'A' : s.what && n >= 2 ? 'B' : n >= 1 || s.twist ? 'C' : 'D'
 }

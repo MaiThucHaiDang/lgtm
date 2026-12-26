@@ -26,7 +26,13 @@ await shot('2-hoi')
 for (let i = 0; i < 6; i++) {
   await page.getByRole('button', { name: 'Nói xong, xem đáp án' }).click()
   for (const b of (await page.locator('.viva-parts button').all()).slice(0, 3 - (i % 3))) await b.click()
-  if (i === 1) { await page.getByRole('button', { name: 'Thầy hỏi tiếp' }).click(); await page.waitForTimeout(200); await shot('3-cham') }
+  if (i === 1) await shot('3-cham')
+  await page.getByRole('button', { name: 'thầy hỏi dồn' }).click()
+  await page.waitForTimeout(200)
+  await shot(`3-don-${i}`)
+  await page.getByRole('button', { name: 'Đáp xong' }).click()
+  if (i % 2 === 0) await page.locator('.viva-parts button').click()
+  if (i < 2) await shot(`3-dap-${i}`)
   await page.locator('.viva-card > .go').click()
 }
 await page.waitForTimeout(300)

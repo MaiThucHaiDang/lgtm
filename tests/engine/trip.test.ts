@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { conceptById } from '../../src/content/concepts'
 import { trips } from '../../src/content/trips'
 import { Rng } from '../../src/engine/rng'
-import { choices, tripScore } from '../../src/engine/trip'
+import { choices, tellScore, tripScore } from '../../src/engine/trip'
 
 test('mỗi chuyến đủ trạm, đủ chỗ hỏng, đi qua cả bốn làn', () => {
   for (const t of trips) {
@@ -25,4 +25,7 @@ test('lúc nào cũng có trạm đúng trong ba lựa chọn, không mời tr�
 })
 test('điểm', () => {
   expect([tripScore(8, 0, 3, 0), tripScore(8, 4, 3, 3), tripScore(8, 20, 3, 20)]).toEqual([10, 5, 0])
+})
+test('kể lại: nhắc đủ trạm thì 10 điểm', () => {
+  expect([tellScore(8, 8), tellScore(8, 4), tellScore(9, 6), tellScore(8, 0)]).toEqual([10, 5, 6.7, 0])
 })
