@@ -18,4 +18,8 @@ export interface Trick {
     /** Vì sao, tối đa 16 từ. */
     why: string
   }[]
+  /** Chỉ Cặp Song Sinh: hai rổ khác nhau ở đâu. Hiện trong Gợi ý và sau gói cuối. */
+  apart?: string
+  /** Chỉ Cặp Song Sinh: khái niệm của từng rổ, để Gợi ý mở đúng thẻ. */
+  concepts?: string[]
 }

@@ -5,6 +5,8 @@ import { catalog, worldById } from '../content'
 import { listenLevels, type ListenLevel } from '../content/english'
 import type { Level } from '../content/schema'
 import { ambushLevel } from '../engine/ambush'
+import { twinTrick } from '../engine/twins'
+import type { Trick } from '../content/tricks/types'
 import type { Go } from '../engine/quests'
 import { affordable } from '../engine/rank'
 import { Rng } from '../engine/rng'
@@ -53,7 +55,7 @@ type Screen =
   | { name: 'tab' }
   | { name: 'quests' | 'codex' | 'climb' | 'critique' | 'trip' | 'exam' | 'progress' | 'medals' }
   | { name: 'viva'; short: boolean }
-  | { name: 'battle'; level: Level; start: Start; attempt: number }
+  | { name: 'battle'; level: Level; start: Start; attempt: number; trick?: Trick }
   | { name: 'listen'; level: ListenLevel; attempt: number }
 /** Cảnh chiếm trọn màn hình, không có thị trấn phía sau. */
 const FULL = new Set<Screen['name']>(['battle', 'climb', 'listen'])
@@ -107,8 +109,10 @@ function Game() {
     play('swing')
     const s = live()
     const known = knownLevels(s)
-    const level = ambushLevel(await Promise.all((only ? known.filter((l) => only.includes(l.id)) : known).map((l) => l.load())), s.cards, Date.now(), new Rng(Math.floor(Math.random() * 2 ** 31)))
-    if (level) show('iris', { name: 'battle', level, start: { mode: 'fight', at: 'minions' }, attempt: 0 })
+    const [learned, { twins }] = await Promise.all([Promise.all((only ? known.filter((l) => only.includes(l.id)) : known).map((l) => l.load())), import('../content/twins')])
+    const rng = new Rng(Math.floor(Math.random() * 2 ** 31))
+    const level = ambushLevel(learned, s.cards, Date.now(), rng)
+    if (level) show('iris', { name: 'battle', level, start: { mode: 'fight', at: 'minions' }, attempt: 0, trick: twinTrick(twins, learned, s.cards, Date.now(), rng) })
   }
   const startAmbush = (only?: string[]) => void ambush(only).catch(setCrash)
   const open = (room: Room) => {
@@ -190,7 +194,7 @@ function Game() {
       {screen.name === 'codex' && <Codex onBack={tapBack} />}
       {screen.name === 'medals' && <Hall onBack={tapBack} onEnter={go} />}
       {screen.name === 'battle' && (
-        <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={`${screen.level.id}-${screen.attempt}`} level={screen.level} world={worldById(screen.level.world)} start={screen.start} onLeave={back} onMedals={medals} onNext={go}
+        <Suspense fallback={<main className="battle battle-cinema" />}><BattleScreen key={`${screen.level.id}-${screen.attempt}`} level={screen.level} world={worldById(screen.level.world)} start={screen.start} trick={screen.trick} onLeave={back} onMedals={medals} onNext={go}
           onRetry={(start) => show('fade', { ...screen, start, attempt: screen.attempt + 1 })} /></Suspense>
       )}
       {screen.name === 'climb' && <Suspense fallback={<main className="battle battle-cinema" />}><Climb onLeave={back} /></Suspense>}

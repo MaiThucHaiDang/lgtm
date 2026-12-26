@@ -7,13 +7,13 @@ export const AMBUSH_ID = 'on-tap'
 const SPAN = 5
 const PHASES = [['Ký ức cũ trở về', 3], ['Chỗ từng vấp', 3], ['Trộn tất cả', 3]] as const
 
+/** Khái niệm này cần ôn tới mức nào: đến hạn và hay sai thì lên trước, nhớ chắc thì lùi lại. */
+export const need = (c: Card | undefined, now: number) => (c ? (now >= c.due ? 3 : 0) + Math.min(c.wrong, 4) * 0.6 - c.box * 0.3 : 1)
+
 /** Trận ôn: gom câu của những màn đã học, ưu tiên khái niệm đến hạn và hay sai. Cần ít nhất một màn. */
 export function ambushLevel(learned: readonly Level[], cards: Readonly<Record<string, Card>>, now: number, rng: Rng): Level | null {
   if (learned.length === 0) return null
-  const weight = (q: Question) => {
-    const c = cards[q.needs[0]!]
-    return (c ? (now >= c.due ? 3 : 0) + Math.min(c.wrong, 4) * 0.6 - c.box * 0.3 : 1) + rng.next() * 0.8
-  }
+  const weight = (q: Question) => need(cards[q.needs[0]!], now) + rng.next() * 0.8
   const sorted = (qs: Question[]) => qs.map((q) => [weight(q), q] as const).sort((a, b) => b[0] - a[0]).map(([, q]) => q)
   // Mỗi khái niệm một câu: một trận ngắn phải chạm được nhiều chỗ sắp quên nhất, chứ không hỏi đi hỏi lại một chỗ.
   const taken = new Set<string>()
