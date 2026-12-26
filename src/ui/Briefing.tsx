@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { play } from '../audio'
 import type { BriefingCard, Level, World } from '../content/schema'
 import { runPipeline, type PipeRun } from '../engine/pipeline'
@@ -10,13 +10,16 @@ import { Say } from './Words'
 
 type Demo<T extends BriefingCard['demo']['type']> = Extract<BriefingCard['demo'], { type: T }>
 
+/** Nhãn code dài thì xuống dòng sau dấu / . ( chứ không gãy giữa từ. */
+const soft = (text: string) => text.split(/(?<=[/.(_=])|(?<=[a-z])(?=[A-Z])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)
+
 function Gate({ demo }: { demo: Demo<'gate'> }) {
   const [at, setAt] = useState<number | null>(null)
   const card = at === null ? null : demo.cards[at]!
   return (
     <>
       <div className={`gate ${card ? (card.ok ? 'gate-open' : 'gate-shut') : ''}`} key={at}>
-        <span className="gate-pass">{card?.label ?? '?'}</span>
+        <span className={`gate-pass ${(card?.label.length ?? 0) > 13 ? 'gate-long' : ''}`}>{card ? soft(card.label) : '?'}</span>
         <span className="gate-door" aria-hidden><i /><i /></span>
         <b className="gate-out">{card?.out ?? '…'}</b>
       </div>

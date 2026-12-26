@@ -230,6 +230,7 @@ kbd { display: none; font-size: 0.8125rem; color: var(--soft); }
 .demo-note { text-align: center; min-height: 2.9em; display: grid; place-content: center; color: #cdd6f0; }
 .gate { display: grid; grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr); align-items: center; gap: 12px; text-align: center; padding: 6px 0; }
 .gate-pass { justify-self: end; overflow-wrap: anywhere; padding: 9px 13px; border-radius: 10px; background: var(--ink); color: #11172b; font-weight: 600; line-height: 1.25; }
+.gate-long { padding: 8px 9px; font-size: 0.875rem; }
 .gate-open .gate-pass, .gate-shut .gate-pass { animation: enter 0.45s var(--out); }
 .gate-door { position: relative; height: 96px; border-radius: 39px 39px 6px 6px; overflow: hidden; background: #050814; box-shadow: 0 0 0 4px #3b4777; display: flex; }
 .gate-door i { flex: 1; background: linear-gradient(90deg, #4a5690, #2f3963); transition: transform 0.5s var(--out); } .gate-door i + i { border-left: 2px solid #050814; }
