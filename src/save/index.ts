@@ -65,7 +65,7 @@ export interface Save {
   seen: string[]
   /** Điểm các lần thi thử, mới nhất ở cuối. Bản lưu cũ chưa có. */
   exams?: { at: number; score: number }[]
-  /** Ngày thi do người chơi tự đặt, dạng 2027-01-31. */
+  /** Ngày thi do người chơi tự đặt, dạng 2027-01-31. Xoá đi thì là chuỗi rỗng, để gộp với máy khác không sống lại. */
   examDate?: string
   /** Học theo thứ tự nào: phần hay hỏi vấn đáp trước, hay từ đầu. */
   path?: 'exam' | 'start'

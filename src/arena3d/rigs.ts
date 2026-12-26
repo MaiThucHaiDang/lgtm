@@ -298,6 +298,7 @@ class Centipede extends Rig3D {
   private joints: Mesh[] = []
   private items: PipeItem[] | null = null
   private running = false
+  private held: { items: PipeItem[] | null } | null = null
   private row = 0
   constructor(stage: Stage3D) { super(stage, 'centipede', [250, 420], []) }
   protected build() {
@@ -333,7 +334,8 @@ class Centipede extends Rig3D {
     return stage === 0 ? [...(s.box.children as Mesh[]), this.model.parts['tail']!, this.joints[5]!] : [this.model.parts['feeler']!, this.head.getObjectByName('feeler2')!]
   }
   override pipeline(items: PipeItem[] | null) {
-    if (this.running) return
+    // Đang diễn mà câu mới đã lên: diễn xong mới cất nhãn, không thì nhãn cũ nằm lại suốt câu sau.
+    if (this.running) { this.held = { items }; return }
     this.items = items
     this.stage.fx.labels(items ? items.map((i, k) => ({ text: i.tag, at: this.segs[k]?.box })) : [])
   }
@@ -362,6 +364,7 @@ class Centipede extends Rig3D {
     orb.drop()
     await clock.wait(420)
     this.running = false
+    if (this.held) { this.pipeline(this.held.items); this.held = null }
   }
   protected animate(t: number, dt: number, [lx, ly]: Gaze) {
     const { telegraph, strike, hurt } = this.pose

@@ -11,7 +11,7 @@ import { HARD_COINS, hardLevel, hardOptions } from '../engine/hard'
 import { lessonLevel } from '../engine/lesson'
 import { mostTellingRun } from '../engine/pipeline'
 import { OVERDRIVE_SECONDS } from '../engine/overdrive'
-import { readyIds, settle } from '../engine/wanted'
+import { isGone, readyIds, settle } from '../engine/wanted'
 import { items as itemList, lookOf, relics as relicList } from '../content/shop'
 import { applyLog, emptyRecord, itemCount } from '../save'
 import { TuTin } from './art'
@@ -115,7 +115,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
     const settled = s.gentle ? { list: setup.wanted, caught: [] } : settle(setup.wanted, s.log, now)
     const work: QuestTally = { right, crit: s.tally.crits, counter: s.tally.counters ?? 0, packet: s.tally.packets ?? 0, caught: settled.caught.length }
     if (climb) {
-      gain({ change: (v) => ({ ...v, cards: applyLog(v.cards, s.log, now, daysLeft(v.examDate, new Date(now))), wanted: settled.list }), tally: { ...work, ...(s.status === 'won' ? { floor: 1 } : {}) } })
+      gain({ change: (v) => ({ ...v, cards: applyLog(v.cards, s.log, now, daysLeft(v.examDate, new Date(now))), wanted: settle(v.wanted ?? {}, s.log, now).list }), tally: { ...work, ...(s.status === 'won' ? { floor: 1 } : {}) } })
       return
     }
     const { record } = setup
@@ -136,6 +136,8 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
       pays,
       tally: { ...work, ...(s.gentle ? { lesson: 1 } : ambush ? { ambush: 1 } : won ? { win: 1, ...(newWin ? { newWin: 1 } : {}), ...(earned === 3 ? { perfect: 1 } : {}) } : {}) },
       change: (v) => {
+        // Lấy bản mới nhất chứ không lấy bản lúc vào trận: cửa sổ khác hay lần đồng bộ có thể vừa ghi thêm.
+        const record = v.levels[level.id] ?? emptyRecord()
         const base = { ...v, cards: applyLog(v.cards, s.log, now, daysLeft(v.examDate, new Date(now))) }
         if (s.gentle) {
           return {
@@ -145,7 +147,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
         }
         return {
           ...base,
-          wanted: settled.list,
+          wanted: settle(v.wanted ?? {}, s.log, now).list,
           used: spent.reduce((u, id) => ({ ...u, [`${v.device}:${id}`]: (u[`${v.device}:${id}`] ?? 0) + 1 }), v.used),
           gifts: gift ? { ...v.gifts, [`win:${level.id}`]: gift } : v.gifts,
           relics: relic && !(v.relics ?? []).length ? [relic.id] : v.relics,
@@ -252,7 +254,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
     m === 'learn'
       ? { seed: setup.seed, gentle: true, from: bridge ? setup.lesson.school.findIndex((c) => c.bridge) : (setup.record.chapter ?? 0) }
       : {
-          seed: setup.seed, recent: (setup.record.recent ?? []).filter((id) => !(id in setup.wanted)), first: setup.first, startAt: at, startPhase: start?.phase,
+          seed: setup.seed, recent: (setup.record.recent ?? []).filter((id) => !setup.wanted[id] || isGone(setup.wanted[id])), first: setup.first, startAt: at, startPhase: start?.phase,
           timeScale: setup.record.lossStreak >= 2 && !hard ? 1.2 : 1, untimed: setup.settings.untimed, relics: setup.relics, items: setup.items, trick: tricks[level.id], stamps: true, ...(hard ? hardOptions : {}),
           ...(climb ? { carry: { hearts: climb.hearts, meter: climb.meter }, timeScale: climb.pace } : {}),
         }

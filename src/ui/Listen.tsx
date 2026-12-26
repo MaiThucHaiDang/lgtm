@@ -157,7 +157,10 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
         break
       case 'won': {
         stop()
-        const { got } = gain({ tally: { listen: 1, keys: d.right }, pays: [{ key: `win:${level.id}`, amount: LISTEN_COINS + dictationStars(d) * 15, label: 'Hạ boss lần đầu' }], change: (v) => ({ ...v, levels: { ...v.levels, [level.id]: { ...setup.record, learned: 1, stars: Math.max(setup.record.stars, dictationStars(d)), wins: setup.record.wins + 1, lossStreak: 0, bestCombo: Math.max(setup.record.bestCombo, d.maxCombo), seconds: setup.record.seconds + Math.round(d.elapsed) } } }) })
+        const { got } = gain({ tally: { listen: 1, keys: d.right }, pays: [{ key: `win:${level.id}`, amount: LISTEN_COINS + dictationStars(d) * 15, label: 'Hạ boss lần đầu' }], change: (v) => {
+          const record = v.levels[level.id] ?? emptyRecord()
+          return { ...v, levels: { ...v.levels, [level.id]: { ...record, learned: 1, stars: Math.max(record.stars, dictationStars(d)), wins: record.wins + 1, lossStreak: 0, bestCombo: Math.max(record.bestCombo, d.maxCombo), seconds: record.seconds + Math.round(d.elapsed) } } }
+        } })
         setCoins(got.reduce((n, g) => n + g.coins, 0))
         void a?.playVictory(level.victory.length > 34 ? 'GOOD LISTENER!' : level.victory).then(() => { play('win'); setScene('done') })
         break
@@ -173,7 +176,7 @@ export function Listen({ level, onLeave, onRetry }: { level: ListenLevel; onLeav
       case 'solved':
         break
     }
-  }, [gain, level, save.settings.vibrate, setup, speak, stop])
+  }, [gain, level, save.settings.vibrate, speak, stop])
 
   const send = useCallback((e: DictationEvent) => {
     const { state, fx } = stepDictation(live.current, e)

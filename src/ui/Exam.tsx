@@ -21,7 +21,7 @@ interface Sheet { items: ExamItem[]; shown: Presented[]; ends: number }
 /** Đề đang làm dở: lỡ tải lại trang hay máy tắt app thì vào lại vẫn còn. Cùng hạt giống thì ra cùng một đề. */
 const DRAFT = 'lgtm-exam'
 const LATE = 12 * 3600_000
-interface Draft { seed: number; levels: string[]; ends: number; answers: (Answer | null)[] }
+interface Draft { seed: number; levels: string[]; ends: number; answers: (Answer | null)[]; /** Mã từng câu: bản game mới đổi câu hỏi thì đề cũ không còn khớp với bài làm. */ ids?: string[] }
 const readDraft = (): Draft | null => {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT) ?? 'null') as Draft | null
@@ -49,7 +49,7 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
   const [done, setDone] = useState(false)
   const [asking, setAsking] = useState(false)
   const [left, setLeft] = useState(EXAM_MINUTES * 60)
-  const [draft, setDraft] = useState<Omit<Draft, 'answers'> | null>(null)
+  const [draft, setDraft] = useState<Omit<Draft, 'answers' | 'ids'> | null>(null)
   const [crash, setCrash] = useState<Error | null>(null)
   if (crash) throw crash
 
@@ -75,7 +75,8 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
     if (!d) return
     let alive = true
     void deal(d).then((paper) => {
-      if (!alive || paper.items.length !== d.answers.length) return
+      if (!alive) return
+      if (paper.items.length !== d.answers.length || (d.ids && paper.items.some((x, i) => x.q.id !== d.ids![i]))) return localStorage.removeItem(DRAFT)
       setAnswers(d.answers)
       setAt(Math.max(0, d.answers.findIndex((a) => !a)))
       setLeft(Math.max(0, Math.ceil((d.ends - Date.now()) / 1000)))
@@ -85,7 +86,7 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
     return () => { alive = false }
   }, [])
   const live = sheet !== null && !done
-  useEffect(() => { if (live && draft) localStorage.setItem(DRAFT, JSON.stringify({ ...draft, answers })) }, [live, draft, answers])
+  useEffect(() => { if (live && draft) localStorage.setItem(DRAFT, JSON.stringify({ ...draft, ids: sheet.items.map((x) => x.q.id), answers })) }, [live, draft, answers, sheet])
   const [leaving, setLeaving] = useState(false)
   const ask = () => { play('tap'); setLeaving(true) }
   useBack(leaving ? () => setLeaving(false) : live ? ask : null)

@@ -1,5 +1,7 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it, test } from 'vitest'
+import { pullIn } from '../../src/engine/srs'
+import { readyIds, settle } from '../../src/engine/wanted'
 import { balance } from '../../src/engine/wallet'
 import { applyLog, emptySave, exportSave, importSave, itemCount, loadSave, migrate, storeSave, type Save } from '../../src/save'
 import { mergeSave } from '../../src/save/merge'
@@ -112,6 +114,30 @@ describe('gộp bản lưu của hai máy', () => {
     const a = { ...emptySave(), touched: 5, worn: { cloak: 'cloak-dark' }, settings: { ...emptySave().settings, music: 0 } }
     const b = { ...emptySave(), touched: 9, worn: { cloak: 'cloak-500' } }
     expect(mergeSave(a, b)).toMatchObject({ worn: { cloak: 'cloak-500' }, settings: { music: 0 }, touched: 9 })
+  })
+  test('đặt ngày thi rồi đồng bộ: thẻ đã kéo lại gần không bị bản cũ trên mạng đẩy ra xa', () => {
+    const DAY = 86_400_000
+    const cloud = { ...emptySave(), touched: 1, cards: { a: { box: 5, due: 15 * DAY, seen: 6, wrong: 0 } } }
+    const set = { ...cloud, device: 'phone', touched: 2, examDate: '2027-01-04', cards: pullIn(cloud.cards, 0, 4) }
+    expect(mergeSave(set, cloud).cards['a']!.due).toBe(DAY)
+    expect(mergeSave(cloud, set).cards['a']!.due).toBe(DAY)
+    // Máy kia làm việc khác sau đó mà chưa biết có ngày thi: ngày thi vẫn thắng, thẻ cũng vậy.
+    expect(mergeSave({ ...cloud, touched: 9 }, set)).toMatchObject({ examDate: '2027-01-04', cards: { a: { due: DAY } } })
+  })
+  test('xoá ngày thi rồi đồng bộ: ngày thi không sống lại, lịch ôn về như cũ', () => {
+    const DAY = 86_400_000
+    const cards = { a: { box: 5, due: 15 * DAY, seen: 6, wrong: 0 } }
+    const cloud = { ...emptySave(), touched: 1, examDate: '2027-01-04', cards: pullIn(cards, 0, 4) }
+    const wiped = { ...cloud, touched: 2, examDate: '', cards: pullIn(cloud.cards, 0, null) }
+    expect(mergeSave(wiped, cloud)).toMatchObject({ examDate: '', cards })
+    expect(mergeSave(cloud, wiped)).toMatchObject({ examDate: '', cards })
+  })
+  test('kẻ thù cũ đã bắt đủ hai lần thì gộp với bản cũ cũng không quay lại', () => {
+    const H = 3_600_000
+    const cloud = { ...emptySave(), touched: 1, wanted: { q: { misses: 1, caught: 1, at: 0 } } }
+    const { list, caught } = settle(cloud.wanted, [{ questionId: 'q', concept: 'c', correct: true, hint: 0 }], 30 * H)
+    expect(caught).toEqual(['q'])
+    expect(readyIds(mergeSave({ ...cloud, touched: 2, wanted: list }, cloud).wanted!, 99 * H)).toEqual([])
   })
 })
 

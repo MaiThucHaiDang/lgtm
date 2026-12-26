@@ -11,14 +11,17 @@ export function useVoiceNote() {
   const [url, setUrl] = useState<string | null>(null)
   const rec = useRef<MediaRecorder | null>(null)
   const last = useRef<string | null>(null)
+  /** Lần bấm ghi gần nhất. Trong lúc máy hỏi quyền micro mà người chơi đã dừng hay rời phòng thì lần đó bỏ. */
+  const turn = useRef(0)
 
   const forget = useCallback(() => {
     if (last.current) URL.revokeObjectURL(last.current)
     last.current = null
     setUrl(null)
   }, [])
-  const stop = useCallback(() => { if (rec.current?.state === 'recording') rec.current.stop() }, [])
+  const stop = useCallback(() => { turn.current++; if (rec.current?.state === 'recording') rec.current.stop() }, [])
   const clear = useCallback(() => {
+    turn.current++
     const r = rec.current
     rec.current = null
     if (r) { r.ondataavailable = r.onstop = null; if (r.state === 'recording') r.stop(); for (const t of r.stream.getTracks()) t.stop() }
@@ -27,8 +30,12 @@ export function useVoiceNote() {
   }, [forget])
   const start = useCallback(async () => {
     clear()
+    const me = turn.current
+    let mic: MediaStream | null = null
     try {
-      const r = new MediaRecorder(await navigator.mediaDevices.getUserMedia({ audio: true }))
+      mic = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (me !== turn.current) { for (const t of mic.getTracks()) t.stop(); return }
+      const r = new MediaRecorder(mic)
       const parts: Blob[] = []
       r.ondataavailable = (e) => { if (e.data.size > 0) parts.push(e.data) }
       r.onstop = () => {
@@ -41,7 +48,8 @@ export function useVoiceNote() {
       r.start()
       setState('on')
     } catch {
-      setState('denied')
+      for (const t of mic?.getTracks() ?? []) t.stop()
+      if (me === turn.current) setState('denied')
     }
   }, [clear])
   useEffect(() => clear, [clear])
