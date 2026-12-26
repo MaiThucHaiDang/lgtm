@@ -87,6 +87,7 @@ export function Home({ onEnter, onStop, onQuests, onGo, onReview, onStreak, onSh
       {next && (
         <section className="hero-card" style={accentStyle(at!.accent)}>
           <button type="button" className="hero-go" data-next={next.id} onClick={() => { play('swing'); onEnter(next.id) }}>
+            <img className="hero-far" src={poster(next.rig, at!.scene)} alt="" />
             <img src={poster(next.rig, at!.scene)} alt="" />
             <span className="hero-text">
               <small>{save.levels[next.id]?.chapter ? 'Đang học dở' : knownLevels(save).length === 0 ? 'Bắt đầu ở đây' : 'Học tiếp'} · Màn {label}</small>

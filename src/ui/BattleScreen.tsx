@@ -405,7 +405,7 @@ export function BattleScreen({ level, world, start, trick, onLeave, onMedals = o
   const oneTap = useOneTap(`${scene} ${s.status} ${asked} ${s.volley?.at} ${s.items.length} ${overlay} ${story?.index}`)
   const wide = scene === 'loading' || scene === 'intro' || scene === 'finale' || scene === 'done'
   return (
-    <main onClickCapture={oneTap} className={`battle ${wide ? 'battle-cinema' : ''} battle-${scene === 'battle' && story ? 'briefing' : scene} ${isTall(q) && !story ? 'battle-tall' : ''} ${scene !== 'battle' ? '' : s.gentle ? 'battle-learn' : q && 'pic' in q && q.pic && !story ? 'battle-pic' : ''}`} style={{ '--a1': world.accent[0], '--a2': world.accent[1] } as React.CSSProperties}>
+    <main onClickCapture={oneTap} data-scene={world.scene} className={`battle ${wide ? 'battle-cinema' : ''} battle-${scene === 'battle' && story ? 'briefing' : scene} ${isTall(q) && !story ? 'battle-tall' : ''} ${scene !== 'battle' ? '' : s.gentle ? 'battle-learn' : q && 'pic' in q && q.pic && !story ? 'battle-pic' : ''}`} style={{ '--a1': world.accent[0], '--a2': world.accent[1] } as React.CSSProperties}>
       <section className="arena" aria-label="Đấu trường">
         <div className="canvas" ref={host} />
         {scene === 'battle' && !story && <Hud s={s} onPause={() => setOverlay('pause')} />}
