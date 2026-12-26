@@ -414,7 +414,7 @@ export default [
         id: '11-02-s6c', kind: 'parry', difficulty: 1, intent: 'Đeo vòng tay giả',
         prompt: 'Server cần biết ai đang hỏi để chỉ đưa đồ của người đó. Nên bỏ gì vào hộp?',
         plain: 'Ai cũng tự viết được chữ trong lá thư. Chỉ có một thứ do server soi ra. Đó là thứ nào?',
-        pic: pic('vault', at('leech', 60, 166, { move: 'bob' }), at('bubble', 92, 60, { text: 'Tôi là Minh, thật mà!' }), at('capsule', 190, 96, { text: '$2: ?', size: 1.2, move: 'pulse' }), at('robot', 276, 168)),
+        pic: pic('vault', at('leech', 60, 166, { move: 'bob' }), at('bubble', 92, 60, { text: 'Tôi là Minh, thật mà!' }), at('capsule', 200, 96, { text: '$2: ?', size: 1.2, move: 'pulse' }), at('robot', 276, 168)),
         options: ['req.user.id', 'req.body.customerId', 'req.query.customer'], answer: 'req.user.id',
         needs: ['auth.ownership', 'sql.placeholder'],
         hint: 'Chữ nào người gửi thư không tự viết ra được?',

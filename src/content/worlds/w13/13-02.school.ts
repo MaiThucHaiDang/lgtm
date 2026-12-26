@@ -6,11 +6,11 @@ export default [
     scenes: [
       {
         text: 'Minh đăng nhập đúng. Ban tổ chức, tức là server, phát cho Minh một tấm vé. Từ giờ, mỗi lần hỏi gì, Minh chỉ cần đưa vé ra.',
-        pic: pic('gate', at('server', 250, 168), at('minh', 60, 168), at('paper', 200, 84, { text: 'VÉ: Minh', size: 1.2, to: [104, 84] }), at('bubble', 250, 36, { text: 'Vé của cháu đây!' })),
+        pic: pic('gate', at('server', 255, 168), at('minh', 60, 168), at('paper', 200, 84, { text: 'VÉ: Minh', size: 1.2, to: [104, 84] }), at('bubble', 250, 36, { text: 'Vé của cháu đây!' })),
       },
       {
         text: 'Tấm vé có ba phần. Đầu vé ghi dùng kiểu dấu mộc nào. Thân vé ghi tên, vai và hạn dùng. Vai là khách hay nhân viên. Cuối vé là dấu mộc.',
-        pic: pic('gate', at('sign', 60, 62, { text: '1. kiểu dấu' }), at('sign', 160, 62, { text: '2. tên, vai, hạn', color: 'good' }), at('sign', 264, 62, { text: '3. dấu mộc', color: 'gold' }), at('minh', 100, 170, { move: 'bob' }), at('paper', 204, 126, { text: 'VÉ: Minh, khách', size: 1.2 })),
+        pic: pic('gate', at('sign', 60, 62, { text: '1. kiểu dấu' }), at('sign', 160, 32, { text: '2. tên, vai, hạn', color: 'good' }), at('sign', 264, 62, { text: '3. dấu mộc', color: 'gold' }), at('minh', 100, 170, { move: 'bob' }), at('paper', 204, 126, { text: 'VÉ: Minh, khách', size: 1.2 })),
       },
       {
         text: 'Tấm vé này chính là token. Loại vé ba phần có tên là JWT. Nếu bạn từng gặp chiếc vòng tay ở màn khác thì đó cũng là nó.',
@@ -68,7 +68,7 @@ export default [
     scenes: [
       {
         text: 'Minh làm rơi vé. Hà nhặt lên và đọc được ngay: “Minh, khách, hạn 2 giờ”. Chữ trên vé không hề bị khoá.',
-        pic: pic('pitch', at('ha', 92, 168), at('paper', 176, 90, { text: 'Minh, khách, hạn 2 giờ', size: 1.2 }), at('minh', 272, 168, { move: 'shake' }), at('bubble', 92, 36, { text: 'Vé của Minh nè!' })),
+        pic: pic('pitch', at('ha', 92, 168), at('paper', 176, 80, { text: 'Minh, khách, hạn 2 giờ', size: 1.2 }), at('minh', 272, 168, { move: 'shake' }), at('bubble', 92, 36, { text: 'Vé của Minh nè!' })),
       },
       {
         text: 'Trong máy tính, thân vé trông rất lạ, như mật mã. Đừng để bị lừa! Nó chỉ được viết lại bằng kiểu chữ khác. Máy nào cũng đổi ngược lại được.',
@@ -129,11 +129,11 @@ export default [
     scenes: [
       {
         text: 'Ban tổ chức có một con dấu bí mật. Nó rất lạ: nó đọc chữ trên vé rồi in ra một hình. Chữ khác nhau thì hình dấu cũng khác nhau.',
-        pic: pic('vault', at('server', 56, 168), at('paper', 166, 56, { text: 'Minh, khách' }), at('sign', 266, 56, { text: 'dấu: ngôi sao', color: 'gold' }), at('paper', 166, 114, { text: 'Hà, khách' }), at('sign', 266, 114, { text: 'dấu: con cá', color: 'gold' })),
+        pic: pic('vault', at('server', 56, 168), at('paper', 151, 56, { text: 'Minh, khách' }), at('sign', 266, 56, { text: 'dấu: ngôi sao', color: 'gold' }), at('paper', 166, 114, { text: 'Hà, khách' }), at('sign', 266, 114, { text: 'dấu: con cá', color: 'gold' })),
       },
       {
         text: 'Thợ Giả lấy bút sửa “khách” thành “nhân viên”. Chữ thì đổi rồi, mà dấu vẫn là dấu cũ. Hắn không có con dấu, nên không in được dấu mới.',
-        pic: pic('vault', at('leech', 70, 166, { size: 1.1, move: 'bob' }), at('paper', 180, 66, { text: 'Minh, nhân viên', size: 1.3, color: 'bad', move: 'shake' }), at('sign', 180, 120, { text: 'dấu: ngôi sao', color: 'gold' }), at('bubble', 70, 50, { text: 'Sửa một chữ thôi!' })),
+        pic: pic('vault', at('leech', 70, 166, { size: 1.1, move: 'bob' }), at('paper', 180, 66, { text: 'Minh, nhân viên', size: 1.3, color: 'bad', move: 'shake' }), at('sign', 180, 120, { text: 'dấu: ngôi sao', color: 'gold' }), at('bubble', 76, 30, { text: 'Sửa một chữ thôi!' })),
       },
       {
         text: 'Bác bảo vệ soi vé: đóng thử con dấu thật lên đúng những chữ đó, rồi so hai hình. Khác nhau! Vé này đã bị sửa, mời về.',
@@ -192,7 +192,7 @@ export default [
       },
       {
         text: 'Thợ Giả nghĩ ra trò mới. Hắn ghi ở đầu vé: “Vé này khỏi cần dấu”. Nếu bác nghe theo lời tấm vé thì ai cũng vào được!',
-        pic: pic('gate', at('leech', 66, 166, { size: 1.1, move: 'bob' }), at('paper', 176, 70, { text: 'kiểu dấu: không có', size: 1.4, color: 'bad' }), at('guard', 266, 168), at('bubble', 74, 60, { text: 'Vé ghi thế mà!' })),
+        pic: pic('gate', at('leech', 66, 166, { size: 1.1, move: 'bob' }), at('paper', 176, 70, { text: 'kiểu dấu: không có', size: 1.4, color: 'bad' }), at('guard', 266, 168), at('bubble', 74, 30, { text: 'Vé ghi thế mà!' })),
       },
       {
         text: 'Vì thế ban tổ chức dặn trước: “Chỉ nhận đúng một kiểu dấu này”. Vé tự ghi kiểu khác thì mời về. Luật là của server, không phải của tấm vé.',
@@ -261,7 +261,7 @@ export default [
       },
       {
         text: 'Token là một dòng chữ dài, nối bằng dấu chấm. split cắt nó ra từng mảnh. Máy đếm từ 0, nên thân vé là mảnh số 1.',
-        pic: pic('gate', at('sign', 58, 60, { text: '[0] header' }), at('sign', 160, 60, { text: '[1] payload', color: 'good' }), at('sign', 264, 60, { text: '[2] signature', color: 'gold' }), at('paper', 160, 118, { text: 'eyJhbG… . eyJzdW… . 3q2-7w…', size: 1.2 })),
+        pic: pic('gate', at('sign', 58, 60, { text: '[0] header' }), at('sign', 160, 30, { text: '[1] payload', color: 'good' }), at('sign', 264, 60, { text: '[2] signature', color: 'gold' }), at('paper', 160, 118, { text: 'eyJhbG… . eyJzdW… . 3q2-7w…', size: 1.2 })),
         code: [
           { line: 'header.payload.signature', say: 'đầu vé . thân vé . dấu mộc' },
           { line: "const [h, p, s] = token.split('.');", say: 'Cắt ở dấu chấm: h đầu vé, p thân vé, s dấu mộc' },

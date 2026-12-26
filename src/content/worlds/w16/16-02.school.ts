@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Anh Tùng làm ở sân bóng KickOff. Anh có tấm thẻ ghi tên, chức vụ, ngày hết hạn, và một dấu mộc. Đưa thẻ ra là bác bảo vệ mở cổng.',
-        pic: pic('gate', at('tung', 70, 168), at('paper', 130, 96, { text: 'Tùng, nhân viên', size: 1.4, color: 'gold' }), at('guard', 230, 168)),
+        pic: pic('gate', at('tung', 70, 168), at('paper', 130, 76, { text: 'Tùng, nhân viên', size: 1.4, color: 'gold' }), at('guard', 230, 168)),
       },
       {
         text: 'Hôm nay anh Tùng nghỉ việc. Phòng nhân sự gạch tên anh khỏi sổ. Nhưng tấm thẻ vẫn nằm trong túi anh, và còn hạn tới cuối tuần.',
@@ -123,7 +123,7 @@ export default [
     scenes: [
       {
         text: 'Chị Hà vẫn còn làm, nhưng hôm nay đổi việc. Tháng trước chị là trưởng nhóm. Từ sáng nay chị bán vé.',
-        pic: pic('vault', at('ha', 60, 166), at('paper', 130, 96, { text: 'thẻ: trưởng nhóm' }), at('book', 240, 150, { size: 1.3 }), at('sign', 240, 50, { text: 'sổ: bán vé' })),
+        pic: pic('vault', at('ha', 60, 166), at('paper', 135, 96, { text: 'thẻ: trưởng nhóm' }), at('book', 240, 150, { size: 1.3 }), at('sign', 240, 50, { text: 'sổ: bán vé' })),
       },
       {
         text: 'Chị muốn mở kho dành cho trưởng nhóm. Đằng nào bác cũng đang gọi điện, nên bác hỏi luôn: “Hôm nay Hà làm chức gì?”. Bác nghe theo sổ.',
@@ -185,7 +185,7 @@ export default [
       },
       {
         text: 'Có hôm bác lười, chép tên vào giấy nháp rồi lần sau đọc giấy nháp. Nhanh thật! Nhưng ai nghỉ thì giấy nháp vẫn còn tên.',
-        pic: pic('gate', at('guard', 80, 168), at('paper', 150, 100, { text: 'nháp: Tùng, Hà', size: 1.4 }), at('book', 260, 150, { size: 1.2 }), at('sign', 260, 56, { text: 'sổ: Hà' })),
+        pic: pic('gate', at('guard', 80, 168), at('paper', 150, 75, { text: 'nháp: Tùng, Hà', size: 1.4 }), at('book', 260, 150, { size: 1.2 }), at('sign', 260, 56, { text: 'sổ: Hà' })),
       },
     ],
     questions: [

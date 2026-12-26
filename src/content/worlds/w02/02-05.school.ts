@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Một lúc sau nó kéo về cả xe: cái nồi mới, con gà, ba bó hoa. Không có đậu. Nó khoe: “Đủ hết rồi!”.',
-        pic: pic('pitch', at('tutin', 56, 112, { move: 'bob' }), at('station', 140, 140, { text: 'nồi mới' }), at('capsule', 210, 130, { text: 'gà' }), at('capsule', 264, 130, { text: 'hoa' }), at('bubble', 100, 36, { text: 'Đủ hết rồi!' })),
+        pic: pic('pitch', at('tutin', 56, 112, { move: 'bob' }), at('station', 140, 140, { text: 'nồi mới' }), at('capsule', 205, 130, { text: 'gà' }), at('capsule', 264, 130, { text: 'hoa' }), at('bubble', 100, 36, { text: 'Đủ hết rồi!' })),
       },
       {
         text: 'Tự Tin không hư. Chỗ nào Minh không nói thì có sương mù, và nó phải đoán. Câu dặn rõ là cơn gió thổi tan sương.',
@@ -112,7 +112,7 @@ export default [
       },
       {
         text: 'Minh ghi thêm: “Vé rách hay vé lạ thì trả lại, nói rõ vì sao”. Và một ví dụ: “2 vé thì 2 chén”. Bản hẹn này gọi là contract.',
-        pic: pic('pitch', at('paper', 100, 96, { text: '2 vé = 2 chén', size: 1.6, color: 'good' }), at('paper', 210, 96, { text: 'vé rách: trả lại', size: 1.6, color: 'gold' }), at('minh', 290, 168)),
+        pic: pic('pitch', at('paper', 100, 96, { text: '2 vé = 2 chén', size: 1.6, color: 'good' }), at('paper', 210, 41, { text: 'vé rách: trả lại', size: 1.6, color: 'gold' }), at('minh', 290, 168)),
       },
     ],
     questions: [
@@ -316,7 +316,7 @@ export default [
       },
       {
         text: 'Câu ghép brief. Nhìn chữ đứng đầu dòng để biết dòng đó hỏi phần nào, rồi chọn mảnh nói rõ nhất.',
-        pic: pic('factory', at('capsule', 70, 80, { text: 'npm test' }), at('capsule', 160, 80, { text: 'tuỳ bạn' }), at('paper', 250, 110, { text: 'Xong khi: ▢', size: 1.6 })),
+        pic: pic('factory', at('capsule', 70, 80, { text: 'npm test' }), at('capsule', 160, 65, { text: 'tuỳ bạn' }), at('paper', 250, 110, { text: 'Xong khi: ▢', size: 1.6 })),
         code: [
           { line: 'Việc:', say: 'Một câu, một việc' },
           { line: 'Chạm: … Cấm chạm:', say: 'Tên file cụ thể' },

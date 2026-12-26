@@ -36,7 +36,7 @@ export default [
         id: '11-09-s1b', kind: 'parry', difficulty: 1, intent: 'Xoay kim đồng hồ',
         prompt: 'Giờ chung UTC đang là 8:00 sáng. Đồng hồ Việt Nam chỉ mấy giờ?',
         options: ['15:00', '01:00', '08:00'], answer: '15:00',
-        pic: pic('vault', at('big', 90, 60, { text: 'UTC 8:00' }), at('arrow', 160, 100, { move: 'pulse' }), at('minh', 250, 168), at('bubble', 240, 42, { text: 'Nhà mình mấy giờ?' })),
+        pic: pic('vault', at('big', 119, 80, { text: 'UTC 8:00' }), at('arrow', 160, 100, { move: 'pulse' }), at('minh', 250, 168), at('bubble', 240, 42, { text: 'Nhà mình mấy giờ?' })),
         needs: ['time.moment'],
         hint: 'Việt Nam đi trước giờ chung bảy tiếng. Đếm thêm bảy.',
         explain: 'Đi trước thì cộng: 8 thêm 7 là 15, tức là ba giờ chiều.',
@@ -136,7 +136,7 @@ export default [
       },
       {
         text: 'Vậy nhớ hai bước. Lúc cất thì ghi giờ chung. Lúc đưa cho người xem mới đổi sang giờ nơi người đó ở, và nói rõ tên nơi đó.',
-        pic: pic('vault', at('book', 70, 150), at('sign', 70, 66, { text: '1. Cất: giờ chung' }), at('phone', 250, 160, { size: 1.3 }), at('sign', 244, 66, { text: '2. Xem: giờ Việt Nam', color: 'good' })),
+        pic: pic('vault', at('book', 70, 150), at('sign', 79, 36, { text: '1. Cất: giờ chung' }), at('phone', 250, 160, { size: 1.3 }), at('sign', 244, 66, { text: '2. Xem: giờ Việt Nam', color: 'good' })),
       },
     ],
     questions: [

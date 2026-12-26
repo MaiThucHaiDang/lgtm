@@ -173,7 +173,7 @@ export default [
         id: '09-02-s3a', kind: 'parry', difficulty: 1, intent: 'Thả khủng long',
         prompt: 'Có người gửi thư xin xem khủng long. App chỉ biết xem sân và đặt sân. Đáp số mấy?',
         options: ['404: Không có thứ này', '200: Của bạn đây!', '500: Lỗi do server'], answer: '404: Không có thứ này',
-        pic: pic('factory', at('dino', 80, 166, { size: 1.3, move: 'hop' }), at('letter', 140, 92, { to: [214, 92] }), at('server', 268, 168)),
+        pic: pic('factory', at('dino', 75, 166, { size: 1.3, move: 'hop' }), at('letter', 140, 92, { to: [214, 92] }), at('server', 268, 168)),
         needs: ['express.last-two', 'http.status-groups'],
         hint: 'Có trạm nào lo việc khủng long không?',
         explain: 'Không route nào nhận, nên trạm cuối đáp 404.',

@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Hôm nay kho áo bị ngập. Cửa hàng gửi về cái hộp dán nhãn HỎNG, bên trong là tờ xin lỗi. Chú robot giao hộp, chẳng nói gì. Chú chỉ kêu lên khi không có hộp nào để giao.',
-        pic: pic('vault', at('robot', 80, 168), at('envelope', 150, 120, { size: 1.5, color: 'bad' }), at('sign', 150, 56, { text: 'HỎNG · 500', color: 'bad' }), at('ha', 260, 168), at('bubble', 84, 40, { text: 'Giao xong!' })),
+        pic: pic('vault', at('robot', 80, 168), at('envelope', 150, 120, { size: 1.5, color: 'bad' }), at('sign', 150, 66, { text: 'HỎNG · 500', color: 'bad' }), at('ha', 260, 168), at('bubble', 84, 40, { text: 'Giao xong!' })),
       },
       {
         text: 'Hà không nhìn nhãn, mở ra đếm áo. Đếm mãi không ra con số nào! Từ đó Hà nhớ: nhận hộp là nhìn nhãn trước, rồi mới mở.',
@@ -67,7 +67,7 @@ export default [
     scenes: [
       {
         text: 'Lần khác, cửa hàng đóng cửa mà không treo biển. Chú robot bấm chuông rồi đứng chờ. Không ai ra. Chú chờ tới tối.',
-        pic: pic('vault', at('server', 250, 168), at('robot', 160, 168), at('bubble', 150, 40, { text: 'Chờ tí nữa thôi…' }), at('sign', 60, 60, { text: '3 giờ rồi…', color: 'bad' })),
+        pic: pic('vault', at('server', 250, 168), at('robot', 160, 168), at('bubble', 150, 30, { text: 'Chờ tí nữa thôi…' }), at('sign', 60, 60, { text: '3 giờ rồi…', color: 'bad' })),
       },
       {
         text: 'Ở nhà, cả đội ngồi chờ chú. Bảng tin ghi “Đang lấy áo…” suốt buổi. Không ai biết là nên về hay nên đợi.',
@@ -189,7 +189,7 @@ export default [
     scenes: [
       {
         text: 'Chú robot đi lấy áo, cả đội ngồi chờ. Bảng tin trắng trơn. Ai cũng tưởng bị bỏ quên, nên cứ ba giây lại chạy ra hỏi.',
-        pic: pic('vault', at('sign', 160, 50, { text: '(trống trơn)' }), at('minh', 70, 168, { move: 'shake' }), at('tung', 160, 168, { move: 'shake' }), at('ha', 250, 168), at('bubble', 80, 100, { text: 'Có áo chưa?' })),
+        pic: pic('vault', at('sign', 160, 50, { text: '(trống trơn)' }), at('minh', 70, 168, { move: 'shake' }), at('tung', 160, 168, { move: 'shake' }), at('ha', 250, 168), at('bubble', 80, 85, { text: 'Có áo chưa?' })),
       },
       {
         text: 'Hà viết lên bảng: “Đang lấy áo…”. Cả đội yên tâm ngồi chơi. Cũng chờ từng ấy phút, mà không ai cằn nhằn nữa.',

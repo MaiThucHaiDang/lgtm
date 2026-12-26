@@ -189,7 +189,7 @@ export default [
     scenes: [
       {
         text: 'Phòng mới có đồ lạ: ô điền tên là một tấm gương. Gương không tự giữ chữ. Nó chỉ soi đúng chữ đang ghi trong cuốn sổ.',
-        pic: pic('gate', at('book', 80, 130, { size: 1.5 }), at('sign', 80, 60, { text: 'sổ: An' }), at('arrow', 160, 110), at('capsule', 240, 120, { size: 1.4 }), at('sign', 240, 50, { text: 'gương: An' })),
+        pic: pic('gate', at('book', 80, 130, { size: 1.5 }), at('sign', 80, 50, { text: 'sổ: An' }), at('arrow', 160, 110), at('capsule', 240, 120, { size: 1.4 }), at('sign', 240, 50, { text: 'gương: An' })),
       },
       {
         text: 'Khách nói tên mới thì phải có người chép vào sổ. Sổ đổi, gương đổi theo ngay. Thiếu người chép, khách nói khản cổ mà gương vẫn đứng yên.',
@@ -283,7 +283,7 @@ export default [
       },
       {
         text: 'Cuốn sổ là state. Tấm gương là ô có value. Người chép sổ là onChange. Đủ cả ba thì gõ mới ra chữ.',
-        pic: pic('gate', at('book', 60, 130, { size: 1.3 }), at('sign', 60, 56, { text: 'name' }), at('capsule', 170, 120, { size: 1.3 }), at('sign', 170, 46, { text: 'value={name}' }), at('tung', 270, 168), at('sign', 262, 46, { text: 'onChange' })),
+        pic: pic('gate', at('book', 60, 130, { size: 1.3 }), at('sign', 60, 56, { text: 'name' }), at('capsule', 170, 120, { size: 1.3 }), at('sign', 165, 46, { text: 'value={name}' }), at('tung', 270, 168), at('sign', 262, 46, { text: 'onChange' })),
         code: [
           { line: "const [name, setName] = useState('');", say: 'Mở cuốn sổ tên name, lúc đầu trống' },
           { line: 'function typeName(e) {', say: 'Người chép sổ, chạy mỗi lần khách gõ' },

@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Sáng nay Hà còn đang vào kho lấy kem. Bảng chưa có gì để vẽ nên trống trơn. Minh đứng đợi một lúc, tưởng tiệm đóng cửa, thế là đi mất.',
-        pic: pic('vault', at('sign', 140, 60, { text: '(trống trơn)' }), at('ha', 60, 168, { size: 0.8, move: 'walk' }), at('minh', 250, 168, { move: 'walk' }), at('bubble', 240, 50, { text: 'Chắc đóng cửa rồi' })),
+        pic: pic('vault', at('sign', 140, 80, { text: '(trống trơn)' }), at('ha', 60, 168, { size: 0.8, move: 'walk' }), at('minh', 250, 168, { move: 'walk' }), at('bubble', 240, 50, { text: 'Chắc đóng cửa rồi' })),
       },
       {
         text: 'Hà làm lại tấm bảng bốn mặt: “Đang lấy kem…”, “Chưa có vị nào”, “Kho kẹt cửa” và “Kem đây!”. Lúc nào cũng quay đúng một mặt ra ngoài.',
@@ -50,7 +50,7 @@ export default [
         id: '05-03-s1c', kind: 'parry', difficulty: 1, intent: 'Quay hai mặt',
         prompt: 'Cùng một lúc, bảng quay mấy mặt ra cho khách xem?',
         options: ['Đúng một mặt', 'Cả bốn mặt', 'Tuỳ hôm đó trời đẹp không'], answer: 'Đúng một mặt',
-        pic: pic('vault', at('sign', 100, 50, { text: 'Đang lấy kem…', color: 'gold' }), at('sign', 220, 100, { text: 'Kem đây!', color: 'good' }), at('minh', 160, 172), at('big', 160, 90, { text: '?' })),
+        pic: pic('vault', at('sign', 100, 50, { text: 'Đang lấy kem…', color: 'gold' }), at('sign', 220, 100, { text: 'Kem đây!', color: 'good' }), at('minh', 160, 172), at('big', 135, 90, { text: '?' })),
         needs: ['ui.four-states'],
         hint: 'Vừa “đang lấy”, vừa “kem đây” thì khách tin câu nào?',
         explain: 'Mỗi lúc chỉ có một sự thật. Hiện hai mặt cùng lúc thì khách rối.',
@@ -136,7 +136,7 @@ export default [
       },
       {
         text: 'Còn một chuyện dễ quên. Cửa đã mở, kem đã ra, mà mẩu giấy “Kho kẹt cửa” vẫn dán đó. Mỗi lần thử lại, phải gỡ mẩu giấy cũ trước.',
-        pic: pic('vault', at('tray', 80, 140, { text: '3 vị', color: 'good' }), at('paper', 170, 80, { size: 1.4, color: 'bad', move: 'shake' }), at('sign', 170, 36, { text: 'Kho kẹt cửa', color: 'bad' }), at('minh', 270, 168), at('bubble', 270, 60, { text: 'Vẫn kẹt hả?' })),
+        pic: pic('vault', at('tray', 80, 140, { text: '3 vị', color: 'good' }), at('paper', 170, 80, { size: 1.4, color: 'bad', move: 'shake' }), at('sign', 165, 36, { text: 'Kho kẹt cửa', color: 'bad' }), at('minh', 270, 168), at('bubble', 270, 60, { text: 'Vẫn kẹt hả?' })),
       },
     ],
     questions: [

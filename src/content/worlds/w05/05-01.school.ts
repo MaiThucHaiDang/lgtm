@@ -393,7 +393,7 @@ export default [
     scenes: [
       {
         text: 'Câu “in ra gì”. Bước 1: gạch dưới mọi chữ await. Bước 2: ở mỗi lời gọi, hỏi có ai đợi không. Không đợi thì dòng dưới chạy trước.',
-        pic: pic('factory', at('paper', 70, 110, { size: 1.5 }), at('tutin', 160, 110, { size: 1.2, move: 'bob' }), at('sign', 230, 50, { text: '1. tìm await' }), at('sign', 230, 100, { text: '2. ai không đợi?', color: 'gold' })),
+        pic: pic('factory', at('paper', 70, 110, { size: 1.5 }), at('tutin', 150, 115, { size: 1.2, move: 'bob' }), at('sign', 230, 50, { text: '1. tìm await' }), at('sign', 230, 100, { text: '2. ai không đợi?', color: 'gold' })),
         code: [
           { line: "cook('Gà', 300);", say: 'Không đợi. Gà sẽ in sau 300 mili giây' },
           { line: "cook('Bò', 100);", say: 'Cũng không đợi. Bò ngủ ít hơn nên in trước' },

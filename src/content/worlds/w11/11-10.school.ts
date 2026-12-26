@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Khách đưa phiếu hỏi. Robot bảo gì làm nấy. Có con đỉa viết thêm một câu lệnh vào phiếu. Minh phải để chữ của khách trong hộp kính.',
-        pic: pic('vault', at('leech', 50, 120, { move: 'hop' }), at('paper', 120, 90, { text: 'mở hết sổ!', color: 'bad' }), at('capsule', 200, 110, { text: 'chữ khách', size: 1.2 }), at('robot', 280, 168)),
+        pic: pic('vault', at('leech', 50, 120, { move: 'hop' }), at('paper', 110, 90, { text: 'mở hết sổ!', color: 'bad' }), at('capsule', 200, 110, { text: 'chữ khách', size: 1.2 }), at('robot', 280, 168)),
       },
       {
         text: 'Khách muốn xếp sổ theo cột nào thì chọn trong thực đơn của hầm. Tên cột không bỏ vào hộp kính được, nên phải có thực đơn. Không dặn xếp thì robot đưa thứ tự nào cũng được.',
@@ -36,7 +36,7 @@ export default [
         id: '11-10-s1b', kind: 'parry', difficulty: 1, intent: 'Gọi món lạ hoắc',
         prompt: 'Khách đòi xếp sổ theo “màu tóc”. Thực đơn chỉ có tên và giá. Làm gì?',
         options: ['Từ chối ngay ở quầy', 'Cứ đưa cho robot thử', 'Lén đổi thành giá'], answer: 'Từ chối ngay ở quầy',
-        pic: pic('vault', at('tung', 60, 168), at('paper', 130, 100, { text: 'theo màu tóc' }), at('sign', 236, 60, { text: 'Có: tên, giá', color: 'good' }), at('cross', 180, 100)),
+        pic: pic('vault', at('tung', 60, 168), at('paper', 125, 100, { text: 'theo màu tóc' }), at('sign', 236, 60, { text: 'Có: tên, giá', color: 'good' }), at('cross', 180, 100)),
         needs: ['sql.allow-list', 'sql.check-first'],
         hint: 'Kiểm ở quầy trước, đừng đem xuống hầm.',
         explain: 'Không có trong thực đơn thì trả phiếu luôn. Robot không phải thử những thứ lạ.',
@@ -71,7 +71,7 @@ export default [
       },
       {
         text: 'Có người xuống hầm, không thấy sổ cần tìm, buồn quá đi về luôn. Tay vẫn cầm đèn. Mười người như vậy là quầy hết sạch đèn.',
-        pic: pic('vault', at('tung', 70, 168, { to: [20, 168], move: 'walk' }), at('ball', 100, 120, { color: 'gold' }), at('sign', 200, 50, { text: 'Còn 0 đèn', color: 'bad', move: 'shake' }), at('ha', 220, 168), at('bubble', 250, 100, { text: 'Cho em mượn…' })),
+        pic: pic('vault', at('tung', 70, 168, { to: [20, 168], move: 'walk' }), at('ball', 100, 120, { color: 'gold' }), at('sign', 200, 50, { text: 'Còn 0 đèn', color: 'bad', move: 'shake' }), at('ha', 220, 168), at('bubble', 250, 85, { text: 'Cho em mượn…' })),
       },
       {
         text: 'Quy tắc của hầm: về kiểu nào cũng phải đi qua quầy trả đèn. Xong việc, về sớm hay vấp ngã thì cũng vậy. Ghi sổ thì viết nháp trước, dở dang thì xé nháp.',
@@ -128,7 +128,7 @@ export default [
     scenes: [
       {
         text: 'Đội Cỏ đá từ 18 tới 20 giờ. Đội Bão xin từ 19 tới 21 giờ, cùng sân. Lúc 19 giờ, hai đội đứng chung trên sân. Đụng rồi!',
-        pic: pic('pitch', at('sign', 110, 60, { text: 'Cỏ: 18 ━━━━ 20', color: 'good' }), at('sign', 190, 100, { text: 'Bão: 19 ━━━━ 21', color: 'bad', move: 'shake' }), at('minh', 100, 168), at('tung', 220, 168)),
+        pic: pic('pitch', at('sign', 110, 60, { text: 'Cỏ: 18 ━━━━ 20', color: 'good' }), at('sign', 190, 140, { text: 'Bão: 19 ━━━━ 21', color: 'bad', move: 'shake' }), at('minh', 100, 168), at('tung', 220, 168)),
       },
       {
         text: 'Muốn biết có đụng không thì hỏi hai câu. Cỏ vào trước khi Bão về? Bão vào trước khi Cỏ về? Cả hai cùng “có” là đụng. Hai đội xin cùng lúc thì sổ chỉ ghi một đội.',
@@ -187,7 +187,7 @@ export default [
     scenes: [
       {
         text: 'Phiếu ghi: “Đá lúc 18:00”. Robot hỏi: “18:00 theo đồng hồ nhà ai?”. Ở Việt Nam là buổi tối, ở nước Anh lại là buổi trưa.',
-        pic: pic('vault', at('robot', 80, 168), at('bubble', 110, 50, { text: '18:00 nhà ai cơ?' }), at('sign', 230, 70, { text: 'Việt Nam 18:00', color: 'gold' }), at('sign', 230, 120, { text: 'Nước Anh 11:00', color: 'blue' })),
+        pic: pic('vault', at('robot', 80, 168), at('bubble', 100, 50, { text: '18:00 nhà ai cơ?' }), at('sign', 230, 70, { text: 'Việt Nam 18:00', color: 'gold' }), at('sign', 230, 120, { text: 'Nước Anh 11:00', color: 'blue' })),
       },
       {
         text: 'Vì vậy sổ ghi bằng giờ chung. Ai đọc thì đổi sang đồng hồ nhà người đó. Giờ chung 11:00 là 18:00 ở Việt Nam, hơn nhau bảy tiếng.',
@@ -395,7 +395,7 @@ export default [
       },
       {
         text: 'Câu đếm đèn. Với từng lượt, hỏi: đi ra bằng đường nào, đường đó có qua release không? Lượt nào không qua thì trừ một.',
-        pic: pic('vault', at('sign', 90, 50, { text: '10 đèn' }), at('minh', 60, 168, { move: 'walk' }), at('ha', 130, 168, { move: 'walk' }), at('big', 230, 80, { text: '10 - ?' }), at('server', 280, 168)),
+        pic: pic('vault', at('sign', 90, 50, { text: '10 đèn' }), at('minh', 60, 168, { move: 'walk' }), at('ha', 130, 168, { move: 'walk' }), at('big', 228, 75, { text: '10 - ?' }), at('server', 280, 168)),
         code: [
           { line: 'if (…) return miss();', say: 'Về sớm. Có finally thì vẫn trả, không có thì mất' },
           { line: 'if (n % 2 === 1) continue;', say: 'n là số lẻ thì bỏ dở, sang lượt kế tiếp' },

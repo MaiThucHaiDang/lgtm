@@ -110,7 +110,7 @@ export default [
     scenes: [
       {
         text: 'Thần có tật xấu. Thấy phiếu thiếu tên là viết “Thiếu tên!” ra giấy, dán lên áo khách.',
-        pic: pic('gate', at('guard', 80, 168), at('minh', 200, 168), at('paper', 200, 120, { size: 0.8 }), at('sign', 200, 50, { text: 'Thiếu tên!', color: 'bad' })),
+        pic: pic('gate', at('guard', 80, 168), at('minh', 200, 168), at('paper', 185, 125, { size: 0.8 }), at('sign', 200, 50, { text: 'Thiếu tên!', color: 'bad' })),
       },
       {
         text: 'Khách điền tên xong, vui vẻ quay lại. Nhưng tờ giấy vẫn dính trên áo. Ai nhìn cũng nói: “Ê, bạn thiếu tên kìa!”.',

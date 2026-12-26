@@ -71,7 +71,7 @@ export default [
       },
       {
         text: 'Ngày thường: diều về ngay. Ngày chậm: ba giây diều mới về, phải nói “chờ chút”. Ngày trống: kho không có con nào, phải treo bảng “Hết diều”.',
-        pic: pic('pitch', at('sign', 60, 60, { text: 'thường', color: 'good' }), at('sign', 160, 60, { text: 'chậm: chờ chút', color: 'gold' }), at('sign', 262, 60, { text: 'trống: chưa có' }), at('robot', 160, 160, { move: 'bob' })),
+        pic: pic('pitch', at('sign', 60, 60, { text: 'thường', color: 'good' }), at('sign', 160, 30, { text: 'chậm: chờ chút', color: 'gold' }), at('sign', 262, 60, { text: 'trống: chưa có' }), at('robot', 160, 160, { move: 'bob' })),
       },
       {
         text: 'Ngày hỏng: hộp về có dán nhãn HỎNG, phải nói với khách. Ngày bặt tin: chẳng ai trả lời. Chờ năm giây thì thôi, báo khách và để nút Thử lại.',
@@ -128,7 +128,7 @@ export default [
     scenes: [
       {
         text: 'Người C xin hai món đồ lạ. Món thứ nhất, Hà la lên: “Làm gì có!”. Món thứ hai, chẳng ai để ý, C cứ thế làm tiếp.',
-        pic: pic('factory', at('robot', 70, 160), at('ha', 250, 168, { move: 'shake' }), at('bubble', 236, 40, { text: 'Làm gì có!' }), at('capsule', 130, 90, { color: 'bad', move: 'bob' }), at('capsule', 170, 90, { move: 'bob' })),
+        pic: pic('factory', at('robot', 70, 160), at('ha', 250, 168, { move: 'shake' }), at('bubble', 236, 40, { text: 'Làm gì có!' }), at('capsule', 110, 90, { color: 'bad', move: 'bob' }), at('capsule', 170, 90, { move: 'bob' })),
       },
       {
         text: 'Loại im lặng mới nguy hiểm. C đeo cái đồng hồ vẽ bằng bút. Ai cũng tưởng có giờ. Tới ngày bặt tin mới biết nó không chạy.',
@@ -402,7 +402,7 @@ export default [
       },
       {
         text: 'Nhắc lại quán mì của Minh. await là chờ nước sôi. forEach phát việc rồi đi luôn. Quên await thì chỉ cầm được tờ phiếu hẹn.',
-        pic: pic('factory', at('minh', 60, 168), at('tray', 120, 140, { move: 'shake' }), at('sign', 120, 60, { text: 'chờ nước sôi' }), at('tung', 230, 168, { move: 'walk' }), at('sign', 236, 60, { text: 'phát việc rồi đi' })),
+        pic: pic('factory', at('minh', 60, 168), at('tray', 120, 140, { move: 'shake' }), at('sign', 110, 60, { text: 'chờ nước sôi' }), at('tung', 230, 168, { move: 'walk' }), at('sign', 236, 60, { text: 'phát việc rồi đi' })),
         code: [
           { line: 'const list = res.json();', say: 'Quên await: đây là phiếu hẹn, chưa phải danh sách' },
           { line: 'kites.forEach(async (k) => {', say: 'Phát việc rồi đi luôn. Dòng dưới chạy trước' },

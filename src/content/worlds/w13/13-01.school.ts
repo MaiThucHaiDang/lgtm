@@ -12,7 +12,7 @@ export default [
       },
       {
         text: 'Thế nên lần nào qua cổng, Minh cũng phải đưa bằng chứng. Vào lần một, đưa. Vào lần hai, đưa lại. Quên đưa thì bác không cho vào.',
-        pic: pic('gate', at('minh', 60, 168), at('band', 102, 104, { move: 'bob', size: 1.2 }), at('guard', 190, 168), at('sign', 190, 40, { text: 'Lần nào cũng đưa', color: 'good' }), at('gate', 284, 168)),
+        pic: pic('gate', at('minh', 60, 168), at('band', 107, 104, { move: 'bob', size: 1.2 }), at('guard', 190, 168), at('sign', 190, 40, { text: 'Lần nào cũng đưa', color: 'good' }), at('gate', 284, 168)),
       },
       {
         text: 'Server y hệt bác. Mỗi request là một lá thư riêng. Server không nhớ lá trước là của ai. Thiếu bằng chứng thì nhận số 401: “Bạn là ai?”.',
@@ -77,7 +77,7 @@ export default [
       },
       {
         text: 'Cách này tên là session. Minh cầm con số, server giữ cuốn sổ. Muốn đuổi ai, bác gạch dòng của họ. Tấm thẻ đó thành vô dụng ngay.',
-        pic: pic('gate', at('book', 90, 146, { size: 1.4 }), at('cross', 90, 80, { size: 1.2, move: 'pulse' }), at('bug', 210, 120, { move: 'shake' }), at('sign', 264, 80, { text: 'Số 13' }), at('sign', 180, 34, { text: 'session = thẻ số + sổ', color: 'good' })),
+        pic: pic('gate', at('book', 90, 146, { size: 1.4 }), at('cross', 95, 80, { size: 1.2, move: 'pulse' }), at('bug', 210, 120, { move: 'shake' }), at('sign', 264, 80, { text: 'Số 13' }), at('sign', 180, 34, { text: 'session = thẻ số + sổ', color: 'good' })),
       },
     ],
     questions: [
@@ -113,7 +113,7 @@ export default [
         id: '13-01-s2c', kind: 'parry', difficulty: 1, intent: 'Đốt cuốn sổ',
         prompt: 'Cuốn sổ của bác bị cháy mất. Chuyện gì xảy ra với những người đang có thẻ?',
         options: ['Ai cũng phải đăng nhập lại', 'Vẫn vào được như thường', 'Mọi thẻ biến thành vàng'], answer: 'Ai cũng phải đăng nhập lại',
-        pic: pic('gate', at('book', 100, 146, { size: 1.4, move: 'shake' }), at('cross', 100, 76, { size: 1.2 }), at('minh', 200, 168), at('ha', 260, 168)),
+        pic: pic('gate', at('book', 100, 146, { size: 1.4, move: 'shake' }), at('cross', 105, 76, { size: 1.2 }), at('minh', 200, 168), at('ha', 260, 168)),
         needs: ['auth.session-lookup', 'auth.session-vs-token'],
         hint: 'Không có sổ thì số 27 là ai?',
         explain: 'Tên chỉ nằm trong sổ. Mất sổ thì không tra được số nào nữa.',
@@ -199,7 +199,7 @@ export default [
       },
       {
         text: 'Nên không có cách nào hết lo. Mỗi cách chỉ dời nỗi lo sang chỗ khác. Và cả hai cách đều phải đưa bằng chứng ở mỗi lần qua cổng.',
-        pic: pic('gate', at('sign', 84, 54, { text: 'Thẻ số: lo cuốn sổ', color: 'gold' }), at('book', 84, 146), at('sign', 236, 54, { text: 'Vòng tay: lo bị chép', color: 'blue' }), at('band', 236, 124, { size: 1.4 })),
+        pic: pic('gate', at('sign', 84, 24, { text: 'Thẻ số: lo cuốn sổ', color: 'gold' }), at('book', 84, 146), at('sign', 236, 54, { text: 'Vòng tay: lo bị chép', color: 'blue' }), at('band', 236, 124, { size: 1.4 })),
       },
     ],
     questions: [
@@ -385,7 +385,7 @@ export default [
     scenes: [
       {
         text: 'Câu đoán kết quả. Bước 1: lá thư có mang bằng chứng không? Bước 2: bác tra sổ hay soi dấu? Bước 3: lúc đó sổ còn dòng ấy không?',
-        pic: pic('gate', at('letter', 44, 100, { move: 'bob' }), at('sign', 44, 48, { text: '1. bằng chứng?' }), at('guard', 160, 168), at('sign', 160, 40, { text: '2. sổ hay dấu?' }), at('book', 270, 150), at('sign', 270, 60, { text: '3. còn dòng?' })),
+        pic: pic('gate', at('letter', 44, 100, { move: 'bob' }), at('sign', 44, 48, { text: '1. bằng chứng?' }), at('guard', 160, 168), at('sign', 160, 20, { text: '2. sổ hay dấu?' }), at('book', 270, 150), at('sign', 270, 60, { text: '3. còn dòng?' })),
         code: [
           { line: 'const sessions = new Map();', say: 'Server bật lại: dòng này chạy lại, sổ trắng tinh' },
           { line: 'sessions.delete(req.cookies.sid);', say: 'Đăng xuất: con số này chết ngay' },

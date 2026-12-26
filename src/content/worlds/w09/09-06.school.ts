@@ -226,7 +226,7 @@ export default [
       },
       {
         text: 'Bác quản kho là file config.js. Chỉ file này được viết process.env. Dấu ! nghĩa là “không có”. Lệnh throw ném lỗi ra, server dừng ngay.',
-        pic: pic('factory', at('guard', 90, 168, { size: 1.2 }), at('sign', 90, 36, { text: 'config.js', color: 'good' }), at('capsule', 180, 96, { text: '.env', move: 'bob' }), at('sign', 262, 80, { text: 'thiếu thì dừng', color: 'gold' })),
+        pic: pic('factory', at('guard', 90, 168, { size: 1.2 }), at('sign', 90, 36, { text: 'config.js', color: 'good' }), at('capsule', 160, 96, { text: '.env', move: 'bob' }), at('sign', 262, 80, { text: 'thiếu thì dừng', color: 'gold' })),
         code: [
           { line: 'const secret = process.env.JWT_SECRET;', say: 'Mở ngăn kéo, lấy chìa' },
           { line: 'if (!secret) {', say: 'Nếu không có chìa' },

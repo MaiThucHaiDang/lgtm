@@ -14,7 +14,7 @@ export default [
       },
       {
         text: 'Lỗi ở tờ giấy. “Ít” là mấy? “Quả” là quả gì? Chữ như vậy gọi là mơ hồ: mỗi người đọc hiểu một kiểu.',
-        pic: pic('pitch', at('paper', 160, 90, { size: 1.8 }), at('big', 70, 80, { text: 'Ít = ?' }), at('big', 255, 80, { text: 'Quả = ?' }), at('minh', 160, 172, { size: 0.8 })),
+        pic: pic('pitch', at('paper', 195, 90, { size: 1.8 }), at('big', 92, 90, { text: 'Ít = ?' }), at('big', 214, 35, { text: 'Quả = ?' }), at('minh', 160, 172, { size: 0.8 })),
       },
     ],
     questions: [
@@ -136,7 +136,7 @@ export default [
       },
       {
         text: 'Hà thêm lý do: “vì bé Na cần trái cây ăn chiều”. Nhờ vậy, chợ hết cả táo thì Tùng biết mua chuối, chứ không mua bánh.',
-        pic: pic('factory', at('sign', 160, 40, { text: 'Vì: bé Na ăn chiều', color: 'gold' }), at('tung', 80, 168), at('bubble', 96, 84, { text: 'À, vậy chuối cũng được!' }), at('tray', 240, 140, { text: 'chuối' })),
+        pic: pic('factory', at('sign', 160, 40, { text: 'Vì: bé Na ăn chiều', color: 'gold' }), at('tung', 80, 168), at('bubble', 96, 74, { text: 'À, vậy chuối cũng được!' }), at('tray', 240, 140, { text: 'chuối' })),
       },
     ],
     questions: [

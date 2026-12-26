@@ -110,7 +110,7 @@ export default [
     scenes: [
       {
         text: 'Minh đặt một cái tủ lắp ráp. Chuyến đầu chỉ có tờ hướng dẫn. Trên đó ghi: cần thêm hai cánh cửa, một hộp sơn.',
-        pic: pic('factory', at('minh', 50, 168), at('paper', 150, 100, { text: 'cần: cửa, cửa, sơn', size: 1.5, move: 'bob' }), at('server', 276, 168)),
+        pic: pic('factory', at('minh', 50, 168), at('paper', 155, 80, { text: 'cần: cửa, cửa, sơn', size: 1.5, move: 'bob' }), at('server', 276, 168)),
       },
       {
         text: 'Minh gửi thêm ba gói để xin ba món. Mỗi gói đi có một gói về. Tổng cộng bốn chuyến, tính cả tờ hướng dẫn.',

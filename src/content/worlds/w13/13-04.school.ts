@@ -128,7 +128,7 @@ export default [
     scenes: [
       {
         text: 'Minh và Hà tình cờ cùng chọn meo123. Xay ra hai cốc y hệt nhau. Kẻ trộm liếc sổ là biết ngay: hai người này chung mật khẩu!',
-        pic: pic('vault', at('minh', 50, 168), at('ha', 118, 168), at('sign', 84, 50, { text: 'Minh: 9f2c…', color: 'bad' }), at('sign', 84, 92, { text: 'Hà: 9f2c…', color: 'bad' }), at('bug', 246, 166, { size: 1.2, move: 'hop' }), at('bubble', 236, 48, { text: 'Hai cốc giống nhau!' })),
+        pic: pic('vault', at('minh', 50, 168), at('ha', 118, 168), at('sign', 84, 50, { text: 'Minh: 9f2c…', color: 'bad' }), at('sign', 84, 87, { text: 'Hà: 9f2c…', color: 'bad' }), at('bug', 246, 166, { size: 1.2, move: 'hop' }), at('bubble', 236, 48, { text: 'Hai cốc giống nhau!' })),
       },
       {
         text: 'Nó còn xay sẵn cả triệu mật khẩu hay gặp ở nhà, ghi thành một bảng. Có sổ rồi thì chỉ việc dò: cốc nào trùng là lộ. Một bảng dùng cho cả câu lạc bộ.',
@@ -388,7 +388,7 @@ export default [
     scenes: [
       {
         text: 'Gặp câu lắp code, bước 1 hỏi: đăng ký hay đăng nhập? Đăng ký hoặc đổi mật khẩu thì lấy thìa mới. Đăng nhập thì dùng lại thìa cũ trong sổ. Bước 2: xay rồi mới ghi hoặc so.',
-        pic: pic('gate', at('sign', 86, 46, { text: 'đăng ký: thìa mới', color: 'good' }), at('capsule', 86, 100, { text: 'randomBytes', move: 'spin' }), at('sign', 232, 46, { text: 'đăng nhập: thìa cũ', color: 'gold' }), at('book', 232, 150, { size: 1.4 })),
+        pic: pic('gate', at('sign', 81, 46, { text: 'đăng ký: thìa mới', color: 'good' }), at('capsule', 86, 100, { text: 'randomBytes', move: 'spin' }), at('sign', 232, 46, { text: 'đăng nhập: thìa cũ', color: 'gold' }), at('book', 232, 150, { size: 1.4 })),
         code: [
           { line: 'const salt = randomBytes(16);', say: 'Đăng ký: thìa mới' },
           { line: 'const salt = user.salt;', say: 'Đăng nhập: thìa cũ của đúng người này' },

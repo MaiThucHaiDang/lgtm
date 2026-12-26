@@ -189,7 +189,7 @@ export default [
         id: '01-03-s4b', kind: 'parry', difficulty: 1, intent: 'Vẽ tờ giấy trắng',
         prompt: 'Hỏi “còn sân nào trống?”. Quầy tìm xong, không còn sân nào. Đóng dấu nhóm mấy?',
         options: ['2', '4', '5'], answer: '2',
-        pic: pic('gate', at('server', 80, 168), at('paper', 200, 100, { text: 'danh sách trống', size: 1.4 }), at('big', 285, 60, { text: '?' })),
+        pic: pic('gate', at('server', 80, 168), at('paper', 190, 100, { text: 'danh sách trống', size: 1.4 }), at('big', 285, 60, { text: '?' })),
         needs: ['http.status-groups'],
         hint: 'Quầy có làm xong việc được nhờ không?',
         explain: 'Việc tìm đã xong. Danh sách trống cũng là một câu trả lời đúng.',

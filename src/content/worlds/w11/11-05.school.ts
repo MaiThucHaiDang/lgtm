@@ -6,15 +6,15 @@ export default [
     scenes: [
       {
         text: 'Sân bóng của Minh có một cuốn sổ ghi mọi lượt đặt. Cuốn sổ dày tới một nghìn dòng. Robot thủ thư giữ cuốn sổ đó.',
-        pic: pic('vault', at('minh', 60, 168), at('robot', 160, 168), at('book', 240, 140, { size: 2, move: 'bob' }), at('sign', 240, 52, { text: '1000 dòng' })),
+        pic: pic('vault', at('minh', 60, 168), at('robot', 160, 168), at('book', 240, 140, { size: 2, move: 'bob' }), at('sign', 240, 42, { text: '1000 dòng' })),
       },
       {
         text: 'Hà bảo: “Cho xem hết!”. Robot vác cả cuốn chạy tới, thở hồng hộc. Mà màn hình điện thoại chỉ hiện được mười dòng.',
-        pic: pic('vault', at('robot', 80, 168, { move: 'shake' }), at('book', 116, 100, { size: 1.8, move: 'shake' }), at('bubble', 90, 36, { text: 'Nặng quá…' }), at('ha', 230, 168), at('phone', 272, 166)),
+        pic: pic('vault', at('robot', 55, 168, { move: 'shake' }), at('book', 116, 100, { size: 1.8, move: 'shake' }), at('bubble', 90, 41, { text: 'Nặng quá…' }), at('ha', 230, 168), at('phone', 272, 166)),
       },
       {
         text: 'Cách hay hơn: mỗi lần chỉ xem một trang, mười dòng thôi. Muốn xem trang 2 thì bỏ qua mười dòng đầu, rồi đọc mười dòng tiếp.',
-        pic: pic('vault', at('robot', 60, 168), at('sign', 156, 50, { text: 'bỏ 10 dòng', color: 'bad' }), at('arrow', 156, 104), at('paper', 246, 110, { size: 1.5, move: 'bob' }), at('sign', 246, 50, { text: 'đọc 10 dòng', color: 'good' })),
+        pic: pic('vault', at('robot', 60, 168), at('sign', 146, 50, { text: 'bỏ 10 dòng', color: 'bad' }), at('arrow', 156, 104), at('paper', 246, 110, { size: 1.5, move: 'bob' }), at('sign', 246, 50, { text: 'đọc 10 dòng', color: 'good' })),
       },
     ],
     questions: [
@@ -50,7 +50,7 @@ export default [
         id: '11-05-s1c', kind: 'parry', difficulty: 1, intent: 'Bỏ mất trang đầu',
         prompt: 'Muốn đọc trang 1 thì robot bỏ qua mấy dòng?',
         options: ['Không bỏ dòng nào', 'Bỏ một dòng', 'Bỏ mười dòng'], answer: 'Không bỏ dòng nào',
-        pic: pic('vault', at('robot', 80, 168), at('book', 170, 130, { size: 1.6 }), at('big', 170, 50, { text: '0?' }), at('minh', 260, 168)),
+        pic: pic('vault', at('robot', 80, 168), at('book', 170, 130, { size: 1.6 }), at('big', 185, 50, { text: '0?' }), at('minh', 260, 168)),
         needs: ['sql.paging'],
         hint: 'Có trang nào đứng trước trang 1 không?',
         explain: 'Trang 1 bắt đầu từ dòng đầu tiên, nên bỏ 0 dòng.',
@@ -136,7 +136,7 @@ export default [
       },
       {
         text: 'Ngoài bìa robot ghi tổng số. Hà tìm những lượt của Minh thì tổng là số lượt của Minh. Không phải cả cuốn, cũng không phải một trang.',
-        pic: pic('vault', at('book', 80, 130, { size: 2 }), at('sign', 80, 46, { text: 'Lượt của Minh: 32', color: 'good' }), at('ha', 180, 168), at('minh', 264, 168, { move: 'hop' })),
+        pic: pic('vault', at('book', 80, 130, { size: 2 }), at('sign', 80, 31, { text: 'Lượt của Minh: 32', color: 'good' }), at('ha', 180, 168), at('minh', 264, 168, { move: 'hop' })),
       },
     ],
     questions: [
@@ -256,7 +256,7 @@ export default [
     scenes: [
       {
         text: 'Lật sổ viết bằng SQL. LIMIT là lấy mấy dòng, OFFSET là bỏ qua mấy dòng. ORDER BY xếp hàng trước, để trang nào cũng ổn định.',
-        pic: pic('vault', at('robot', 60, 168), at('sign', 160, 50, { text: 'OFFSET: bỏ', color: 'bad' }), at('sign', 250, 50, { text: 'LIMIT: lấy', color: 'good' }), at('paper', 250, 116, { size: 1.4, move: 'bob' }), at('book', 160, 130, { size: 1.5 })),
+        pic: pic('vault', at('robot', 60, 168), at('sign', 155, 50, { text: 'OFFSET: bỏ', color: 'bad' }), at('sign', 250, 50, { text: 'LIMIT: lấy', color: 'good' }), at('paper', 250, 116, { size: 1.4, move: 'bob' }), at('book', 160, 130, { size: 1.5 })),
         code: [
           { line: 'const offset = (page - 1) * limit;', say: 'Số trang đứng trước, nhân số dòng mỗi trang' },
           { line: 'const { rows } = await pool.query(', say: 'Nhờ robot đi lấy, các dòng nằm trong rows' },
@@ -279,7 +279,7 @@ export default [
       },
       {
         text: 'Con số ngoài bìa là count(*). Trang trắng là rows bằng []. Cả hai đi chung trong một lá thư 200.',
-        pic: pic('vault', at('book', 80, 130, { size: 1.8 }), at('sign', 80, 46, { text: 'count(*) = 32' }), at('arrow', 160, 100), at('reply', 250, 100, { text: '200', size: 1.2, move: 'bob' })),
+        pic: pic('vault', at('book', 80, 130, { size: 1.8 }), at('sign', 80, 36, { text: 'count(*) = 32' }), at('arrow', 160, 100), at('reply', 250, 100, { text: '200', size: 1.2, move: 'bob' })),
         code: [
           { line: 'SELECT count(*)::int AS n', say: 'Đếm số dòng, đặt tên kết quả là n. ::int nghĩa là số nguyên' },
           { line: 'FROM bookings WHERE name = $1', say: 'Chỉ đếm những dòng khớp tên đang tìm' },
@@ -305,7 +305,7 @@ export default [
         id: '11-05-s5a', kind: 'parry', difficulty: 1, intent: 'Tráo hai chữ',
         prompt: 'Trong SQL, chữ nào là “bỏ qua mấy dòng đầu”?',
         options: ['OFFSET', 'LIMIT', 'ORDER BY'], answer: 'OFFSET',
-        pic: pic('vault', at('robot', 70, 168), at('book', 170, 130, { size: 1.6 }), at('sign', 170, 50, { text: 'bỏ 10 dòng', color: 'bad' }), at('big', 264, 80, { text: '?' })),
+        pic: pic('vault', at('robot', 70, 168), at('book', 170, 130, { size: 1.6 }), at('sign', 170, 45, { text: 'bỏ 10 dòng', color: 'bad' }), at('big', 264, 80, { text: '?' })),
         needs: ['sql.paging'],
         hint: 'LIMIT là lấy mấy dòng. Còn chữ nào nói về dòng bị bỏ?',
         explain: 'OFFSET là số dòng lật bỏ. LIMIT là số dòng lấy về.',
@@ -364,7 +364,7 @@ export default [
         id: '11-05-s5e', kind: 'parry', difficulty: 1, intent: 'Giấu tổng số',
         prompt: 'Con số ghi ngoài bìa sổ là chữ nào trong SQL?',
         options: ['count(*)', 'LIMIT', 'rows[0]'], answer: 'count(*)',
-        pic: pic('vault', at('book', 100, 130, { size: 2 }), at('sign', 100, 46, { text: 'Tổng: 32' }), at('robot', 240, 168)),
+        pic: pic('vault', at('book', 100, 130, { size: 2 }), at('sign', 100, 31, { text: 'Tổng: 32' }), at('robot', 240, 168)),
         needs: ['sql.page-contract'],
         hint: 'Trong tiếng Anh, count nghĩa là đếm.',
         explain: 'count(*) đếm mọi dòng khớp, dù trang này chỉ hiện vài dòng.',

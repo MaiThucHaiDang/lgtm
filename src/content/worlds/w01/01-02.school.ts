@@ -63,7 +63,7 @@ export default [
       },
       {
         text: 'Có nhiều lời dặn thì nối bằng dấu &, đọc là “và”. Kệ sách vẫn là kệ đó, chỉ khác cách lấy.',
-        pic: pic('vault', at('paper', 160, 90, { text: '? màu=đỏ & cỡ=nhỏ', size: 2 }), at('minh', 50, 168)),
+        pic: pic('vault', at('paper', 165, 90, { text: '? màu=đỏ & cỡ=nhỏ', size: 2 }), at('minh', 50, 168)),
       },
     ],
     questions: [

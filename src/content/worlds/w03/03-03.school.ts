@@ -60,7 +60,7 @@ export default [
       },
       {
         text: 'Bàn dài 5 gang: chưa tới, cứ một dãy. Bàn dài đúng 6 gang: tới rồi, bày hai dãy. Bàn 9 gang: vẫn hơn 6, cũng hai dãy.',
-        pic: pic('factory', at('sign', 60, 50, { text: '5: chưa' }), at('sign', 160, 50, { text: '6: tới rồi', color: 'good' }), at('sign', 260, 50, { text: '9: vẫn tính', color: 'good' }), at('tray', 60, 120, { text: 'món' }), at('tray', 146, 120, { text: 'món' }), at('tray', 176, 120, { text: 'món' }), at('tray', 246, 120, { text: 'món' }), at('tray', 276, 120, { text: 'món' })),
+        pic: pic('factory', at('sign', 60, 50, { text: '5: chưa' }), at('sign', 160, 50, { text: '6: tới rồi', color: 'good' }), at('sign', 260, 50, { text: '9: vẫn tính', color: 'good' }), at('tray', 60, 120, { text: 'món' }), at('tray', 141, 120, { text: 'món' }), at('tray', 176, 120, { text: 'món' }), at('tray', 241, 120, { text: 'món' }), at('tray', 276, 120, { text: 'món' })),
       },
       {
         text: 'Còn thẻ ghi “nhiều nhất 6 gang” thì ngược lại. Nó dành cho bàn ngắn, từ 6 gang trở xuống.',
@@ -110,7 +110,7 @@ export default [
       },
       {
         text: 'Tùng làm rơi xấp thẻ rồi nhặt lên lộn xộn. Thẻ “từ 6 gang” nằm cuối cùng. Bàn 12 gang mà chỉ bày hai dãy, trống hoác!',
-        pic: pic('factory', at('tung', 50, 168, { move: 'shake' }), at('sign', 190, 40, { text: 'Từ 10 gang: 4 dãy' }), at('sign', 190, 84, { text: 'Từ 6 gang: 2 dãy', color: 'bad' }), at('bubble', 80, 40, { text: 'Ủa, sao trống vậy?' }), at('tray', 170, 140, { text: 'món' }), at('tray', 220, 140, { text: 'món' })),
+        pic: pic('factory', at('tung', 50, 168, { move: 'shake' }), at('sign', 230, 40, { text: 'Từ 10 gang: 4 dãy' }), at('sign', 190, 84, { text: 'Từ 6 gang: 2 dãy', color: 'bad' }), at('bubble', 80, 40, { text: 'Ủa, sao trống vậy?' }), at('tray', 170, 140, { text: 'món' }), at('tray', 220, 140, { text: 'món' })),
       },
     ],
     questions: [

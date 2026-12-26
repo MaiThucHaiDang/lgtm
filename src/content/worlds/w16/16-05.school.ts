@@ -187,7 +187,7 @@ export default [
       },
       {
         text: 'Cách hai: ghi sổ trước rồi mới đi. Giữa đường thư bay mất. Sổ thì ghi “đã gửi”, nên không ai gửi lại. Minh không có thư nào.',
-        pic: pic('pitch', at('guard', 80, 168, { move: 'shake' }), at('book', 40, 140), at('letter', 150, 80, { to: [240, 20] }), at('minh', 270, 168), at('big', 270, 80, { text: '?' })),
+        pic: pic('pitch', at('guard', 80, 168, { move: 'shake' }), at('book', 40, 140), at('letter', 150, 80, { to: [240, 20] }), at('minh', 270, 168), at('big', 270, 70, { text: '?' })),
       },
       {
         text: 'Không cách nào hoàn hảo cả. Với thư nhắc trận bóng, nhận hai lá thì hơi phiền, không có lá nào thì lỡ trận. Vì vậy sân chọn cách một.',
@@ -380,7 +380,7 @@ export default [
     scenes: [
       {
         text: 'Câu “thư đi đâu”. Bước 1: ai đang đưa thư, bác thật hay người đóng thế? Bước 2: nếu là bác thật thì đọc SMTP_HOST.',
-        pic: pic('gate', at('guard', 60, 168), at('tung', 120, 168), at('big', 90, 60, { text: 'Ai đưa?' }), at('sign', 230, 60, { text: 'SMTP_HOST=?' })),
+        pic: pic('gate', at('guard', 60, 168), at('tung', 120, 168), at('big', 90, 60, { text: 'Ai đưa?' }), at('sign', 255, 60, { text: 'SMTP_HOST=?' })),
         code: [
           { line: 'remind(rows, fake)', say: 'Người đóng thế: thư nằm trong box, khỏi xem env' },
           { line: 'remind(rows, post)', say: 'Bác thật: đi theo env' },

@@ -117,7 +117,7 @@ export default defineLevel({
       id: '01-01-m6', kind: 'parry', difficulty: 1, intent: 'Uống hết màu trang',
       prompt: 'Trang hiện đủ chữ nhưng mất hết màu và bố cục. Trong tab Network, nghi dòng nào?',
       plain: 'Tủ lắp được rồi mà không có sơn. Chuyến nào bị hỏng?',
-      pic: pic('factory', at('leech', 60, 166, { size: 1.3, move: 'bob' }), at('paper', 180, 100, { text: 'chữ đen trên nền trắng', size: 1.5 }), at('big', 280, 60, { text: '?' })),
+      pic: pic('factory', at('leech', 60, 166, { size: 1.3, move: 'bob' }), at('paper', 180, 110, { text: 'chữ đen trên nền trắng', size: 1.5 }), at('big', 280, 60, { text: '?' })),
       options: ['File .css nhận 404', 'File .html nhận 404', 'Một tấm ảnh tải chậm'], answer: 'File .css nhận 404',
       needs: ['http.one-per-file'],
       hint: 'File nào lo phần màu sắc?',

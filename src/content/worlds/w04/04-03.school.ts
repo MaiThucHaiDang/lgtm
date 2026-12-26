@@ -12,7 +12,7 @@ export default [
       },
       {
         text: 'Một con quỷ nhỏ chạy tới. Nó không biết tính. Bảo nó “cộng đi”, nó lấy keo dán hai tấm bìa cạnh nhau. Thành 53!',
-        pic: pic('pitch', at('bug', 60, 120, { size: 1.3, move: 'hop' }), at('bubble', 80, 40, { text: 'Cộng xong rồi!' }), at('paper', 180, 110, { text: '5', size: 1.3 }), at('paper', 214, 110, { text: '3', size: 1.3 }), at('big', 280, 70, { text: '53?', color: 'bad' })),
+        pic: pic('pitch', at('bug', 60, 120, { size: 1.3, move: 'hop' }), at('bubble', 80, 40, { text: 'Cộng xong rồi!' }), at('paper', 180, 110, { text: '5', size: 1.3 }), at('paper', 214, 110, { text: '3', size: 1.3 }), at('big', 275, 70, { text: '53?', color: 'bad' })),
       },
       {
         text: 'Trong code cũng vậy. Số viết trong dấu nháy là tấm bìa, tức là chữ. Hai mẩu chữ gặp dấu cộng thì dính vào nhau.',
@@ -128,7 +128,7 @@ export default [
         id: '04-03-s3a', kind: 'parry', difficulty: 1, intent: 'Đưa sổ trắng tinh',
         prompt: 'Sổ chưa ghi gì về chai chanh. Hà bán chai chanh đầu tiên. Coi số cũ là mấy?',
         options: ['0', '1', '10'], answer: '0',
-        pic: pic('pitch', at('ha', 60, 168), at('book', 160, 130, { size: 1.4 }), at('big', 160, 50, { text: '?' }), at('capsule', 260, 120, { text: 'chanh' })),
+        pic: pic('pitch', at('ha', 60, 168), at('book', 160, 130, { size: 1.4 }), at('big', 165, 50, { text: '?' }), at('capsule', 260, 120, { text: 'chanh' })),
         needs: ['js.count-from-zero'],
         hint: 'Trước chai này, đã bán được mấy chai chanh?',
         explain: 'Chưa bán chai nào thì là 0. Thêm một thành 1.',
@@ -164,7 +164,7 @@ export default [
     scenes: [
       {
         text: 'Muốn vào kho nước phải đưa một trái bóng thật. Quỷ Dễ Dãi gác cửa. Khách đưa tấm hình trái bóng, nó cũng gật: “Giống mà!”.',
-        pic: pic('gate', at('minh', 50, 168), at('paper', 100, 110, { text: 'hình bóng', size: 1.2 }), at('bug', 190, 120, { size: 1.3, move: 'bob' }), at('bubble', 196, 44, { text: 'Giống mà, vào đi!' }), at('gate', 284, 168)),
+        pic: pic('gate', at('minh', 50, 168), at('paper', 110, 110, { text: 'hình bóng', size: 1.2 }), at('bug', 190, 120, { size: 1.3, move: 'bob' }), at('bubble', 196, 44, { text: 'Giống mà, vào đi!' }), at('gate', 284, 168)),
       },
       {
         text: 'Chú gác kỹ tính thì khác. Chú xem hai điều: đúng loại chưa, đúng con số chưa. Tấm hình là giấy, chú lắc đầu.',

@@ -14,7 +14,7 @@ export default [
       },
       {
         text: 'Tùng trả tiền hỏng. Phong bì ghi “CHƯA TRẢ”. Trên đường về, Tùng tẩy chữ CHƯA thành chữ ĐÃ. Nếu quầy tin ngay thì Tùng được đá miễn phí!',
-        pic: pic('gate', at('tung', 66, 168, { move: 'bob' }), at('paper', 170, 78, { text: 'ĐÃ TRẢ', size: 1.6, color: 'bad', move: 'shake' }), at('server', 276, 168), at('bubble', 92, 40, { text: 'Sửa tí thôi mà!' })),
+        pic: pic('gate', at('tung', 66, 168, { move: 'bob' }), at('paper', 170, 83, { text: 'ĐÃ TRẢ', size: 1.6, color: 'bad', move: 'shake' }), at('server', 276, 168), at('bubble', 92, 40, { text: 'Sửa tí thôi mà!' })),
       },
     ],
     questions: [
@@ -67,7 +67,7 @@ export default [
     scenes: [
       {
         text: 'Ngân hàng nghĩ ra cách hay: đóng con dấu sáp lên phong bì. Khuôn dấu chỉ có hai cái. Ngân hàng giữ một, quầy sân giữ một.',
-        pic: pic('vault', at('station', 58, 164), at('big', 118, 80, { text: 'KHUÔN', color: 'gold' }), at('envelope', 170, 140, { size: 1.2 }), at('big', 218, 80, { text: 'KHUÔN', color: 'gold' }), at('server', 280, 168)),
+        pic: pic('vault', at('station', 58, 164), at('big', 118, 80, { text: 'KHUÔN', color: 'gold' }), at('envelope', 170, 140, { size: 1.2 }), at('big', 178, 135, { text: 'KHUÔN', color: 'gold' }), at('server', 280, 168)),
       },
       {
         text: 'Con dấu này rất lạ: hình của nó đổi theo chữ trong thư. Thư khác nhau một chữ thôi là hình con dấu khác hẳn.',

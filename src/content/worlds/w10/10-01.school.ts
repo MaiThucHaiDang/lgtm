@@ -136,7 +136,7 @@ export default [
       },
       {
         text: 'Minh làm cách khác. Nhà có tờ luật ghi: món ăn không được khét. Minh làm chuông theo tờ luật, trước khi robot vào bếp.',
-        pic: pic('factory', at('minh', 60, 168, { move: 'hop' }), at('paper', 120, 100, { text: 'Luật: không khét', size: 1.3 }), at('arrow', 180, 110), at('station', 250, 140, { text: 'chuông', color: 'gold' })),
+        pic: pic('factory', at('minh', 60, 168, { move: 'hop' }), at('paper', 120, 80, { text: 'Luật: không khét', size: 1.3 }), at('arrow', 180, 110), at('station', 250, 140, { text: 'chuông', color: 'gold' })),
       },
     ],
     questions: [

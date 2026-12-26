@@ -161,7 +161,7 @@ export default [
       },
       {
         text: 'Minh sửa lại: “Mỗi hộp 6 cái. Không cho đậu phộng.” Ngắn, rõ, người lạ đọc cũng làm đúng. Lần sau hỏng kiểu mới thì thêm một dòng. Với trợ lý AI, tờ này gọi là rules file.',
-        pic: pic('factory', at('paper', 90, 90, { text: 'hộp 6 cái', size: 1.5, color: 'good' }), at('paper', 180, 90, { text: 'cấm đậu phộng', size: 1.5, color: 'good' }), at('tutin', 270, 120, { move: 'hop' })),
+        pic: pic('factory', at('paper', 90, 90, { text: 'hộp 6 cái', size: 1.5, color: 'good' }), at('paper', 225, 90, { text: 'cấm đậu phộng', size: 1.5, color: 'good' }), at('tutin', 270, 120, { move: 'hop' })),
       },
     ],
     questions: [
@@ -326,7 +326,7 @@ export default [
       },
       {
         text: 'Có cửa bị tháo then mà đèn vẫn xanh. Đọc file cấu hình thì tìm mấy mẹo lén lút này.',
-        pic: pic('factory', at('gate', 90, 168, { text: 'mở toang' }), at('check', 90, 60, { move: 'pulse' }), at('bug', 200, 120, { move: 'hop' }), at('sign', 240, 50, { text: 'cửa giả!', color: 'bad' })),
+        pic: pic('factory', at('gate', 90, 168, { text: 'mở toang' }), at('check', 90, 55, { move: 'pulse' }), at('bug', 200, 120, { move: 'hop' }), at('sign', 240, 50, { text: 'cửa giả!', color: 'bad' })),
         code: [
           { line: 'npm test || true', say: 'Test đỏ cũng coi như xong. Cửa luôn mở' },
           { line: '"test": "echo ok"', say: 'echo chỉ in chữ ok, không chạy test nào' },

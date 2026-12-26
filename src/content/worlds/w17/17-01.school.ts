@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Bệnh án có ba ô. Ô một: khám ở khoa nào. Ô hai: đau ra sao. Ô ba: đau ở chỗ nào.',
-        pic: pic('gate', at('sign', 60, 60, { text: '1. Khoa nào' }), at('sign', 160, 100, { text: '2. Đau ra sao' }), at('sign', 260, 60, { text: '3. Chỗ nào' }), at('ha', 160, 170)),
+        pic: pic('gate', at('sign', 60, 60, { text: '1. Khoa nào' }), at('sign', 160, 90, { text: '2. Đau ra sao' }), at('sign', 260, 60, { text: '3. Chỗ nào' }), at('ha', 160, 170)),
       },
       {
         text: 'Khoa nào cũng có chữ Error ở đuôi. Error là “lỗi”. TypeError là lỗi dùng nhầm loại đồ. ReferenceError là lỗi gọi tên.',

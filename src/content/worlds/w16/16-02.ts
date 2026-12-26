@@ -63,7 +63,7 @@ export default defineLevel({
       id: '16-02-m1', kind: 'parry', difficulty: 1, intent: 'Chìa thẻ còn hạn',
       prompt: 'Lính gác chỉ soi dấu mộc và hạn dùng. Tùng đã bị xoá khỏi sổ, thẻ còn 1 giờ. Tùng gõ cửa thì sao?',
       plain: 'Bác bảo vệ chỉ nhìn thẻ, không gọi hỏi ai. Bác có biết Tùng đã nghỉ không?',
-      pic: pic('gate', at('tung', 60, 168), at('paper', 112, 96, { text: 'thẻ: còn hạn' }), at('guard', 200, 168), at('book', 280, 150), at('sign', 272, 60, { text: 'sổ: không có Tùng' })),
+      pic: pic('gate', at('tung', 60, 168), at('paper', 117, 91, { text: 'thẻ: còn hạn' }), at('guard', 200, 168), at('book', 280, 150), at('sign', 272, 60, { text: 'sổ: không có Tùng' })),
       options: ['Vẫn vào được, vì thẻ thật', 'Bị chặn, vì dấu mộc tự mờ', 'Bị chặn, vì thẻ tự hết hạn', 'Vào được, nhưng thành khách'],
       answer: 'Vẫn vào được, vì thẻ thật',
       needs: ['auth.reread-user', 'auth.token-short-life'],

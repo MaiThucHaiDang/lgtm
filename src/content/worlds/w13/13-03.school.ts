@@ -14,7 +14,7 @@ export default [
       },
       {
         text: 'Bác gác cửa nhìn vé rồi nhìn đồng hồ. Chưa tới giờ hết hạn thì bác mời vào. Tới giờ rồi thì bác lắc đầu, dù vé là vé thật.',
-        pic: pic('gate', at('minh', 56, 168), at('paper', 104, 100, { text: '4 giờ' }), at('guard', 190, 168), at('sign', 264, 60, { text: 'Bây giờ: 3 giờ', color: 'good' }), at('bubble', 186, 40, { text: 'Còn hạn, mời vào!' })),
+        pic: pic('gate', at('minh', 56, 168), at('paper', 104, 100, { text: '4 giờ' }), at('guard', 190, 168), at('sign', 253, 70, { text: 'Bây giờ: 3 giờ', color: 'good' }), at('bubble', 186, 40, { text: 'Còn hạn, mời vào!' })),
       },
     ],
     questions: [
@@ -111,7 +111,7 @@ export default [
         id: '13-03-s2c', kind: 'parry', difficulty: 1, intent: 'Giữ vai cũ',
         prompt: 'Tùng thôi làm nhân viên, sổ đã sửa. Vé cũ in chữ “nhân viên” còn 1 tiếng. Vé ghi gì?',
         options: ['Vẫn là “nhân viên”', 'Tự đổi thành “khách”', 'Tự biến thành giấy trắng'], answer: 'Vẫn là “nhân viên”',
-        pic: pic('gate', at('tung', 60, 168), at('paper', 116, 90, { text: 'nhân viên', size: 1.3 }), at('book', 260, 150), at('sign', 260, 60, { text: 'sổ: khách' })),
+        pic: pic('gate', at('tung', 60, 168), at('paper', 121, 90, { text: 'nhân viên', size: 1.3 }), at('book', 260, 150), at('sign', 260, 60, { text: 'sổ: khách' })),
         needs: ['auth.token-short-life'],
         hint: 'Mực in trên giấy có tự đổi khi cuốn sổ đổi không?',
         explain: 'Vé in lúc nào thì giữ chữ lúc đó. Phải chờ hết hạn, Tùng mới nhận vé mới.',

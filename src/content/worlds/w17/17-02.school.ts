@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Bác sĩ Hà nhờ Tùng khám cho bệnh nhân. Hà viết một tờ phiếu, đặt lên bàn. Tùng lại nhờ robot đi lấy thuốc, đặt thêm một tờ lên trên.',
-        pic: pic('gate', at('ha', 40, 166), at('tung', 120, 166), at('robot', 200, 166), at('paper', 270, 140, { text: 'Hà' }), at('paper', 270, 116, { text: 'Tùng' })),
+        pic: pic('gate', at('ha', 40, 166), at('tung', 120, 166), at('robot', 200, 166), at('paper', 270, 150, { text: 'Hà' }), at('paper', 270, 116, { text: 'Tùng' })),
       },
       {
         text: 'Robot đi được nửa đường thì ngã. Tờ phiếu của robot nằm trên cùng. Lật xuống dưới là thấy ai đã nhờ robot, rồi ai đã nhờ Tùng.',
@@ -14,7 +14,7 @@ export default [
       },
       {
         text: 'Chồng phiếu đó tiếng Anh gọi là stack, tức là “chồng”. Trace là “dấu vết”. Stack trace là dấu vết của chồng việc.',
-        pic: pic('gate', at('paper', 90, 150), at('paper', 90, 128), at('paper', 90, 106, { color: 'bad' }), at('sign', 230, 60, { text: 'stack = chồng' }), at('sign', 230, 116, { text: 'trace = dấu vết' })),
+        pic: pic('gate', at('paper', 90, 150), at('paper', 70, 128), at('paper', 90, 106, { color: 'bad' }), at('sign', 230, 60, { text: 'stack = chồng' }), at('sign', 230, 116, { text: 'trace = dấu vết' })),
       },
     ],
     questions: [
@@ -22,7 +22,7 @@ export default [
         id: '17-02-s1a', kind: 'parry', difficulty: 1, intent: 'Lật ngược chồng phiếu',
         prompt: 'Robot vừa ngã. Phiếu của robot nằm ở đâu?',
         options: ['Dưới cùng', 'Trên cùng', 'Ở giữa'], answer: 'Trên cùng',
-        pic: pic('gate', at('robot', 70, 166, { move: 'shake' }), at('paper', 200, 150), at('paper', 200, 126), at('paper', 200, 102, { color: 'bad' }), at('big', 270, 90, { text: '?' })),
+        pic: pic('gate', at('robot', 70, 166, { move: 'shake' }), at('paper', 200, 150), at('paper', 180, 126), at('paper', 200, 102, { color: 'bad' }), at('big', 270, 90, { text: '?' })),
         needs: ['err.first-mine'],
         hint: 'Việc nào được giao sau thì phiếu đặt lên trên.',
         explain: 'Robot nhận việc sau cùng nên phiếu của nó nằm trên cùng.',
@@ -69,7 +69,7 @@ export default [
       },
       {
         text: 'Bà đồng bảo: “Gọi hãng robot tới mà mắng!”. Đừng nghe. Lật từ trên xuống, gặp tờ đầu tiên của nhà mình thì dừng.',
-        pic: pic('factory', at('tutin', 60, 166), at('bubble', 100, 40, { text: 'Mắng hãng robot đi!' }), at('paper', 220, 96), at('paper', 220, 122), at('paper', 220, 148, { color: 'gold' }), at('arrow', 160, 148)),
+        pic: pic('factory', at('tutin', 60, 166), at('bubble', 100, 40, { text: 'Mắng hãng robot đi!' }), at('paper', 220, 96), at('paper', 200, 122), at('paper', 220, 148, { color: 'gold' }), at('arrow', 160, 148)),
       },
       {
         text: 'Vì sao dừng ở đó? Vì đó là chỗ cuối cùng mình còn làm chủ. Mình đưa nhầm đồ ở đây, nên máy của người khác mới kẹt.',
@@ -273,7 +273,7 @@ export default [
       },
       {
         text: 'Khi hàm tự gọi chính nó mãi, chồng phiếu cao tới tận trần nhà. Máy kêu một câu riêng cho chuyện này.',
-        pic: pic('gate', at('paper', 160, 160), at('paper', 160, 138), at('paper', 160, 116), at('paper', 160, 94), at('paper', 160, 72), at('paper', 160, 50, { color: 'bad', move: 'shake' })),
+        pic: pic('gate', at('paper', 160, 160), at('paper', 140, 138), at('paper', 160, 116), at('paper', 140, 94), at('paper', 160, 82), at('paper', 160, 50, { color: 'bad', move: 'shake' })),
         code: [
           { line: 'function dem(n) {', say: 'Hàm dem' },
           { line: '  return dem(n + 1);', say: 'lại nhờ chính dem làm tiếp, không bao giờ dừng' },

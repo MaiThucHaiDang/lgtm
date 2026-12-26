@@ -57,7 +57,7 @@ export default defineLevel({
       id: '10-05-m1', kind: 'parry', difficulty: 1, intent: 'Rút phích server',
       prompt: 'Bạn tắt hẳn server rồi chạy test. Có một bài vẫn xanh. Đoán đúng nhất là gì?',
       plain: 'Quán dẹp rồi mà đèn “mua được bánh” vẫn xanh. Người kiểm có tới quán không?',
-      pic: pic('gate', at('server', 80, 168), at('cross', 80, 90, { move: 'pulse' }), at('check', 230, 90, { size: 1.6 }), at('big', 280, 60, { text: '?' })),
+      pic: pic('gate', at('server', 80, 168), at('cross', 70, 80, { move: 'pulse' }), at('check', 230, 90, { size: 1.6 }), at('big', 280, 60, { text: '?' })),
       options: ['Bài đó không gửi thư tới server', 'Test xanh nhờ nhớ kết quả lần trước', 'Bài đó đang mong số 500', 'Server tắt thì mọi bài đều xanh'],
       answer: 'Bài đó không gửi thư tới server',
       needs: ['test.real-request', 'test.can-fail'],

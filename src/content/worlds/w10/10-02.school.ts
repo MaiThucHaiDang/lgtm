@@ -159,7 +159,7 @@ export default [
         id: '10-02-s3b', kind: 'parry', difficulty: 1, intent: 'Chỉ nhầm cổng',
         prompt: 'Con bọ vừa thử cổng A. Minh nên thử cổng nào?',
         options: ['Cổng A', 'Cổng B', 'Cổng nào cũng được'], answer: 'Cổng A',
-        pic: pic('gate', at('gate', 80, 168), at('sign', 80, 40, { text: 'Cổng A' }), at('minh', 160, 168), at('band', 196, 110), at('gate', 262, 168), at('sign', 262, 40, { text: 'Cổng B' })),
+        pic: pic('gate', at('gate', 80, 168), at('sign', 80, 40, { text: 'Cổng A' }), at('minh', 160, 168), at('band', 201, 110), at('gate', 262, 168), at('sign', 262, 40, { text: 'Cổng B' })),
         needs: ['test.same-door'],
         hint: 'Mình đang muốn kiểm tra cái cổng nào?',
         explain: 'Cùng một cổng, chỉ đổi người. Như vậy mới biết cổng A có phân biệt được không.',

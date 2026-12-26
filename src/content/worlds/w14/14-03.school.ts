@@ -100,7 +100,7 @@ export default [
         id: '14-03-s2b', kind: 'parry', difficulty: 1, intent: 'Bịa nghĩa của từ',
         prompt: 'Từ idempotent nghĩa là gì?',
         options: ['Lặp lại thì kết quả vẫn như một lần', 'Chỉ được bấm nút đúng một lần', 'Chạy lần sau nhanh hơn lần trước'], answer: 'Lặp lại thì kết quả vẫn như một lần',
-        pic: pic('vault', at('big', 90, 88, { text: '1 lần', color: 'good' }), at('big', 230, 88, { text: '10 lần', color: 'good' }), at('sign', 160, 36, { text: 'như nhau' })),
+        pic: pic('vault', at('big', 75, 88, { text: '1 lần', color: 'good' }), at('big', 230, 88, { text: '10 lần', color: 'good' }), at('sign', 160, 36, { text: 'như nhau' })),
         needs: ['pay.idempotent'],
         hint: 'Nhớ lại cánh cổng nghe mười lần “Mở cổng!”.',
         explain: 'Không cấm lặp lại. Chỉ cần lặp lại mà không làm đổi thêm gì.',

@@ -75,7 +75,7 @@ export default [
       },
       {
         text: 'Có kiểu nới khéo hơn: “Đạt là cao 140, hoặc 130 cũng được”. Nghe hợp lý ghê! Nhưng số sai nay cũng được tính là đúng.',
-        pic: pic('pitch', at('sign', 90, 60, { text: '140', color: 'good' }), at('big', 160, 64, { text: '+' }), at('sign', 230, 60, { text: '130 cũng được', color: 'bad' }), at('bug', 230, 132, { move: 'bob' })),
+        pic: pic('pitch', at('sign', 90, 60, { text: '140', color: 'good' }), at('big', 155, 64, { text: '+' }), at('sign', 230, 60, { text: '130 cũng được', color: 'bad' }), at('bug', 230, 132, { move: 'bob' })),
       },
     ],
     questions: [
@@ -197,7 +197,7 @@ export default [
       },
       {
         text: 'Lỡ vạch 140 sai thật thì sao? Cô quản lý sửa tấm bảng luật trước, ghi rõ sửa gì. Rồi mới vẽ lại thước cho mọi người cùng biết.',
-        pic: pic('pitch', at('ha', 60, 168), at('paper', 150, 90, { text: 'Đã đổi: 140 thành 135', size: 1.3 }), at('arrow', 206, 90), at('sign', 266, 80, { text: 'vạch 135', color: 'good' })),
+        pic: pic('pitch', at('ha', 60, 168), at('paper', 125, 80, { text: 'Đã đổi: 140 thành 135', size: 1.3 }), at('arrow', 206, 90), at('sign', 266, 80, { text: 'vạch 135', color: 'good' })),
       },
     ],
     questions: [
@@ -497,7 +497,7 @@ export default [
         id: '10-04-s6e', kind: 'parry', difficulty: 2, intent: 'Trưng bảng fail 0',
         prompt: 'Bảng đếm ghi: pass 8, fail 0, skipped 3. Việc đầu tiên nên làm là gì?',
         options: ['Tìm chữ .skip trong file test', 'Báo là đã xong, vì fail 0', 'Viết thêm ba bài test mới'], answer: 'Tìm chữ .skip trong file test',
-        pic: pic('factory', at('paper', 90, 100, { text: 'pass 8 fail 0 skipped 3', size: 1.4 }), at('ha', 220, 168), at('bubble', 220, 44, { text: 'Khoan đã…' })),
+        pic: pic('factory', at('paper', 120, 85, { text: 'pass 8 fail 0 skipped 3', size: 1.4 }), at('ha', 220, 168), at('bubble', 220, 44, { text: 'Khoan đã…' })),
         needs: ['test.skip-is-not-pass'],
         hint: 'Ba bài nào chưa được đo? Ai cho chúng nghỉ?',
         explain: 'Tìm ra bài bị bỏ qua, gỡ .skip, rồi chạy lại để biết sự thật.',

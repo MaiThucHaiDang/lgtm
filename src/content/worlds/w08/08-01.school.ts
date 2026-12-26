@@ -128,7 +128,7 @@ export default [
     scenes: [
       {
         text: 'Lâu đài có một trăm phòng kẹo. Xây một trăm kiểu thì mệt lắm. Bác thợ vẽ đúng một bản: “phòng kẹo số mấy đó”.',
-        pic: pic('vault', at('server', 70, 168), at('paper', 160, 90, { text: 'Phòng kẹo số ▢', size: 1.6, color: 'gold' }), at('gate', 264, 168)),
+        pic: pic('vault', at('server', 70, 168), at('paper', 170, 80, { text: 'Phòng kẹo số ▢', size: 1.6, color: 'gold' }), at('gate', 264, 168)),
       },
       {
         text: 'Trước cửa mỗi phòng có biển: dâu, chanh, dừa. Bước vào, nhìn biển rồi bày đúng loại kẹo đó ra. Một bản vẽ, trăm phòng.',

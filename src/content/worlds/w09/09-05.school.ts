@@ -24,7 +24,7 @@ export default [
       },
       {
         text: 'Người của sân có một chiếc vòng tay. Trước cổng có chú lính gác. Có vòng tay thì chú nói “Mời vào!”. Không có thì chú nói “Dừng lại!”.',
-        pic: pic('gate', at('minh', 52, 168), at('band', 92, 108, { size: 1.1, move: 'bob' }), at('guard', 178, 168), at('bubble', 180, 42, { text: 'Có vòng tay! Mời vào!' }), at('gate', 272, 168)),
+        pic: pic('gate', at('minh', 52, 168), at('band', 97, 108, { size: 1.1, move: 'bob' }), at('guard', 178, 168), at('bubble', 180, 42, { text: 'Có vòng tay! Mời vào!' }), at('gate', 272, 168)),
       },
       {
         text: 'Trong server cũng y như vậy. Lá thư đòi xoá sân phải gặp chú gác trước. Không có vòng tay thì nó nhận số 401, nghĩa là “Bạn là ai?”.',
@@ -407,7 +407,7 @@ export default [
       },
       {
         text: 'Câu tìm dòng sai. Đi thử hai lượt: một lượt là bọ, một lượt là Minh. Lượt nào cũng phải gặp đúng một câu trả lời, rồi dừng.',
-        pic: pic('gate', at('bug', 50, 118, { move: 'bob' }), at('minh', 110, 168), at('band', 146, 108), at('guard', 230, 168), at('sign', 230, 40, { text: 'mỗi lượt một câu', color: 'good' })),
+        pic: pic('gate', at('bug', 50, 118, { move: 'bob' }), at('minh', 110, 168), at('band', 151, 108), at('guard', 230, 168), at('sign', 230, 40, { text: 'mỗi lượt một câu', color: 'good' })),
         code: [
           { line: 'res.status(401).end(); // rồi next()', say: 'Sai: “Dừng lại! Mời vào!”. Thiếu return' },
           { line: 'return; // rồi mới res.status(401)', say: 'Sai: bỏ về trước khi nói. Khách chờ mãi' },

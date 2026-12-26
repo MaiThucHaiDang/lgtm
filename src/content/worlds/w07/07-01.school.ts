@@ -118,7 +118,7 @@ export default [
       },
       {
         text: 'Muốn chắc ăn thì trèo lên đài cao, nhìn xuống đếm lâu đài. Chỉ được thấy một cái, và mọi làng đều nằm trong.',
-        pic: pic('pitch', at('minh', 160, 90), at('wall', 160, 168), at('bubble', 200, 30, { text: 'Một! Đủ rồi.' }), at('gate', 270, 168)),
+        pic: pic('pitch', at('minh', 160, 90), at('wall', 160, 168), at('bubble', 220, 20, { text: 'Một! Đủ rồi.' }), at('gate', 270, 168)),
       },
     ],
     questions: [

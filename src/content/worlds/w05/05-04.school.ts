@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Minh mê khủng long đồ chơi. Phố có hai tiệm sinh đôi. Nhìn ảnh quảng cáo thì hai con khủng long giống hệt nhau.',
-        pic: pic('pitch', at('minh', 50, 168, { move: 'hop' }), at('dino', 150, 160), at('dino', 260, 160), at('sign', 150, 40, { text: 'Tiệm Lắp Sẵn', color: 'good' }), at('sign', 262, 40, { text: 'Tiệm Đế Trống', color: 'gold' })),
+        pic: pic('pitch', at('minh', 50, 168, { move: 'hop' }), at('dino', 150, 160), at('dino', 260, 160), at('sign', 140, 40, { text: 'Tiệm Lắp Sẵn', color: 'good' }), at('sign', 262, 40, { text: 'Tiệm Đế Trống', color: 'gold' })),
       },
       {
         text: 'Tiệm Lắp Sẵn ráp xong khủng long rồi mới gửi. Minh mở thùng ra là thấy ngay cả con. Chẳng phải làm gì thêm.',
@@ -75,7 +75,7 @@ export default [
       },
       {
         text: 'Cách hai: cho robot đi ngủ. Robot là JavaScript. Tắt nó rồi mở trang lại. Vẫn thấy khủng long thì tiệm đã lắp. Chỉ thấy cái đế thì robot mới là thợ.',
-        pic: pic('factory', at('robot', 70, 160), at('cross', 70, 80, { size: 1.2, move: 'pulse' }), at('tray', 180, 146), at('big', 260, 80, { text: '?' })),
+        pic: pic('factory', at('robot', 70, 160), at('cross', 70, 70, { size: 1.2, move: 'pulse' }), at('tray', 180, 146), at('big', 260, 80, { text: '?' })),
       },
     ],
     questions: [
@@ -83,7 +83,7 @@ export default [
         id: '05-04-s2a', kind: 'parry', difficulty: 1, intent: 'Trốn sau cái đế',
         prompt: 'Minh cho robot ngủ rồi mở thùng. Trong đó chỉ có cái đế trống. Thường thì ai lắp?',
         options: ['Robot', 'Tiệm', 'Khủng long tự lắp'], answer: 'Robot',
-        pic: pic('factory', at('robot', 70, 160), at('cross', 70, 80), at('tray', 180, 146), at('minh', 280, 168)),
+        pic: pic('factory', at('robot', 70, 160), at('cross', 70, 70), at('tray', 180, 146), at('minh', 280, 168)),
         needs: ['render.who-builds'],
         hint: 'Robot nghỉ thì khủng long mất. Vậy khủng long nhờ ai?',
         explain: 'Không có robot thì không có khủng long. Vậy robot là người lắp.',

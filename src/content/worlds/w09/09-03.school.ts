@@ -51,7 +51,7 @@ export default [
         prompt: 'Nước suối giá 10.000đ. Phiếu ghi “nước suối, 3 chai”. Cô tính bao nhiêu tiền?',
         options: ['3đ', '10.000đ', '30.000đ'], answer: '30.000đ',
         reveal: ['giá: 10.000đ', 'số lượng: 3', '→ 30.000đ'],
-        pic: pic('pitch', at('paper', 78, 80, { text: 'suối, 3 chai', size: 1.2 }), at('sign', 190, 60, { text: 'suối: 10.000đ', color: 'gold' }), at('server', 268, 168)),
+        pic: pic('pitch', at('paper', 73, 80, { text: 'suối, 3 chai', size: 1.2 }), at('sign', 190, 60, { text: 'suối: 10.000đ', color: 'gold' }), at('server', 268, 168)),
         needs: ['trust.server-decides'],
         hint: 'Lấy giá trên bảng nhân với số chai.',
         explain: 'Giá lấy từ bảng, số chai lấy từ phiếu. Nhân lại là ra tổng.',
@@ -190,7 +190,7 @@ export default [
     scenes: [
       {
         text: 'Trên tường dán tờ quy định: “Không tin giá khách ghi”. Tờ quy định như vậy gọi là spec. Nhưng dán giấy rồi, cô có làm đúng không?',
-        pic: pic('pitch', at('paper', 96, 78, { text: 'Không tin giá khách ghi', size: 1.5 }), at('server', 244, 168, { size: 1.1 }), at('big', 244, 50, { text: '?' })),
+        pic: pic('pitch', at('paper', 129, 68, { text: 'Không tin giá khách ghi', size: 1.5 }), at('server', 244, 168, { size: 1.1 }), at('big', 269, 50, { text: '?' })),
       },
       {
         text: 'Tùng thử bằng một phiếu bình thường: nước cam, 1 ly. Cô tính đúng 20.000đ. Tùng yên tâm. Nhưng phiếu đó đâu có ghi giá 1 đồng, nên chưa thử được gì.',
@@ -220,7 +220,7 @@ export default [
         id: '09-03-s4b', kind: 'parry', difficulty: 1, intent: 'Đánh tráo kết quả',
         prompt: 'Nước cam 20.000đ. Tùng thử phiếu “cam, 1 ly, giá 1đ”. Kết quả nào là đạt?',
         options: ['Cô tính 1đ', 'Cô tính 20.000đ', 'Cô tính 20.001đ'], answer: 'Cô tính 20.000đ',
-        pic: pic('pitch', at('paper', 90, 80, { text: 'cam, giá 1đ', color: 'bad', size: 1.2 }), at('sign', 200, 60, { text: 'bảng: 20.000đ', color: 'gold' }), at('server', 264, 168)),
+        pic: pic('pitch', at('paper', 85, 80, { text: 'cam, giá 1đ', color: 'bad', size: 1.2 }), at('sign', 200, 60, { text: 'bảng: 20.000đ', color: 'gold' }), at('server', 264, 168)),
         needs: ['trust.lying-test', 'trust.server-decides'],
         hint: 'Cô tỉnh táo thì nhìn vào đâu?',
         explain: 'Giá 1 đồng bị bỏ qua, tổng vẫn theo bảng giá. Vậy là đạt.',
@@ -396,7 +396,7 @@ export default [
     scenes: [
       {
         text: 'Câu tìm dòng hỏng. Bước 1: tìm mọi chữ req.body. Bước 2: hỏi “ô này khách có được quyết không?”. Ba chấm nghĩa là chép hết, và ô viết sau đè ô viết trước.',
-        pic: pic('pitch', at('paper', 90, 74, { text: 'total: 1, paid: true', size: 1.4, color: 'bad' }), at('arrow', 174, 78), at('sign', 246, 78, { text: '...req.body', color: 'bad', move: 'shake' })),
+        pic: pic('pitch', at('paper', 90, 74, { text: 'total: 1, paid: true', size: 1.4, color: 'bad' }), at('arrow', 174, 78), at('sign', 261, 78, { text: '...req.body', color: 'bad', move: 'shake' })),
         code: [
           { line: '{ total: 40000, ...req.body }', say: 'Phiếu chép sau, nên total của khách đè lên' },
           { line: '{ ...req.body, total: 40000 }', say: 'total an toàn, nhưng các ô lạ khác vẫn lọt vào' },

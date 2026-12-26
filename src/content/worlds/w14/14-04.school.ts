@@ -190,7 +190,7 @@ export default [
     scenes: [
       {
         text: 'Tờ phiếu đi bốn chặng. Một: quầy sân viết phiếu. Hai: Minh mang sang ngân hàng. Ba: Minh mang kết quả về, cô quầy soi. Bốn: cô ghi sổ.',
-        pic: pic('gate', at('sign', 46, 60, { text: '1 viết', color: 'gold' }), at('sign', 122, 60, { text: '2 mang đi', color: 'blue' }), at('sign', 204, 60, { text: '3 quay về', color: 'blue' }), at('sign', 280, 60, { text: '4 ghi sổ', color: 'good' }), at('minh', 60, 168, { to: [270, 168] })),
+        pic: pic('gate', at('sign', 46, 60, { text: '1 viết', color: 'gold' }), at('sign', 122, 60, { text: '2 mang đi', color: 'blue' }), at('sign', 204, 30, { text: '3 quay về', color: 'blue' }), at('sign', 280, 60, { text: '4 ghi sổ', color: 'good' }), at('minh', 60, 168, { to: [270, 168] })),
       },
       {
         text: 'Quầy sân và ngân hàng có chung một khuôn dấu. Ai nhặt được khuôn là tự làm được phiếu giả. Vì vậy khuôn nằm trong ngăn kéo có khoá, không để trên bàn. Lỡ lộ rồi thì phải làm khuôn mới.',
@@ -220,7 +220,7 @@ export default [
         id: '14-04-s4b', kind: 'parry', difficulty: 1, intent: 'Nhảy cóc một chặng',
         prompt: 'Cô quầy ghi sổ và tô bút mực ở chặng nào?',
         options: ['Chặng 1, lúc viết phiếu', 'Chặng 4, sau khi soi xong', 'Chặng 2, lúc Minh đang đi'], answer: 'Chặng 4, sau khi soi xong',
-        pic: pic('gate', at('sign', 46, 60, { text: '1 viết' }), at('sign', 122, 60, { text: '2 mang đi' }), at('sign', 204, 60, { text: '3 quay về' }), at('sign', 280, 60, { text: '4 ?', move: 'pulse', color: 'gold' }), at('ha', 160, 168)),
+        pic: pic('gate', at('sign', 46, 60, { text: '1 viết' }), at('sign', 122, 60, { text: '2 mang đi' }), at('sign', 209, 60, { text: '3 quay về' }), at('sign', 280, 60, { text: '4 ?', move: 'pulse', color: 'gold' }), at('ha', 160, 168)),
         needs: ['pay.hop-checks', 'pay.deposit-holds'],
         hint: 'Phải thấy phiếu cọc và soi phiếu đã.',
         explain: 'Soi hết ở chặng 3, rồi mới ghi sổ ở chặng 4.',

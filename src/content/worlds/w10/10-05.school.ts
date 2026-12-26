@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Minh rút dây điện của một cái đèn. Nó vẫn xanh! Lại gần mới thấy: đó là bóng đèn hỏng, có người lấy sơn xanh quét lên.',
-        pic: pic('factory', at('minh', 70, 168, { move: 'bob' }), at('cross', 130, 130, { move: 'shake' }), at('sign', 130, 40, { text: 'Đã rút dây' }), at('check', 220, 100, { size: 1.8 }), at('bubble', 230, 40, { text: 'Sơn còn ướt nè!' })),
+        pic: pic('factory', at('minh', 70, 168, { move: 'bob' }), at('cross', 130, 130, { move: 'shake' }), at('sign', 120, 40, { text: 'Đã rút dây' }), at('check', 220, 100, { size: 1.8 }), at('bubble', 230, 40, { text: 'Sơn còn ướt nè!' })),
       },
       {
         text: 'Đèn thật thì có lúc xanh, có lúc đỏ. Muốn thử đèn, cứ cố ý làm hỏng một món. Đèn đổi sang đỏ mới là đèn đáng tin.',
@@ -189,7 +189,7 @@ export default [
     scenes: [
       {
         text: 'Chú quản lý không nghe ai nói “xong rồi”. Chú có tờ giấy bảy ô. Ô 1: chuông lắp trước, trò chơi làm sau. Ô 2: chuông đó từng kêu đúng chuyện.',
-        pic: pic('factory', at('paper', 160, 90, { size: 1.8 }), at('sign', 66, 50, { text: '1. Chuông trước' }), at('sign', 254, 50, { text: '2. Từng kêu đúng' }), at('dino', 160, 172)),
+        pic: pic('factory', at('paper', 155, 90, { size: 1.8 }), at('sign', 66, 50, { text: '1. Chuông trước' }), at('sign', 254, 50, { text: '2. Từng kêu đúng' }), at('dino', 160, 172)),
       },
       {
         text: 'Ô 3: không đèn nào đỏ, không ai trốn đo. Ô 4: cây thước còn y như ảnh. Ô 5: đưa món độc thì bị trả lại, sổ vẫn sạch.',
@@ -197,7 +197,7 @@ export default [
       },
       {
         text: 'Ô 6: bày hàng hai lần thì quầy vẫn y hệt, không thừa món nào. Ô 7: vặn đồng hồ theo giờ Việt Nam, mọi đèn vẫn xanh.',
-        pic: pic('factory', at('sign', 80, 44, { text: '6. Bày 2 lần như 1' }), at('sign', 240, 44, { text: '7. Đúng giờ Việt Nam' }), at('tray', 80, 140, { text: '8 món' }), at('tray', 130, 140, { text: '8 món' }), at('check', 240, 110, { size: 1.6, move: 'pulse' })),
+        pic: pic('factory', at('sign', 83, 74, { text: '6. Bày 2 lần như 1' }), at('sign', 240, 44, { text: '7. Đúng giờ Việt Nam' }), at('tray', 80, 140, { text: '8 món' }), at('tray', 130, 140, { text: '8 món' }), at('check', 240, 110, { size: 1.6, move: 'pulse' })),
       },
     ],
     questions: [
@@ -418,7 +418,7 @@ export default [
       },
       {
         text: 'Gặp dòng lạ trong tin báo “đã xong”, hỏi một câu: con số này của lệnh nào? Không có lệnh nào thì đó chỉ là lời nói.',
-        pic: pic('factory', at('robot', 80, 168), at('bubble', 100, 42, { text: 'Xong rồi, tin tôi đi!' }), at('ha', 240, 168), at('bubble', 240, 90, { text: 'Lệnh nào nói vậy?' })),
+        pic: pic('factory', at('robot', 80, 168), at('bubble', 100, 42, { text: 'Xong rồi, tin tôi đi!' }), at('ha', 240, 168), at('bubble', 240, 85, { text: 'Lệnh nào nói vậy?' })),
       },
     ],
     questions: [

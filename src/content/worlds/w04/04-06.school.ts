@@ -111,7 +111,7 @@ export default [
     scenes: [
       {
         text: 'Cú bấm là bong bóng nổi lên mặt hồ. Căng một tấm lưới ở đó là bắt được mọi con cá, kể cả con mới thả.',
-        pic: pic('vault', at('net', 160, 56, { size: 1.4 }), at('dino', 80, 164, { size: 0.6 }), at('capsule', 100, 140, { color: 'blue', to: [100, 60] }), at('dino', 230, 164, { size: 0.6, move: 'hop' }), at('capsule', 250, 140, { color: 'gold', to: [250, 60] })),
+        pic: pic('vault', at('net', 160, 56, { size: 1.4 }), at('dino', 50, 164, { size: 0.6 }), at('capsule', 100, 140, { color: 'blue', to: [100, 60] }), at('dino', 200, 164, { size: 0.6, move: 'hop' }), at('capsule', 250, 140, { color: 'gold', to: [250, 60] })),
       },
       {
         text: 'Nhờ chú gác thì đưa số điện thoại, đừng gọi luôn. Đưa phiếu cho cô Tư thì nhớ nói: “Khoan, đừng dọn bàn!”.',

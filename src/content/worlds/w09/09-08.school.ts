@@ -83,7 +83,7 @@ export default [
       },
       {
         text: 'Khách chọn áo nào là việc của khách. Còn giá tiền và tên người mua thì quầy tự biết. Tên nằm ngay trên vòng tay.',
-        pic: pic('factory', at('minh', 60, 168), at('band', 100, 108, { size: 1.2, move: 'bob' }), at('sign', 220, 60, { text: 'Khách chọn: áo nào', color: 'blue' }), at('sign', 220, 110, { text: 'Quầy quyết: giá, tên', color: 'good' })),
+        pic: pic('factory', at('minh', 60, 168), at('band', 105, 108, { size: 1.2, move: 'bob' }), at('sign', 220, 60, { text: 'Khách chọn: áo nào', color: 'blue' }), at('sign', 220, 110, { text: 'Quầy quyết: giá, tên', color: 'good' })),
       },
       {
         text: 'Đọc hết tờ giấy, ô nào cũng ổn mới viết vào sổ. Viết trước rồi mới thấy sai thì sổ lem nhem hết.',
@@ -209,7 +209,7 @@ export default [
       },
       {
         text: 'Tờ ngắn mới đưa cho khách: “500, thử lại sau nhé”. Đưa nhầm tờ dài thì con bọ biết ngay nhà máy có mấy phòng, cửa nào yếu.',
-        pic: pic('factory', at('reply', 80, 90, { text: '500', size: 1.2 }), at('minh', 80, 168), at('paper', 200, 90, { text: 'hỏng ở phòng 3', move: 'shake' }), at('cross', 200, 90, { size: 1.4 }), at('bug', 280, 130, { move: 'hop' })),
+        pic: pic('factory', at('reply', 80, 90, { text: '500', size: 1.2 }), at('minh', 80, 168), at('paper', 200, 65, { text: 'hỏng ở phòng 3', move: 'shake' }), at('cross', 200, 90, { size: 1.4 }), at('bug', 280, 130, { move: 'hop' })),
       },
     ],
     questions: [
@@ -272,7 +272,7 @@ export default [
       },
       {
         text: 'Mở nắp trạm mua áo ra xem. Tờ giấy của khách tên là req.body. Tên trên vòng tay là req.user.',
-        pic: pic('factory', at('paper', 60, 100, { text: 'req.body' }), at('band', 130, 100, { size: 1.2 }), at('sign', 130, 50, { text: 'req.user' }), at('sign', 236, 60, { text: 'shirts = bảng giá', color: 'good' }), at('book', 260, 164, { text: 'orders' })),
+        pic: pic('factory', at('paper', 60, 100, { text: 'req.body' }), at('band', 130, 100, { size: 1.2 }), at('sign', 120, 50, { text: 'req.user' }), at('sign', 236, 60, { text: 'shirts = bảng giá', color: 'good' }), at('book', 260, 164, { text: 'orders' })),
         code: [
           { line: 'const shirt = shirts[req.body.id];', say: 'Tìm áo khách chọn trong bảng giá của quầy' },
           { line: 'if (!shirt)', say: 'Nếu không có áo nào như vậy' },
@@ -312,7 +312,7 @@ export default [
         id: '09-08-s5b', kind: 'parry', difficulty: 1, intent: 'Đổi tên người mua',
         prompt: 'Tên người mua phải lấy từ vòng tay. Đó là dòng nào?',
         options: ['req.user.id', 'req.body.userId', 'req.params.id'], answer: 'req.user.id',
-        pic: pic('factory', at('minh', 70, 168), at('band', 110, 108, { size: 1.3, move: 'bob' }), at('book', 250, 164, { size: 1.3, text: 'owner: ?' })),
+        pic: pic('factory', at('minh', 70, 168), at('band', 120, 108, { size: 1.3, move: 'bob' }), at('book', 250, 164, { size: 1.3, text: 'owner: ?' })),
         needs: ['trust.server-decides'],
         hint: 'body là tờ giấy khách tự viết. params là số trên địa chỉ.',
         explain: 'Chú gác soi vòng tay xong thì đặt tên vào req.user. Khách không sửa được ô đó.',

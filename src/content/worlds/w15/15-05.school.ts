@@ -14,7 +14,7 @@ export default [
       },
       {
         text: 'Cô gật đầu. Một trang kể đủ ba chuyện: đổi gì, vì sao, và thử bằng cách nào. Thiếu một chuyện là cô hỏi tiếp ngay.',
-        pic: pic('factory', at('sign', 70, 60, { text: '1. Đổi gì?' }), at('sign', 160, 60, { text: '2. Vì sao?' }), at('sign', 254, 60, { text: '3. Thử sao?' }), at('ha', 160, 168)),
+        pic: pic('factory', at('sign', 70, 60, { text: '1. Đổi gì?' }), at('sign', 160, 30, { text: '2. Vì sao?' }), at('sign', 254, 60, { text: '3. Thử sao?' }), at('ha', 160, 168)),
       },
     ],
     questions: [
@@ -67,7 +67,7 @@ export default [
     scenes: [
       {
         text: 'Có hôm Hà mệt, chỉ ghi “sửa linh tinh”. Tuần sau mở ra, chẳng ai nhớ hôm đó sửa gì. Trang sổ thành trang vô dụng.',
-        pic: pic('factory', at('book', 160, 140, { size: 1.5 }), at('sign', 160, 50, { text: 'sửa linh tinh', color: 'bad' }), at('ha', 60, 168), at('bubble', 70, 90, { text: 'Hôm đó sửa gì ta?' })),
+        pic: pic('factory', at('book', 160, 140, { size: 1.5 }), at('sign', 160, 50, { text: 'sửa linh tinh', color: 'bad' }), at('ha', 60, 168), at('bubble', 76, 140, { text: 'Hôm đó sửa gì ta?' })),
       },
       {
         text: 'Hôm khác, robot vừa đổi bột, vừa thay lò, vừa sơn lại tường, rồi mới chụp một tấm. Bánh hỏng! Hỏng vì bột, vì lò hay vì sơn?',
@@ -136,7 +136,7 @@ export default [
       },
       {
         text: 'Chuyện đẹp có ba nhịp. Viết tờ hẹn: bánh phải mềm. Nếm bánh cũ: chưa mềm, đúng là đang thiếu. Rồi mới sửa công thức.',
-        pic: pic('factory', at('sign', 70, 50, { text: '1. Tờ hẹn' }), at('sign', 160, 50, { text: '2. Nếm: chưa đạt', color: 'bad' }), at('sign', 256, 50, { text: '3. Sửa', color: 'good' }), at('tung', 160, 168), at('robot', 260, 168)),
+        pic: pic('factory', at('sign', 70, 50, { text: '1. Tờ hẹn' }), at('sign', 160, 20, { text: '2. Nếm: chưa đạt', color: 'bad' }), at('sign', 256, 50, { text: '3. Sửa', color: 'good' }), at('tung', 160, 168), at('robot', 260, 168)),
       },
     ],
     questions: [
@@ -189,7 +189,7 @@ export default [
     scenes: [
       {
         text: 'Robot hí hửng: “Cho ớt vào bánh đi, đẹp lắm!”. Hà lắc đầu, vì em bé cũng ăn. Hà gạt ớt ra.',
-        pic: pic('factory', at('robot', 80, 168), at('bubble', 100, 44, { text: 'Cho ớt vào nhé!' }), at('ha', 230, 168), at('bubble', 236, 90, { text: 'Không, có em bé!' })),
+        pic: pic('factory', at('robot', 80, 168), at('bubble', 100, 44, { text: 'Cho ớt vào nhé!' }), at('ha', 230, 168), at('bubble', 236, 85, { text: 'Không, có em bé!' })),
       },
       {
         text: 'Hà ghi vào sổ mục “Đã từ chối”: không cho ớt, vì em bé ăn cùng. Ba hôm sau Tùng hỏi, chỉ cần mở sổ là xong.',

@@ -148,7 +148,7 @@ export default [
         id: '06-04-s3c', kind: 'parry', difficulty: 1, intent: 'Trộn chung và riêng',
         prompt: 'Thứ nào nên để ở phòng khách?',
         options: ['Lịch đi chơi của cả nhà', 'Trang sách Minh đọc dở', 'Đèn ngủ của Hà'], answer: 'Lịch đi chơi của cả nhà',
-        pic: pic('gate', at('paper', 70, 100), at('book', 160, 110), at('capsule', 250, 110), at('big', 160, 40, { text: '?' })),
+        pic: pic('gate', at('paper', 70, 100), at('book', 160, 110), at('capsule', 250, 110), at('big', 160, 35, { text: '?' })),
         needs: ['react.state-home', 'react.lift-state'],
         hint: 'Thứ nào nhiều người cùng cần xem?',
         explain: 'Lịch chung thì cả nhà xem. Hai thứ kia mỗi thứ một người dùng.',

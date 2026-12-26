@@ -123,7 +123,7 @@ export default defineLevel({
       id: '13-04-m5', kind: 'parry', difficulty: 2, intent: 'Khoe vừa trộm salt',
       prompt: 'Salt nằm ngay cạnh hash, kẻ trộm chép được cả hai. Vậy salt còn ích gì không?',
       plain: 'Kẻ trộm biết cả thìa gia vị của Minh. Bảng xay sẵn ở nhà của nó có dùng được không?',
-      pic: pic('vault', at('paper', 104, 78, { text: 'scrypt$a1…$41be…', size: 1.5 }), at('bug', 250, 166, { size: 1.2, move: 'bob' }), at('bubble', 236, 46, { text: 'Ta có salt rồi!' })),
+      pic: pic('vault', at('paper', 104, 88, { text: 'scrypt$a1…$41be…', size: 1.5 }), at('bug', 250, 166, { size: 1.2, move: 'bob' }), at('bubble', 236, 46, { text: 'Ta có salt rồi!' })),
       options: ['Còn: nó phải dò lại riêng từng người', 'Hết: biết salt là đọc ngược được hash', 'Hết: phải giấu salt ở một cuốn sổ khác', 'Còn: vì salt tự đổi sau mỗi lần đăng nhập'], answer: 'Còn: nó phải dò lại riêng từng người',
       needs: ['auth.password-hash'],
       hint: 'Salt cần phải bí mật, hay chỉ cần mỗi người một khác?',

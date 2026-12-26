@@ -66,7 +66,7 @@ export default [
       },
       {
         text: 'Tắc kè cứ đòi đọc tên đường trên tờ địa chỉ không có thật. Nó hoảng, ngã lăn, cả quầy đóng cửa. Phải hỏi trước: “Có tờ địa chỉ không? Có thì hãy đọc”.',
-        pic: pic('pitch', at('bug', 90, 130, { size: 1.4, move: 'spin' }), at('big', 170, 70, { text: '!', color: 'bad' }), at('sign', 250, 60, { text: 'Có không? Có mới đọc', color: 'good' }), at('minh', 270, 168)),
+        pic: pic('pitch', at('bug', 90, 130, { size: 1.4, move: 'spin' }), at('big', 170, 100, { text: '!', color: 'bad' }), at('sign', 250, 60, { text: 'Có không? Có mới đọc', color: 'good' }), at('minh', 270, 168)),
       },
     ],
     questions: [
@@ -118,7 +118,7 @@ export default [
       },
       {
         text: 'Có thể dặn sẵn: “Không có ô cỡ ly thì coi như ly vừa”. Khách không nói gì, người pha vẫn biết làm.',
-        pic: pic('factory', at('ha', 60, 168), at('bubble', 100, 40, { text: 'Cho mình một ly!' }), at('sign', 220, 60, { text: 'không nói = ly vừa', color: 'good' }), at('minh', 260, 168)),
+        pic: pic('factory', at('ha', 60, 168), at('bubble', 100, 30, { text: 'Cho mình một ly!' }), at('sign', 220, 60, { text: 'không nói = ly vừa', color: 'good' }), at('minh', 260, 168)),
       },
     ],
     questions: [

@@ -279,7 +279,7 @@ export default [
       },
       {
         text: 'Tờ nháp cũng nói qua client. Tên minus là tờ lệnh “trừ Minh 5 xu”. Tên plus là tờ lệnh “cộng Hà 5 xu”. Hai tờ lệnh SQL đã viết sẵn.',
-        pic: pic('vault', at('paper', 70, 76, { text: 'minus: trừ 5' }), at('paper', 160, 76, { text: 'plus: cộng 5' }), at('robot', 260, 168, { size: 1.1, move: 'bob' }), at('ball', 116, 140)),
+        pic: pic('vault', at('paper', 65, 76, { text: 'minus: trừ 5' }), at('paper', 160, 76, { text: 'plus: cộng 5' }), at('robot', 260, 168, { size: 1.1, move: 'bob' }), at('ball', 116, 140)),
         code: [
           { line: "await client.query('BEGIN');", say: 'Mở tờ nháp' },
           { line: 'await client.query(minus);', say: 'Viết vào nháp: trừ Minh 5 xu' },
@@ -289,7 +289,7 @@ export default [
       },
       {
         text: 'Đá trong sân là try. Có người ngã thì chạy tới catch. Trước khi về luôn đi qua finally. Còn return nghĩa là: tôi về đây.',
-        pic: pic('gate', at('sign', 60, 50, { text: 'try: đá' }), at('sign', 160, 50, { text: 'catch: bị ngã', color: 'bad' }), at('sign', 262, 50, { text: 'finally: trả bóng', color: 'good' }), at('minh', 60, 166), at('tung', 160, 166, { move: 'shake' }), at('ball', 262, 150, { move: 'hop' })),
+        pic: pic('gate', at('sign', 60, 50, { text: 'try: đá' }), at('sign', 160, 20, { text: 'catch: bị ngã', color: 'bad' }), at('sign', 262, 50, { text: 'finally: trả bóng', color: 'good' }), at('minh', 60, 166), at('tung', 160, 166, { move: 'shake' }), at('ball', 262, 150, { move: 'hop' })),
         code: [
           { line: 'try {', say: 'Thử làm những việc sau đây' },
           { line: '} catch {', say: 'Có lỗi thì nhảy tới đây' },

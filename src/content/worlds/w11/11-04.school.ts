@@ -254,7 +254,7 @@ export default [
     scenes: [
       {
         text: 'Hà ở quầy là server. Robot trong bếp là database. Từ giờ ta xếp sân bóng thay cho món ăn. Sổ sân tên là pitches. Cột name là tên, cột price là giá.',
-        pic: pic('factory', at('ha', 56, 168), at('sign', 64, 40, { text: 'server' }), at('sign', 160, 60, { text: 'thực đơn: SORTS', color: 'good' }), at('robot', 262, 168), at('sign', 262, 40, { text: 'database' })),
+        pic: pic('factory', at('ha', 56, 168), at('sign', 64, 40, { text: 'server' }), at('sign', 160, 70, { text: 'thực đơn: SORTS', color: 'good' }), at('robot', 262, 168), at('sign', 262, 40, { text: 'database' })),
         code: [
           { line: "const SORTS = ['name', 'price'];", say: 'Tấm thực đơn: chỉ có hai tên này' },
           { line: 'const sort = req.query.sort;', say: 'Đọc ô “xếp theo” trên phiếu của khách' },
@@ -379,7 +379,7 @@ export default [
     scenes: [
       {
         text: 'Bước 1, tìm chữ của khách: req.query. Bước 2, tìm chỗ so với danh sách. Bước 3, xem database bị hỏi trước hay sau chỗ so.',
-        pic: pic('gate', at('letter', 40, 104, { to: [96, 104] }), at('sign', 60, 44, { text: '1. req.query' }), at('sign', 160, 44, { text: '2. includes', color: 'good' }), at('ha', 160, 168), at('sign', 262, 44, { text: '3. pool.query' }), at('robot', 262, 168)),
+        pic: pic('gate', at('letter', 40, 104, { to: [96, 104] }), at('sign', 60, 44, { text: '1. req.query' }), at('sign', 160, 74, { text: '2. includes', color: 'good' }), at('ha', 160, 168), at('sign', 262, 44, { text: '3. pool.query' }), at('robot', 262, 168)),
         code: [
           { line: 'const sort = req.query.sort;', say: 'Bước 1: chữ của khách' },
           { line: 'if (!SORTS.includes(sort))', say: 'Bước 2: hỏi danh sách của server' },
@@ -391,7 +391,7 @@ export default [
       },
       {
         text: 'Hỏi rồi chọn: sau dấu ? là khi đúng, sau dấu : là khi sai. ASC là nhỏ tới lớn, DESC là lớn tới nhỏ. Bỏ hai chữ đó vào hộp kính thì robot báo lỗi. Dấu ?? là “không có thì lấy cái sau”.',
-        pic: pic('pitch', at('minh', 50, 162), at('sign', 110, 50, { text: 'ASC: 10, 20, 30', color: 'good' }), at('sign', 230, 50, { text: 'DESC: 30, 20, 10', color: 'gold' }), at('ball', 170, 140, { move: 'hop' })),
+        pic: pic('pitch', at('minh', 50, 162), at('sign', 95, 50, { text: 'ASC: 10, 20, 30', color: 'good' }), at('sign', 230, 50, { text: 'DESC: 30, 20, 10', color: 'gold' }), at('ball', 170, 140, { move: 'hop' })),
         code: [
           { line: "const dir = req.query.order === 'desc'", say: 'Khách có gửi đúng chữ desc không?' },
           { line: "  ? 'DESC' : 'ASC';", say: 'Đúng thì DESC, còn lại thì ASC' },

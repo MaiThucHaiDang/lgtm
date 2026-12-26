@@ -6,7 +6,7 @@ export default [
     scenes: [
       {
         text: 'Tiệm bánh cạnh sân bóng có ba thợ. Ai cũng tự nặn bánh bằng tay. Mỗi người nặn một kiểu, cái méo cái tròn.',
-        pic: pic('factory', at('ha', 60, 168), at('minh', 160, 168), at('tung', 260, 168), at('capsule', 60, 90, { color: 'gold' }), at('tray', 160, 96, { text: 'bánh' }), at('capsule', 260, 90, { color: 'bad', move: 'shake' })),
+        pic: pic('factory', at('ha', 60, 168), at('minh', 160, 168), at('tung', 260, 168), at('capsule', 60, 80, { color: 'gold' }), at('tray', 160, 96, { text: 'bánh' }), at('capsule', 260, 80, { color: 'bad', move: 'shake' })),
       },
       {
         text: 'Hà làm ra một cái khuôn. Ai cần thì lấy dùng. Từ nay bánh nào cũng tròn, và không ai phải nghĩ lại cách nặn.',
@@ -132,7 +132,7 @@ export default [
       },
       {
         text: 'Khi có bánh thì cất bảng đi, và mỗi quầy bày theo kiểu của mình. Quầy này xếp tháp, quầy kia xếp hàng. Bảng chung, cách bày riêng.',
-        pic: pic('factory', at('tray', 70, 140, { text: 'bánh', size: 1.3 }), at('tray', 70, 116, { text: 'bánh' }), at('tray', 210, 140, { text: 'bánh' }), at('tray', 260, 140, { text: 'bánh' }), at('check', 160, 70), at('minh', 160, 168)),
+        pic: pic('factory', at('tray', 40, 140, { text: 'bánh', size: 1.3 }), at('tray', 85, 116, { text: 'bánh' }), at('tray', 210, 140, { text: 'bánh' }), at('tray', 260, 140, { text: 'bánh' }), at('check', 160, 70), at('minh', 160, 168)),
       },
     ],
     questions: [

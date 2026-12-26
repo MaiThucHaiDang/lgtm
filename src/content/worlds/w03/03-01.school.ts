@@ -65,7 +65,7 @@ export default [
       },
       {
         text: 'Cỡ nhỏ dành cho đồ đi chung một cặp. “Chung kết” và “5 giờ” là một cặp nên đứng sát nhau. Chuyện khác thì đứng xa ra.',
-        pic: pic('factory', at('sign', 160, 40, { text: 'Chung kết', color: 'gold' }), at('sign', 160, 66, { text: '5 giờ chiều', color: 'gold' }), at('sign', 160, 140, { text: 'Có nước cam' }), at('minh', 50, 168)),
+        pic: pic('factory', at('sign', 160, 35, { text: 'Chung kết', color: 'gold' }), at('sign', 160, 66, { text: '5 giờ chiều', color: 'gold' }), at('sign', 160, 140, { text: 'Có nước cam' }), at('minh', 50, 168)),
       },
     ],
     questions: [
@@ -316,7 +316,7 @@ export default [
       },
       {
         text: 'Khoảng cách kể ai đi với ai. Tìm khoảng nhỏ nhất: hai thứ hai bên nó là một cặp.',
-        pic: pic('factory', at('sign', 160, 34, { text: 'ảnh' }), at('sign', 160, 88, { text: 'tên', color: 'gold' }), at('sign', 160, 112, { text: 'giá', color: 'gold' }), at('sign', 160, 164, { text: 'nút' })),
+        pic: pic('factory', at('sign', 160, 34, { text: 'ảnh' }), at('sign', 160, 83, { text: 'tên', color: 'gold' }), at('sign', 160, 112, { text: 'giá', color: 'gold' }), at('sign', 160, 164, { text: 'nút' })),
         code: [
           { line: '/* ảnh */', say: 'Lời ghi chú cho người đọc, máy bỏ qua' },
           { line: '.anh { margin-bottom: 24px }', say: 'Ảnh cách tên 24: xa' },

@@ -376,7 +376,7 @@ export default [
         id: '07-05-s5f', kind: 'parry', difficulty: 1, intent: 'Lật cuốn sổ mã',
         prompt: 'Trong code server, dòng nào hỏi “mã này đã có trong sổ chưa”?',
         options: ['seen.has(key)', 'seen.set(key, order)', 'crypto.randomUUID()'], answer: 'seen.has(key)',
-        pic: pic('gate', at('server', 70, 168), at('book', 150, 120, { size: 1.4 }), at('sign', 150, 50, { text: 'K1?' }), at('paper', 250, 120)),
+        pic: pic('gate', at('server', 70, 168), at('book', 150, 120, { size: 1.4 }), at('sign', 150, 45, { text: 'K1?' }), at('paper', 250, 120)),
         needs: ['form.lock-while-sending'],
         hint: 'has tiếng Anh là “có”.',
         explain: 'has trả lời có hay không. Có rồi thì đưa lại đơn cũ, khỏi lưu thêm.',

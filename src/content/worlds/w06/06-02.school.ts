@@ -62,7 +62,7 @@ export default [
       },
       {
         text: 'Về lại báo giá. Lại dán bảng. Lại đi chợ. Tùng chạy cả ngày không nghỉ, dù chẳng có khách nào hỏi gì.',
-        pic: pic('pitch', at('sign', 60, 50, { text: 'dán bảng' }), at('arrow', 160, 60), at('sign', 262, 50, { text: 'đi chợ' }), at('tung', 160, 168, { move: 'spin' }), at('sign', 160, 110, { text: 'lại dán bảng', color: 'bad' })),
+        pic: pic('pitch', at('sign', 60, 50, { text: 'dán bảng' }), at('arrow', 160, 60), at('sign', 262, 50, { text: 'đi chợ' }), at('tung', 160, 168, { move: 'spin' }), at('sign', 160, 85, { text: 'lại dán bảng', color: 'bad' })),
       },
       {
         text: 'Khách nhìn bảng thì thấy giá vẫn đúng, nên không ai biết có chuyện. Chỉ cô bán ở chợ kêu trời: “Sao hỏi hoài vậy?”.',
@@ -110,11 +110,11 @@ export default [
     scenes: [
       {
         text: 'Hà dán một tờ giấy dặn lên tủ. Tờ để trống nghĩa là: đi chợ đúng một chuyến lúc mở quán, rồi nghỉ.',
-        pic: pic('pitch', at('ha', 60, 168), at('paper', 150, 100, { size: 1.4 }), at('sign', 150, 40, { text: '(để trống)' }), at('tung', 250, 168), at('bubble', 256, 50, { text: 'Một chuyến thôi!' })),
+        pic: pic('pitch', at('ha', 60, 168), at('paper', 150, 100, { size: 1.4 }), at('sign', 130, 40, { text: '(để trống)' }), at('tung', 250, 168), at('bubble', 256, 50, { text: 'Một chuyến thôi!' })),
       },
       {
         text: 'Hôm khác, Hà ghi lên tờ: “tên món”. Khách hỏi món khác thì Tùng chạy đi hỏi giá món đó. Khách đứng ngắm thôi thì Tùng ngồi yên.',
-        pic: pic('pitch', at('minh', 50, 168), at('bubble', 70, 44, { text: 'Có trà đào không?' }), at('paper', 170, 100, { size: 1.4 }), at('sign', 170, 40, { text: 'tên món', color: 'good' }), at('tung', 260, 168, { move: 'walk' })),
+        pic: pic('pitch', at('minh', 50, 168), at('bubble', 70, 44, { text: 'Có trà đào không?' }), at('paper', 170, 100, { size: 1.4 }), at('sign', 185, 40, { text: 'tên món', color: 'good' }), at('tung', 260, 168, { move: 'walk' })),
       },
       {
         text: 'Còn nếu không có tờ giấy nào trên tủ? Tùng không biết lúc nào nên nghỉ. Dán bảng lần nào là chạy lần đó.',
@@ -137,7 +137,7 @@ export default [
         id: '06-02-s3b', kind: 'parry', difficulty: 1, intent: 'Hỏi món hai lần',
         prompt: 'Tờ giấy ghi “tên món”. Khách đang hỏi trà đào, giờ đổi sang trà sen. Tùng làm gì?',
         options: ['Chạy đi hỏi giá trà sen', 'Ngồi yên', 'Hỏi lại giá trà đào'], answer: 'Chạy đi hỏi giá trà sen',
-        pic: pic('pitch', at('minh', 60, 168), at('bubble', 80, 44, { text: 'Thôi, cho trà sen!' }), at('paper', 180, 100), at('sign', 180, 50, { text: 'tên món' }), at('tung', 260, 168)),
+        pic: pic('pitch', at('minh', 60, 168), at('bubble', 80, 44, { text: 'Thôi, cho trà sen!' }), at('paper', 180, 100), at('sign', 190, 50, { text: 'tên món' }), at('tung', 260, 168)),
         needs: ['react.deps-list'],
         hint: 'Thứ ghi trên tờ giấy có vừa đổi không?',
         explain: 'Tên món đổi, mà tờ giấy bảo canh tên món. Vậy là chạy một chuyến.',
@@ -178,7 +178,7 @@ export default [
         id: '06-02-s4a', kind: 'parry', difficulty: 1, intent: 'Xoá chữ trên giấy',
         prompt: 'Khách đổi món mà bảng không đổi theo. Tờ giấy dặn bị sao?',
         options: ['Quên ghi “tên món”', 'Ghi chữ to quá', 'Dán hơi lệch'], answer: 'Quên ghi “tên món”',
-        pic: pic('pitch', at('minh', 60, 168), at('paper', 170, 100, { size: 1.4 }), at('big', 170, 100, { text: '?' }), at('tung', 270, 168)),
+        pic: pic('pitch', at('minh', 60, 168), at('paper', 140, 100, { size: 1.4 }), at('big', 170, 100, { text: '?' }), at('tung', 270, 168)),
         needs: ['react.deps-list'],
         hint: 'Tùng chỉ canh những gì có ghi trên giấy.',
         explain: 'Không ghi tên món thì Tùng không biết phải chạy khi khách đổi món.',

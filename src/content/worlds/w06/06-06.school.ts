@@ -226,7 +226,7 @@ export default [
       },
       {
         text: 'Dòng return ở cuối effect gọi là cleanup, nghĩa là dọn dẹp. Có mũi tên => là để dành, không có mũi tên là bấm luôn.',
-        pic: pic('pitch', at('sign', 90, 60, { text: '() => … để dành', color: 'good' }), at('sign', 230, 60, { text: 'không mũi tên: bấm luôn', color: 'bad' }), at('ha', 160, 168)),
+        pic: pic('pitch', at('sign', 85, 60, { text: '() => … để dành', color: 'good' }), at('sign', 230, 60, { text: 'không mũi tên: bấm luôn', color: 'bad' }), at('ha', 160, 168)),
         code: [
           { line: 'return () => c.abort();', say: 'Đúng: React giữ, đổi món hay đóng quán mới bấm' },
           { line: 'return c.abort();', say: 'Sai: vừa ra cửa đã gọi về' },
