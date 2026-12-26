@@ -81,13 +81,14 @@ export abstract class Rig3D {
   /** Vỡ giáp: mảnh rời khỏi thân, văng xoáy, đập xuống sàn rồi tan. */
   /** Mảnh giáp kiêm khớp nối của boss này. */
   protected joints3: readonly string[] = []
+  protected chip(o: Object3D) { o.scale.setScalar(0.62) }
   breakArmor(index: number) {
     for (const o of this.armor(index)) {
       if (!o.visible || !(o instanceof Mesh)) continue
       o.updateWorldMatrix(true, false)
       this.stage.fx.debris(o)
       // Giáp nối tay vào thân thì chỉ bong lớp ngoài, còn lại khớp vai nhỏ; giấu hẳn là tay lơ lửng.
-      if (this.joints3.includes(o.name)) o.scale.setScalar(0.62)
+      if (this.joints3.includes(o.name)) this.chip(o)
       else o.visible = false
     }
   }
@@ -132,10 +133,13 @@ class Human extends Rig3D {
   }
   mouth = () => this.top.localToWorld(new Vector3((this.look.mouth[0] - this.piv['head']![0]) * U, (this.piv['head']![1] - this.look.mouth[1]) * U, 0.5))
   center = () => this.world(240, 230, 0.35)
-  protected override joints3 = ['knight', 'king'].includes(this.name) ? ['padL', 'padR'] : []
+  // Dơi mà rụng cả đôi cánh thì chỉ còn cục lông: cánh chỉ rách bớt.
+  protected override joints3 = ['knight', 'king'].includes(this.name) ? ['padL', 'padR'] : this.name === 'bat' ? ['back'] : []
+  private torn = 1
+  protected override chip(o: Object3D) { if (o.name === 'back') this.torn *= 0.84; else super.chip(o) }
   protected armor(stage: number) {
     const p = this.model.parts
-    return (stage === 0 ? [p['padL'] ?? p['back'], p['padR']] : [p['hat']]).filter((x) => x !== undefined)
+    return (stage === 0 ? [p['padL'] ?? p['back'], p['padR']] : [p['hat'] ?? p['back']]).filter((x) => x !== undefined)
   }
   protected animate(t: number, _dt: number, [lx, ly]: Gaze) {
     const { telegraph, strike, hurt, jaw } = this.pose
@@ -153,7 +157,7 @@ class Human extends Rig3D {
       const flap = (this.look.flap ?? 0) * Math.sin(t * (5 + telegraph * 7))
       if (this.look.spin) back.rotation.z = -t * (0.12 + telegraph * 0.8)
       else { back.rotation.z = Math.sin(t * 1.1) * 0.025; back.rotation.x = strike * 0.25 - telegraph * 0.08 + flap }
-      back.scale.set(1 + telegraph * 0.06 + flap, 1 + telegraph * 0.06 - flap * 0.5, 1)
+      back.scale.set(1 + telegraph * 0.06 + flap, 1 + telegraph * 0.06 - flap * 0.5, 1).multiplyScalar(this.torn)
     }
     this.set(this.top, ...this.piv['head']!)
     this.top.position.y += (breath * 2.2 + telegraph * 6 - strike * 8 - jaw * 4 + (this.look.gape ?? 0) * (jaw + telegraph * 0.7 + strike)) * U
@@ -417,7 +421,7 @@ const HUMANS: Record<string, [Look, Partial<Record<string, Pt>>?]> = {
   echo: [{ eyes: [0x5cffd0, 119, 17], mouth: [240, 160], spin: true, float: 5, cloth: [] }], clock: [{ eyes: [0xff5a3a, 103, 18], mouth: [240, 140] }],
   mimic: [{ eyes: [0xffc21e, 152, 50], mouth: [240, 214], swing: 0.7, gape: 9 }, { head: [240, 200], armL: [134, 312], armR: [346, 312] }],
   ice: [{ eyes: [0xff8a2c, 120, 18], mouth: [240, 156], swing: 1.1 }], judge: [{ eyes: [0xff5f6a, 122, 15], mouth: [240, 154], swing: 1.2 }], scribe: [{ eyes: [0x6fc8ff, 117, 16], mouth: [240, 150] }], king: [{ eyes: [0x3cf2b0, 127, 15], mouth: [240, 158] }], lamp: [{ eyes: [0xff6a7a, 67, 8], mouth: [240, 120] }],
-  ghost: [{ eyes: [0xff7a2a, 115, 11], mouth: [240, 142], float: 7, swing: 1.1 }], tailor: [{ eyes: [0xff7bd5, 122, 15], mouth: [240, 152], swing: 1.2 }], bat: [{ eyes: [0xff4fa8, 111, 20], mouth: [240, 156], float: 8, flap: 0.09, cloth: [] }],
+  ghost: [{ eyes: [0xff7a2a, 115, 11], mouth: [240, 142], float: 7, swing: 1.1 }], tailor: [{ eyes: [0xff7bd5, 122, 15], mouth: [240, 152], swing: 1.2 }], bat: [{ eyes: [0xff4fa8, 129, 20], mouth: [240, 174], float: 8, flap: 0.09, cloth: [] }, { head: [240, 190] }],
   octopus: [{ eyes: [0xffb020, 194, 38], mouth: [240, 246], swing: 0.6, float: 2, cloth: [] }, { head: [240, 270], hat: [240, 270], armL: [166, 262], armR: [314, 262], back: [240, 290] }],
 }
 export function makeRig(name: string, stage: Stage3D): Rig3D {

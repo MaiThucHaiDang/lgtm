@@ -266,7 +266,7 @@ export class Fx {
       if (l.t <= 0) l.o.removeFromParent()
       return l.t > 0
     })
-    for (const t of this.tags) if (t.at) { t.at.getWorldPosition(t.sprite.position); t.sprite.position.y -= 0.62; t.sprite.position.z += 0.8 }
+    for (const [i, t] of this.tags.entries()) if (t.at) { t.at.getWorldPosition(t.sprite.position); t.sprite.position.y -= 0.58 + (i % 2) * 0.26; t.sprite.position.z += 0.8 }
   }
   dispose() {
     // Gom ra trước: vừa duyệt vừa gỡ thì danh sách con ngắn lại giữa chừng.

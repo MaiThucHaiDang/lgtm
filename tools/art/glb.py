@@ -82,13 +82,18 @@ FRONT = views((-65, -35, -12, 12, 35, 65), (-25, 5, 40))
 AROUND = views(range(0, 360, 40), (-20, 10, 45))
 
 
+def is_text(o):
+    """Chữ do `lib.text` dựng: vật tên "text". Giảm lưới là mất nét, nên để nguyên."""
+    return o.name.startswith("text")
+
+
 def reduce(objs, budget, around):
     """Giảm lưới: chia ngân sách theo diện tích, vật nhỏ được phần hơn."""
     w = [max(area_of(o), 1e-5) ** 0.55 for o in objs]
     total = sum(w)
     for o, k in zip(objs, w):
         have, want = tris(o), max(40, budget * k / total)
-        if have > want * 1.1:
+        if have > want * 1.1 and not is_text(o):
             lib.mod(o, "DECIMATE", ratio=want / have, use_collapse_triangulate=True)
             lib.apply(o)
     # Gộp hình để tính che khuất trong cùng một mảnh.
@@ -99,7 +104,8 @@ def reduce(objs, budget, around):
         faces += [[base + i for i in p.vertices] for p in o.data.polygons]
     tree = BVHTree.FromPolygons(verts, faces)
     for o in objs:
-        cull(o, tree, AROUND if around else FRONT, -0.12)
+        if not is_text(o):
+            cull(o, tree, AROUND if around else FRONT, -0.12)
     return [o for o in objs if len(o.data.polygons)]
 
 
@@ -255,7 +261,8 @@ def write(rig, parts, budget=36000, size=None, around=False, spread=False):
     # Blender nướng từng vật một, mỗi vật lại nạp cả cảnh: gộp cả con làm một rồi mới nướng.
     names = [n for n in lows if lows[n]]
     # Mảnh vẽ chồng nhau ở cùng một gốc thì tách xa ra, kẻo bóng khe của mảnh này in lên mảnh kia.
-    far = {n: P(i * 1500 if spread else 0, 0) for i, n in enumerate(names)}
+    # Mảnh giáp sẽ rụng cũng tách ra, để chỗ dưới nó không bị in sẵn một vệt tối.
+    far = {n: P(i * 1500 if spread or n in ("padL", "padR", "hat") else 0, 0) for i, n in enumerate(names)}
     for n in names:
         for o in lows[n]:
             o.data.transform(Matrix.Translation(far[n]))

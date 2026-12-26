@@ -480,6 +480,9 @@ def text(body, x, y, d, size, mat, depth=2.0, bevel=0.4, font="mono", rot=0.0, a
     c.size = size * U
     c.extrude = depth * U
     c.bevel_depth = bevel * U
+    if os.environ.get("ART_GLB"):
+        # Bản thời gian thực: nét ít cạnh sẵn từ đầu, khỏi phải giảm lưới làm mất nét chữ.
+        c.resolution_u, c.bevel_depth = 2, 0
     c.align_x = align
     c.align_y = "CENTER"
     o = bpy.data.objects.new("t", c)

@@ -458,7 +458,7 @@ export class Arena3D {
     this.fx.shards(to, 0x3cf2b0, 12)
     this.fx.ring(to, RED, 2.2, 420)
     this.o.cue('hurt')
-    this.hero.flash(0.5)
+    this.hero.flash(0.16)
     this.clock.after(110, () => this.hero.flash(0))
     void this.clock.tween(this.hero.pose, { hurt: 1 }, 80, { back: 160 })
     if (this.minionOn) this.dropMinion()
@@ -552,7 +552,7 @@ export class Arena3D {
   nextRound(index: number) { this.phaseBreak(index); this.recolor(index + 1); this.clock.after(700, () => this.roar()) }
   fall() {
     void this.clock.tween(this.hero.pose, { kneel: 1 }, 700)
-    if (!this.o.calm) void this.clock.tween(this.cam, { push: 0.12, side: -0.7, up: -0.6 }, 1600, { ease: ease.inOut })
+    if (!this.o.calm) void this.clock.tween(this.cam, { push: 0.1, side: -0.4, up: -0.5 }, 1600, { ease: ease.inOut })
     this.clock.after(500, () => this.roar())
   }
 
