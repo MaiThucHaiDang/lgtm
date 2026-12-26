@@ -27,6 +27,18 @@ export function ConceptIcon({ art, color, size = 56 }: { art: string; color: str
   return <img src={url(svg)} width={size} height={size} alt="" />
 }
 
+const boxes = import.meta.glob<string>('./art/chest-*.webp', { eager: true, query: '?url', import: 'default' })
+export type ChestKind = 'wood' | 'silver' | 'gold'
+/** Rương thưởng dựng 3D. `bursting`: đang đóng rồi tự bật nắp. */
+export function ChestPic({ kind, open = false, bursting = false }: { kind: ChestKind; open?: boolean; bursting?: boolean }) {
+  return (
+    <span className={`chest-pic ${bursting ? 'chest-burst' : ''}`} aria-hidden>
+      {(bursting || !open) && <img src={boxes[`./art/chest-${kind}-dong.webp`]} alt="" draggable={false} />}
+      {(bursting || open) && <img className="chest-lit" src={boxes[`./art/chest-${kind}-mo.webp`]} alt="" draggable={false} />}
+    </span>
+  )
+}
+
 const posters = import.meta.glob<string>('../arena/art/posters/*.webp', { eager: true, query: '?url', import: 'default' })
 /** Tranh boss đứng trong cảnh của nó, dùng cho bản đồ. Ghép bằng tools/art/poster.ts. */
 export const poster = (rig: Level['boss']['rig'], scene: World['scene']) => posters[`../arena/art/posters/${rig}-${scene}.webp`]
