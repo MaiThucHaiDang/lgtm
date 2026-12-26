@@ -16,7 +16,7 @@ export interface Slip { q: Question & { kind: 'parry' | 'trace' }; claim: string
 
 /** Câu đọc riêng trên phiếu vẫn hiểu: không bắt nhìn tranh, không phải lời Tự Tin đang cãi, lời giải không nhắc tới đáp án khác. */
 const reads = (q: Question & { kind: 'parry' | 'trace' }) =>
-  !(q.pic && /tranh|hình/i.test(q.prompt)) && !/Tự Tin|trả lời sao/i.test(q.prompt) && ![q.explain, ...Object.values(q.whyWrong)].some((w) => /(?<!\p{L})(kia|còn lại)(?!\p{L})/u.test(w))
+  words(q.prompt) > 4 && !(q.pic && /tranh|hình/i.test(q.prompt)) && !/Tự Tin|trả lời sao/i.test(q.prompt) && ![q.explain, ...Object.values(q.whyWrong)].some((w) => /(?<!\p{L})(kia|còn lại)(?!\p{L})/u.test(w))
 
 const SHOUTS = ['Em làm xong hết rồi! Sếp đóng dấu cho em nha!', 'Chạy ngon lành! Khỏi đọc, đóng dấu đi sếp!', 'Bài này em chắc chín mươi chín phần trăm!']
 

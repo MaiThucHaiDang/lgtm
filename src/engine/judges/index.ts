@@ -16,6 +16,18 @@ export interface Verdict {
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i])
 const ORAL_PARTS = ['what', 'why', 'test'] as const
 
+/** Câu rèn sai ở đâu: mảnh sai đầu tiên, nằm ở ô nào, và nếu nó là mảnh đúng thì chỗ thật của nó. */
+export function forgeMiss(q: Question & { kind: 'forge' }, tokens: readonly string[]): { token: string; at: number; home: number | null } | null {
+  const score = (ok: string[]) => ok.filter((t, i) => t === tokens[i]).length
+  const best = q.accepts.reduce((x, y) => (score(y) > score(x) ? y : x))
+  const bad = [...tokens.keys()].filter((i) => tokens[i] !== best[i])
+  // Mảnh thừa có lời giải riêng thì nói tới nó trước, rồi mới tới mảnh đặt nhầm chỗ.
+  const at = bad.find((i) => !best.includes(tokens[i]!)) ?? bad[0]
+  if (at === undefined) return null
+  const home = best.indexOf(tokens[at]!)
+  return { token: tokens[at]!, at, home: home < 0 ? null : home }
+}
+
 /** Thứ người chơi chọn sai, dưới dạng khoá của `whyWrong`. null là đúng. */
 function wrongKey(q: Question, a: Answer): string | null {
   switch (q.kind) {
@@ -27,10 +39,7 @@ function wrongKey(q: Question, a: Answer): string | null {
     case 'forge': {
       if (a.kind !== 'forge') return ''
       if (q.accepts.some((ok) => same(ok, a.tokens))) return null
-      // Chỗ sai đầu tiên so với cách ghép gần đúng nhất.
-      const score = (ok: string[]) => ok.filter((t, i) => t === a.tokens[i]).length
-      const best = q.accepts.reduce((x, y) => (score(y) > score(x) ? y : x))
-      return a.tokens.find((t, i) => t !== best[i] && t in q.whyWrong) ?? a.tokens.find((t, i) => t !== best[i]) ?? ''
+      return forgeMiss(q, a.tokens)?.token ?? ''
     }
     case 'order':
       return a.kind === 'order' && q.validOrders.some((ok) => same(ok, a.ids)) ? null : 'order'

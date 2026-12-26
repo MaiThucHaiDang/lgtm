@@ -93,6 +93,10 @@ export function findTerms(text: string): (string | { text: string; term: Term })
   for (const m of text.matchAll(PATTERN)) {
     const term = byMatch.get(m[0])!
     // Con số thường trùng với mã trả lời (200 dòng, giá 200) thì không phải từ khó.
+    // Cùng chữ nhưng khác thứ: "nhánh if" không phải nhánh git, hàm start() không phải giờ vào sân.
+    const [ahead, behind] = [text.slice(m.index + m[0].length), text.slice(0, m.index)]
+    if (/^nhánh$/i.test(m[0]) && /^ (if|else|này|kia|đúng|sai)(?!\p{L})/u.test(ahead)) continue
+    if (m[0] === 'start' && (/(hàm |npm )$/.test(behind) || ahead.startsWith('('))) continue
     if (/^\d{3}$/.test(m[0]) && (COUNTED.test(text.slice(m.index + 3)) || PRICED.test(text.slice(0, m.index)))) continue
     if (seen.has(term)) continue
     seen.add(term)

@@ -135,3 +135,5 @@
 /* Đóng Dấu trên máy tính bảng: phiếu nằm giữa bảng chứ không dính trên cùng */
 @media (min-width: 600px) and (min-height: 500px) { .stamp .slip { margin-top: auto; } .stamp-tip, .stamp .volley-why { margin-bottom: auto; } }
 @media (min-width: 600px) and (min-height: 900px) { .slip { max-width: 640px; gap: 16px; padding: 24px 22px 20px; } .slip-ask, .stamp .volley-why { font-size: 1.25rem; } .slip .code { font-size: 1rem; } .slip-claim b, .slip-claim code { font-size: 1.375rem; } }
+/* Code trên phiếu xuống dòng chứ không cuộn ngang: vuốt ngang ở đây là đóng dấu */
+.slip .code { overflow: hidden; } .slip .line { min-width: 0; } .slip .line code { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; padding-left: 1.2em; text-indent: -1.2em; }

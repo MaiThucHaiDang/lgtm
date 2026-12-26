@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { play } from '../audio'
 import type { PipeItem, PipeRequest, Question, QuestionOf } from '../content/schema'
 import type { Resolution } from '../engine/battle'
-import type { Answer } from '../engine/judges'
+import { forgeMiss, type Answer } from '../engine/judges'
 import type { Presented } from '../engine/picker'
 import { mostTellingRun, type PipeRun } from '../engine/pipeline'
 import { Code, highlight, type LineMark } from './Code'
@@ -325,6 +325,7 @@ export function Verdict({ shown, resolution, gentle, onNext, bar, friends }: { f
   const { correct, timedOut, why, answer, crit, damage } = resolution
   const chosen = answer && 'choice' in answer ? answer.choice : answer?.kind === 'spot' ? `Dòng ${answer.line}` : answer?.kind === 'oral' && q.kind === 'oral' ? ORAL.map(([k]) => (answer[k] === q.parts[k].ok ? null : answer[k])).find((x) => x) ?? null : null
   const right = q.kind === 'parry' || q.kind === 'trace' ? q.answer : null
+  const piece = !correct && q.kind === 'forge' && answer?.kind === 'forge' ? forgeMiss(q, answer.tokens) : null
   const box = useRef<HTMLElement>(null)
   useEffect(() => {
     // Lời giải thích là thứ cần đọc nhất lúc này: không để nó nằm khuất bên dưới.
@@ -334,7 +335,8 @@ export function Verdict({ shown, resolution, gentle, onNext, bar, friends }: { f
   return (
     <section ref={box} className={`verdict ${correct ? 'verdict-ok' : 'verdict-bad'}`} aria-live="polite">
       <h3>{timedOut ? 'Hết giờ' : correct ? (damage === 0 ? 'Đúng, nhờ lời giải' : crit ? 'Chí mạng!' : gentle ? 'Đúng rồi!' : 'Trúng đòn!') : gentle ? 'Chưa đúng, không sao!' : 'Dính đòn'}</h3>
-      {!correct && (why || chosen) && <p className="why-wrong">{chosen && <b>{sentence(chosen)}</b>}{why && <Say>{why}</Say>}</p>}
+      {piece && <p className="why-wrong"><code>{highlight(piece.token)}</code> {piece.home === null ? `không hợp ở ô số ${piece.at + 1}. ` : `là mảnh đúng, nhưng chỗ của nó là ô số ${piece.home + 1}, không phải ô số ${piece.at + 1}. `}{why && <Say>{why}</Say>}</p>}
+      {!correct && !piece && (why || chosen) && <p className="why-wrong">{chosen && <b>{sentence(chosen)}</b>}{why && <Say>{why}</Say>}</p>}
       {q.kind === 'trace' && <pre className="reveal">{q.reveal.join('\n')}</pre>}
       <p className="why-right">{right && <b>{sentence(right)}</b>}<Say>{q.explain}</Say></p>
       {!correct && q.plain && <p className="plain"><b>Nói dễ hiểu</b><span>{q.plain}</span></p>}
