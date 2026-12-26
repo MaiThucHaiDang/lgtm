@@ -2,6 +2,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 import { setVolumes } from '../audio'
 import { progress, type Got } from '../save/progress'
 import { award, type Medal } from '../save/medals'
+import { mergeSave } from '../save/merge'
 import { emptySave, loadSave, storeSave, type Save, type Settings } from '../save'
 
 export type Toast = Got | { medal: Medal }
@@ -38,6 +39,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSave(s)
     })
   }, [])
+  // Mở hai cửa sổ cùng lúc: bên nào vừa đổi thì nói cho bên kia gộp vào, để không bên nào ghi đè mất phần của bên nào.
+  const wire = useRef<BroadcastChannel | null>(null)
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return
+    const c = new BroadcastChannel('lgtm-save')
+    c.onmessage = (e: MessageEvent<Save>) => {
+      if (!live.current) return
+      live.current = mergeSave(live.current, e.data)
+      setSave(live.current)
+    }
+    wire.current = c
+    return () => { c.close(); wire.current = null }
+  }, [])
   useEffect(() => {
     if (!save || save === stored.current) return
     stored.current = save
@@ -51,6 +65,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const { save: saved, won } = award(live.current ?? emptySave(), next, at)
     live.current = { ...saved, touched: at }
     setSave(live.current)
+    wire.current?.postMessage(live.current)
     // Nhập bản sao lưu là được cả đống một lúc: báo vài cái thôi, còn lại chờ sẵn trong khay.
     if (won.length > 0 && !shown) setToasts((t) => [...t, ...won.slice(0, 3).map((medal) => ({ medal }))])
     return won

@@ -61,7 +61,7 @@ export function Progress({ onBack, onStudy }: { onBack: () => void; onStudy: (le
                   <h2>{w.topic}<small>{w.title}</small></h2>
                   <Bar t={t} />
                   <p className="viva-dim">{t.strong}/{t.total} nhớ khá{t.weak > 0 && `, ${t.weak} còn yếu`}</p>
-                  {next ? <button type="button" className="ghost" onClick={() => onStudy(next.level)}>{save.levels[next.level]?.learned || save.levels[next.level]?.wins ? 'Ôn' : 'Học'}: {title(next.level)}</button> : <p className="prog-done">Chủ đề này đang vững.</p>}
+                  {next ? <button type="button" className="ghost" onClick={() => onStudy(next.level)}>{save.levels[next.level]?.learned || save.levels[next.level]?.wins ? 'Ôn' : 'Học'}: {title(next.level)}</button> : <p className="prog-done">Chưa có gì cần ôn ở chủ đề này.</p>}
                 </li>
               )
             })}

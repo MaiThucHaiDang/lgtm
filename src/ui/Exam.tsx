@@ -20,11 +20,13 @@ interface Sheet { items: ExamItem[]; shown: Presented[]; ends: number }
 
 /** Đề đang làm dở: lỡ tải lại trang hay máy tắt app thì vào lại vẫn còn. Cùng hạt giống thì ra cùng một đề. */
 const DRAFT = 'lgtm-exam'
+const LATE = 12 * 3600_000
 interface Draft { seed: number; levels: string[]; ends: number; answers: (Answer | null)[] }
 const readDraft = (): Draft | null => {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT) ?? 'null') as Draft | null
-    return d && d.ends > Date.now() && Array.isArray(d.levels) && Array.isArray(d.answers) ? d : null
+    // Quá giờ trong lúc đóng game thì mở ra là nộp luôn những gì đã làm; để lâu quá thì bỏ.
+    return d && d.ends > Date.now() - LATE && Array.isArray(d.levels) && Array.isArray(d.answers) ? d : null
   } catch { return null }
 }
 async function deal(d: Pick<Draft, 'seed' | 'levels'>): Promise<Omit<Sheet, 'ends'>> {
@@ -76,7 +78,7 @@ export function Exam({ onBack, onStudy }: { onBack: () => void; onStudy: (level:
       if (!alive || paper.items.length !== d.answers.length) return
       setAnswers(d.answers)
       setAt(Math.max(0, d.answers.findIndex((a) => !a)))
-      setLeft(Math.ceil((d.ends - Date.now()) / 1000))
+      setLeft(Math.max(0, Math.ceil((d.ends - Date.now()) / 1000)))
       setDraft(d)
       setSheet({ ...paper, ends: d.ends })
     }).catch(() => localStorage.removeItem(DRAFT))

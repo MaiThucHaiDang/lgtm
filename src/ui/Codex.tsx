@@ -11,7 +11,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
   const [open, setOpen] = useState<string | null>(null)
   const known = (id: string) => save.seen.includes(id) || id in save.cards
   const list = concepts
-    .filter((c) => plain([c.title, c.what, c.why, c.smell, c.id].join(' ')).includes(plain(find.trim())))
+    .filter((c) => plain([c.title, c.what, c.why, c.smell, c.id].join(' ')).length > 0 && plain(find).split(/\s+/).filter(Boolean).every((w) => plain([c.title, c.what, c.why, c.smell, c.id].join(' ')).includes(w)))
     .sort((a, b) => Number(known(b.id)) - Number(known(a.id)))
   return (
     <main className="codex">

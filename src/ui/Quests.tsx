@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { play } from '../audio'
 import { chests, current, isDone, type Go, type Quest, type Tally } from '../engine/quests'
+import { dayOf } from '../save/calendar'
 import { board } from '../save/progress'
 import { weekEnds } from '../save/quests'
 import { bonusOf } from '../content/shop'
@@ -22,7 +23,14 @@ const ICONS: Record<Go, string> = {
 
 export function useBoard() {
   const { save } = useStore()
-  const [now] = useState(() => new Date())
+  const [now, setNow] = useState(() => new Date())
+  // App mở qua đêm: sang ngày mới thì đổi bảng nhiệm vụ mà không cần chuyển trang.
+  useEffect(() => {
+    const look = () => setNow((n) => (dayOf(new Date()) === dayOf(n) ? n : new Date()))
+    const timer = window.setInterval(look, 60_000)
+    document.addEventListener('visibilitychange', look)
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', look) }
+  }, [])
   return { ...board(save, now), save }
 }
 

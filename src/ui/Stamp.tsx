@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
-import { play } from '../audio'
 import type { Question } from '../content/schema'
 import type { BattleState } from '../engine/battle'
 import type { Card } from '../engine/srs'
@@ -25,7 +24,7 @@ export function StampPanel({ s, body, onThrow, onNext, onHint, bar, friends }: {
   const ok = mine === card.bin
   const [drag, setDrag] = useState(0)
   const from = useRef<{ x: number; y: number; go: boolean } | null>(null)
-  const give = (bin: number) => { from.current = null; setDrag(0); play('stamp'); onThrow(bin) }
+  const give = (bin: number) => { from.current = null; setDrag(0); onThrow(bin) }
   const send = useRef(give)
   useEffect(() => { send.current = give })
   useEffect(() => {

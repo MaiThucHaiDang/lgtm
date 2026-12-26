@@ -124,7 +124,7 @@ export function Climb({ onLeave }: { onLeave: () => void }) {
             {!room.open ? <button type="button" className="go" onClick={() => { play('hint'); setRoom({ ...room, open: true }) }}>Nói xong, xem đáp án</button> : (
               <>
                 <dl className="climb-answer"><dt>Làm gì</dt><dd>{room.card.what}</dd><dt>Vì sao</dt><dd>{room.card.why}</dd><dt>Test nào bắt</dt><dd>{room.card.test}</dd></dl>
-                <div className="row row-end"><button type="button" className="ghost" onClick={() => grade(room.card, false)}>Chưa nói được</button><button type="button" className="go" onClick={() => grade(room.card, true)}>Nói được, +1 tim</button></div>
+                <div className="row row-end"><button type="button" className="ghost" onClick={() => grade(room.card, false)}>Chưa nói được</button><button type="button" className="go" onClick={() => grade(room.card, true)}>{shown.hearts < MAX_HEARTS ? 'Nói được, +1 tim' : 'Nói được'}</button></div>
               </>
             )}
           </>

@@ -23,7 +23,7 @@ export interface VivaCard {
   first?: number
 }
 
-const ASKS = ['Em giải thích cho thầy phần này: nó làm gì, vì sao cần, test nào bắt nếu sai?', 'Bỏ phần này đi thì cái gì hỏng?', 'Vì sao phải làm như vậy? Làm cách khác được không?', 'Phần này sai thì em phát hiện bằng cách nào?']
+const ASKS = ['Em giải thích cho thầy: ý này là gì, vì sao cần, test nào bắt nếu làm sai?', 'Không làm theo ý này thì cái gì hỏng?', 'Vì sao phải như vậy? Có cách khác không?', 'Làm sai ý này thì em phát hiện bằng cách nào?']
 
 /** Mọi câu hỏi được từ một màn: câu đấu khẩu, dòng code vừa sửa, và từng khái niệm. */
 export function vivaCards(level: Level, conceptById: ReadonlyMap<string, Concept>, rng: Rng): VivaCard[] {

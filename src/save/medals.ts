@@ -43,7 +43,7 @@ const COUNT: Record<Feat['id'], (s: Save) => number> = {
   exam: (s) => Math.max(0, ...(s.exams ?? []).map((e) => e.score)),
   critique: (s) => Object.keys(s.critique ?? {}).length,
   trip: (s) => Object.keys(s.trips ?? {}).length,
-  chest: (s) => Object.keys(s.wallet.income).filter((k) => k.endsWith(':chest')).length,
+  chest: (s) => Object.keys(s.wallet.income).filter((k) => /:chest(-\d)?$/.test(k)).length,
   rank: (s) => rankStars(s.wallet),
   suit: (s) => (s.owned ?? []).filter((id) => id.startsWith('suit-') && id !== 'suit-0').length,
   coins: (s) => earnedTotal(s.wallet),

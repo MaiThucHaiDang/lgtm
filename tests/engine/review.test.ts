@@ -54,3 +54,11 @@ describe('lịch ôn biết ngày thi', () => {
     expect(pullIn({ a: { ...card, due: 30 * DAY }, b: { ...card, due: DAY } }, 0, 12)).toMatchObject({ a: { due: 3 * DAY }, b: { due: DAY } })
   })
 })
+
+test('đặt nhầm ngày thi rồi xoá thì lịch ôn trở về như cũ', () => {
+  const a = { a: { box: 5, due: 15 * DAY, seen: 6, wrong: 0 } }
+  const near = pullIn(a, 0, 4)
+  expect(near['a']!.due).toBe(DAY)
+  expect(pullIn(near, 0, null)).toEqual(a)
+  expect(pullIn({ a: review({ ...a.a, box: 4, due: 0 }, true, 0, 4) }, 0, null)['a']!.due).toBe(15 * DAY)
+})

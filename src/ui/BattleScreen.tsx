@@ -29,6 +29,7 @@ import { Hud, MenuButton } from './Hud'
 import { Meter } from './Meter'
 import { Overdrive } from './Overdrive'
 import { KIND_NAMES, QuestionPanel, Verdict, isTall } from './QuestionPanel'
+import { useOneTap } from './useOneTap'
 import { useRoom } from './useRoom'
 import { Defeat, Victory, type Reward } from './Results'
 import { SettingsPanel } from './Settings'
@@ -223,6 +224,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
         setTaunt(s.volley!.trick.shout)
         break
       case 'thrown':
+        if (s.volley?.slips) play('stamp')
         if (!fx.ok) play('miss')
         break
       case 'trick-end':
@@ -379,7 +381,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
     restart(hardLevel(level), { ...optionsFor('fight', 'minions'), ...hardOptions })
     setScene('battle')
   }
-  const throwAt = useCallback((bin: number) => send({ type: 'throw', bin }), [send])
+  const throwAt = useCallback((bin: number) => { if (overlay === null) send({ type: 'throw', bin }) }, [send, overlay])
   const pickCounter = useCallback((pick: string) => { play('swing'); send({ type: 'counter', pick }) }, [send])
   const closeStory = () => {
     play('swing')
@@ -393,9 +395,10 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
   useRoom(body, story || !inFight ? null : s.status === 'trick' && s.volley?.slips ? `phieu-${s.volley.at}` : asked)
   const volleyBar = <Meter className={`meter-time ${s.untimed ? 'meter-off' : ''}`} read={() => { const v = live.current.volley; return !v || v.picked.length > v.at ? 0 : v.timeLeft / v.timeTotal }} />
   const peek = () => { play('hint'); setOverlay('peek') }
+  const oneTap = useOneTap(`${scene} ${s.status} ${asked} ${s.volley?.at} ${s.items.length} ${overlay} ${story?.index}`)
   const wide = scene === 'loading' || scene === 'intro' || scene === 'finale' || scene === 'done'
   return (
-    <main className={`battle ${wide ? 'battle-cinema' : ''} battle-${scene === 'battle' && story ? 'briefing' : scene} ${isTall(q) && !story ? 'battle-tall' : ''} ${scene !== 'battle' ? '' : s.gentle ? 'battle-learn' : q && 'pic' in q && q.pic && !story ? 'battle-pic' : ''}`} style={{ '--a1': world.accent[0], '--a2': world.accent[1] } as React.CSSProperties}>
+    <main onClickCapture={oneTap} className={`battle ${wide ? 'battle-cinema' : ''} battle-${scene === 'battle' && story ? 'briefing' : scene} ${isTall(q) && !story ? 'battle-tall' : ''} ${scene !== 'battle' ? '' : s.gentle ? 'battle-learn' : q && 'pic' in q && q.pic && !story ? 'battle-pic' : ''}`} style={{ '--a1': world.accent[0], '--a2': world.accent[1] } as React.CSSProperties}>
       <section className="arena" aria-label="Đấu trường">
         <div className="canvas" ref={host} />
         {scene === 'battle' && !story && <Hud s={s} onPause={() => setOverlay('pause')} />}
@@ -491,7 +494,7 @@ export function BattleScreen({ level, world, start, onLeave, onMedals = onLeave,
         </section>
       )}
 
-      {scene === 'finale' && <section className="panel stagecard"><blockquote>{level.boss.defeat}</blockquote><button type="button" className="link" onClick={() => setScene('done')}>Bỏ qua</button></section>}
+      {scene === 'finale' && <section className="panel stagecard"><blockquote>{level.boss.defeat}</blockquote><button type="button" className="link" onClick={() => (climb ? climb.onDone(live.current) : setScene('done'))}>Bỏ qua</button></section>}
 
       {scene === 'done' && reward && (
         <section className="panel stagecard results">
