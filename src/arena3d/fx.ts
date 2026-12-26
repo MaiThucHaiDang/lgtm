@@ -158,6 +158,17 @@ export class Fx {
   }
   /** Một ký tự đứng yên cho màn thắng. Ai gọi thì tự đặt chỗ. */
   glyph(text: string, color: string, size: number) { const s = this.sprite(text, color); this.fit(s, size * 1.25); return s }
+  /** Tấm nền tối mềm mép, đặt sau dòng code lúc thắng cho dễ đọc. */
+  plate(w: number, h: number) {
+    const power = { value: 0 }
+    const m = new Mesh(new PlaneGeometry(w, h), new ShaderMaterial({
+      uniforms: { power }, transparent: true, depthWrite: false, depthTest: false,
+      vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float power; varying vec2 v; void main() { vec2 e = smoothstep(vec2(0.), vec2(.14, .38), min(v, 1. - v)); gl_FragColor = vec4(.004, .005, .014, e.x * e.y * power); }',
+    }))
+    m.renderOrder = 14
+    return { mesh: m, power }
+  }
   private drop(s: Sprite) { s.removeFromParent(); s.material.map?.dispose(); s.material.dispose() }
   private fit(s: Sprite, h: number) { s.scale.set(h * (s.userData['ratio'] as number), h, 1) }
   /** Chữ nảy lên rồi bay đi: sát thương, mã trả lời. */

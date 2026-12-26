@@ -73,6 +73,9 @@ export class Arena3D {
   private readonly boltFrom = new Vector3()
   private boltFree = false
   private finale: { w: number; group: Group } | null = null
+  /** Đèn riêng rọi người chơi: ấm lúc thắng, đỏ thẫm lúc gục. */
+  private readonly spot = { power: 0, sun: 1, party: 0 }
+  private sunPower = 0
   readonly ready: Promise<void>
   currentKind = 'parry'
 
@@ -96,6 +99,7 @@ export class Arena3D {
     this.scene.add(this.place.root)
     // Đèn chính trước trên bên trái, hai đèn ven màu cảnh ở sau lưng, trời và đất hắt nhẹ.
     this.sun = new DirectionalLight(M.key, M.keyPower)
+    this.sunPower = M.keyPower
     this.sun.position.set(-3.2, 7.5, 7)
     this.sun.target.position.set(-0.3, 1.2, 0)
     this.sun.castShadow = true
@@ -187,8 +191,11 @@ export class Arena3D {
     this.hero.root.scale.setScalar(1.42)
     this.minionAt.set(vw * 0.02, Math.min(2.3, vh * 0.42), 1.5)
     this.place.frame(new Vector3(0, this.rest.y, z), vw, vh)
-    if (this.finale) this.finale.group.scale.setScalar(Math.min(1, (vw * 0.74) / this.finale.w))
+    if (this.finale) this.finale.group.scale.setScalar(Math.min(1, (this.lineRoom() * 0.84) / this.finale.w))
   }
+
+  /** Bề ngang nhìn thấy ở chỗ dòng code đứng; chỗ đó gần máy quay hơn sàn nên hẹp hơn. */
+  private lineRoom() { return 2 * (this.rest.z * 0.97 - LINE_Z) * Math.tan((FOV * Math.PI) / 360) * this.camera.aspect }
 
   // ── Mỗi khung hình ───────────────────────────────────────────────
 
@@ -246,7 +253,10 @@ export class Arena3D {
     this.fx.update(dt)
 
     this.blast.intensity *= Math.exp(-dt * 7)
-    const boltLight = this.bolt.visible ? 5 + this.tension * 11 : 0
+    const boltLight = this.bolt.visible ? 5 + this.tension * 11 : this.spot.power
+    this.sun.intensity = this.sunPower * this.spot.sun
+    if (this.spot.power > 0 && !this.bolt.visible) this.lamp.position.copy(this.heroHome).add(HALO)
+    if (this.spot.party > 0 && Math.random() < dt * 34 * this.spot.party) this.petal()
     this.lamp.intensity = damp(this.lamp.intensity, boltLight, 14, dt)
     if (this.bolt.visible) this.lamp.position.copy(this.bolt.position)
     const strong = this.blast.intensity > this.lamp.intensity ? this.blast : this.lamp
@@ -261,6 +271,11 @@ export class Arena3D {
     this.post.render(this.scene, this.camera)
   }
 
+  /** Giấy vụn sáng rơi lúc ăn mừng. */
+  private petal() {
+    const w = this.rest.z * 0.5
+    this.fx.spark(P1.set((Math.random() - 0.5) * w, this.rest.y * 2.1, -0.6 + Math.random() * 1.6), LIGHT.set([GOLD, this.color, 0xffffff][Math.floor(Math.random() * 3)]!).multiplyScalar(1.6), P2.set((Math.random() - 0.5) * 0.8, -1 - Math.random(), 0), 2.6 + Math.random(), 0.1 + Math.random() * 0.08)
+  }
   private dust() {
     const w = this.rest.z * 0.55
     this.fx.spark(P1.set((Math.random() - 0.5) * w, Math.random() * 4, (Math.random() - 0.5) * 5), LIGHT.set(this.place.mood.glow).multiplyScalar(0.9), P2.set((Math.random() - 0.5) * 0.12, 0.1 + Math.random() * 0.12, 0), 5 + Math.random() * 3, 0.05 + Math.random() * 0.06)
@@ -404,9 +419,9 @@ export class Arena3D {
       case 'counter': this.quiet(); this.roar(); break
       case 'counter-end': if (fx.success) this.slam(fx.damage); break
       case 'item': this.fx.ring(heart(), GOLD, 2, 600); this.fx.burst(heart(), GOLD, 20, { up: 2.4, gravity: 0 }); this.o.cue('coin'); break
-      case 'revive': this.fx.ring(this.heroHome, RED, 4, 900, true); this.fx.burst(heart(), RED, 40, { up: 3, gravity: 0 }); this.boom(heart(), RED, 40); this.o.cue('meter'); break
+      case 'revive': this.fx.ring(this.heroHome, RED, 4, 900, true); this.fx.burst(heart(), RED, 40, { up: 3, gravity: 0 }); this.boom(heart(), RED, 14); this.relight(); this.o.cue('meter'); break
       case 'boss-down': this.quiet(); break
-      case 'defeat': this.quiet(); this.fall(); this.veil(0.4, 900); break
+      case 'defeat': this.quiet(); this.fall(); break
     }
   }
   private get color() { return this.o.look?.bolt ?? 0x3cf2b0 }
@@ -483,16 +498,17 @@ export class Arena3D {
     this.shake(0.34 + quake)
     this.post.u.split.value = 0.02
     this.flash(RED, 0.16)
-    this.boom(to, RED, 26)
+    this.lamp.intensity = 3
+    this.boom(to, RED, 3)
     this.fx.burst(to, RED, 44, { speed: 5 })
     this.fx.shards(to, 0x3cf2b0, 12)
     this.fx.ring(to, RED, 2.2, 420)
     this.o.cue('hurt')
-    this.hero.flash(0.16)
-    this.clock.after(110, () => this.hero.flash(0))
+    this.burn()
     void this.clock.tween(this.hero.pose, { hurt: 1 }, 80, { back: 160 })
     if (this.minionOn) this.dropMinion()
   }
+  private burn() { void this.clock.run(260, (k) => this.hero.flash(0.16 * (1 - k))) }
   private slam(damage: number) {
     const at = this.target()
     const seal = this.fx.seal()
@@ -556,7 +572,7 @@ export class Arena3D {
       this.fx.burst(to, color, crit ? 30 : 16)
       this.fx.ring(to, color, crit ? 1.9 : 1.2, 300)
       this.shake(crit ? 0.14 : 0.07)
-      this.boom(to, color, crit ? 40 : 20)
+      this.boom(to, color, crit ? 16 : 10)
       this.boss.flash(0.14, 60)
       void this.clock.tween(this.boss.pose, { hurt: 0.7 }, 50, { back: 40 })
       this.o.cue(crit ? 'crit' : 'hit', this.combo)
@@ -572,7 +588,8 @@ export class Arena3D {
         this.shake(0.24)
         this.post.u.split.value = 0.015
         this.flash(RED, 0.12)
-        this.boom(heart, RED, 40)
+        this.boom(heart, RED, 3)
+        this.burn()
         this.fx.burst(heart, RED, 28)
         this.o.cue('hurt')
         void this.clock.tween(this.hero.pose, { hurt: 1 }, 80, { back: 120 })
@@ -582,9 +599,17 @@ export class Arena3D {
   nextRound(index: number) { this.phaseBreak(index); this.recolor(index + 1); this.clock.after(700, () => this.roar()) }
   fall() {
     void this.clock.tween(this.hero.pose, { kneel: 1 }, 700)
-    if (!this.o.calm) void this.clock.tween(this.cam, { push: 0.1, side: -0.4, up: -0.5 }, 1600, { ease: ease.inOut })
-    this.clock.after(500, () => this.roar())
+    // Màu rút khỏi cảnh, chỉ còn một ngọn đèn rọi người vừa gục; máy quay hạ sát sàn, tiến lại gần.
+    void this.clock.tween(this.post.u.sat, { value: 0.42 }, 1400)
+    this.lamp.color.set(0xff8a7a)
+    void this.clock.tween(this.spot, { sun: 0.28, power: 9 }, 1200)
+    this.veil(0.12, 1200)
+    // Gầm xong mới lia máy: tiếng gầm cũng đẩy máy quay.
+    this.clock.after(450, () => this.roar())
+    if (!this.o.calm) this.clock.after(1250, () => void this.clock.tween(this.cam, { push: 0.2, side: -0.7, up: -0.9, look: -0.7 }, 2400, { ease: ease.inOut }))
   }
+  /** Trả ánh sáng về như lúc đang đánh. */
+  private relight() { void this.clock.tween(this.post.u.sat, { value: 1.12 }, 500); void this.clock.tween(this.spot, { sun: 1, power: 0, party: 0 }, 500); this.veil(0, 500) }
 
   /** Boss cháy tan thành ký tự, ký tự xếp lại thành dòng code đúng, con dấu LGTM đập xuống, máy quay lượn quanh người thắng. */
   async playVictory(line: string) {
@@ -604,26 +629,33 @@ export class Arena3D {
     this.boss.die()
     if (!this.o.calm) {
       void this.clock.tween(this.cam, { push: 0.1, look: 0.4 }, 900, { ease: ease.inOut })
-      void this.clock.tween(this.cam, { push: 0.04, side: -0.5, up: -0.2, look: 0 }, 2600, { ease: ease.inOut, delay: 1000 })
+      void this.clock.tween(this.cam, { push: 0.03, side: -0.3, up: -0.15, look: 0 }, 2600, { ease: ease.inOut, delay: 1000 })
     }
     await this.clock.wait(420)
     const size = 0.5
-    const step = size * 0.62
+    const step = size * 0.56
     const group = new Group()
-    const w = line.length * step
+    // Dài quá bề ngang màn hình thì xuống hai dòng, để chữ trên điện thoại vẫn to.
+    const rows = wrap(line, Math.floor((this.lineRoom() * 0.84) / step))
+    const cols = Math.max(...rows.map((r) => r.length))
+    const w = cols * step
+    const plate = this.fx.plate(w + 1.8, rows.length * 0.62 + 0.9)
+    group.add(plate.mesh)
+    void this.clock.tween(plate.power, { value: 0.82 }, 700, { delay: 500 })
+    void this.clock.tween(this.spot, { sun: 0.4 }, 900, { delay: 300 })
     this.scene.add(group)
-    group.position.set(0, this.rest.y + 0.75, 1.2)
+    group.position.set(0, this.rest.y + 0.75 + (rows.length - 1) * 0.22, LINE_Z)
     this.finale = { w, group }
     this.resize()
     const start = group.worldToLocal(at.clone())
-    const list = [...line].map((ch, i) => ({ ch, i })).filter(({ ch }) => ch.trim())
+    const list = rows.flatMap((r, y) => [...r].map((ch, x) => ({ ch, x: (x - (r.length - 1) / 2) * step, y: ((rows.length - 1) / 2 - y) * 0.62 }))).filter(({ ch }) => ch.trim())
     this.clock.after(1000, () => this.o.cue('assemble'))
-    await Promise.all(list.map(({ ch, i }) => {
+    await Promise.all(list.map(({ ch, x, y }, i) => {
       const s = this.fx.glyph(ch, '#D9FFF1', size)
       group.add(s)
       const a = Math.random() * Math.PI * 2, r = 0.8 + Math.random() * 1.3
       const mid = start.clone().add(new Vector3(Math.cos(a) * r, Math.sin(a) * r, Math.random() * 2))
-      const end = new Vector3((i - (line.length - 1) / 2) * step, 0, 0)
+      const end = new Vector3(x, y, 0.02)
       const turn = (Math.random() - 0.5) * 7
       return this.clock.run(1300 + i * 9, (k) => {
         const e1 = ease.out(Math.min(1, k / 0.45)), e2 = ease.inOut(Math.max(0, (k - 0.5) / 0.5))
@@ -640,7 +672,11 @@ export class Arena3D {
     await this.clock.run(240, (k) => { const e = ease.quartIn(k); seal.position.set(land.x, land.y + (1 - e) * 1.4, land.z + (1 - e) * 2); seal.scale.setScalar(0.92 + (1 - e) * 0.7); seal.material.opacity = Math.min(1, k * 2) })
     this.shake(0.36)
     this.o.cue('stamp')
-    this.boom(land, this.color, 60)
+    this.boom(land, this.color, 20)
+    // Đóng dấu xong là trời sáng: đèn vàng rọi người thắng, giấy vụn rơi.
+    this.lamp.color.set(0xffd9a0)
+    void this.clock.tween(this.spot, { sun: 0.75, power: 8, party: this.o.calm ? 0 : 1 }, 700)
+    void this.clock.tween(this.post.u.sat, { value: 1.25 }, 700)
     this.flash(this.color, 0.1)
     this.fx.ring(land, this.color, 3.4, 600)
     for (const dx of [-1.4, -0.7, 0, 0.7, 1.4]) this.fx.burst(P1.set(dx, land.y - 0.6, land.z), 0xd9fff1, 12, { up: 2 })
@@ -668,4 +704,17 @@ export class Arena3D {
 }
 const LIGHT = new Color()
 const P1 = new Vector3(), P2 = new Vector3()
+const LINE_Z = 1.2
+const HALO = new Vector3(0.5, 2.1, 1.6)
+/** Cắt dòng code dài làm hai, ở chỗ dễ đọc gần giữa nhất. */
+export function wrap(line: string, cols: number): string[] {
+  if (line.length <= cols) return [line]
+  const mid = line.length / 2
+  let cut = Math.ceil(mid), best = Infinity
+  for (let i = 1; i < line.length; i++) {
+    const cost = Math.abs(i - mid) + (line[i - 1] === ' ' ? 0 : line[i] === '.' || '(,{'.includes(line[i - 1]!) ? 2 : 99)
+    if (cost < best) { best = cost; cut = i }
+  }
+  return [line.slice(0, cut).trimEnd(), line.slice(cut).trimStart()]
+}
 const BACK = new Vector3(0.6, 0.2, -0.4)

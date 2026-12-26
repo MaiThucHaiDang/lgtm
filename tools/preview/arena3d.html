@@ -5,7 +5,7 @@ import { worlds } from '/src/content/index.ts'
 import { lookOf } from '/src/content/shop.ts'
 const q = new URLSearchParams(location.search)
 const world = worlds.find((w) => w.scene === (q.get('place') ?? 'castle'))
-const a = new Arena3D(document.getElementById('a'), { level: { boss: { rig: q.get('rig') ?? 'knight' } }, world, calm: false, shake: true, look: lookOf(q.get('suit') ? { suit: 'suit-' + q.get('suit') } : undefined), cue: () => {} })
+const a = new Arena3D(document.getElementById('a'), { level: { boss: { rig: q.get('rig') ?? 'knight' } }, world, calm: q.get('calm') === '1', shake: q.get('calm') !== '1', look: lookOf(q.get('suit') ? { suit: 'suit-' + q.get('suit') } : undefined), cue: () => {} })
 window.arena = a
 a.ready.then(() => { window.ready = true }).catch((e) => { console.error(e); window.failed = String(e) })
 </script>

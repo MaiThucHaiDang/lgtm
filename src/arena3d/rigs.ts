@@ -239,7 +239,7 @@ class Human extends Rig3D {
     TINT.set(this.moves.color)
     if (hit >= 0.15) {
       // Nối từ chỗ khung trước, không thì vung nhanh là vệt đứt thành từng chấm.
-      const from = this.trail ?? at, n = Math.min(12, Math.ceil(from.distanceTo(at) / 0.1))
+      const from = this.trail ?? at, far = from.distanceTo(at), n = far < 0.03 ? 0 : Math.min(12, Math.ceil(far / 0.1))
       TINT.multiplyScalar(0.9)
       for (let i = 1; i <= n; i++) fx.spark(SPOT.lerpVectors(from, at, i / n), TINT, STILL, 0.2 + (0.1 * i) / n, 0.3)
       this.trail = at

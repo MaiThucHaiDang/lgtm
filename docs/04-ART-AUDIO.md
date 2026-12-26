@@ -36,9 +36,13 @@ Người chơi chọn 2D hay 3D ở màn chọn sau tiêu đề (`src/ui/Pick.ts
 
 - **Mô hình** là chính các boss Blender ở trên. Chạy script với `ART_GLB=<thư mục>` thì `tools/art/glb.py` gộp từng bộ phận, nướng màu, độ nhám, kim loại, mặt lồi lõm và chỗ phát sáng vào một ảnh 2048, bỏ các mặt không bao giờ thấy. Sau đó `npx tsx tools/art/glb.ts <thư mục>` nén ra `src/arena3d/models/` (khoảng 1 MB mỗi boss).
 - **Cảnh** (`src/arena3d/place.ts`): khối của `places.py`, màu chiếu từ ảnh dựng sẵn; sàn là vật liệu thật để nhận bóng và ánh sáng của đòn.
-- **Chuyển động** nằm hết ở `src/arena3d/rigs.ts`, tính bằng code theo tên bộ phận. Boss mới dáng người chỉ cần đúng tên bộ phận.
+- **Chuyển động** tính bằng code theo tên bộ phận, khung ở `src/arena3d/rigs.ts`. Boss mới dáng người chỉ cần đúng tên bộ phận.
+- **Dáng riêng** của từng boss dáng người là một mục số liệu trong `src/arena3d/moves.ts`: đứng thở, gồng, ra đòn, trúng đòn, độ nặng (lò xo), đầu vũ khí và hiệu ứng nghề (`boom`: rung sàn, tung xu, vẩy mực, phát sóng, chém, cắt kéo, bắn chữ, tia, đóng dấu). Boss mới phải có mục riêng hợp nghề; chưa có thì dùng dáng chung. Che tên đi mà vẫn đoán được boss qua dáng đứng là đạt.
+- Soi dáng cả loạt trên một tấm: `npx tsx tools/preview/dang3d.ts <ảnh.jpg> <rig,rig,...> [cảnh]`.
+- **Người chơi**: trúng đòn thì ửng đỏ, không loé trắng, lúc nào cũng còn thấy rõ bộ đồ. Chuỗi từ 3 thì viền bộ đồ sáng dần, từ 5 có đốm lửa lượn quanh, từ 10 đổi sang vàng; hiệu ứng chỉ nằm ở viền, sau lưng và dưới chân.
+- **Thắng**: cảnh tối bớt để đọc dòng code, dài quá bề ngang thì xuống hai dòng, đóng dấu xong đèn vàng rọi người thắng và giấy vụn rơi. **Thua**: màu rút đi, một ngọn đèn rọi người quỳ, máy quay hạ sát sàn tiến lại.
 - **Hậu kỳ** (`post.ts`): quầng sáng, tông màu, mờ rìa. Máy chậm thì tự hạ bốn mức và nhớ mức đó.
-- Soi nhanh: `npx tsx tools/preview/arena3d.ts <thư mục> <rig> <cảnh> <cỡ> dung,don,trung,dau,vo,linh,mo,chet [bộ đồ]`.
+- Soi nhanh: `npx tsx tools/preview/arena3d.ts <thư mục> <rig> <cảnh> <cỡ> dung,don,trung,dau,combo,vo,linh,mo,chet,thua [bộ đồ]`.
 - Thêm boss mới phải có đủ hai bản hình. Thiếu mô hình 3D hay máy không có WebGL2 thì game tự về 2D.
 
 ## Học gì từ game hay
