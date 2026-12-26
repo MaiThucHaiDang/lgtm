@@ -72,6 +72,8 @@ export class Arena3D {
   private readonly minionAt = new Vector3(0.6, 2.2, 1.4)
   private readonly boltFrom = new Vector3()
   private boltFree = false
+  /** Câu thứ mấy: đòn của câu cũ còn đang diễn mà câu mới đã lên thì thôi, đừng giật mất đòn của câu mới. */
+  private asked = 0
   private finale: { w: number; group: Group } | null = null
   readonly ready: Promise<void>
   currentKind = 'parry'
@@ -373,6 +375,7 @@ export class Arena3D {
         }
         break
       case 'ask':
+        this.asked++
         this.setTension(0)
         if (this.boss.pose.away === 1) this.spawnMinion()
         this.previewOrder(null)
@@ -421,7 +424,9 @@ export class Arena3D {
   private flyBolt(to: Vector3, ms: number, f = ease.in) {
     this.boltFree = true
     const from = this.boltFrom.copy(this.bolt.position).clone()
+    const me = this.asked
     return this.clock.run(ms, (k) => {
+      if (me !== this.asked) return
       this.bolt.position.lerpVectors(from, to, f(k))
       this.bolt.scale.setScalar(1.1)
       for (let i = 0; i < 2; i++) this.fx.spark(this.bolt.position, LIGHT.copy(this.lamp.color).multiplyScalar(2.6), P2.randomDirection().multiplyScalar(0.5), 0.35, 0.3)
@@ -429,11 +434,12 @@ export class Arena3D {
   }
   private async strikeBack(fx: Extract<BattleFx, { type: 'hit' }>, choice: string | null, run: PipeRun | null) {
     this.charging = false
-    if (run) { this.bolt.visible = false; await this.boss.runPipeline(run, this.hero.hand()) }
+    const me = this.asked
+    if (run) { this.bolt.visible = false; await this.boss.runPipeline(run, this.hero.hand()); if (me !== this.asked) return }
     void this.clock.tween(this.hero.pose, { swing: 1 }, 130, { ease: ease.backIn, back: 60 })
     this.o.cue('swing')
     const at = this.hero.hand()
-    if (!run) { await this.flyBolt(at, 130); this.shield(at) } else this.bolt.position.copy(at)
+    if (!run) { await this.flyBolt(at, 130); if (me !== this.asked) return; this.shield(at) } else this.bolt.position.copy(at)
     this.bolt.visible = true
     this.o.cue('parry')
     const color = fx.crit ? GOLD : this.color
@@ -445,6 +451,7 @@ export class Arena3D {
     const to = this.target()
     if (!this.o.calm) void this.clock.tween(this.cam, { push: fx.crit ? 0.13 : 0.06, look: 0.5, side: fx.crit ? 0.8 : 0.2, roll: fx.crit ? 0.035 : 0 }, 170, { back: fx.crit ? 420 : 120 })
     await this.flyBolt(to, 170)
+    if (me !== this.asked) return
     this.bolt.visible = false
     this.impact(to, fx.damage, fx.crit, fx.combo)
   }
@@ -471,12 +478,14 @@ export class Arena3D {
   }
   private async takeHit(run: PipeRun | null) {
     this.charging = false
-    if (run) { this.bolt.visible = false; await this.boss.runPipeline(run, this.hero.hand()); this.bolt.position.copy(this.source()); this.bolt.visible = true }
+    const me = this.asked
+    if (run) { this.bolt.visible = false; await this.boss.runPipeline(run, this.hero.hand()); if (me !== this.asked) return; this.bolt.position.copy(this.source()); this.bolt.visible = true }
     if (!this.minionOn) void this.clock.tween(this.boss.pose, { strike: 1 }, 190, { ease: ease.backIn, back: 90 })
     if (!this.o.calm) void this.clock.tween(this.cam, { push: 0.07, side: -0.6 }, 210, { back: 160 })
     this.o.cue('launch')
     const to = this.hero.heart()
     await this.flyBolt(to, 210)
+    if (me !== this.asked) return
     this.bolt.visible = false
     this.clock.hold(70)
     this.shake(0.34)
