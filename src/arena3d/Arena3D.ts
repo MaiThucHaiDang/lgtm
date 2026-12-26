@@ -411,7 +411,7 @@ export class Arena3D {
   }
   private get color() { return this.o.look?.bolt ?? 0x3cf2b0 }
   private dressBolt() {
-    for (const s of [...this.orbit.children]) if (s instanceof Sprite) { s.removeFromParent(); s.material.map?.dispose(); s.material.dispose() }
+    for (const s of this.orbit.children.slice()) if (s instanceof Sprite) { s.removeFromParent(); s.material.map?.dispose(); s.material.dispose() }
     const o = ORBIT[this.currentKind]
     if (o) this.orbit.add(...o.glyphs.map((g) => this.fx.glyph(g, o.color, 0.62)))
   }
