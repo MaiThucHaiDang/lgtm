@@ -14,7 +14,7 @@ export default [
       },
       {
         text: 'Đọc riêng từng tấm thì tấm nào cũng rõ. Đặt cạnh nhau thì chúng cãi nhau. Hai câu không thể cùng đúng như vậy gọi là mâu thuẫn.',
-        pic: pic('gate', at('sign', 80, 60, { text: 'Mở tới 22 giờ', color: 'good' }), at('big', 160, 110, { text: '≠' }), at('sign', 238, 60, { text: 'Khoá cổng 21 giờ', color: 'bad' }), at('ha', 160, 172, { size: 0.7 })),
+        pic: pic('gate', at('sign', 80, 60, { text: 'Mở tới 22 giờ', color: 'good' }), at('big', 160, 100, { text: '≠' }), at('sign', 238, 60, { text: 'Khoá cổng 21 giờ', color: 'bad' }), at('ha', 160, 172, { size: 0.7 })),
       },
     ],
     questions: [

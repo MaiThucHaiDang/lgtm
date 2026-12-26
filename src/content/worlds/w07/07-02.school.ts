@@ -189,7 +189,7 @@ export default [
     scenes: [
       {
         text: 'Phòng mới có đồ lạ: ô điền tên là một tấm gương. Gương không tự giữ chữ. Nó chỉ soi đúng chữ đang ghi trong cuốn sổ.',
-        pic: pic('gate', at('book', 80, 130, { size: 1.5 }), at('sign', 80, 50, { text: 'sổ: An' }), at('arrow', 160, 110), at('capsule', 240, 120, { size: 1.4 }), at('sign', 240, 50, { text: 'gương: An' })),
+        pic: pic('gate', at('book', 80, 130, { size: 1.5 }), at('sign', 80, 45, { text: 'sổ: An' }), at('arrow', 160, 110), at('capsule', 240, 120, { size: 1.4 }), at('sign', 240, 50, { text: 'gương: An' })),
       },
       {
         text: 'Khách nói tên mới thì phải có người chép vào sổ. Sổ đổi, gương đổi theo ngay. Thiếu người chép, khách nói khản cổ mà gương vẫn đứng yên.',
@@ -197,7 +197,7 @@ export default [
       },
       {
         text: 'Được cái là muốn sửa rất dễ. Người chép viết hoa hết thì gương hiện chữ hoa. Xoá sổ thì gương trống. Cuốn sổ mới là bản thật.',
-        pic: pic('gate', at('book', 70, 130, { size: 1.4 }), at('sign', 70, 56, { text: 'sổ: (xoá)' }), at('arrow', 150, 110), at('sign', 240, 80, { text: 'gương: (trống)', color: 'blue' }), at('ha', 290, 172, { size: 0.8 })),
+        pic: pic('gate', at('book', 70, 130, { size: 1.4 }), at('sign', 70, 51, { text: 'sổ: (xoá)' }), at('arrow', 150, 110), at('sign', 240, 80, { text: 'gương: (trống)', color: 'blue' }), at('ha', 290, 172, { size: 0.8 })),
       },
     ],
     questions: [
@@ -412,7 +412,7 @@ export default [
       },
       {
         text: 'Câu về ô nhập. Luôn hỏi: sổ đang ghi gì? Ô hiện đúng thứ đó, không phải thứ khách gõ.',
-        pic: pic('gate', at('minh', 50, 168), at('bubble', 64, 44, { text: '12345' }), at('book', 160, 130, { size: 1.3 }), at('sign', 160, 60, { text: 'sổ: 1234' }), at('sign', 266, 100, { text: 'ô: 1234', color: 'good' })),
+        pic: pic('gate', at('minh', 50, 168), at('bubble', 64, 44, { text: '12345' }), at('book', 160, 130, { size: 1.3 }), at('sign', 160, 55, { text: 'sổ: 1234' }), at('sign', 266, 100, { text: 'ô: 1234', color: 'good' })),
         code: [
           { line: 'setName(text.toUpperCase());', say: 'Đổi thành chữ hoa rồi mới cất' },
           { line: 'setPin(text.slice(0, 4));', say: 'Chỉ cất bốn chữ đầu' },

@@ -497,7 +497,7 @@ export default [
         id: '10-04-s6e', kind: 'parry', difficulty: 2, intent: 'Trưng bảng fail 0',
         prompt: 'Bảng đếm ghi: pass 8, fail 0, skipped 3. Việc đầu tiên nên làm là gì?',
         options: ['Tìm chữ .skip trong file test', 'Báo là đã xong, vì fail 0', 'Viết thêm ba bài test mới'], answer: 'Tìm chữ .skip trong file test',
-        pic: pic('factory', at('paper', 120, 85, { text: 'pass 8 fail 0 skipped 3', size: 1.4 }), at('ha', 220, 168), at('bubble', 220, 44, { text: 'Khoan đã…' })),
+        pic: pic('factory', at('paper', 125, 85, { text: 'pass 8 fail 0 skipped 3', size: 1.4 }), at('ha', 220, 168), at('bubble', 220, 44, { text: 'Khoan đã…' })),
         needs: ['test.skip-is-not-pass'],
         hint: 'Ba bài nào chưa được đo? Ai cho chúng nghỉ?',
         explain: 'Tìm ra bài bị bỏ qua, gỡ .skip, rồi chạy lại để biết sự thật.',

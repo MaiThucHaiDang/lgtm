@@ -172,7 +172,7 @@ export default [
         id: '13-10-s3c', kind: 'parry', difficulty: 1, intent: 'Đổi biển năm cửa',
         prompt: 'Người lạ chỉ cần biết con số là lấy được đồ của người khác. Đó là cửa nào?',
         options: ['Cửa tủ đồ', 'Cửa nhà bếp', 'Cửa kho quà'], answer: 'Cửa tủ đồ',
-        pic: pic('gate', at('gate', 60, 168, { text: 'bếp' }), at('gate', 160, 168, { text: 'tủ' }), at('gate', 260, 168, { text: 'kho' }), at('big', 160, 40, { text: '?' })),
+        pic: pic('gate', at('gate', 60, 168, { text: 'bếp' }), at('gate', 160, 168, { text: 'tủ' }), at('gate', 260, 168, { text: 'kho' }), at('big', 160, 35, { text: '?' })),
         needs: ['flaws.broken-idea'],
         hint: 'Cửa nào có dán con số ở ngoài?',
         explain: 'Tủ đồ dán số để tìm. Quên hỏi chủ thì biết số là mở được.',

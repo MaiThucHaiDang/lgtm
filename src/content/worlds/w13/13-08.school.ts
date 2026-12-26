@@ -184,7 +184,7 @@ export default [
       },
       {
         text: 'Có bạn làm biếng, chỉ vẽ một dấu sao. Dấu sao nghĩa là “nước nào cũng được đọc”. Thế là khủng long cũng đọc được thư!',
-        pic: pic('gate', at('reply', 70, 100, { size: 1.3 }), at('big', 70, 50, { text: '*', color: 'bad', move: 'pulse' }), at('guard', 166, 168), at('bubble', 170, 40, { text: 'Mời tất cả!' }), at('dino', 270, 168, { move: 'hop' })),
+        pic: pic('gate', at('reply', 75, 100, { size: 1.3 }), at('big', 70, 50, { text: '*', color: 'bad', move: 'pulse' }), at('guard', 166, 168), at('bubble', 170, 40, { text: 'Mời tất cả!' }), at('dino', 270, 168, { move: 'hop' })),
       },
       {
         text: 'Cách đúng: kho treo một tờ danh sách nước bạn. Ai tới, kho đọc tên nước rồi dò trong danh sách. Phải khớp từng chữ, tên na ná là không được.',

@@ -63,7 +63,7 @@ export default [
       },
       {
         text: 'Còn cửa cắn thử? Bản Sao cho cái răng giả tự cắn miếng xốp của nó. Đèn luôn xanh. Bánh thật thì chưa ai đụng tới.',
-        pic: pic('factory', at('gate', 90, 168, { text: 'cắn thử' }), at('check', 90, 54, { move: 'pulse' }), at('paper', 170, 120, { text: 'xốp' }), at('ball', 256, 118, { size: 1.4 }), at('sign', 256, 60, { text: 'chưa ai cắn', color: 'bad' })),
+        pic: pic('factory', at('gate', 90, 168, { text: 'cắn thử' }), at('check', 90, 49, { move: 'pulse' }), at('paper', 170, 120, { text: 'xốp' }), at('ball', 256, 118, { size: 1.4 }), at('sign', 256, 60, { text: 'chưa ai cắn', color: 'bad' })),
       },
     ],
     questions: [

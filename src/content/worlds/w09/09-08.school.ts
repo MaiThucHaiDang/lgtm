@@ -209,7 +209,7 @@ export default [
       },
       {
         text: 'Tờ ngắn mới đưa cho khách: “500, thử lại sau nhé”. Đưa nhầm tờ dài thì con bọ biết ngay nhà máy có mấy phòng, cửa nào yếu.',
-        pic: pic('factory', at('reply', 80, 90, { text: '500', size: 1.2 }), at('minh', 80, 168), at('paper', 200, 65, { text: 'hỏng ở phòng 3', move: 'shake' }), at('cross', 200, 90, { size: 1.4 }), at('bug', 280, 130, { move: 'hop' })),
+        pic: pic('factory', at('reply', 80, 90, { text: '500', size: 1.2 }), at('minh', 80, 168), at('paper', 200, 60, { text: 'hỏng ở phòng 3', move: 'shake' }), at('cross', 200, 90, { size: 1.4 }), at('bug', 280, 130, { move: 'hop' })),
       },
     ],
     questions: [

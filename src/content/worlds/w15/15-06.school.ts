@@ -128,7 +128,7 @@ export default [
       },
       {
         text: 'Minh không đoán. Minh nói: “Cháu chưa biết. Để cháu cân thử ạ!”. Rồi Minh đặt cổng lên cân và đọc con số: mười hai cân.',
-        pic: pic('gate', at('minh', 60, 168), at('bubble', 100, 40, { text: 'Để cháu cân thử!' }), at('gate', 200, 150, { size: 0.8 }), at('station', 200, 172, { text: '12 cân', size: 0.8 })),
+        pic: pic('gate', at('minh', 60, 168), at('bubble', 100, 40, { text: 'Để cháu cân thử!' }), at('gate', 200, 130, { size: 0.8 }), at('station', 200, 150, { text: '12 cân', size: 0.8 })),
       },
       {
         text: 'Cô cho Minh điểm tốt. Không biết mà tìm ra được thì vẫn giỏi. Còn đoán bừa mà nói chắc như đinh thì cô trừ điểm.',

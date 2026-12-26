@@ -49,7 +49,7 @@ export default [
         id: '04-05-s1c', kind: 'parry', difficulty: 1, intent: 'Trốn khỏi mặt hồ',
         prompt: 'Trong hồ có mười con cá. Đứng ở mặt hồ thì thấy bong bóng của mấy con?',
         options: ['Cả mười con', 'Chỉ con gần nhất', 'Không con nào'], answer: 'Cả mười con',
-        pic: pic('vault', at('minh', 160, 60), at('dino', 60, 164, { size: 0.6 }), at('dino', 160, 164, { size: 0.6 }), at('dino', 260, 164, { size: 0.6 }), at('capsule', 90, 100, { color: 'blue', move: 'bob' }), at('capsule', 230, 110, { color: 'blue', move: 'bob' })),
+        pic: pic('vault', at('minh', 160, 84), at('dino', 60, 164, { size: 0.6 }), at('dino', 160, 164, { size: 0.6 }), at('dino', 260, 164, { size: 0.6 }), at('capsule', 90, 100, { color: 'blue', move: 'bob' }), at('capsule', 230, 110, { color: 'blue', move: 'bob' })),
         needs: ['dom.one-net'],
         hint: 'Bong bóng nào rồi cũng nổi tới đó.',
         explain: 'Con nào thổi thì bong bóng cũng lên mặt hồ. Đứng một chỗ là thấy hết.',

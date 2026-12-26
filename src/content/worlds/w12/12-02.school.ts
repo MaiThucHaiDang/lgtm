@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Một hôm có con bạch tuộc vác tới cái túi to bằng cả căn phòng. Nhận vào thì kho chật cứng, chẳng ai gửi được gì nữa.',
-        pic: pic('vault', at('bug', 50, 110, { move: 'bob' }), at('station', 140, 150, { text: 'túi khổng lồ', color: 'bad', size: 1.8, move: 'shake' }), at('guard', 250, 168), at('bubble', 246, 40, { text: 'Ối, to quá!' })),
+        pic: pic('vault', at('bug', 50, 110, { move: 'bob' }), at('station', 140, 126, { text: 'túi khổng lồ', color: 'bad', size: 1.5, move: 'shake' }), at('guard', 250, 168), at('bubble', 246, 40, { text: 'Ối, to quá!' })),
       },
       {
         text: 'Bác đặt cái cân ngay ở cửa. Túi quá nặng thì trả lại liền, kèm số 413. Số này nghĩa là “to quá, mình không nhận được”.',

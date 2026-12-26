@@ -190,7 +190,7 @@ export default [
     scenes: [
       {
         text: 'Trên tường dán tờ quy định: “Không tin giá khách ghi”. Tờ quy định như vậy gọi là spec. Nhưng dán giấy rồi, cô có làm đúng không?',
-        pic: pic('pitch', at('paper', 129, 68, { text: 'Không tin giá khách ghi', size: 1.5 }), at('server', 244, 168, { size: 1.1 }), at('big', 269, 50, { text: '?' })),
+        pic: pic('pitch', at('paper', 129, 63, { text: 'Không tin giá khách ghi', size: 1.5 }), at('server', 244, 168, { size: 1.1 }), at('big', 269, 50, { text: '?' })),
       },
       {
         text: 'Tùng thử bằng một phiếu bình thường: nước cam, 1 ly. Cô tính đúng 20.000đ. Tùng yên tâm. Nhưng phiếu đó đâu có ghi giá 1 đồng, nên chưa thử được gì.',

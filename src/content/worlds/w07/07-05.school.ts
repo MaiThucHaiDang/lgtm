@@ -75,7 +75,7 @@ export default [
       },
       {
         text: 'Hà cho mỗi lượt gọi một mã, ghi lên phiếu. Bếp có cuốn sổ mã. Phiếu tới mà mã đã có trong sổ thì bếp đưa đúng ly cũ, không pha thêm.',
-        pic: pic('gate', at('paper', 60, 110, { size: 1.2 }), at('sign', 60, 50, { text: 'mã K1' }), at('arrow', 130, 110), at('book', 190, 120, { size: 1.3 }), at('server', 270, 168), at('sign', 210, 50, { text: 'K1: có rồi', color: 'good' })),
+        pic: pic('gate', at('paper', 60, 110, { size: 1.2 }), at('sign', 60, 50, { text: 'mã K1' }), at('arrow', 130, 110), at('book', 190, 120, { size: 1.3 }), at('server', 270, 168), at('sign', 210, 45, { text: 'K1: có rồi', color: 'good' })),
       },
     ],
     questions: [

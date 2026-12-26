@@ -15,7 +15,7 @@ export default [
       },
       {
         text: 'Ta vẽ mỗi lượt đá thành một thanh trên trục giờ. Đầu trái là giờ vào sân. Đầu phải là giờ về. Thanh càng dài thì đá càng lâu.',
-        pic: pic('pitch', bar(18, 20, 62, 'blue', { move: 'pulse' }), at('minh', 70, 168), at('sign', 74, 112, { text: 'giờ vào: 18' }), at('sign', 230, 112, { text: 'giờ về: 20' })),
+        pic: pic('pitch', bar(18, 20, 62, 'blue', { move: 'pulse' }), at('minh', 152, 168), at('sign', 74, 112, { text: 'giờ vào: 18' }), at('sign', 230, 112, { text: 'giờ về: 20' })),
       },
       {
         text: 'Đội Hà muốn đá từ 19 tới 21 giờ. Đặt hai thanh cạnh nhau mà xem. Từ 19 tới 20 giờ, hai thanh đè lên nhau. Hai đội sẽ tranh một sân!',

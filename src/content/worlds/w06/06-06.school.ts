@@ -10,7 +10,7 @@ export default [
       },
       {
         text: 'Hà nhờ Tí hỏi giá trà sen ở quầy gần. Tí về ngay. Hà dán bảng: “Trà sen 20 nghìn”. Khách gật đầu.',
-        pic: pic('pitch', at('minh', 50, 168), at('check', 90, 90), at('sign', 170, 66, { text: 'Trà sen 20k', color: 'good' }), at('tutin', 260, 168, { to: [200, 168] })),
+        pic: pic('pitch', at('minh', 50, 168), at('check', 90, 90), at('sign', 170, 66, { text: 'Trà sen 20k', color: 'good' }), at('tutin', 260, 146, { to: [200, 146] })),
       },
       {
         text: 'Lát sau Tùng mới về, thở hổn hển, dán đè giá trà đào lên. Khách hỏi trà sen mà bảng ghi trà đào. Chẳng ai la lên cả. Ô tìm kiếm trên web cũng bị vậy khi gõ nhanh.',
@@ -62,7 +62,7 @@ export default [
       },
       {
         text: 'Khách đổi món, Hà làm hai việc theo đúng thứ tự. Một, bấm nút gọi người cũ về. Hai, cử người mới đi.',
-        pic: pic('pitch', at('sign', 90, 50, { text: '1. gọi về', color: 'gold' }), at('sign', 230, 50, { text: '2. cử đi', color: 'good' }), at('tung', 150, 168, { to: [70, 168] }), at('tutin', 200, 168, { to: [290, 168] })),
+        pic: pic('pitch', at('sign', 90, 50, { text: '1. gọi về', color: 'gold' }), at('sign', 230, 50, { text: '2. cử đi', color: 'good' }), at('tung', 150, 168, { to: [70, 168] }), at('tutin', 200, 146, { to: [290, 146] })),
       },
       {
         text: 'Tới giờ đóng quán, Hà cũng bấm nút. Không để ai còn đi lang thang ngoài chợ khi quán đã tắt đèn.',

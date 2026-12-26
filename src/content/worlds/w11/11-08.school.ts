@@ -75,7 +75,7 @@ export default [
       },
       {
         text: 'Bác sửa phiếu: “Nhổ sạch trước, rồi gieo A, B, C”. Giờ làm một lần hay mười lần, sân vẫn đúng ba luống.',
-        pic: pic('pitch', at('guard', 44, 164, { move: 'bob' }), at('paper', 90, 74, { text: '1. nhổ sạch', size: 1.2 }), at('paper', 214, 74, { text: '2. gieo A, B, C', size: 1.2 }), at('big', 180, 145, { text: 'luôn là 3', color: 'good' }), at('check', 284, 130)),
+        pic: pic('pitch', at('guard', 44, 164, { move: 'bob' }), at('paper', 90, 74, { text: '1. nhổ sạch', size: 1.2 }), at('paper', 214, 74, { text: '2. gieo A, B, C', size: 1.2 }), at('big', 190, 145, { text: 'luôn là 3', color: 'good' }), at('check', 286, 92)),
       },
     ],
     questions: [
@@ -426,7 +426,7 @@ export default [
       },
       {
         text: 'Muốn chắc phiếu gieo tốt thì viết test: gieo hai lần rồi đếm. assert là người chấm bài, không đạt là báo đỏ.',
-        pic: pic('factory', at('robot', 70, 166, { move: 'bob' }), at('big', 170, 65, { text: 'gieo x 2' }), at('check', 260, 90, { move: 'pulse' })),
+        pic: pic('factory', at('robot', 70, 166, { move: 'bob' }), at('big', 175, 65, { text: 'gieo x 2' }), at('check', 260, 90, { move: 'pulse' })),
         code: [
           { line: 'await seed();', say: 'Gieo lần một, chờ xong' },
           { line: 'await seed();', say: 'Gieo lần hai, chờ xong' },

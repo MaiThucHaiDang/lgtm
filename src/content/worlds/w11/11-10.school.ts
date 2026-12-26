@@ -395,7 +395,7 @@ export default [
       },
       {
         text: 'Câu đếm đèn. Với từng lượt, hỏi: đi ra bằng đường nào, đường đó có qua release không? Lượt nào không qua thì trừ một.',
-        pic: pic('vault', at('sign', 90, 50, { text: '10 đèn' }), at('minh', 60, 168, { move: 'walk' }), at('ha', 130, 168, { move: 'walk' }), at('big', 228, 75, { text: '10 - ?' }), at('server', 280, 168)),
+        pic: pic('vault', at('sign', 90, 50, { text: '10 đèn' }), at('minh', 60, 168, { move: 'walk' }), at('ha', 130, 168, { move: 'walk' }), at('big', 228, 65, { text: '10 - ?' }), at('server', 280, 168)),
         code: [
           { line: 'if (…) return miss();', say: 'Về sớm. Có finally thì vẫn trả, không có thì mất' },
           { line: 'if (n % 2 === 1) continue;', say: 'n là số lẻ thì bỏ dở, sang lượt kế tiếp' },

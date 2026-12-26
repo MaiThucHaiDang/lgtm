@@ -67,7 +67,7 @@ export default [
     scenes: [
       {
         text: 'Có hôm Hà mệt, chỉ ghi “sửa linh tinh”. Tuần sau mở ra, chẳng ai nhớ hôm đó sửa gì. Trang sổ thành trang vô dụng.',
-        pic: pic('factory', at('book', 160, 140, { size: 1.5 }), at('sign', 160, 50, { text: 'sửa linh tinh', color: 'bad' }), at('ha', 60, 168), at('bubble', 76, 140, { text: 'Hôm đó sửa gì ta?' })),
+        pic: pic('factory', at('book', 210, 140, { size: 1.5 }), at('sign', 214, 36, { text: 'sửa linh tinh', color: 'bad' }), at('ha', 60, 168), at('bubble', 74, 76, { text: 'Hôm đó sửa gì ta?' })),
       },
       {
         text: 'Hôm khác, robot vừa đổi bột, vừa thay lò, vừa sơn lại tường, rồi mới chụp một tấm. Bánh hỏng! Hỏng vì bột, vì lò hay vì sơn?',
@@ -193,7 +193,7 @@ export default [
       },
       {
         text: 'Hà ghi vào sổ mục “Đã từ chối”: không cho ớt, vì em bé ăn cùng. Ba hôm sau Tùng hỏi, chỉ cần mở sổ là xong.',
-        pic: pic('factory', at('book', 170, 140, { size: 1.6 }), at('sign', 170, 50, { text: 'Từ chối: ớt, vì có em bé' }), at('tung', 280, 168)),
+        pic: pic('factory', at('book', 170, 140, { size: 1.6 }), at('sign', 170, 45, { text: 'Từ chối: ớt, vì có em bé' }), at('tung', 280, 168)),
       },
       {
         text: 'Mục này nói lên một điều lớn: Hà là người quyết, robot là người giúp. Sổ mà không từ chối gì bao giờ thì cô giám khảo sẽ nghi.',

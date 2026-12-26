@@ -62,7 +62,7 @@ export default [
       },
       {
         text: 'Tùng gửi lại đúng tờ phiếu đó mười lần. Mười lần đều 400! Phải ghi thêm ngày thì mới được.',
-        pic: pic('gate', at('tung', 60, 168, { move: 'shake' }), at('reply', 130, 60, { text: '400' }), at('reply', 180, 100, { text: '400' }), at('reply', 230, 140, { text: '400' }), at('bubble', 90, 30, { text: 'Sao hoài vậy?' })),
+        pic: pic('gate', at('tung', 60, 168, { move: 'shake' }), at('reply', 135, 60, { text: '400' }), at('reply', 180, 100, { text: '400' }), at('reply', 230, 140, { text: '400' }), at('bubble', 90, 30, { text: 'Sao hoài vậy?' })),
       },
       {
         text: 'Hôm khác, phiếu của Hà đủ cả. Nhưng quyển sổ của quầy bị rách, quầy đóng dấu 500. Hà không phải sửa gì, lát nữa thử lại là được.',

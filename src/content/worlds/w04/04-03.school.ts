@@ -116,7 +116,7 @@ export default [
       },
       {
         text: 'Hôm nay sổ mới tinh. Bán chai đầu tiên, Hà tìm số cũ. Chỗ đó trắng bóc! Trống mà cộng một thì máy ghi NaN, nghĩa là “không phải số”.',
-        pic: pic('pitch', at('ha', 60, 168, { move: 'shake' }), at('book', 170, 130, { size: 1.5 }), at('sign', 170, 50, { text: '(trống) + 1 = ???', color: 'bad' }), at('bug', 270, 120, { move: 'bob' })),
+        pic: pic('pitch', at('ha', 60, 168, { move: 'shake' }), at('book', 170, 130, { size: 1.5 }), at('sign', 170, 45, { text: '(trống) + 1 = ???', color: 'bad' }), at('bug', 270, 120, { move: 'bob' })),
       },
       {
         text: 'Cách trị: chỗ nào trống thì coi như là 0. Thế thì 0 cộng 1 ra 1. Sổ chạy ngon ngay từ chai đầu tiên.',
